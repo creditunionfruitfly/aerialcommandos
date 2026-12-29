@@ -75,6 +75,7 @@ class Commandos final : public host::Game {
         if(world.stage.visible(world.models.front().object)==jet.bailed)
             (void)world.stage.show(world.models.front().object,!jet.bailed);
         const auto lag=float(std::clamp(double(session.current.ticks)*sim::tick-session.shownTime,0.,double(sim::tick)));
+        views.lag=lag;
         sortie.place(session.fight,jet,session.origin,lag,elapsed);
         scenery.place(world.stage,jet.position+session.origin,session.origin,session.shownTime,unsigned(host::preset));
         if(auto result=world.animate(elapsed);!result)problem=result.message();

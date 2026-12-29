@@ -1,5 +1,6 @@
 #include "ballistics.hpp"
 #include "fruit.hpp"
+#include "round.hpp"
 #include "moves.hpp"
 #include <glm/gtc/quaternion.hpp>
 #include <numbers>
@@ -104,17 +105,7 @@ void Ballistics::place(Stage& stage,const sim::Encounter& fight,const sim::State
             round=&pool.emplace_back();
             round->id=stage.spawn(rack.model);
         }
-        const float age=std::max(0.f,s.age-lag);
-        // Ease released stores away from their hardpoints into the simulated path.
-        vec3 offset{};
-        if(!s.enemy) {
-            if(s.kind==sim::Shot::carrot)offset=a::muzzle;
-            if(s.kind==sim::Shot::orange)offset=-up*a::orange_underside;
-            if(s.kind==sim::Shot::missile)offset=a::missile_sling;
-            if(s.kind==sim::Shot::peel)offset=-up*a::peel_underside;
-        }
-        const auto p=s.position-s.velocity*std::min(s.age,lag)+
-            glm::mat3(body)*offset*(1-glm::smoothstep(0.f,a::launch_s,age));
+        const auto [p,age]=roundAt(s,glm::mat3(body),lag);
         auto at=glm::translate(mat4(1),p);
         if(glm::dot(s.velocity,s.velocity)>0)
             at*=glm::mat4_cast(glm::quat(nose,glm::normalize(s.velocity)));

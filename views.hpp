@@ -18,6 +18,7 @@ class Views : public flight_camera::Rigs {
     bool inside() const {return view!=View::chase&&!photo;}
     const engine::camera::Lens& glass() const {return fly.lens;}
     void input(const Keys& key,const Keys& nav,const sim::Encounter& fight) {
+        beforeTick(fight);
         if(key.pressed(Do::camera)) {
             waitingForZ=fight.hud.ride>=0;
             if(!waitingForZ) cycle();

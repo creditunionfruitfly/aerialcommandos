@@ -1,5 +1,6 @@
 // Header-only renderer integration test. The GLM-only cpu preset stays independent.
 #include "camera/rigs.hpp"
+#include "missile_data.hpp"
 #include "play_data.hpp"
 #include "render/morning.hpp"
 #include "film/reel.hpp"
@@ -93,6 +94,66 @@ int main() {
             }
         }
         std::cout<<frames<<" bank frames. "<<rigs.cameras.why()<<". No guessed cuts.\n";
+    }
+    // Ride the displayed projectile through a straight line and the tightest
+    // turn. The first path also crosses an origin change. Exercise the long
+    // frame pattern as well as the mixed fast and slow frames above.
+    for(const auto& timing:{intervals,slow})for(float turn:{0.f,missile_data::turn_dps}) {
+        Rigs rigs;
+        rigs.ride=true;
+        auto jet=sim::airStart(sim::Mode::easy,{0,320,0},0,180);
+        sim::Encounter range;
+        range.hud.ride=0;
+        auto& m=range.shots.front();
+        m.active=true;
+        m.kind=sim::Shot::missile;
+        m.position=jet.position;
+        const auto basis=glm::mat3(jetPose(jet));
+        const auto release=art::roundAt(m,basis,sim::tick);
+        if(release.age!=0||release.position!=m.position+basis*fruit_art::missile_sling)return 7;
+        unsigned frames=0,draws=0,shifts=0,onSling=0;
+        double remainder=0,shownTime=0;
+        while(m.age<missile_data::give_up_s) {
+            remainder+=timing[frames++%timing.size()];
+            while(remainder>=sim::tick) {
+                rigs.beforeTick(range);
+                m.age=float(++m.ticks)*sim::tick;
+                m.velocity=sim::forward(glm::radians(turn)*m.age,0)*missile_data::speed_mps;
+                m.position+=m.velocity*sim::tick;
+                remainder-=sim::tick;
+            }
+            if(!m.ticks)continue;
+            const auto instant=double(m.ticks-1)*sim::tick+remainder;
+            const auto dt=float(instant-shownTime);
+            if(dt<play_data::min_pose_s)continue;
+            if(std::abs(m.position.z)>play_data::step_m) {
+                const glm::vec3 by{0,0,-std::round(m.position.z)};
+                engine::shiftOrigin(by,m.position,jet.position,rigs.cameras);
+                ++shifts;
+            }
+            shownTime=instant;
+            jet.position+=dt*jet.velocity;
+            rigs.lag=sim::tick-float(remainder);
+            rigs.offer(jet,range,dt,68,false,false);
+            rigs.step(dt);
+            const auto drawn=art::roundAt(m,basis,rigs.lag);
+            if(drawn.age<fruit_art::launch_s) {
+                if(!rigs.cameras.live(View::chase)||rigs.guesses)return 8;
+                ++onSling;
+                continue;
+            }
+            if(rigs.cameras.changed()==cam::Change::blend)continue;
+            ++draws;
+            const auto& camera=rigs.cameras.shown();
+            if(!rigs.cameras.live(View::carrot)||rigs.guesses||!camera.sight||
+               glm::distance(*camera.sight,drawn.position)>.001f||
+               glm::distance(drawn.position,m.position-m.velocity*rigs.lag)>.001f) {
+                std::cerr<<"Ride at "<<instant<<" seconds. "<<rigs.cameras.why()<<"\n";
+                return 8;
+            }
+        }
+        if(!onSling||!draws||(turn==0&&shifts==0))return 9;
+        std::cout<<draws<<" riding frames at "<<turn<<" deg/s. Zero guessed cuts.\n";
     }
 #endif
     for (auto mode:{View::chase,View::cockpit,View::portrait}) {

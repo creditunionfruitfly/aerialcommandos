@@ -1,5 +1,6 @@
 #pragma once
 #include "moves.hpp"
+#include "art/round.hpp"
 #include "clipping.hpp"
 #include "rig_view.hpp"
 #include "loofah.hpp"
@@ -36,19 +37,32 @@ inline cam::State pilot(const sim::State& jet) {
 
 class Rigs {
     float bank{};
+    struct Steering {
+        int slot{-1}, ticks{};
+        glm::vec3 velocity{};
+    } last;
   public:
     cam::Director cameras;
     View view=View::chase;
     glm::vec2 glance{};
     bool track{}, ride{}, looking{};
     unsigned guesses{};
+    float lag{}; // Time between the displayed pose and the last completed tick.
+
+    void beforeTick(const sim::Encounter& fight) {
+        last.slot=fight.hud.ride;
+        if(last.slot<0)return;
+        const auto& round=fight.shots[std::size_t(last.slot)];
+        last.ticks=round.ticks;
+        last.velocity=round.velocity;
+    }
 
     Rigs() {
         cameras.nearClip=clipping::near_m;
         cameras.farClip=clipping::far_m;
     }
     void reset() {
-        bank=0; glance={}; track=ride=looking=false; cameras.cut();
+        bank=lag=0; last={}; glance={}; track=ride=looking=false; cameras.cut();
     }
     void cycle() {
         view=view==View::chase?View::cockpit:view==View::cockpit?View::portrait:View::chase;
@@ -104,9 +118,22 @@ class Rigs {
         if(ride && fight.hud.ride>=0) {
             const auto& m=fight.shots[std::size_t(fight.hud.ride)];
             if(m.active && glm::length(m.velocity)>distance_tolerance_m) {
-                auto carrot=cam::look(m.position-glm::normalize(m.velocity)*ride_back_m+up*ride_up_m,
-                                      m.position+up*ride_up_m,chase.lens);
-                carrot.sight=m.position;
+                const auto pose=art::roundAt(m,glm::mat3(jetPose(jet)),lag);
+                // A held Z can precede launch. Stay on the aircraft until the
+                // store has cleared its sling and is following its own path.
+                if(pose.age<fruit_art::launch_s)return;
+                const auto at=pose.position+up*ride_up_m;
+                auto carrot=cam::look(at-glm::normalize(m.velocity)*ride_back_m,at,chase.lens);
+                carrot.sight=pose.position;
+                carrot.jumps=std::uint64_t(fight.hud.ride)+1;
+#ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
+                // Each steering velocity covers one whole tick. Estimate the
+                // tangent at the displayed fraction from the two midpoints.
+                auto tangent=m.velocity;
+                if(last.slot==fight.hud.ride&&m.ticks==last.ticks+1)
+                    tangent+=(m.velocity-last.velocity)*(.5f-lag/sim::tick);
+                carrot.sightVelocity=tangent;
+#endif
                 cameras.offer(View::carrot,carrot,{int(cam_carrot::priority),cam_carrot::enter_s,
                                                   cam_carrot::leave_s,"Carrot"});
             }

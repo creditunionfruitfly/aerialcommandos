@@ -1,0 +1,17 @@
+date: '2026-12-29'
+edits: Same master and timing as the AAC delivery. 48 kHz stereo.
+license: generated-sound
+prompt: See the full prompt for each take in audio/takes/<take>.wav.prov.yaml
+role: sound
+sha256: 40b3a6f8277acdfb310749b60161198d5f8fd1f7cd88ed1449c352c66f9e8afd
+source: Sound by OpenAI takes listed in data/audio/opening.json
+take:
+- commando
+- honeybell
+- jet
+- marmalade
+- pool
+- scoreA3
+- spring
+- vitamins
+tool: tools/audio/film.py and FFmpeg libvorbis, quality 6

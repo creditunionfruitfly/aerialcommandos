@@ -2,6 +2,7 @@
 #include "airfield.hpp"
 #include "chart_palette.hpp"
 #include "chart_settings.hpp"
+#include "coasts.hpp"
 #include "cladding.hpp"
 #include "runway.hpp"
 #include "skyway.hpp"
@@ -200,12 +201,20 @@ void skyline(glm::vec3 city, std::span<const world::urban::Building> lots, float
 int main() {
     const auto all = world::places();
     check(all.size() == world::points().size() + 1 && all.front().id == "fort-loofah", "Incomplete route list");
+    const auto checkSunSite = [](const world::Anchor& pin, world::Projected at) {
+        const auto site = world::geographic(at);
+        check(std::abs(site.latitude-pin.latitude)<coasts::max_error_deg &&
+              std::abs(site.longitude-pin.longitude)<coasts::max_error_deg,
+              "Sky location disagrees with the surveyed pin");
+    };
+    for (const auto& theater : world::theaters()) checkSunSite(theater,theater.point);
     for (const auto& point : world::points()) {
         bool found = false;
         for (const auto& theater : world::theaters()) {
             if (theater.id == point.theater) found = true;
             const auto local = world::local(point.point, theater.point, 17);
             const auto restored = world::projected(local, theater.point);
+            checkSunSite(point,restored);
             check(local.y == 17 && (local.x > 0) == (point.point.east > theater.point.east) &&
                   (local.z > 0) == (point.point.north < theater.point.north), "Reversed theater coordinates");
             check(std::abs(restored.east - point.point.east) < 1e-8 &&

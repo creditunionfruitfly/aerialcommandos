@@ -2,6 +2,7 @@
 #include "airfield.hpp"
 #include "chart_palette.hpp"
 #include "chart_settings.hpp"
+#include "regions.hpp"
 #include "cladding.hpp"
 #include "runway.hpp"
 #include "terrain.hpp"
@@ -42,6 +43,12 @@ std::span<const Anchor> points() { return data::pois; }
 Projected fort() {
     static_assert(data::theaters[0].id == "fort-loofah");
     return data::theaters[0].point;
+}
+
+Geographic geographic(Projected point) {
+    const auto unit = glm::dvec2(point.east,point.north) / double(chart_settings::extent_m);
+    const auto northWest = sea::region::geoNorthWest(glm::clamp(unit,0.0,1.0)*2.0 - 1.0);
+    return {northWest.x,-northWest.y};
 }
 
 glm::dvec3 local(Projected point, Projected origin, double altitude) {

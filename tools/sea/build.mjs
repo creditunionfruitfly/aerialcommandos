@@ -102,17 +102,26 @@ for (const cpu of [false, true]) {
       else emit('float', key, literal(value))
     }
   }
-  const term = (i, j) => vector(coast.terms.find(t => t[0] === i && t[1] === j).slice(2))
-  const row = i => {
-    let order = geography.map.fit_order - i, v = term(i, order)
-    while (order > 0) v = term(i, --order) + ' + p.y * (' + v + ')'
-    return v
+  // Evaluate the same inverse projection at shader precision for the sea
+  // and at double precision for astronomical coordinates.
+  const inverse = (type, name, format) => {
+    const term = (i, j) => {
+      const values = coast.terms.find(t => t[0] === i && t[1] === j).slice(2)
+      return type + '(' + values.map(format).join(', ') + ')'
+    }
+    const row = i => {
+      let order = geography.map.fit_order - i, v = term(i, order)
+      while (order > 0) v = term(i, --order) + ' + p.y * (' + v + ')'
+      return v
+    }
+    output += (cpu ? 'inline ' : '') + type + ' ' + name + '(' + type + ' p) {\n'
+    output += '    ' + type + ' v = ' + row(geography.map.fit_order) + ';\n'
+    for (let i = geography.map.fit_order - 1; i >= 0; --i)
+      output += '    v = ' + row(i) + ' + p.x * v;\n'
+    output += '    return v;\n}\n'
   }
-  output += (cpu ? 'inline ' : '') + kind(2) + ' seaNorthWest(' + kind(2) + ' p) {\n'
-  output += '    ' + kind(2) + ' v = ' + row(geography.map.fit_order) + ';\n'
-  for (let i = geography.map.fit_order - 1; i >= 0; --i)
-    output += '    v = ' + row(i) + ' + p.x * v;\n'
-  output += '    return v;\n}\n'
+  inverse(kind(2), 'seaNorthWest', literal)
+  if (cpu) inverse('glm::dvec2', 'geoNorthWest', num)
   if (cpu) output += '} // namespace world::sea::region\n'
   commit(cpu ? 'src/world/regions.hpp' : 'shaders/regions.slang', output)
 }

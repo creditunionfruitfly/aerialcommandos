@@ -211,7 +211,7 @@ bool inflate(Bytes stream, std::span<std::uint8_t> output) {
     std::uint32_t check = 0;
     for (const auto value : stream.last(4)) check = (check << 8) | value;
     try {
-        Decoder decoder{{stream.subspan(2, stream.size() - 6)}, output, 0, 1u << (8 + (stream[0] >> 4))};
+        Decoder decoder{{stream.subspan(2, stream.size() - 6)}, output, 0, std::size_t{1} << (8 + (stream[0] >> 4))};
         return decoder.run(check);
     } catch (const Invalid&) {
         return false;

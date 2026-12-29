@@ -444,6 +444,7 @@ class Commandos final : public host::Game {
         out.integer("destination",menu.destination);
         out.flag("campaign",f.campaign&&flying);out.integer("beat",int(f.beat));
         out.flag("range",f.sparring&&flying);out.integer("target",f.hud.target);out.number("lock",f.stock.lock);
+        out.integer("wakeRows",scenery.peakWakeRows());
         out.integer("hits",f.hits);out.integer("impacts",f.impacts);
         out.integer("missiles",f.stock.missiles);out.integer("oranges",f.stock.oranges);
         out.integer("peels",f.stock.flares);out.number("juice",jet.juice);

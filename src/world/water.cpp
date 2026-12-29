@@ -5,6 +5,7 @@
 #include "foam_settings.hpp"
 #include "regions.hpp"
 #include <engine/device/pipeline.hpp>
+#include <algorithm>
 #include <array>
 #include "sea_settings.hpp"
 #include "sea_field.hpp"
@@ -73,10 +74,10 @@ void WaterSurface::paint(engine::gpu::Pipeline& pipeline) {
         pipeline_ = &pipeline;
         painted_ = generation;
     }
-    constexpr auto width = unsigned(coasts::wake_pixels);
     for (const auto& rect : foam_.draw(center_)) {
-        const auto first = std::size_t(rect.y * width + rect.x) * 4;
-        (void)pipeline.paint(0, {rect.x, rect.y, rect.width, rect.height}, foam_.pixels().subspan(first), width * 4);
+        const auto src = foam_.source(rect);
+        (void)pipeline.paint(0, {rect.x, rect.y, rect.width, rect.height}, src.bytes, src.strideTexels);
+        peakRows_ = std::max(peakRows_, rect.height);
     }
 }
 
@@ -96,6 +97,7 @@ void WaterSurface::load(engine::stage::Stage& stage) {
 }
 
 void WaterSurface::reset(double seconds) {
+    peakRows_ = 0;
     events_.reset(seconds);
     foam_.clear();
     foam_.step(seconds);

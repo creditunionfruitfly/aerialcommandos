@@ -21,6 +21,11 @@ class Foam {
     struct Update {
         unsigned x, y, width, height;
     };
+    struct Source {
+        std::span<const std::uint8_t> bytes;
+        unsigned strideTexels;
+    };
+    Source source(Update rect) const;
     void step(double clock);
     void clear();
     void impact(Splash hit);

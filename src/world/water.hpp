@@ -17,6 +17,7 @@ class WaterSurface {
     void load(engine::stage::Stage& stage);
     void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin, double seconds, unsigned quality);
     void paint(engine::gpu::Pipeline& pipeline);
+    unsigned peakRows() const { return peakRows_; }
     void reset(double seconds);
     void step(float elapsed);
     void impact(Splash hit) { events_.hit(hit); }
@@ -37,6 +38,7 @@ class WaterSurface {
     glm::vec2 center_{};
     glm::vec3 origin_{};
     std::uint64_t painted_ = 0;
+    unsigned peakRows_{};
     const engine::gpu::Pipeline* pipeline_{};
     sea::Impacts events_;
     sea::Foam foam_;

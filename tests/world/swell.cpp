@@ -68,15 +68,21 @@ void foam() {
     const glm::vec2 origin(-184680, -71040);
     const glm::vec3 center(origin.x + pixel * .5f, 0, origin.y + pixel * .5f);
     std::vector<std::uint8_t> gpu(std::size_t(side) * stride);
+    const auto paint = [&](Foam::Update rect) {
+        const auto [x, y, width, height] = rect;
+        check(x + width <= side && y + height <= side && width && height, "Wake upload exceeded bounds");
+        const auto src = field.source(rect);
+        const std::size_t pitch = std::size_t(src.strideTexels) * 4;
+        check(src.strideTexels == side, "Wake pitch must be in texels");
+        check(src.bytes.size() >= pitch * (height - 1) + width * 4, "Wake would read past its last row");
+        for (unsigned row = 0; row < height; ++row) {
+            const auto index = (y + row) * stride + x * 4;
+            std::copy_n(src.bytes.begin() + row * pitch, width * 4, gpu.begin() + index);
+        }
+    };
     const auto draw = [&](glm::vec2 anchor) {
         const auto updates = field.draw(anchor);
-        for (const auto& [x, y, width, height] : updates) {
-            check(x + width <= side && y + height <= side && width && height, "Wake upload exceeded bounds");
-            for (unsigned row = 0; row < height; ++row) {
-                const auto index = (y + row) * stride + x * 4;
-                std::copy_n(field.pixels().begin() + index, width * 4, gpu.begin() + index);
-            }
-        }
+        for (const auto rect : updates) paint(rect);
         check(field.pixels().empty() || std::ranges::equal(field.pixels(), gpu), "Wake upload missed changed texels");
         return updates.size();
     };
@@ -89,6 +95,16 @@ void foam() {
     check(draw(origin) == 0, "Empty sea uploaded pixels");
     field.impact({center, 112, true});
     check(draw(origin) && intensity(2) == 255 && !intensity(1), "Orange did not leave pulp");
+    // Owner's 29 Dec 2026 duck run. The old byte pitch made this merged
+    // strip ask for 5,226,752 bytes with only 4,192,512 available.
+    constexpr Foam::Update ducks{448, 0, 64, 320};
+    const auto observed = field.source(ducks);
+    check(observed.bytes.size() == 4'192'512, "Unexpected starting byte in the duck capture");
+    check(((ducks.height - 1) * stride + ducks.width) * 4 == 5'226'752, "Wrong failing rectangle");
+    paint(ducks);
+    paint({side - 1, side - 1, 1, 1});
+    paint({0, 0, side, side});
+    check(std::ranges::equal(field.pixels(), gpu), "Dirty rectangle upload scrambled the foam");
     const auto first = gpu;
     const auto shift = unsigned(sea_settings::anchor_step_m / pixel) * 4;
     draw(origin + glm::vec2(sea_settings::anchor_step_m, 0));

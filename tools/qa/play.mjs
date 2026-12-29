@@ -27,7 +27,7 @@ for(const target of targets) {
   const flights=['tests/flights/loofah.json','tests/flights/shoulder.json','tests/flights/skyway.json']
   if(JSON.parse(readFileSync('data/flags.json')).defaults.campaign)flights.push(
     'tests/flights/opening.json','tests/flights/briefing.json','tests/flights/briefing-skip.json',
-    'tests/flights/vitamins.json','tests/flights/retry.json','tests/replay/wet-feet.json')
+    'tests/flights/vitamins.json','tests/flights/retry.json','tests/flights/wakes.json','tests/replay/wet-feet.json')
   for(const flight of flights) {
     const id=basename(flight,'.json')
     const run=dev(target+'-'+id,'shot','--'+target,'--input',flight,'--timeout','2400')
@@ -73,6 +73,11 @@ for(const target of targets) {
     if(id==='briefing-skip') {
       assert.equal(moments.short.mode,'briefing')
       assert.equal(moments.skipped.mode,'easy')
+    }
+    if(id==='wakes') {
+      assert.equal(moments.range.range,true)
+      const block=JSON.parse(readFileSync('data/sea/effects.json')).foam.patch_px
+      assert.ok(moments.clear.wakeRows>block,'The flight did not cross a merged wake update')
     }
     if(id==='wet-feet') {
       assert.equal(moments.debrief.result,1,'The mission did not complete')

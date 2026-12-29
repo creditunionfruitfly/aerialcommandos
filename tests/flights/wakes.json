@@ -1,0 +1,17 @@
+{
+  "fps": 60,
+  "size": [960, 540],
+  "quality": "medium",
+  "steps": [
+    {"hold": ["enter", "right"], "frames": 1},
+    {"shot": "range"},
+    {"wait": true, "frames": 480},
+    {"hold": ["w", "space"], "frames": 58},
+    {"hold": "space", "frames": 292},
+    {"shot": "bow"},
+    {"hold": "space", "frames": 380},
+    {"shot": "across"},
+    {"wait": true, "frames": 475},
+    {"shot": "clear"}
+  ]
+}

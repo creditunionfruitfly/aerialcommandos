@@ -1,3 +1,11 @@
+// The host steps the game inside requestAnimationFrame. The document's
+// animation clock stays fixed during that draw. End-of-draw wall time
+// counts varying CPU work twice, once long and once short.
+export function displayStamp(moving,timeline) {
+  if(!moving)return undefined
+  return timeline?.currentTime??performance.now()
+}
+
 // Use the starter's late-frame test on the moving scene. Reducing the pixel
 // count does not replace the lighting pipeline in the middle of a line.
 export function flightSize(config, tuner) {

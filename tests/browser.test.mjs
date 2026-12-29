@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {instrument} from '../tools/qa/briefing-local.mjs'
-import {flightSize} from '../src/platform/flight-size.mjs'
+import {displayStamp,flightSize} from '../src/platform/flight-size.mjs'
 import {TIERS,tuner,pickQuality} from '../host/web/support.js'
 
 const {web_auto:config}=JSON.parse(readFileSync('data/presets.json'))
@@ -47,6 +47,31 @@ test('Only sustained late draws lower the live pixel budget, never settings or m
   assert.deepEqual(size.profile(false,TIERS),menu)
   size.reset()
   assert.equal(pixels(),config.pixels.high)
+})
+
+test('Auto judges displayed intervals even when CPU work alternates between draws',()=>{
+  const auto=flightSize(config,tuner)
+  auto.automatic({preset:'high'})
+  const clock={currentTime:0}
+  assert.equal(displayStamp(true,clock),0)
+  assert.equal(displayStamp(false,clock),undefined)
+  assert.ok(Number.isFinite(displayStamp(true,{currentTime:null})))
+  const late=tuner('high')
+  let previous,drops=0
+  for(let i=0;i<270;i++){
+    clock.currentTime=i*1000/60
+    const finish=clock.currentTime+(i%2===0?1:12)
+    if(i&&late.frame(finish-previous))drops++
+    previous=finish
+    assert.equal(auto.sample(displayStamp(true,clock)),false)
+  }
+  assert.ok(drops>0)
+  assert.equal(auto.profile(true,TIERS).pixels,config.pixels.high)
+  for(let i=0;i<300;i++){
+    clock.currentTime+=1000/30
+    auto.sample(displayStamp(true,clock))
+  }
+  assert.ok(auto.profile(true,TIERS).pixels<config.pixels.high)
 })
 
 test('Installed browser measurements use a separate document with embedded timing code',()=>{

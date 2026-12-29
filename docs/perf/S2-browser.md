@@ -54,6 +54,12 @@ Local test build `2e7e571` used the C++ and shaders from `66a957b`, RaySynapse `
 
 Firefox started three more scene programs after frame 11. All were complete within 36 ms of submission. In WebKit all pipeline creation calls had started by frame 11. WebKit still ran the steps shot slower than flight while the GPU was shared. The shot-by-shot numbers keep that gap visible.
 
+## Motion and frame timing
+
+Auto used to read the system clock near the end of the draw. A longer draw followed by a short one could trip its late-frame test even when both reached the next refresh. In a 90-frame stretch after the first reduction on Firefox at `2e7e571`, 14 of the intervals between graphics submissions passed 25 ms. Only two intervals between display callbacks passed 25 ms. In the next stretch, the display missed that mark once. Auto still cut the picture from 1093 × 683 to 911 × 569.
+
+The [timing code](../../src/platform/flight-size.mjs) now samples the document’s animation clock on a game submission. It skips the menu, paused graphics changes, hidden tabs and film playback. In a controlled test alternating 1 ms and 12 ms of work over 90 display callbacks, Firefox counted zero late callbacks and 43 late returns from the work. WebKit counted one and 45. The animation clock matched the late callback counts in both browsers. The [regression test](../../tests/browser.test.mjs) also verifies that genuinely slow 30 Hz output can still lower the pixel budget.
+
 ## Matching the first daylight shot
 
 On the same 1280 × 720 display, the Performance preset originally left the Colonel's uniform and Commando's cockpit in deep shadow. The first view on the steps measured 0.107 in linear light. Cinematic, which meters the view, measured 0.176. The [fixed gain](../../data/presets.json) of 1.5 brought Performance to 0.160 and left the metered presets unchanged. Auto uses Performance lighting.

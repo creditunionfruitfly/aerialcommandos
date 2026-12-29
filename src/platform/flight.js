@@ -1,5 +1,5 @@
 import { TIERS, tuner } from './support.js'
-import { flightSize } from './flight-size.js'
+import { displayStamp, flightSize } from './flight-size.js'
 import { FilmScreen } from './video.js'
 window.flightFilm = new FilmScreen(document, @WEB_FILM@)
 const size = flightSize(@WEB_AUTO@, tuner)
@@ -32,7 +32,7 @@ const deck = window.flightDeck = {
   submitted(options) {
     const moving=this.airborne && !options && !document.hidden && !window.flightFilm.movie &&
       window.game?.resolution?.mode==='auto'
-    if(size.sample(moving?performance.now():undefined))resolution(this.airborne)
+    if(size.sample(displayStamp(moving,document.timeline)))resolution(this.airborne)
     if (!held.hidden) held.hidden = true
     if (!picture || !options) {
       if (valid) held.width = held.height = 0

@@ -1,0 +1,42 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { blocked } from '../tools/check.mjs'
+import { checkRecord } from '../tools/provenance/assets.mjs'
+import { validateLog } from '../tools/engine/patches.mjs'
+import { ownersOf } from '../tools/roles.mjs'
+
+const base = { source: 'owner provided', tool: 'Suno', date: '2026-12-29', role: 'sound', license: 'generated-sound' }
+test('owner-provided audio and Sound by OpenAI have different prompt requirements', () => {
+  checkRecord(base, '')
+  assert.throws(() => checkRecord({ ...base, tool: 'Sound by OpenAI' }, ''), /prompt/)
+  checkRecord({ ...base, tool: 'Sound by OpenAI', prompt: 'Three dry shakes' }, '')
+  assert.throws(() => checkRecord({ ...base, license: 'CC-BY-SA-4.0' }, ''), /license/)
+  assert.throws(() => checkRecord({ ...base, date: '2025-02-30' }, ''), /date/)
+})
+
+test('CC BY needs both SimReady and the exact credit', () => {
+  const asset = { ...base, license: 'CC-BY-4.0', source: 'NVIDIA SimReady', credit: 'Credit for the sample' }
+  assert.throws(() => checkRecord(asset, 'Another credit'))
+  assert.throws(() => checkRecord({ ...asset, source: 'Unknown' }, asset.credit))
+  checkRecord(asset, asset.credit)
+})
+
+test('specific and shared paths override broad ownership', () => {
+  assert.deepEqual(ownersOf('tools/art/export.mjs'), ['character'])
+  assert.deepEqual(ownersOf('art/theaters/demo.blend'), ['world'])
+  assert.deepEqual(ownersOf('main.cpp'), ['gameplay'])
+  assert.deepEqual(ownersOf('src/world/sea.cpp'), ['world', 'rendering', 'gameplay'])
+  assert.deepEqual(ownersOf('.github/workflows/ci.yml'), ['master', 'engine'])
+})
+
+test('an unlogged patch and an incomplete row are both rejected', () => {
+  const hash = '1'.repeat(40)
+  assert.throws(() => validateLog('', [hash]))
+  assert.throws(() => validateLog('| ' + hash + ' | Shift | | Pending |', [hash]))
+  validateLog('| ' + hash + ' | Shift | Both players | Pending |', [hash])
+})
+
+test('punctuation and case cannot hide a blocked phrase in a filename', () => {
+  assert.ok(blocked('dir/Fake_Title.ogg', ['fake title']))
+  assert.equal(blocked('shell', ['hell']), undefined)
+})

@@ -3,6 +3,7 @@
 #include "host/game.hpp"
 #include "host/state.hpp"
 #include "host/world.hpp"
+#include "moves.hpp"
 #include "raster.hpp"
 #include "sim/flight.hpp"
 #include "site_center.hpp"
@@ -36,10 +37,7 @@ class Commandos final : public host::Game {
 
     void place() {
         using glm::vec3;
-        auto pose = glm::translate(glm::mat4(1), shown.position);
-        pose = glm::rotate(pose, -shown.heading, vec3(0, 1, 0));
-        pose = glm::rotate(pose, shown.climb, vec3(1, 0, 0));
-        pose = glm::rotate(pose, -shown.bank, vec3(0, 0, 1));
+        const auto pose = jetPose(shown);
         (void)world.stage.move(airframe, pose);
         const auto& canopy = world.models.front();
         (void)world.stage.move(canopy.object, glm::translate(pose, loofah::canopy) * canopy.fit);

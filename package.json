@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "check": "node --test tests/data.test.mjs tests/guards.test.mjs tests/media.test.mjs && node tools/check.mjs",
+    "check": "node --test tests/data.test.mjs tests/guards.test.mjs tests/media.test.mjs tests/film.test.mjs && node tools/check.mjs",
     "art": "node tools/art/review.mjs",
     "map": "node tools/map/check.mjs",
     "sound:check": "node tools/audio/check.mjs",

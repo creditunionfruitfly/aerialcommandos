@@ -25,7 +25,9 @@ const check=dev('check','check',windows?'--all':'--web')
 for(const target of targets) {
   console.log(target,check.players[target].screenshot)
   const flights=['tests/flights/loofah.json','tests/flights/skyway.json']
-  if(JSON.parse(readFileSync('data/flags.json')).defaults.campaign)flights.push('tests/flights/vitamins.json','tests/flights/retry.json','tests/replay/wet-feet.json')
+  if(JSON.parse(readFileSync('data/flags.json')).defaults.campaign)flights.push(
+    'tests/flights/opening.json','tests/flights/briefing.json','tests/flights/briefing-skip.json',
+    'tests/flights/vitamins.json','tests/flights/retry.json','tests/replay/wet-feet.json')
   for(const flight of flights) {
     const id=basename(flight,'.json')
     const run=dev(target+'-'+id,'shot','--'+target,'--input',flight,'--timeout','2400')
@@ -43,6 +45,24 @@ for(const target of targets) {
       else console.log('Pending visual approval',master)
     }
     const moments=Object.fromEntries(list.map(s=>[s.name,s.game]))
+    if(id==='opening') {
+      const names=JSON.parse(readFileSync('data/art/opening-tracks.json')).shots.map(s=>s.name)
+      assert.deepEqual([...new Set(list.filter(s=>s.game.mode==='opening').map(s=>s.game.scene))],names)
+      assert.match(moments.order.caption,/Bath time/i)
+      assert.match(moments.minutes.caption,/Five more minutes/i)
+      assert.equal(moments.exit.mode,'easy')
+    }
+    if(id==='briefing') {
+      assert.equal(moments.steps.scene,'B01_Step')
+      assert.equal(moments.steps.viewReady,true)
+      assert.match(moments.answer.caption,/Commando/)
+      assert.equal(moments.salute.scene,'B03_Name')
+      assert.equal(moments.runway.mode,'easy')
+    }
+    if(id==='briefing-skip') {
+      assert.equal(moments.short.mode,'briefing')
+      assert.equal(moments.skipped.mode,'easy')
+    }
     if(id==='wet-feet') {
       assert.equal(moments.debrief.result,1,'The mission did not complete')
       assert.equal(moments.debrief.pops,3)

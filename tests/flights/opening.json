@@ -1,0 +1,33 @@
+{
+  "fps": 24,
+  "size": [1152, 648],
+  "quality": "medium",
+  "steps": [
+    {"wait":true,"frames":240},
+    {"press":"digit6"},
+    {"wait":true,"frames":103},
+    {"shot":"steam"},
+    {"wait":true,"frames":264},
+    {"shot":"eye"},
+    {"wait":true,"frames":179},
+    {"shot":"boots"},
+    {"wait":true,"frames":277},
+    {"shot":"order"},
+    {"wait":true,"frames":73},
+    {"shot":"minutes"},
+    {"wait":true,"frames":231},
+    {"shot":"grove"},
+    {"wait":true,"frames":164},
+    {"shot":"bus"},
+    {"wait":true,"frames":241},
+    {"shot":"convoy"},
+    {"wait":true,"frames":234},
+    {"shot":"barracks"},
+    {"wait":true,"frames":271},
+    {"shot":"doors"},
+    {"wait":true,"frames":76},
+    {"shot":"title"},
+    {"wait":true,"frames":52},
+    {"shot":"exit"}
+  ]
+}

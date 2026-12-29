@@ -1,0 +1,22 @@
+{
+  "fps": 60,
+  "size": [1280,720],
+  "steps": [
+    {"wait":true,"frames":240},
+    {"hold":["enter","up"],"frames":1},
+    {"wait":true,"frames":83},
+    {"shot":"steps"},
+    {"wait":true,"frames":118},
+    {"shot":"question"},
+    {"wait":true,"frames":58},
+    {"shot":"label"},
+    {"wait":true,"frames":36},
+    {"shot":"bottle"},
+    {"wait":true,"frames":87},
+    {"shot":"answer"},
+    {"wait":true,"frames":158},
+    {"shot":"salute"},
+    {"wait":true,"frames":148},
+    {"shot":"runway"}
+  ]
+}

@@ -14,6 +14,7 @@ import mesh
 import pilot
 import review
 import tangent
+import share_views
 
 
 def aircraft(hero=False):
@@ -48,6 +49,7 @@ def aircraft(hero=False):
 def publish(first=False):
     glb = mesh.TEMP/"tangent.glb"
     mesh.export_glb(glb)
+    share_views.pack(glb)
     print("Flight geometry",sum(len(o.data.vertices) for o in bpy.data.objects if o.type=="MESH"))
     if first:
         mesh.save("art/jets/tangent.blend")

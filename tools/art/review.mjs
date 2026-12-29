@@ -126,6 +126,7 @@ const durations = json('data/art/cast.json').motion
 
 export function reviewOfficer (bytes) {
   const { gltf: g, binary } = parse(bytes)
+  inspectFlight({ gltf: g, binary }, true)
   assert.ok(bytes.length <= briefing.marmalade.transfer_bytes, 'Colonel transfer budget')
   assert.equal(g.skins.length, 1)
   const bones = g.skins[0].joints.map(i => g.nodes[i].name)
@@ -169,6 +170,11 @@ export function reviewOfficer (bytes) {
     vertices += ids.count
   }
   assert.ok(g.materials.find(m => m.name === 'Camo')?.normalTexture)
+  const neck = g.meshes.find(m => m.name === 'Marmalade.Neck')
+  for (const p of neck.primitives) {
+    const coat = g.materials[p.material]
+    assert.ok(coat.normalTexture && coat.pbrMetallicRoughness.baseColorTexture, 'Plain neck material')
+  }
   return { vertices, controls: bones.length, expressions: pilotKeys.length, bytes: bytes.length }
 }
 

@@ -378,7 +378,7 @@ def plant_step(rig,bones,when,u,front=False):
         world=desired
 
 
-def motion(rig,name,body):
+def motion(rig,name,body,raise_paw=salute):
     if rig.animation_data:
         rig.animation_data.action=None
     for bone in rig.pose.bones:
@@ -411,7 +411,7 @@ def motion(rig,name,body):
         elif name=="salute":
             rise=min(1,max(0,(i-1)/4),max(0,(15-i)/3))
             rise=rise*rise*(3-2*rise)
-            salute(rig,frame,rise)
+            raise_paw(rig,frame,rise)
             pose(rig,"head",frame,(.054*rise+.012*breath,-.024*rise,0))
             pose(rig,"spine",frame,(.036*rise,0,0),(0,.018*rise,0))
         else:

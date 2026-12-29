@@ -20,6 +20,8 @@ Use [the canon](../canon.md#1-commandos-vitamin-c-habit) for the action, the [ti
 
 Tilt `head` about positive X. Open `jaw` about negative X, supplementing its travel with `jawOpen` only as needed. Use the left side of the mouth for the inverted neck of the bottle so it clears the canopy. The linked fill represents the pellets inside. Draw the loose copies separately using the paths selected by load factor. Pulse `cheeks_full`, then run `gulp_01` through `gulp_04` down the dewlap. Reserve the full eye-wide pose for the boss sequence. Both ears sit under the headset in the flight mesh.
 
+The lower gums, tongue and curved folds at the hinge follow `jaw`. Keep the head tilt and pour within the [briefing stress poses](../../data/art/briefing.json). Those poses include the extra eight degrees of opening in low gravity. `viseme_aa` already supplements the eight-degree speech movement. The flight skin also supports the full cheek and smile shapes during the reply.
+
 ## Rebuild and inspect
 
 Run Blender 5.3.1 from the project root. The preview options are independent of publishing.
@@ -29,6 +31,8 @@ blender -b --factory-startup --python-exit-code 1 -P tools/art/build.py -- --pub
 node tools/art/review.mjs
 node tools/art/review.mjs --check
 blender -b art/jets/tangent.blend --python-exit-code 1 -P tools/art/check_flight.py
+blender -b --factory-startup --python-exit-code 1 -P tools/art/briefing_review.py -- pilot
+blender -b --factory-startup --python-exit-code 1 -P tools/art/briefing_review.py -- officer
 ```
 
-The review inspects the actual packed positions, triangles, inverse bind transforms, all indexed weights and the sparse morph data. It rejects invalid indices, disconnected flight cards, reversed normals, duplicate faces, collapsed triangles and long slivers. All 72 facial expressions start neutral. At runtime, compare the cockpit and pilot cameras through a full bank in both directions, during a blink and with the mouth open. Look along both sides of the helmet and the underside of the snout.
+The review inspects the actual packed positions, triangles, inverse bind transforms, all indexed weights and the sparse morph data. It rejects invalid indices, disconnected flight cards, reversed normals, duplicate faces, collapsed triangles and long slivers. For both actors the packed mesh check tests every weighted vertex. Only the Colonel’s uniform allows blended joints. His ruff must have colour and surface relief maps. Identical spans of sparse expression data share glTF buffer views after a byte-for-byte comparison. The Blender check casts rays from both sides of the hinge as the jaw opens, then checks each posed face for collapsed triangles. All 72 facial expressions start neutral. At runtime, compare the cockpit and pilot cameras through a full bank in both directions, during a blink and with the mouth open. Look along both sides of the helmet and the underside of the snout.

@@ -1,6 +1,6 @@
 """A shared capybara head cage, eye rims, muzzle, expression library and helmet."""
 from materials import face_finish
-from math import sin, cos, pi, exp, sqrt, tau
+from math import sin, cos, pi, exp, sqrt, tau, atan2
 from random import Random
 import json
 
@@ -43,7 +43,27 @@ def surface(t,a,lower=False,flight=False):
     elif flight:
         x*=H["flight"]["jaw_width"]
         z+=H["flight"]["jaw_rise"]*min(1,max(0,(y-.04)/.103))
+        # A raised cheek beside each hinge keeps the lip seated at full gape.
+        centre,spread,height=H["flight"]["jaw_fold"]
+        outside=min(1,abs(x)/.078)
+        plane=max(0,min(1,(z+.141)/.067))
+        z+=height*exp(-((y-centre)/spread)**2)*outside*plane
     return V((x,y,z))
+
+
+def socket_uv(j,i,point):
+    """Project the lid seam onto the same painted orbit as the skull."""
+    lo,hi=0.,1.
+    for _ in range(14):
+        t=(lo+hi)*.5
+        y,width,top,bottom,power=hermite(H["skull"],t)
+        if y<point.y:
+            lo=t
+        else:
+            hi=t
+    a=signed(point.x/width,power*.5)
+    b=signed((2*point.z-top-bottom)/(top-bottom),power*.5)
+    return ((atan2(a,b)/tau)%1,t)
 
 
 def face(character="Commando", helmet=False, dense=False, flight_cage=False):
@@ -69,13 +89,30 @@ def face(character="Commando", helmet=False, dense=False, flight_cage=False):
 
     # Soft palate, lower lip and a separate tongue, so an open jaw reads even in profile.
     g.bone="jaw"
-    g.oval("Lid",(0,.198,-.075),(.099,.09,.018),18,7)
+    if flight:
+        # Carry the lower gums with the jaw and its expressions, with a
+        # shallow hollow for the tongue. The upper palate stays with the head.
+        first=len(g.verts)
+        g.oval("Lid",(0,.196,-.057),(.091,.079,.019),16,6)
+        patches["floor"]=(first,len(g.verts))
+    else:
+        g.oval("Lid",(0,.198,-.075),(.099,.09,.018),18,7)
     first = len(g.verts)
-    g.oval("Tongue",(0,.217,-.060),(.074,.082,.015),16,7)
+    if flight:
+        g.oval("Tongue",(0,.208,-.042),(.064,.062,.016),16,7,
+               deform=lambda x,y,z:(x,y,z-.316*x*x-.19*exp(-(x/.13)**2)))
+    else:
+        g.oval("Tongue",(0,.217,-.060),(.074,.082,.015),16,7)
     patches["tongue"]=(first,len(g.verts))
     first=len(g.verts)
     g.bone="head"
-    g.oval("Lid",(0,.197,-.07),(.098,.09,.015),16,6)
+    if flight:
+        stage,radius,width=H["flight"]["gum"]
+        g.oval("Lid",(0,stage,-.082),(width,radius,.058),18,8,power=.873)
+        g.oval("Lid",(0,.203,-.052),(.089,.075,.023),18,7,
+               deform=lambda x,y,z:(x,y,z-.251*x*x-.124*y))
+    else:
+        g.oval("Lid",(0,.197,-.07),(.098,.09,.015),16,6)
     for side,s in SIDES:
         g.box("Teeth",(side*.013,.28,-.058),(.023,.016,.033),
               bevel=.005, orient=rot(X,-.19))
@@ -147,7 +184,8 @@ def face(character="Commando", helmet=False, dense=False, flight_cage=False):
                     for j,(wide,high,rise) in enumerate(((0,0,0),(.003,-.006,-.001),
                                                           (.013,-.006,-.001),(.021,-.009,-.014))):
                         sleeve[-1][j]+=across*(c**3*wide)+up*sign*(c**4*high)+out*(c**2*rise)
-            g.rows(lambda i,j:"Lid" if j==0 else coat,sleeve,closed=False,flip=(side*sign)<0)
+            g.rows(lambda i,j:"Lid" if j==0 else (pelt if flight else coat),
+                   sleeve,closed=False,flip=(side*sign)<0,uv=socket_uv if flight else None)
             g.line("Lid",rim,[.0018+.0019*sin(pi*i/segments) for i in range(segments+1)],n=6)
             patches[name+"_"+s]=(first,len(g.verts))
         first=len(g.verts)
@@ -156,10 +194,10 @@ def face(character="Commando", helmet=False, dense=False, flight_cage=False):
             g.bone="ear_"+s
             p=V((.146*side,-.091,.14))
             q=rot(Z,-side*.71)@rot(Y,.35*side)
-            g.oval("Soot",p,(.043,.023,.054),18,10,orient=q)
+            g.oval("Scruff" if flight else "Soot",p,(.043,.023,.054),18,10,orient=q)
             g.oval("Leather",p+q@V((0,.017,.002)),(.031,.009,.041),16,9,orient=q)
             rim=[p+q@V((.036*cos(tau*j/24),.017,.045*sin(tau*j/24))) for j in range(24)]
-            g.line("Tanned",rim,.005,n=6,loop=True)
+            g.line("Scruff" if flight else "Tanned",rim,.004 if flight else .005,n=6,loop=True)
             g.line("Tanned",[p+q@V((x,.025,z)) for x,z in ((-.019,-.018),(.011,-.012),(.019,.002))],.004,6,steps=3)
         patches["ear_"+s]=(first,len(g.verts))
         g.bone="cheek_"+s
@@ -183,7 +221,8 @@ def face(character="Commando", helmet=False, dense=False, flight_cage=False):
     # A single rounded dewlap deforms with the four travelling gulp keys.
     g.bone="head"
     first=len(g.verts)
-    g.oval("Rush" if flight else "Biscuit",(0,.006,-.157),(.145,.142,.133),24,18)
+    shade="Rush" if character=="Commando" else "Scruff"
+    g.oval(shade if flight else "Biscuit",(0,.006,-.157),(.145,.142,.133),24,18)
     patches["throat"]=(first,len(g.verts))
     return g, patches
 
@@ -199,13 +238,18 @@ def controls(ob, parts, reference, offset, scale=1):
             lo,hi=parts[key]
             m[lo:hi]=1
         return m
-    chin=region("chin","tongue")
+    flight="floor" in parts
+    chin=region("chin","tongue","floor") if flight else region("chin","tongue")
     skull=region("skull")
     upper=region("skull","palate","nostril_L","nostril_R","whiskers_L","whiskers_R")
     mouth=upper+chin
     tongue=region("tongue")
     mask=np.clip((y-.084)/.20,0,1)
     lower=chin*mask
+    if flight:
+        start,width=H["flight"]["hinge_mask"]
+        t=np.clip((y-start)/width,0,1)
+        lower=chin*t*t*(3-2*t)
     lip=mask*upper*np.clip((.095-z)/.134,0,1)
     puffy=mouth*np.exp(-((y-.145)/.12)**2-((z+.022)/.095)**2)
     corner=mouth*np.exp(-((y-.192)/.078)**2-((z+.066)/.068)**2)
@@ -285,6 +329,8 @@ def controls(ob, parts, reference, offset, scale=1):
         else:
             raise KeyError(name)
     for phoneme,(gap,rounding,pressure,extend) in H["visemes"].items():
+        if flight:
+            gap*=H["flight"]["gap_scale"]
         store("viseme_"+phoneme,dx=-rounding*sign*(lower+lip),
               dy=.59*rounding*(lower+lip)+extend*tongue*mask,
               dz=lower*(-gap+pressure)-.32*pressure*lip)

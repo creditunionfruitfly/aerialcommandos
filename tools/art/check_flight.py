@@ -1,11 +1,15 @@
 """Exercise the seated rig in Blender, including motion and all facial extremes."""
 from pathlib import Path
 import json
+import sys
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 
 import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+import briefing_review
 
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -93,7 +97,41 @@ def check_idle():
     print(len(sample),"finite idle poses")
 
 
+def check_jaw():
+    """Ensure the moving hinge is opaque from both sides throughout each take."""
+    stress=briefing_review.SETUP["stress"]
+    test=stress["hinge_rays"]
+    tris=triangles(MASK.data)
+    SCENE.frame_set(1)
+    RIG.animation_data_clear()
+    head=RIG.pose.bones["head"]
+    x=test["outer_x"]
+    rays=0
+    for name,pose in stress["poses"].items():
+        for t in (0,.25,.5,.75,1):
+            briefing_review.pose(RIG,MASK,True,*(v*t for v in pose))
+            mesh=MASK.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+            points=coordinates(mesh.vertices)
+            assert np.isfinite(points).all()
+            p,q,r=points[tris].transpose((1,0,2))
+            areas=np.linalg.norm(np.cross(q-p,r-p),axis=-1)
+            assert areas.min()>FIT["limits"]["minimum_double_area_m2"],(name,t,float(areas.min()))
+            geom=BVHTree.FromPolygons(points,tris,all_triangles=True)
+            posed=head.matrix@head.bone.matrix_local.inverted()
+            for side in (-1,1):
+                direction=posed.to_3x3()@Vector((-side,0,0))
+                for y in test["advance"]:
+                    for z in np.linspace(*test["height"]):
+                        origin=posed@(head.bone.head_local+Vector((side*x,y,z)))
+                        hit,normal,_,_=geom.ray_cast(origin,direction,x)
+                        assert hit is not None,(name,t,side,y,z,"hole at hinge")
+                        assert normal.dot(direction)<0,(name,t,side,y,z,"culled hinge")
+                        rays+=1
+    print(rays,"jaw rays hit outward-facing surfaces across all briefing poses")
+
+
 check_weights()
 check_poses()
 check_liner()
 check_idle()
+check_jaw()

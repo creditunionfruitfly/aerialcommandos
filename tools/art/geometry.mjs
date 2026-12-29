@@ -62,7 +62,7 @@ function dot (a, b) {
 
 // Every component of the flight model follows a single joint per face.
 // Reject detached cards and nearly collapsed wedges even when indices differ.
-export function inspectFlight ({ gltf: g, binary }) {
+export function inspectFlight ({ gltf: g, binary }, officer = false) {
   const read = i => decode(g, binary, i)
   const seen = new Set()
   let count = 0
@@ -70,6 +70,7 @@ export function inspectFlight ({ gltf: g, binary }) {
     const bind = read(skin.inverseBindMatrices)
     assert.equal(bind.length, skin.joints.length)
     assert.ok(skin.joints.every(index => g.nodes[index]))
+    if (officer) continue
     for (const [name, pivot] of Object.entries(aircraft)) {
       const id = skin.joints.findIndex(index => g.nodes[index].name === name)
       assert.ok(id >= 0, 'Missing joint ' + name)
@@ -87,6 +88,7 @@ export function inspectFlight ({ gltf: g, binary }) {
       const p = read(POSITION), n = read(NORMAL), uv = read(TEXCOORD_0)
       const joints = read(JOINTS_0), weights = read(WEIGHTS_0)
       const info = mesh.name + ' / ' + g.materials[primitive.material].name
+      const rigid = !officer || mesh.name !== 'Marmalade.Uniform'
       assert.equal(primitive.mode ?? 4, 4, info)
       assert.ok([n, uv, joints, weights].every(a => a.length === p.length), info)
       count += p.length
@@ -96,7 +98,7 @@ export function inspectFlight ({ gltf: g, binary }) {
         assert.ok(joints[i].every(j => Number.isInteger(j) && j >= 0 && j < bones), info + ' joint ' + i)
         assert.ok(weights[i].every(w => w >= 0 && w <= 1), info + ' weight ' + i)
         assert.ok(Math.abs(weights[i].reduce((a, b) => a + b) - 1) < limits.weight_sum, info + ' weight sum ' + i)
-        assert.equal(weights[i][0], 1, info + ' rigid binding ' + i)
+        if (rigid) assert.equal(weights[i][0], 1, info + ' rigid binding ' + i)
         key.push(p[i].map(v => Math.round(v / limits.duplicate_quantization_m)).join(':'))
       }
       for (const target of primitive.targets ?? []) {
@@ -126,7 +128,7 @@ export function inspectFlight ({ gltf: g, binary }) {
           }
         }
         assert.ok(ids.every(v => dot(face, n[v]) >= 0), message + ' winding')
-        assert.ok(ids.every(v => joints[v][0] === joints[ids[0]][0]), message + ' split binding')
+        if (rigid) assert.ok(ids.every(v => joints[v][0] === joints[ids[0]][0]), message + ' split binding')
         const outline = ids.map(v => key[v]).sort().join('|')
         assert.ok(!seen.has(outline), message + ' duplicate surface')
         seen.add(outline)

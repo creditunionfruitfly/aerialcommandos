@@ -1,0 +1,65 @@
+#pragma once
+#include "game/bookmark.hpp"
+#include "host/game.hpp"
+#include "world/geo.hpp"
+
+namespace game {
+inline void fields(engine::save::Fields& f, Logbook& v) {
+    f("campaign",v.campaign); f("freeFlight",v.freeFlight);
+    f("mission",v.mission); f("beat",v.beat); f("difficulty",v.difficulty); f("mode",v.mode);
+    f("medals",v.medals); f("freeMode",v.freeMode); f("position",v.position);
+    f("heading",v.heading); f("speed",v.speed); f("grounded",v.grounded); f("destination",v.destination);
+}
+
+class Saves {
+    bool dirty = false;
+    double elapsed{};
+    engine::save::Store store{host::saveOptions()};
+
+    void flush() {
+        if (!ready || !dirty || readOnly || !pilot.valid(int(::world::places().size()))) return;
+        engine::save::Parts parts;
+        parts.put("pilot",pilot);
+        dirty=false;
+        store.save("pilot", parts, {.title="Commando",.place=pilot.campaign?"Wet Feet":"Free Flight",.played=elapsed},
+            [this](const auto& result) {
+                note=result ? "Progress saved" : result.message;
+                notice=play_data::notice_s;
+            });
+    }
+  public:
+    Logbook pilot;
+    bool ready=false, readOnly=false;
+    std::string note;
+    float notice{};
+    Saves() {
+        store.list([this](const auto& status,std::span<const engine::save::Entry> list) {
+            if (!status) {
+                note=status.message; readOnly=true; ready=true; notice=play_data::notice_s;
+                return;
+            }
+            for(const auto& item : list) if(item.slot=="pilot") {
+                store.load(item.slot,[this](engine::save::Loaded& data) {
+                    Logbook restored;
+                    if(data && data.parts.get("pilot",restored) && restored.valid(int(::world::places().size()))) {
+                        pilot=std::move(restored); elapsed=data.entry.played;
+                    } else {
+                        note="Save unreadable. Original kept."; readOnly=true; notice=play_data::notice_s;
+                    }
+                    ready=true;
+                });
+                return;
+            }
+            ready=true;
+        });
+    }
+    void request() { if(!host::quiet) dirty=true; }
+    void leave() { flush(); }
+    void advance(float seconds,bool playing) {
+        store.update();
+        if (playing) elapsed+=seconds;
+        notice=std::max(0.f,notice-seconds);
+        if(!store.busy()) flush();
+    }
+};
+} // namespace game

@@ -22,6 +22,7 @@ file(GLOB_RECURSE core_sources CONFIGURE_DEPENDS src/sim/*.cpp src/net/protocol/
 include(tools/engine/settings.cmake)
 capy_settings(easy data/flight/easy.json)
 capy_settings(feel data/input.json feel)
+include(src/sim/settings.cmake)
 capy_strict(${core_sources})
 option(CAPY_CPU_ONLY "Build the portable flight and protocol tests only" OFF)
 if(CAPY_CPU_ONLY)

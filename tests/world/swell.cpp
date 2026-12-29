@@ -158,7 +158,7 @@ int main() {
         totalSteepness += w.k * w.q * std::max(w.gulf, w.lake);
     }
     check(totalSteepness < 1, "Wave profile folds over");
-    float lake = 0, ocean = 0;
+    float lake = 0, ocean = 0, change = 0;
     for (int i = 0; i < 720; ++i) {
         const double time = double(i) / 12;
         const auto shore = glm::vec2(8,-4);
@@ -172,9 +172,20 @@ int main() {
             if (rest == far) ocean += moved.y * moved.y;
         }
         const auto before = displacement(far, time);
-        const auto after = displacement(far + glm::vec2(period,-period), time);
-        check(glm::distance(before, after) < .0001f, "Origin shift changed a wave");
+        const glm::vec2 origin = glm::floor(far/period)*period;
+        const auto local = far - origin;
+        check(glm::distance(before, displacement(origin + local, time)) < .0001f,
+              "Rebasing a location changed a wave");
+        // Neighbouring cells share a carrier but not the advancing wave sets.
+        const auto other = displacement(far + glm::vec2(period,-period), time);
+        change += (before.y-other.y)*(before.y-other.y);
+        for(const glm::vec2 edge : {glm::vec2(0,period*8),glm::vec2(-period*8,0)}) {
+            const glm::vec2 gap(.002f);
+            check(glm::distance(displacement(edge-gap,time),displacement(edge+gap,time)) < .005f,
+                  "Visible seam across a carrier wrap");
+        }
     }
+    check(change>ocean*.25f, "Adjacent carrier cells have a repeated pattern");
     check(ocean > lake && lake > 0, "Gulf and lake lost distinct sea states");
     std::cout << std::size(table::waves) << " pairs, 720 wave samples per site\n";
 }

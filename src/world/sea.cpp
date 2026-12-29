@@ -78,11 +78,23 @@ Palette palette(glm::vec2 at) {
 
 glm::vec3 displacement(glm::vec2 rest, double seconds) {
     const float blend = glm::smoothstep(sea_field::inner_m, sea_field::outer_m, glm::length(rest));
-    const auto p = glm::fract(rest / sea_field::period_m) * sea_field::period_m;
+    // Bend the carrier coordinates in world metres before sampling the
+    // short, periodic phases. Opposing wind waves trade strength across
+    // moving bands, so the same patch never repeats one tile away.
+    using namespace sea_field;
+    const auto front = [&](glm::vec3 axis) {
+        return std::sin(glm::dot(rest, glm::vec2(axis)) - float(seconds)*axis.z);
+    };
+    const auto x=front(front_east), z=front(front_south), wide=front(front_wide);
+    const glm::vec2 bend = glm::vec2(x,z)*glm::vec2(bend_m) + glm::vec2(wide,-wide)*bend_m.z;
+    const auto p = glm::fract(rest / period_m) * period_m + bend;
+    const float common=envelope.x + envelope.y*wide, cross=envelope.z*x*z;
     glm::vec3 result(0);
     for (const auto& wave : table::waves) {
         const float phase = wave.k * (p.x * wave.east + p.y * wave.south) + wave.phase;
+        const float strength = common + (wave.east > 0 ? cross : -cross);
         const auto sample = [&](float a, float omega) {
+            a *= strength;
             const float t = phase - omega * float(seconds);
             const float offset = wave.q * a * std::cos(t);
             return glm::vec3(offset * wave.east, a * std::sin(t), offset * wave.south);

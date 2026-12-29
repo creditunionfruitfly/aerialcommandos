@@ -16,6 +16,23 @@ float gulfWeight(float2 rest, float4 params) {
     return smoothstep(sea_inner_m, sea_outer_m, length(rest + params.yz));
 }
 
+// Sample the long wave groups in absolute metres. Only the shorter carrier
+// phases wrap. Buoyancy, raster and ray hits use the same moving fronts.
+float3 groupPhase(float2 at, float t) {
+    float3 world = float3(at, -t);
+    return float3(dot(world, sea_front_east), dot(world, sea_front_south), dot(world, sea_front_wide));
+}
+
+float2 groupBend(float3 wave) {
+    return wave.xy * sea_bend_m.xy + float2(wave.z, -wave.z) * sea_bend_m.z;
+}
+
+float2 groupStrength(float3 wave) {
+    float base = sea_envelope.x + sea_envelope.y * wave.z;
+    float side = sea_envelope.z * wave.x * wave.y;
+    return float2(base + side, base - side);
+}
+
 // Components are vertical displacement and its quadrature. Each sea state
 // keeps its own dispersion in the transition belt between lake and coast.
 float2 crestMotion(SeaWave w, float2 p, float t, float openSea) {
@@ -32,14 +49,16 @@ float2 crestMotion(SeaWave w, float2 p, float t, float openSea) {
 float3 seaOffset(float2 rest, float4 params) {
     float high = saturate(frac(2 * params.w) * 2);
     if (high == 1) return float3(0);
-    float2 p = seaGrid(rest, params);
+    float3 fronts = sin(groupPhase(rest + params.yz, params.x));
+    float2 p = seaGrid(rest, params) + groupBend(fronts);
+    float2 gain = groupStrength(fronts);
     float openSea = gulfWeight(rest, params);
     float nearField = 1 - smoothstep(sea_detail_m, sea_level_m, length(rest));
     float3 shift = float3(0);
     if (nearField > 0) {
         [unroll] for (int j = 0; j < sea_count; ++j) {
             SeaWave w = sea_waves[j];
-            float2 pulse = crestMotion(w, p, params.x, openSea);
+            float2 pulse = crestMotion(w, p, params.x, openSea) * (w.east > 0 ? gain.x : gain.y);
             shift += float3(w.east * w.q * pulse.y, pulse.x, w.south * w.q * pulse.y);
         }
     }
@@ -98,8 +117,11 @@ SeaFacet seaFacet(float2 rest, float4 params, float footprint) {
                     (params.w < 2 ? sea_footprint_scale.y : sea_footprint_scale.z);
     footprint = max(footprint, radius * angular);
     float t = params.x;
-    float2 p = seaGrid(rest, params);
     float2 absolute = params.yz + rest;
+    float3 phase = groupPhase(absolute, t);
+    float3 fronts = sin(phase);
+    float2 p = seaGrid(rest, params) + groupBend(fronts);
+    float2 gain = groupStrength(fronts);
     float openSea = gulfWeight(rest, params);
     float still = stillWater(absolute);
     float2 slope = float2(0);
@@ -110,10 +132,15 @@ SeaFacet seaFacet(float2 rest, float4 params, float footprint) {
         SeaWave w = sea_waves[j];
         float strength = w.k * saturate(1 - footprint * w.k * sea_detail_cutoff);
         if (strength <= 0) break;
-        float2 pulse = crestMotion(w, p, t, openSea);
+        float2 pulse = crestMotion(w, p, t, openSea) * (w.east > 0 ? gain.x : gain.y);
         slope += float2(w.east, w.south) * (pulse.y * strength);
         crest += pulse.x * strength;
     }
+    // Transform the carrier normals with the same bend as the mesh.
+    float3 scale = sea_bend_m * cos(phase);
+    float2 wide = scale.z * sea_front_wide.xy;
+    slope += (scale.x * sea_front_east.xy + wide) * slope.x
+           + (scale.y * sea_front_south.xy - wide) * slope.y;
     float2 drift = sea_wind.xy * (t * sea_wind.z);
     float3 broad = seaPatch(p, sea_broad, footprint);
     float3 gust = seaPatch(p - drift, sea_gust, footprint);

@@ -44,6 +44,7 @@ class Commandos final : public host::Game {
     art::Pellets pellets;
     ui::Inset inset;
     ::film::Briefing brief;
+    ::film::FirstPose briefStart;
     ::film::Opening intro;
     input::Actions player{*host::devices,actions()}, navigation{*host::devices,ui::navigation()};
     ::game::Session session;
@@ -185,6 +186,9 @@ class Commandos final : public host::Game {
         views.reset();
         rig->jet=session.shown;
         brief.begin(world,session.shown);
+#ifdef __EMSCRIPTEN__
+        briefStart.begin(!host::quiet);
+#endif
         page(Page::none);
     }
     void launch(Command what,bool showBriefing=false) {
@@ -396,9 +400,10 @@ class Commandos final : public host::Game {
             }
         }
         if(brief.active()) {
-            const float elapsed=viewReady||host::quiet?seconds:0.f;
-            if(brief.update(elapsed,world,*rig,deck,views,menu.options))place(elapsed);
-            else takeoff();
+            const auto step=briefStart.advance(seconds,viewReady||host::quiet,
+                                               !briefStart.preparing()||pipeline->compiling()==0);
+            if(brief.update(step,world,*rig,deck,views,menu.options))place(step.scene);
+            else {briefStart.cancel();takeoff();}
         } else if(playing()) {
             const auto old=session.origin;
             if(session.rebase()!=glm::vec3{})setOrigin(old);
@@ -431,7 +436,7 @@ class Commandos final : public host::Game {
         const auto& jet=session.shown;
         const auto shot=views.cameras.frame(width,height);
         if(intro.active())intro.paint(canvas,menu.options.captions);
-        else if(brief.active())brief.paint(canvas,deck,menu.options.captions);
+        else if(brief.active())brief.paint(canvas,deck,menu.options.captions,briefStart.delayed());
         else if(menu.active())menu.draw(canvas,player,saves,jet,session.origin,deck.blocked());
         else {
             hud.caption=deck.caption();
@@ -526,6 +531,7 @@ class Commandos final : public host::Game {
 #ifdef RAYSYNAPSE_CONTINUOUS_PROBES
         out.flag("continuousProbes",continuousProbes);
 #endif
+        out.flag("briefPreparing",briefStart.preparing());
         out.flag("movie",intro.decoded());
         out.flag("filmReady",features::opening_film);
         out.text("scene",intro.active()?intro.shot():brief.active()?brief.shot():std::string_view{});

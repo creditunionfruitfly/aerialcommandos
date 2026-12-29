@@ -85,9 +85,10 @@ void Briefing::end(host::World& world,art::Controls& pilot) {
     pilot.action=::game::gestureAt({});
 }
 
-bool Briefing::update(float seconds,host::World& world,art::Controls& pilot,audio::Deck& deck,
+bool Briefing::update(FirstPose::Step step,host::World& world,art::Controls& pilot,audio::Deck& deck,
                       flight_camera::Rigs& views,const ui::Options& options) {
-    skip.update(seconds);
+    skip.update(step.input);
+    const float seconds=step.scene;
     cut.update(seconds);
     if(!cut.playing()||skip.amount>=1) {
         end(world,pilot);
@@ -164,7 +165,8 @@ void letterbox(ui::Canvas& c,std::string_view line,float skip,bool decoded) {
     c.centerText("Hold a key to skip",x+badge_w*.5f,frame.badgeTop+(badge_h-key_label)*.42f,key_label,white);
     if(skip>0)c.rect(x,frame.badgeTop+badge_h-2,badge_w*skip,2,amber);
 }
-void Briefing::paint(ui::Canvas& c,const audio::Deck& deck,bool captionsOn) const {
+void Briefing::paint(ui::Canvas& c,const audio::Deck& deck,bool captionsOn,bool delayed) const {
+    if(delayed)return letterbox(c,briefing::preparing,skip.amount);
     std::string_view line=deck.caption();
     std::string simultaneous;
     if(cut.time()>=b::rattle_s&&cut.time()<b::rattle_s+b::rattle_caption_s) {

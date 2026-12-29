@@ -5,6 +5,10 @@ node_modules/
 raysynapse.local.json
 art/map/raw/
 film/**/frames/
+!film/out/
 .env
 .env.*
 .DS_Store
+builds/
+__pycache__/
+*.blend[0-9]

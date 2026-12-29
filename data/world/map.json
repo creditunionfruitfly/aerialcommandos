@@ -1,0 +1,34 @@
+{
+  "_source": "README Florida and data/pois.json. EPSG 3086. Design extent, palette, LOD streaming distances, date and aerial sample windows. The USGS 3DEP source metadata are read alongside each COG, NOAA CUDEM datum is checked in the TIFF header and cover is from the MRLC Annual NLCD 2024 USGS WCS.",
+  "crs": 3086,
+  "state": {"west": 32200, "north": 784600, "step_m": 200, "cols": 3881, "rows": 3697, "guard": 2},
+  "chart": {"pixels": 1024, "extent_m": 819200, "contour_m": 12, "shelf_m": 5600},
+  "colors": {
+    "deep": [9, 47, 63],
+    "blue": [13, 66, 80],
+    "cove": [21, 88, 92],
+    "shelf": [35, 113, 109],
+    "tide": [68, 143, 130],
+    "coast": [196, 185, 132],
+    "plain": [115, 131, 91],
+    "scrub": [98, 119, 85],
+    "palm": [80, 108, 83],
+    "upland": [128, 137, 89],
+    "ridge": [161, 151, 99],
+    "crest": [185, 163, 106],
+    "marsh": [71, 117, 95],
+    "street": [155, 155, 123],
+    "city": [189, 175, 140],
+    "contour": [79, 96, 71]
+  },
+  "cover": {
+    "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows",
+    "layer": "mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest",
+    "envelope": [-4000,-4000,823200,823200],
+    "pixels": 4100,
+    "classes": {"water": [0,11,250,255], "built": [21,22,23,24], "sand": [31], "forest": [41,42,43], "grass": [52,71,81,82], "wetland": [90,95]}
+  },
+  "elevation": {"root": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation", "datum": "North American Vertical Datum of 1988"},
+  "bathymetry": {"root": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL", "datum": "NAVD88"},
+  "aerial": {"root": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage"}
+}

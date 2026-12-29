@@ -1,0 +1,23 @@
+{
+  "_source": "World Artist design values. Palette covers USGS Annual NLCD class indices in data/world/map.json. Aerial mix is applied in approximate linear light from USDA NAIP RGB565. Ground sampling uses the same metres and mean waterline as README Florida. The early-out height is a conservative simulation bound above the terrain and modeled landmarks.",
+  "sand": [0.631, 0.514, 0.326],
+  "shelf": [0.382, 0.401, 0.226],
+  "channel": [0.081, 0.119, 0.086],
+  "silt": [0.184, 0.192, 0.101],
+  "grass": [0.137, 0.211, 0.077],
+  "forest": [0.071, 0.132, 0.050],
+  "scrub": [0.194, 0.241, 0.094],
+  "fields": [0.225, 0.251, 0.102],
+  "pasture": [0.183, 0.214, 0.088],
+  "wetland": [0.066, 0.128, 0.072],
+  "marsh": [0.132, 0.174, 0.074],
+  "park": [0.159, 0.206, 0.113],
+  "suburb": [0.246, 0.240, 0.161],
+  "built": [0.295, 0.282, 0.239],
+  "dense": [0.367, 0.354, 0.314],
+  "color_mix": 0.72, "color_gain": 1.16, "shore_depth_m": 3.4,
+  "foam_depth_m": 1.3, "min_sand_m": 0.25, "max_sand_m": 7,
+  "ground_repeat_m": 107, "grass_repeat_m": 23, "land_variation": 0.12,
+  "deep_m": 18, "wetland_depth_m": 6, "safe_height_m": 280,
+  "near_normal_m": 0.52, "flight_radius_m": 3.1, "occlusion_samples": 3
+}

@@ -3,7 +3,8 @@
   "defaults": {
     "campaign": false,
     "rooms": false,
-    "photo": false,
+    "range": false,
+    "photo": true,
     "path_tracing": false
   }
 }

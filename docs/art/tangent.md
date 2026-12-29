@@ -1,0 +1,34 @@
+# Tangent pilot controls
+
+The nose points down the engine's −Z axis. +X is the pilot's right and +Y is up. [Fit measurements](../../data/art/fit.json) give the centres of the joints in aircraft space and the child offsets in bind space. Blender uses +Y forward and +Z up. The exporter maps a position to (x, z, −y).
+
+## Cockpit
+
+The opaque leather liner joins the raised visor to the crown above the eyes. The combed coat is baked into the continuous flight mesh. It shares the guard-hair colours and flow of the [film groom](../../tools/art/groom.py). The close cockpit camera showed black triangular edges on individual cards, so those thin polygons have been removed from the flight export. The brush field now contributes to both colour and surface relief, including in reduced-effects modes.
+
+Four independent needles turn around the Z axis in their bezels. Their joints are `needle_speed`, `needle_height`, `needle_heading` and `needle_rpm`. The stick, throttle and pedals use their own pivots. Follow the right grip with `hand_R` and solve the right arm from the shoulder through the elbow. Retain the current throttle when the left paw leaves its grip.
+
+## Vitamin C
+
+Use [the canon](../canon.md#1-commandos-vitamin-c-habit) for the action, the [timing sheet](../../data/gags.json) for the clock and [the expression map](../../art/characters/head/shape-notes.md) for face weights. The harness bottle uses three joints.
+
+| Joint | Parent | What to drive |
+| --- | --- | --- |
+| bottle | spine | Move the centre from its pocket to the left paw. Rotate around local X to pour. The opening points up the bottle's local Y axis. |
+| cap | bottle | Twist around local Y and lift in the same direction before inverting the bottle. |
+| fill | bottle | The pivot sits on the floor of the bottle. Shrink the fill along local Y. Collapse all three axes when empty. |
+
+Tilt `head` about positive X. Open `jaw` about negative X, supplementing its travel with `jawOpen` only as needed. Use the left side of the mouth for the inverted neck of the bottle so it clears the canopy. The linked fill represents the pellets inside. Draw the loose copies separately using the paths selected by load factor. Pulse `cheeks_full`, then run `gulp_01` through `gulp_04` down the dewlap. Reserve the full eye-wide pose for the boss sequence. Both ears sit under the headset in the flight mesh.
+
+## Rebuild and inspect
+
+Run Blender 5.3.1 from the project root. The preview options are independent of publishing.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tools/art/build.py -- --publish --preview pilot seat visor
+node tools/art/review.mjs
+node tools/art/review.mjs --check
+blender -b art/jets/tangent.blend --python-exit-code 1 -P tools/art/check_flight.py
+```
+
+The review inspects the actual packed positions, triangles, inverse bind transforms, all indexed weights and the sparse morph data. It rejects invalid indices, disconnected flight cards, reversed normals, duplicate faces, collapsed triangles and long slivers. All 72 facial expressions start neutral. At runtime, compare the cockpit and pilot cameras through a full bank in both directions, during a blink and with the mouth open. Look along both sides of the helmet and the underside of the snout.

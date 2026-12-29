@@ -1,11 +1,51 @@
 {
-  "_source": "README Cameras and dollies. 1 nautical mile = 1852 m, 1 foot = 0.3048 m by definition. Virtual canvas from host/hud.hpp. Spacing, type scale, palette, input persistence and title music gain are Day 1 design values.",
-  "metres_per_nm": 1852, "seconds_per_hour": 3600, "metres_per_ft": 0.3048,
-  "height": 720, "min_width": 400, "max_scale": 10,
-  "wide_top": 90, "narrow_top": 160, "menu_width": 840, "margin": 28, "small": 16, "normal": 21, "large": 28,
-  "headline": 60, "line": 30,
-  "navy": [0.015, 0.042, 0.076], "paper": [0.98, 0.98, 0.94],
-  "citrus": [1, 0.50, 0.10], "saline": [0.48, 0.91, 0.92],
-  "panel_alpha": 0.86, "show_s": 0.65,
-  "build_digits": 12, "smoke_turn_s": 0.5
+  "_source": "README Cameras and dollies. 1 nautical mile = 1852 m, 1 foot = 0.3048 m by definition. Virtual canvas from host/hud.hpp. Spacing, type scale, palette, input persistence and title music gain are Day 1 design values. Instrument readouts, tip timings, radar scope and reticle sizes are design values.",
+  "metres_per_nm": 1852,
+  "seconds_per_hour": 3600,
+  "metres_per_ft": 0.3048,
+  "height": 720,
+  "min_width": 400,
+  "max_scale": 10,
+  "wide_top": 90,
+  "narrow_top": 160,
+  "menu_width": 840,
+  "margin": 28,
+  "small": 16,
+  "normal": 21,
+  "large": 28,
+  "headline": 60,
+  "line": 30,
+  "navy": [
+    0.015,
+    0.042,
+    0.076
+  ],
+  "paper": [
+    0.98,
+    0.98,
+    0.94
+  ],
+  "citrus": [
+    1,
+    0.5,
+    0.1
+  ],
+  "saline": [
+    0.48,
+    0.91,
+    0.92
+  ],
+  "panel_alpha": 0.86,
+  "show_s": 0.65,
+  "build_digits": 12,
+  "smoke_turn_s": 0.5,
+  "radar_m": 6000,
+  "tip_s": 12,
+  "reticle_m": 1500,
+  "dist_km": 1000,
+  "radar_radius": 58,
+  "gun_length": 36,
+  "turn_warning_m": 900,
+  "coastal_warning_m": 60,
+  "throttle_warning": 0.85
 }

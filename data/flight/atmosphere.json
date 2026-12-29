@@ -1,0 +1,10 @@
+{
+  "_source": "U.S. Standard Atmosphere 1976, part 1 (https://ntrs.nasa.gov/citations/19770009539). README Flight model extends the isothermal layer above 11 km throughout the game.",
+  "temperature_K": 288.15,
+  "pressure_Pa": 101325,
+  "lapse_K_per_m": 0.0065,
+  "ceiling_m": 11000,
+  "gravity_mps2": 9.80665,
+  "gas_constant_J_per_kgK": 287.05307,
+  "ratio_specific_heats": 1.4
+}

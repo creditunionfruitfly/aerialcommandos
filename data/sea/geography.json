@@ -1,0 +1,30 @@
+{
+  "_source": "Owner direction, 29 December 2026. Bright turquoise-blue along south and central coasts, fading to brown at the Panhandle and Jacksonville. Latitude thresholds in degrees north and longitude thresholds in degrees west are World Artist design values, as are linear RGB tints, effective absorption per metre and reflection filters. Coast membership derives from USGS Annual NLCD open water connected to the sea. The inland bath is an invented landmark beside Fort Loofah. Lake Eola center from data/pois.json. Coordinates are in metres east, up, south relative to the Fort.",
+  "map": {
+    "fit_order": 4, "fit_side": 33, "check_side": 97, "max_error_deg": 0.00001,
+    "estuary_m": 815, "inland_m": 2200, "raster_size": 1024,
+    "north_start_deg": 28.85, "north_end_deg": 30.38,
+    "west_start_deg": 83.15, "west_end_deg": 85.21,
+    "bend_start_deg": 28.5, "bend_end_deg": 29.91,
+    "spring": [-632, 0, 1380], "spring_m": 19, "spring_edge_m": 28,
+    "lake_eola_m": 245, "lake_edge_m": 435, "still_roughness": 0.076,
+    "river_roughness": 0.39, "wake_pixels": 1024, "wake_width_m": 2048
+  },
+  "atlantic": {
+    "deep": [0.113, 0.064, 0.029], "shelf": [0.31, 0.169, 0.067],
+    "absorption": [0.608, 0.382, 0.46], "reflection": [1, 0.912, 0.748]
+  },
+  "bath": {
+    "deep": [0.012, 0.217, 0.18], "shelf": [0.163, 0.629, 0.488],
+    "absorption": [0.267, 0.088, 0.076], "reflection": [0.882, 1, 0.978]
+  },
+  "samples": {
+    "fort": [26.95, -80.8], "skyway": [27.6206, -82.6558], "southeast": [25.5, -80],
+    "southwest": [26.1, -81.9], "keys": [24.68, -81.13], "midEast": [28.45, -80.52],
+    "midWest": [28.33, -82.91], "jacksonville": [30.415, -81.326],
+    "panhandle": [30.1, -86.3], "bend": [29.15, -84.2], "transition": [29.615, -80.99],
+    "eastLowerBoundary": [28.85, -80.6], "eastUpperBoundary": [30.38, -81.1],
+    "westLowerBoundary": [29.86, -83.15], "westUpperBoundary": [29.86, -85.21],
+    "eola": [28.544, -81.3732]
+  }
+}

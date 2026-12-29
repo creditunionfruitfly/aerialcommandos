@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+ <linearGradient id="navy" x2="0" y2="1"><stop stop-color="#285b77"/><stop offset=".52" stop-color="#0b304d"/><stop offset="1" stop-color="#061527"/></linearGradient>
+ <linearGradient id="metal" x2=".25" y2="1"><stop stop-color="#fffdeb"/><stop offset=".44" stop-color="#d2e3ed"/><stop offset=".48" stop-color="#7998aa"/><stop offset="1" stop-color="#e8f5ee"/></linearGradient>
+ <radialGradient id="orange" cx=".40" cy=".17" r=".86"><stop stop-color="#ffd067"/><stop offset=".5" stop-color="#ff8323"/><stop offset="1" stop-color="#cc3713"/></radialGradient>
+ <linearGradient id="rind" x2="0" y2="1"><stop stop-color="#fff9c7"/><stop offset="1" stop-color="#ffbe4f"/></linearGradient>
+ <path id="feathers" d="M409 402L118 287Q130 354 157 396L390 459ZM386 481L164 427Q182 480 226 516L383 530ZM376 551L240 544Q276 594 384 630Z"/>
+ <path id="pulp" d="M512 477Q504 477 500 465L472 363Q512 352 552 363L524 465Q520 477 512 477"/>
+ <g id="crest">
+ <g fill="url(#metal)" stroke="#9dc5ce" stroke-width="3" stroke-linejoin="round"><use href="#feathers"/><use href="#feathers" transform="translate(1024 0) scale(-1 1)"/></g>
+ <circle cx="512" cy="524" r="222" fill="#09243c"/><circle cx="512" cy="524" r="205" fill="url(#orange)"/>
+ <circle cx="512" cy="524" r="179" fill="url(#rind)"/>
+ <g fill="url(#orange)" transform="translate(0 12)"><use href="#pulp"/><use href="#pulp" transform="rotate(36 512 512)"/><use href="#pulp" transform="rotate(72 512 512)"/><use href="#pulp" transform="rotate(108 512 512)"/><use href="#pulp" transform="rotate(144 512 512)"/><use href="#pulp" transform="rotate(180 512 512)"/><use href="#pulp" transform="rotate(216 512 512)"/><use href="#pulp" transform="rotate(252 512 512)"/><use href="#pulp" transform="rotate(288 512 512)"/><use href="#pulp" transform="rotate(324 512 512)"/></g>
+ <path d="M513 299Q504 190 674 199Q643 298 513 299" fill="#99c663"/><path d="M513 299Q557 237 674 199Q638 296 513 299" fill="#428972"/>
+ </g>
+</defs>
+<rect x="64" y="64" width="896" height="896" rx="207" fill="url(#navy)" stroke="url(#metal)" stroke-width="12"/>
+<rect x="86" y="86" width="852" height="852" rx="190" fill="none" stroke="#528293" stroke-width="3"/>
+<path fill="#164967" d="M328 931L481 578H500L456 938ZM696 931L543 578H524L568 938Z"/>
+<path fill="none" stroke="#5dacc4" opacity=".54" stroke-width="4" d="M264 507a248 248 0 0 1 496 0M294 655a248 248 0 0 0 436 0"/>
+<use href="#crest" transform="translate(0 18)" opacity=".25"/>
+<use href="#crest"/>
+</svg>

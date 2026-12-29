@@ -1,0 +1,24 @@
+author_role: sound
+caption_id: film.bath
+character: Marmalade
+date: '2026-12-29'
+edits: 2.89 to 4.62s, mono, filtered, gentle saturation, level match
+license: generated-sound
+prompt: '{"caption":{"description":"Deliver three readings of these short lines for an original airborne comedy. A colonel
+  addresses a recruit soaking in a hot spring. Universal dry close studio microphone with good consonants and a beat for
+  the cadet to respond. Play the absurdity perfectly straight. Later, you dictate his new call sign. Clean voice alone with
+  no other sound, keep the long silences.","language":"English"},"seconds":40,"transcript":[{"start":0.25,"end":1.6,"text":"[firm]
+  Cadet Yuzu."},{"start":2.95,"end":4.45,"text":"[flat, a final order] Bath time''s over."},{"start":5,"end":7.9,"text":"[briefing]
+  This is a jet. That is the sky. Introduce them."},{"start":8.45,"end":9.2,"text":"Call sign?"},{"start":10.7,"end":12.5,"text":"[making
+  a note] Commando. Fine."},{"start":13.55,"end":14.9,"text":"[firm] Cadet Yuzu."},{"start":16.25,"end":17.75,"text":"[flat,
+  a final order] Bath time''s over."},{"start":18.3,"end":21.2,"text":"[briefing] This is a jet. That is the sky. Introduce
+  them."},{"start":21.75,"end":22.5,"text":"Call sign?"},{"start":24,"end":25.8,"text":"[making a note] Commando. Fine."},{"start":26.85,"end":28.2,"text":"[firm]
+  Cadet Yuzu."},{"start":29.55,"end":31.05,"text":"[flat, a final order] Bath time''s over."},{"start":31.6,"end":34.5,"text":"[briefing]
+  This is a jet. That is the sky. Introduce them."},{"start":35.05,"end":35.8,"text":"Call sign?"},{"start":37.3,"end":39.1,"text":"[making
+  a note] Commando. Fine."}]}'
+role: sound
+sha256: 2f8960de2a312b010f50d395f1986ebf15f7d901eb88090a550d5b9ce5026529
+source: chatgpt-sound-generator
+take:
+- marmalade
+tool: Sound by OpenAI

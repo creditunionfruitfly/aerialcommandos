@@ -1,0 +1,20 @@
+author_role: sound
+character: Satsuma
+date: '2026-12-29'
+edits: Unmodified extension of satsuma.wav for the Wet Feet briefing. Timings in data/audio/cuts.json.
+license: generated-sound
+prompt: '{"caption":{"description":"Continue this same dry studio role, a direct continuation of the briefing
+  in the original aerial comedy. Give the pilot these radio instructions, repeated over three takes, conversational
+  and clear, with space between lines and no other sounds.","language":"English"},"seconds":23.4,"transcript":[{"start":0.4,"end":3.5,"text":"[encouraging,
+  crisp] Carrots ready. Pop the big duck over the water."},{"start":4.3,"end":6.9,"text":"[bright, excited] Twins!
+  Give both of them a squeak."},{"start":8.2,"end":11.3,"text":"[encouraging, crisp] Carrots ready. Pop the big
+  duck over the water."},{"start":12.1,"end":14.7,"text":"[bright, excited] Twins! Give both of them a squeak."},{"start":16,"end":19.1,"text":"[encouraging,
+  crisp] Carrots ready. Pop the big duck over the water."},{"start":19.9,"end":22.5,"text":"[bright, excited]
+  Twins! Give both of them a squeak."}]}
+
+  '
+role: sound
+sha256: 0a299406bd4f964b0e8cbfd5957f565ad5a9c36fb5912f0d1d5e695b71fd6c33
+source: chatgpt-sound-generator
+take: satsuma_radio
+tool: Sound by OpenAI

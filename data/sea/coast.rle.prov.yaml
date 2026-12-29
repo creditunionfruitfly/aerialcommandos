@@ -1,0 +1,5 @@
+source: USGS Annual NLCD 2024 open sea component and original coast feathering. Input address and digest in data/sea/coast.sources.json
+tool: tools/map/coast.py using GDAL, SciPy and PROJ
+date: "2026-12-29"
+license: US-public-data
+role: world

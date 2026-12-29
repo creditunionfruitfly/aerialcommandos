@@ -1,0 +1,444 @@
+{
+  "_source": "USGS 3DEP, USGS Annual NLCD 2024, original palette and fictional Fort Loofah",
+  "sha256": "1a558815132e7e5a61e0195435d8c61e5e3a81e76254fa9d88158af50adcfdff",
+  "inputs": [
+    {
+      "file": "nlcd/state.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=-4000,-4000,823200,823200&width=4100&height=4100&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "14eb8dcbc59604451342bebf83e94f7f30438569b5638176695a068dbe649d15"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n25w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w081/USGS_1_n25w081.tif",
+      "prefix_bytes": 83860,
+      "sha256": "6349a676172d60761b250587fb5bebf1e35dcc27a951c80d8c44802262ac71ef"
+    },
+    {
+      "file": "3dep/1/USGS_1_n25w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w081/USGS_1_n25w081.xml",
+      "prefix_bytes": null,
+      "sha256": "0458c8f4e579b4508ef96b3d07911fbe22bc0cb159f9d2e7ce74a7d7b888ff09"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n25w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w082/USGS_1_n25w082.tif",
+      "prefix_bytes": 322164,
+      "sha256": "a2507c424d1e4b9f9069b9fd3b3ac4b12ce8151cde2e90089bef100d70838141"
+    },
+    {
+      "file": "3dep/1/USGS_1_n25w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w082/USGS_1_n25w082.xml",
+      "prefix_bytes": null,
+      "sha256": "c3da317bc5cc183ba0304c7a875f2a2bed07c2127bf218ee9b1605adaf82b913"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n25w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w083/USGS_1_n25w083.tif",
+      "prefix_bytes": 71944,
+      "sha256": "e540401412770175cca0a30d6dd29bbb1fbe56e3ad18e4b4dff12554682009d7"
+    },
+    {
+      "file": "3dep/1/USGS_1_n25w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w083/USGS_1_n25w083.xml",
+      "prefix_bytes": null,
+      "sha256": "a907a1ad7e19e47f588cd4a31a62bc80d664ac55e7e9c8de2af91726500b1e20"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n26w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n26w081/USGS_1_n26w081.tif",
+      "prefix_bytes": 2729000,
+      "sha256": "6b3e4d101f70420de7b14fcc08ac910e752b341983d78cf56a194450319465c5"
+    },
+    {
+      "file": "3dep/1/USGS_1_n26w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n26w081/USGS_1_n26w081.xml",
+      "prefix_bytes": null,
+      "sha256": "df773d34cfd308d48a97f029228980c514c5812d9c67f6a71b4b0c3b80e887f1"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n26w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n26w082/USGS_1_n26w082.tif",
+      "prefix_bytes": 1285289,
+      "sha256": "942400ee4c605927a4e2385c7dabb2960a1cf8d353b5e26fe7471a3740c0fccc"
+    },
+    {
+      "file": "3dep/1/USGS_1_n26w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n26w082/USGS_1_n26w082.xml",
+      "prefix_bytes": null,
+      "sha256": "ab36238fc37550c22425537255a198ed012e904dc4fc2b03a93f99843b73a216"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n27w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w081/USGS_1_n27w081.tif",
+      "prefix_bytes": 3319250,
+      "sha256": "7e65f051dde3d4de5070bfa5810876fce4d03c79dafcef286fe6abd8f2ea8269"
+    },
+    {
+      "file": "3dep/1/USGS_1_n27w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w081/USGS_1_n27w081.xml",
+      "prefix_bytes": null,
+      "sha256": "4cbd3b3b95c0434aac074bdcd59e68f670cb6408e4c110b17f7b20e787eacf94"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n27w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w082/USGS_1_n27w082.tif",
+      "prefix_bytes": 3483181,
+      "sha256": "636af2fe108388d7bb589be3b101c01fdf6e24925d7cc279305908a9182dd6d6"
+    },
+    {
+      "file": "3dep/1/USGS_1_n27w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w082/USGS_1_n27w082.xml",
+      "prefix_bytes": null,
+      "sha256": "4ca90d3b46266b080e492c31c7865acb9af6b35e20f9eec73005f90fb839dd9c"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n27w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w083/USGS_1_n27w083.tif",
+      "prefix_bytes": 577515,
+      "sha256": "e5c9a45690806aa48958960d3200ec2eff046bb1c5423d8e3cf3ef6120d5284f"
+    },
+    {
+      "file": "3dep/1/USGS_1_n27w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w083/USGS_1_n27w083.xml",
+      "prefix_bytes": null,
+      "sha256": "c324dfca8d868ea15287c7b4b7ac38e4f5218873931bd323e52e0464d9e7e8fe"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n28w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w081/USGS_1_n28w081.tif",
+      "prefix_bytes": 2542298,
+      "sha256": "684807934478d4db19e361646971884f147c7aa0aeab6eb8ab18c9a38827b122"
+    },
+    {
+      "file": "3dep/1/USGS_1_n28w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w081/USGS_1_n28w081.xml",
+      "prefix_bytes": null,
+      "sha256": "ea5d2ffcfb7c3540f3abe08ae6805a0b039a76d91241e7d217b733476e5399d7"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n28w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w082/USGS_1_n28w082.tif",
+      "prefix_bytes": 3543047,
+      "sha256": "403d2eaaef0f7484a12bcc47d83ad85cd250e2c8b3cd43053800483b208ba7fa"
+    },
+    {
+      "file": "3dep/1/USGS_1_n28w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w082/USGS_1_n28w082.xml",
+      "prefix_bytes": null,
+      "sha256": "81ade0ae9d53ab38874b97c1214af3a9de7d544b1db37665a8682bdbcddde902"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n28w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w083/USGS_1_n28w083.tif",
+      "prefix_bytes": 2498363,
+      "sha256": "91e2dfbff2b5f6f94a5f0393cea8f8d6c078fdeb8bee44b62d345951e91eae0e"
+    },
+    {
+      "file": "3dep/1/USGS_1_n28w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w083/USGS_1_n28w083.xml",
+      "prefix_bytes": null,
+      "sha256": "ade1be44b6f20bd9eec5a7162a6618a6e4bcb39dc59281a46c63b94220955106"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n29w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w081/USGS_1_n29w081.tif",
+      "prefix_bytes": 1404178,
+      "sha256": "b70dc0628712bf9244e96df4bf227713881ba1e6dcf59d84933d35dc7950669e"
+    },
+    {
+      "file": "3dep/1/USGS_1_n29w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w081/USGS_1_n29w081.xml",
+      "prefix_bytes": null,
+      "sha256": "efa94a2d05fe0eaa559c4d4bb7bae76bc17272d4ade6e7c6c994bbee9d23f66c"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n29w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w082/USGS_1_n29w082.tif",
+      "prefix_bytes": 3633164,
+      "sha256": "da039b91d9b662917e8696b7b42eb25e927e2af1c479ffc64c4de7562f5c9172"
+    },
+    {
+      "file": "3dep/1/USGS_1_n29w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w082/USGS_1_n29w082.xml",
+      "prefix_bytes": null,
+      "sha256": "5678db708e9de5830f2bb2094a07c613fcbce36cd2933bfc6159423291e54eea"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n29w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w083/USGS_1_n29w083.tif",
+      "prefix_bytes": 2988097,
+      "sha256": "40f7b6192fd26e4757ffe0f4fd0c680a18628875cd9278d8dec10cd5b297d594"
+    },
+    {
+      "file": "3dep/1/USGS_1_n29w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w083/USGS_1_n29w083.xml",
+      "prefix_bytes": null,
+      "sha256": "69027f6e79b463741bc0c611377343cf03adc16fec26d0a3d7dc94205bfbc62c"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w081/USGS_1_n30w081.tif",
+      "prefix_bytes": 96082,
+      "sha256": "3079b31abab70db3e8db7e058db6c53d0dac117b3daa23e258284f2e86b72a0a"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w081/USGS_1_n30w081.xml",
+      "prefix_bytes": null,
+      "sha256": "abc7ed153a4a7ccc8f4726900c95ae52845f604180d575ab065415155f0c435d"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w082/USGS_1_n30w082.tif",
+      "prefix_bytes": 3391090,
+      "sha256": "fe3ea316c8e951c68284ec7cd7e1e0d8ceb60efc803e3bc8023d3dec2a264c20"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w082/USGS_1_n30w082.xml",
+      "prefix_bytes": null,
+      "sha256": "b32802ecf3752334a3cc972b8d4a64f10ff8202d5bd3e9393e8574eda659192d"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w083/USGS_1_n30w083.tif",
+      "prefix_bytes": 3765267,
+      "sha256": "753d311ab63c4ff2146755c528f4b9e1fd27c94b2e633522dee2cc4061be8073"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w083/USGS_1_n30w083.xml",
+      "prefix_bytes": null,
+      "sha256": "cabd47b3b19ea5ee8a89dcb7ee283f6a3baa166a1756fcd627e346e2f5457bb4"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w084.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w084/USGS_1_n30w084.tif",
+      "prefix_bytes": 1403655,
+      "sha256": "d22314915eb84c0e9c5c5ad5cca72af69e4c2598ae6118a9dbf0b47caedfce62"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w084.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w084/USGS_1_n30w084.xml",
+      "prefix_bytes": null,
+      "sha256": "68cb7b122e302c9671d0e7b7870300ba406d77a22e6a107f1fa5a4078296dd0d"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w085.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w085/USGS_1_n30w085.tif",
+      "prefix_bytes": 660134,
+      "sha256": "5fecfce4343e5a337ac67a71223631e52edf4516ab60b4f062f149fb11e9d37b"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w085.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w085/USGS_1_n30w085.xml",
+      "prefix_bytes": null,
+      "sha256": "e0b18e18f59f71cdf98a5f02c7a5e59d7c3ce2a7c2fa6c89c03d4d49f1a96979"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w086.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w086/USGS_1_n30w086.tif",
+      "prefix_bytes": 611645,
+      "sha256": "94210113930d2b1122bdea4f9d6f08ec7e591737bdd580157db30bb889d75ff9"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w086.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w086/USGS_1_n30w086.xml",
+      "prefix_bytes": null,
+      "sha256": "2e1c3be401512f3257320541e67543c8a0598306e0cf42986afa925ccb6de771"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w082/USGS_1_n31w082.tif",
+      "prefix_bytes": 2494139,
+      "sha256": "7e93bc335224fd1ac17fba8d39870a24b30f822c74d675241e2ddc7c19b8c0dc"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w082/USGS_1_n31w082.xml",
+      "prefix_bytes": null,
+      "sha256": "91a74c10b1d503d9256f0180f992fcd04f5fc3a92f12c66320cdae8293cb86c5"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w083/USGS_1_n31w083.tif",
+      "prefix_bytes": 3479052,
+      "sha256": "90863fcb6402f4f3ab6e5cae2d71c08147ba1b13343382900ef15e0aafbfadd8"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w083/USGS_1_n31w083.xml",
+      "prefix_bytes": null,
+      "sha256": "82297e7f214b94d0a75194fde1a49ed4097961dc47fbb8b19948e63ff4a125ab"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w084.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w084/USGS_1_n31w084.tif",
+      "prefix_bytes": 3784455,
+      "sha256": "de0debe2e8b14631826cc89deb0853efbae4a65fc6b63da457241cab44599bb1"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w084.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w084/USGS_1_n31w084.xml",
+      "prefix_bytes": null,
+      "sha256": "e3983d2a0ec69a01d0ad8ee987621e96e12130ba5e1d3a8f86328aef1a3e85d7"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w085.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w085/USGS_1_n31w085.tif",
+      "prefix_bytes": 3821960,
+      "sha256": "d856628fcc598537f51bdf33a88f6cbc89f1816da4dc111bd29444991d7fdb08"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w085.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w085/USGS_1_n31w085.xml",
+      "prefix_bytes": null,
+      "sha256": "e2679be38b0d6e3d4965491eeb36cd0cffa70be5c8a8d6076e6d995870ccd45b"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w086.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w086/USGS_1_n31w086.tif",
+      "prefix_bytes": 3656290,
+      "sha256": "3fe7e215860c8a99a733b1b0fa0a557d51942911a47a51b3d8b1352b09b97081"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w086.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w086/USGS_1_n31w086.xml",
+      "prefix_bytes": null,
+      "sha256": "5ccb52a62a988263aa59ed3ff1582ee36409d14cbba57e64ba357bf6f2c371e8"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w087.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w087/USGS_1_n31w087.tif",
+      "prefix_bytes": 2495749,
+      "sha256": "09635d1aac2e913dbb477a71b0522c513e18cacc292b5dae64df8e7cabf85ea4"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w087.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w087/USGS_1_n31w087.xml",
+      "prefix_bytes": null,
+      "sha256": "ac0190f9fe0f864de1275fb2e81290ec29dd11478f328a6d4ef6fc066cc6455d"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w088.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w088/USGS_1_n31w088.tif",
+      "prefix_bytes": 2683649,
+      "sha256": "3b47313e6f73813196feb4afbdac9a477a1161eeb96b08a75da79556e666f8f5"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w088.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w088/USGS_1_n31w088.xml",
+      "prefix_bytes": null,
+      "sha256": "3c72fb8a8c02f7dcb14c62a13490b139804cbc92c283e5e941af67015fc53ff9"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w089.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w089/USGS_1_n31w089.tif",
+      "prefix_bytes": 2692150,
+      "sha256": "ce4ec0ea91043fcc16d8294c0fbdb67e26812e9b1b3f5931200f3505fd6311da"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w089.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w089/USGS_1_n31w089.xml",
+      "prefix_bytes": null,
+      "sha256": "b93079e780ad322adff82af9b03c1705bafbe00226f815a7ae666069cc29f0db"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w082/USGS_1_n32w082.tif",
+      "prefix_bytes": 3318332,
+      "sha256": "ee92b8ff93224930fe72360d2dd36cb79df14367382a63bf9ca561b7c408f346"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w082/USGS_1_n32w082.xml",
+      "prefix_bytes": null,
+      "sha256": "27c66e85a594dcec92fbb5b34d634812e2e58e856622b88c1cd7532c8db8dafc"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w083/USGS_1_n32w083.tif",
+      "prefix_bytes": 3610992,
+      "sha256": "afaaaf52a18c22b34adf1becaa24270748e794a53ae2f45806e5667e0eb55f52"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w083/USGS_1_n32w083.xml",
+      "prefix_bytes": null,
+      "sha256": "c06a2b719b1119d47f7560528a1c01c26d4b5da0e8afbadf38bbdba190e24bfc"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w084.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w084/USGS_1_n32w084.tif",
+      "prefix_bytes": 3624365,
+      "sha256": "1348f184d2536528355f577dd1302e659070977b797ef274455a48f505f9045b"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w084.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w084/USGS_1_n32w084.xml",
+      "prefix_bytes": null,
+      "sha256": "89b7630faacf2c107b7d9c4295c9b41199ea5dc6f9c868e35de31aa866c9fa83"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w085.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w085/USGS_1_n32w085.tif",
+      "prefix_bytes": 3683994,
+      "sha256": "2fe58b5e25fb16b34b191dd184f79b3c879837a8eed78ea3396efbf36a7e07cf"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w085.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w085/USGS_1_n32w085.xml",
+      "prefix_bytes": null,
+      "sha256": "41e23eafe1f9de8260f566e26b0baa3575bd5fbe3298f58a3dd916750fca3f93"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w086.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w086/USGS_1_n32w086.tif",
+      "prefix_bytes": 3865897,
+      "sha256": "b342a888538ac4e80724a57609f645566c3acd28ce5c521f5de39bb4cd228909"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w086.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w086/USGS_1_n32w086.xml",
+      "prefix_bytes": null,
+      "sha256": "0df1f500eaf20dae695f58eb446ce663769d2d4095202abe11dfec17401429b8"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w087.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w087/USGS_1_n32w087.tif",
+      "prefix_bytes": 3866643,
+      "sha256": "4a30a2856e807596609fa2e2ad31e56f6d96606efc48f377d046ce36737a6e8b"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w087.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w087/USGS_1_n32w087.xml",
+      "prefix_bytes": null,
+      "sha256": "c9b266a907a7e8de687cade4cf33a8b70a321de420dace539d4c21ef109e4fe1"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w088.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w088/USGS_1_n32w088.tif",
+      "prefix_bytes": 4017959,
+      "sha256": "e42ee110458fe5303293e089c48fc2c473751fb77645ccf908878a26da46aa96"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w088.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w088/USGS_1_n32w088.xml",
+      "prefix_bytes": null,
+      "sha256": "1741c99709e64b12953d9815996904752b56e63e45673d9b9ac0f5701e9d858d"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w089.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w089/USGS_1_n32w089.tif",
+      "prefix_bytes": 3964352,
+      "sha256": "7643c9d39820d54c8dde78b50f40fdaee7e3b9bc354b85c7e1d4c31e03c445c2"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w089.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w089/USGS_1_n32w089.xml",
+      "prefix_bytes": null,
+      "sha256": "8a965f89693b4931186095650442cda47fda8fd1f1adc733c1798f98c1e362fe"
+    }
+  ]
+}

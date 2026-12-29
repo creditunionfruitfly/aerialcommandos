@@ -1,0 +1,24 @@
+author_role: sound
+character: Marmalade
+date: '2026-12-29'
+edits: Unmodified extension of marmalade.wav for the Wet Feet briefing. Timings in data/audio/cuts.json.
+license: generated-sound
+prompt: '{"caption":{"description":"Continue this same dry studio role, a direct continuation of the briefing
+  in the original aerial comedy. Give the pilot these radio instructions, repeated over three takes, conversational
+  and clear, with space between lines and no other sounds.","language":"English"},"seconds":35.1,"transcript":[{"start":0.4,"end":3.65,"text":"[encouraging]
+  Power up, Commando. Let''s see those wheels leave the ground."},{"start":4.6,"end":7.25,"text":"[giving instructions]
+  Bring it home. Turn north through the landing gate."},{"start":8.25,"end":10.9,"text":"[warmly, a little reluctant]
+  Wheels dry. Feet wet. You''ll do."},{"start":12.1,"end":15.35,"text":"[encouraging] Power up, Commando. Let''s
+  see those wheels leave the ground."},{"start":16.3,"end":18.95,"text":"[giving instructions] Bring it home.
+  Turn north through the landing gate."},{"start":19.95,"end":22.6,"text":"[warmly, a little reluctant] Wheels
+  dry. Feet wet. You''ll do."},{"start":23.8,"end":27.05,"text":"[encouraging] Power up, Commando. Let''s see
+  those wheels leave the ground."},{"start":28,"end":30.65,"text":"[giving instructions] Bring it home. Turn north
+  through the landing gate."},{"start":31.65,"end":34.3,"text":"[warmly, a little reluctant] Wheels dry. Feet
+  wet. You''ll do."}]}
+
+  '
+role: sound
+sha256: 9bae57ea861308b8b1651bcecf19756050fa519fb47c6ea5f55bd1fe20dc9e1e
+source: chatgpt-sound-generator
+take: marmalade_radio
+tool: Sound by OpenAI

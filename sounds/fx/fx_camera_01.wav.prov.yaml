@@ -1,0 +1,37 @@
+author_role: sound
+date: '2026-12-29'
+edits: 151.43 to 152.76s, mono, head and tail fades, peak match
+license: generated-sound
+prompt: '{"caption":{"description":"A clean, unscored professional stereo sound effects reel for an original comedy adventure.
+  Each source is isolated and alone with no other sounds. Three clearly separated variations per cue, reset the perspective
+  with each change in the timed list. No voice, no music, no clapper."},"seconds":157.5,"sections":[{"start":0,"end":18,"label":"bath
+  1","description":"Natural night forest around a hot spring in stereo, water lapping on stone, gentle bubbling, distant
+  frogs, very calm. Continuous bed. "},{"start":18,"end":36,"label":"bath 2","description":"Natural night forest around
+  a hot spring in stereo, water lapping on stone, gentle bubbling, distant frogs, very calm. Continuous bed. "},{"start":36,"end":54,"label":"bath
+  3","description":"Natural night forest around a hot spring in stereo, water lapping on stone, gentle bubbling, distant
+  frogs, very calm. Continuous bed. "},{"start":54,"end":59,"label":"boots 1","description":"Heavy wet boots approaching
+  very slowly and stopping on wet stone outdoors. Three distinctly spaced footsteps, then a flashlight click."},{"start":59,"end":64,"label":"boots
+  2","description":"Heavy wet boots approaching very slowly and stopping on wet stone outdoors. Three distinctly spaced
+  footsteps, then a flashlight click."},{"start":64,"end":69,"label":"boots 3","description":"Heavy wet boots approaching
+  very slowly and stopping on wet stone outdoors. Three distinctly spaced footsteps, then a flashlight click."},{"start":69,"end":72,"label":"plop
+  1","description":"Single hollow plop as a round orange drops into a steaming bath, with an oversized cavernous echo."},{"start":72,"end":75,"label":"plop
+  2","description":"Single hollow plop as a round orange drops into a steaming bath, with an oversized cavernous echo."},{"start":75,"end":78,"label":"plop
+  3","description":"Single hollow plop as a round orange drops into a steaming bath, with an oversized cavernous echo."},{"start":78,"end":88,"label":"rain
+  1","description":"Rain on a bus shelter under orange trees, old diesel idling nearby and a short sigh of the bus''s brakes."},{"start":88,"end":98,"label":"rain
+  2","description":"Rain on a bus shelter under orange trees, old diesel idling nearby and a short sigh of the bus''s brakes."},{"start":98,"end":108,"label":"rain
+  3","description":"Rain on a bus shelter under orange trees, old diesel idling nearby and a short sigh of the bus''s brakes."},{"start":108,"end":116,"label":"bus
+  1","description":"Inside an old bus moving at speed, soft warm engine rumble, tires over expansion joints, distant gulls."},{"start":116,"end":124,"label":"bus
+  2","description":"Inside an old bus moving at speed, soft warm engine rumble, tires over expansion joints, distant gulls."},{"start":124,"end":132,"label":"bus
+  3","description":"Inside an old bus moving at speed, soft warm engine rumble, tires over expansion joints, distant gulls."},{"start":132,"end":134.5,"label":"whistle
+  1","description":"A short sharp sports whistle and spring of a bunk bed, close, then quiet."},{"start":134.5,"end":137,"label":"whistle
+  2","description":"A short sharp sports whistle and spring of a bunk bed, close, then quiet."},{"start":137,"end":139.5,"label":"whistle
+  3","description":"A short sharp sports whistle and spring of a bunk bed, close, then quiet."},{"start":139.5,"end":145.5,"label":"hangar
+  1","description":"Two heavy rolling hangar doors creaking open in a large airplane hangar with a sunlit airfield outside."},{"start":145.5,"end":151.5,"label":"hangar
+  2","description":"Two heavy rolling hangar doors creaking open in a large airplane hangar with a sunlit airfield outside."},{"start":151.5,"end":157.5,"label":"hangar
+  3","description":"Two heavy rolling hangar doors creaking open in a large airplane hangar with a sunlit airfield outside."}]}'
+role: sound
+sha256: 66a8ec0a6baa9b83f7d91357f06a742d9bafb7c9e28f20e754e81d5dd37c89a2
+source: chatgpt-sound-generator
+take:
+- spring
+tool: Sound by OpenAI

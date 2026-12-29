@@ -1,0 +1,18 @@
+#quality, #hint { display:none !important; }
+html, body { background:#051627; }
+#cover {
+  font: 500 15px/1.45 system-ui, sans-serif;
+  color:#fff7df;
+  background: radial-gradient(ellipse at 50% 42%, #214561 0, #0b2439 42%, #051321 100%);
+}
+#cover::before { content:""; width:min(50vw,510px); height:min(21vw,214px); margin-bottom:30px;
+  background:url(./command.png) no-repeat center/contain; }
+#bar { appearance:none; border:none; background:#39586a; width:min(55vw,360px); height:4px; color:#ffac39; }
+#bar::-webkit-progress-bar {background:#305266}
+#bar::-webkit-progress-value {background:linear-gradient(to right,#ee6723,#ffd568)}
+#bar::-moz-progress-bar {background:#ffaf46}
+#message {letter-spacing:.08em; font-size:16px}
+#steps {line-height:1.65; font-size:15px}
+#download {color:#ffbc61}
+body[data-phase="menu"] #touch { display:none }
+body[data-phase="flight"] #view { cursor:none; }

@@ -1,0 +1,152 @@
+#pragma once
+#include "game/saves.hpp"
+#include "world/sea.hpp"
+#include "sim/combat.hpp"
+#include "ui/menu.hpp"
+#include <cmath>
+
+namespace game {
+struct Snapshot {
+    sim::State current=sim::airStart(sim::Mode::easy,{0,easy::start_height_m,0});
+    sim::Encounter fight=sim::practice();
+    glm::vec3 origin{};
+};
+
+class Session : public Snapshot {
+    Snapshot checkpoint;
+    int flaps{},trim{};
+    bool held{};
+    static int edge(float v,int& last) {
+        const int next=int(v>0)-int(v<0);
+        const int result=next!=last?next:0;
+        last=next;
+        return result;
+    }
+  public:
+    sim::State previous=current,shown=current;
+    double shownTime{},autoSave{};
+    unsigned shifts{};
+    bool rescued{};
+
+    void start(ui::Action action,ui::Menu& menu,Saves& saves) {
+        using A=ui::Action;
+        const auto mode=menu.options.mode;
+        auto& pilot=saves.pilot;
+        if(action==ui::Action::checkpoint) {
+            static_cast<Snapshot&>(*this)=this->checkpoint;
+        } else {
+            origin={};
+            fight=sim::practice(sim::Jet::tangent,action==A::range);
+            const auto spawn=glm::vec3(0,easy::start_height_m,0);
+            if(action==A::newGame||action==A::continueGame||action==A::finish) {
+                if(action==A::newGame)pilot.start(mode,menu.options.difficulty);
+                if(action==A::finish)pilot.beat=0;
+                current=sim::onRunway(sim::Mode(pilot.mode));
+                fight=sim::wetFeet(current,sim::Beat(pilot.beat));
+                saves.request();
+            } else if(action==ui::Action::runway)current=sim::onRunway(mode);
+            else if(action==A::approach)current=sim::approach(mode);
+            else if(action==A::resumeFree) {
+                current=pilot.resume(); menu.destination=pilot.destination;
+            } else if(action==A::flyTo) {
+                const auto point=::world::places()[std::size_t(menu.destination)].position;
+                const auto from=point+glm::vec3(0,play_data::arrival_height_m,play_data::approach_offset_m);
+                current=sim::airStart(mode,menu.destination==0?spawn:from);
+            } else current=sim::airStart(mode,spawn);
+            fight.difficulty=sim::Difficulty(fight.campaign?pilot.difficulty:menu.options.difficulty);
+            (void)rebase();
+            this->checkpoint=*this;
+        }
+        previous=shown=current;
+        autoSave=0;
+        shownTime=double(current.ticks)*sim::tick;
+        shifts=0; rescued=false;
+        flaps=trim=0;
+        held=action==ui::Action::checkpoint;
+    }
+    void remember(Saves& saves,int point) {
+        if(!saves.ready||saves.readOnly||current.bailed||fight.sparring)return;
+        if(!fight.campaign)saves.pilot.mark(current,origin,point);
+        saves.request();
+        autoSave=0;
+    }
+    bool retry(const engine::input::State& k) {
+        if(!k.down(Do::reset))held=false;
+        if(held||k.heldFor(Do::reset)<play_data::retry_hold_s)return false;
+        held=true;
+        return true;
+    }
+    sim::Input read(const engine::input::State& k,bool inverted) {
+        return {(inverted?1.f:-1.f)*k.stick(Do::pitch).y,k.stick(Do::roll).x,k.axis(Do::yaw),
+                k.axis(Do::throttle),k.down(Do::brakes),k.pressed(Do::gear),edge(k.axis(Do::flaps),flaps),
+                edge(k.axis(Do::trim),trim),k.pressed(Do::reset)};
+    }
+    static sim::CombatInput triggers(const engine::input::State& k,bool order) {
+        return {k.down(Do::guns),k.pressed(Do::missile),k.pressed(Do::orange),k.pressed(Do::flares),k.pressed(Do::lock),order};
+    }
+    void simulate(sim::Input in,sim::CombatInput buttons,Saves& saves,int destination) {
+        const auto p=current.position+origin;
+        const sim::Environment env{.ground=::world::height(p.x,p.z),.runwayCenter=::runway::center-origin,
+                                   .obstacle=::world::obstacle,.noBail=::world::protectedFlight(p.x,p.z)};
+        previous=current;
+        sim::step(current,in,env);
+        const auto beat=fight.beat;
+        if(fight.campaign||fight.sparring) {
+            sim::combat(fight,current,buttons,env,{.height=::world::height,.blocked=::world::blocked,.wave=::world::sea::height});
+        } else {
+            // Free Flight is unarmed. Keep rescue and the ramp idle without predicting fruit.
+            fight.stock.oranges=0;
+            sim::combat(fight,current,{},env);
+        }
+        if(fight.campaign&&beat!=fight.beat) {
+            checkpoint=*this;
+            checkpoint.fight.clean=false;
+            saves.pilot.beat=int(fight.beat);
+            saves.request();
+        }
+        if(previous.bailed&&!current.bailed) {
+            previous=shown=current;
+            shownTime=double(current.ticks)*sim::tick;
+            rescued=true;
+        }
+        autoSave+=sim::tick;
+        if(autoSave>=play_data::auto_save_s)remember(saves,destination);
+    }
+    glm::vec3 rebase() {
+        const glm::vec3 flat{current.position.x,0,current.position.z};
+        if(glm::length(flat)<play_data::step_m)return {};
+        const glm::vec3 delta=glm::round(flat);
+        origin+=delta; current.position-=delta;
+        previous.position-=delta;shown.position-=delta;
+        sim::shift(fight,delta);
+        ++shifts;
+        return delta;
+    }
+    float interpolate(double remainder) {
+        if(!current.ticks)return 0;
+        const double instant=double(previous.ticks)*sim::tick+remainder;
+        const float elapsed=float(std::max(0.,instant-shownTime));
+        // The first tick after launch or a resume can leave a fraction of a millisecond.
+        // Keep both poses until the view advances far enough for the director to measure a pace.
+        if (elapsed<play_data::min_pose_s)return 0;
+        shown=sim::interpolate(previous,current,float(remainder/sim::tick));
+        shownTime=instant;
+        return elapsed;
+    }
+    void debrief(ui::Menu& menu,Saves& saves) const {
+        menu.show(ui::Page::debrief,true,true);
+        menu.victory=fight.result==sim::Result::won;
+        menu.medals=fight.medals; menu.points=fight.score;
+        if(menu.victory) {
+            menu.outcome="Wheels dry. Feet wet. You'll do.";
+            saves.pilot.medals[0]|=fight.medals;
+            saves.pilot.beat=0;
+            saves.request();
+        } else {
+            static constexpr std::array causes{"Try the last checkpoint.","The rescue crew brought a towel.",
+                "Juiced! Try a fresh flight.","The training window closed.","Stay over the training course."};
+            menu.outcome=causes[std::size_t(fight.reason)];
+        }
+    }
+};
+} // namespace game

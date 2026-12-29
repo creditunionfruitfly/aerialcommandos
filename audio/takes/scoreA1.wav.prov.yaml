@@ -1,0 +1,23 @@
+author_role: sound
+date: '2026-12-29'
+edits: Unmodified source reel. The section timings in the request are targets. See tools/audio for edit points.
+first_beat_s: 21
+license: generated-sound
+prompt: '{"caption":{"description":"Original instrumental cinematic orchestral comedy score. A sincere, majestic
+  adventure played with a straight face. Muted marimba and a spare round contrabass note at first, a little four-note
+  bath motif suspended in mist. After intermission that idea swells into a rousing warm 96 bpm march with snare,
+  strings, purring brass, surf guitar and a funny last marimba plink over the end title. Broad dynamic range,
+  clean live symphonic mix. Instrumental only.","instruments":["marimba","strings","brass","surf electric guitar","snare"]},"seconds":69,"sections":[{"start":0,"end":21,"description":"Very
+  quiet and unhurried, submerged muted marimba motif over one low soft held bass note, no drums. The last note
+  dies suddenly."},{"start":21,"end":37,"description":"Start a new cue on orchestral snare, quick precise 96 BPM
+  march joined by quiet low brass."},{"start":37,"end":49,"description":"Sweeping strings and sunlit surf guitar
+  open into a rising adventure theme against the orchestral brass."},{"start":49,"end":59,"description":"Strip
+  down to snare drum drill cadence, pizzicato strings and muted tuba for a summer camp roll call."},{"start":59,"end":66,"description":"A
+  mighty and propulsive rising full symphonic fanfare, warm soaring strings and brass."},{"start":66,"end":69,"description":"One
+  monumental end-title chord decaying. Then one isolated little marimba note at the end."}],"seed":8126}'
+role: sound
+sha256: 52dfdf8a36230a52c93dc137e2f6b295c94f7207c3254ac425ef271d7af996a2
+source: chatgpt-sound-generator
+take: scoreA1
+tempo_bpm_target: 96
+tool: Sound by OpenAI

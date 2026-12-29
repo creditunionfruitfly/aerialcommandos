@@ -1,0 +1,16 @@
+author_role: sound
+character: Satsuma
+date: '2026-12-29'
+edits: Unmodified source reel. The section timings in the request are targets. See tools/audio for edit points.
+license: generated-sound
+prompt: '{"caption":{"description":"Perform three close microphone, cool and crisp takes of an unflappable pilot''s
+  calm, dry report to the tower. A friendly understatement in an absurd situation. Leave clean silence between
+  calls. Dry, isolated vocal.","language":"English"},"seconds":30,"transcript":[{"start":0.3,"end":3.05,"text":"Command,
+  he''s taking his vitamins again."},{"start":4.25,"end":5.9,"text":"Locked. Politely."},{"start":6.9,"end":9.65,"text":"Command,
+  he''s taking his vitamins again."},{"start":10.85,"end":12.5,"text":"Locked. Politely."},{"start":13.5,"end":16.25,"text":"Command,
+  he''s taking his vitamins again."},{"start":17.45,"end":19.1,"text":"Locked. Politely."}]}'
+role: sound
+sha256: 0c1f3fbe0f0311c0e4f1b76713d4e6584b64618ff78ddb57d8b650f18ef15af1
+source: chatgpt-sound-generator
+take: satsuma
+tool: Sound by OpenAI

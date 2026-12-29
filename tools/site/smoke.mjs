@@ -26,11 +26,12 @@ try {
   if (status.state === 'playing') {
     assert.ok(await page.locator('#view').isVisible())
     await page.keyboard.press('Space')
-    await page.waitForFunction(async () => {
-      const { game: state } = await window.game.snapshot()
-      return state.mode === 'easy' && state.ticks > 0 && state.speed_mps > 0
-    }, null, { timeout: 30000 })
-    const flight = await page.evaluate(() => window.game.snapshot())
+    const limit = Date.now()+30000
+    let flight
+    do {
+      flight = await page.evaluate(() => window.game.snapshot())
+      assert.ok(Date.now()<limit,'Easy did not reach flight')
+    } while(flight.game.mode!=='easy'||!flight.game.ticks||!(flight.game.speed_mps>0))
     if (process.env.EXPECT_COMMIT) assert.equal(flight.game.commit, process.env.EXPECT_COMMIT)
     console.log('Easy flight', flight.game.commit, flight.game.position)
   } else {

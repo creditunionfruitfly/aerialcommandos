@@ -1,168 +1,343 @@
 #include "actions.hpp"
-#include "art/tangent.hpp"
+#include "art/controls.hpp"
+#include "game/session.hpp"
 #include "host/game.hpp"
 #include "host/state.hpp"
 #include "host/world.hpp"
 #include "moves.hpp"
+#include "platform/flight.hpp"
+#include "platform/fullscreen.hpp"
 #include "raster.hpp"
-#include "sim/flight.hpp"
 #include "site_center.hpp"
-#include "title_mix.hpp"
+#include "sound/mix.hpp"
 #include "ui/flight.hpp"
 #include "views.hpp"
-
+#include "world/florida.hpp"
+#include "world/stream.hpp"
 #include <engine/render/open-sky.hpp>
-#include <engine/sound/sound.hpp>
-#include <glm/gtc/matrix_transform.hpp>
+#if __has_include(<engine/render/origin.hpp>)
+#include <engine/render/origin.hpp>
+#endif
 
 using namespace engine;
+using Page=ui::Page;
+using Command=ui::Action;
 
 class Commandos final : public host::Game {
     gpu::Config config;
+#ifdef _WIN32
+    platform::Fullscreen fullscreen;
+#endif
     std::filesystem::path content;
     host::World world;
-    stage::Object airframe, ocean;
-    input::Actions player{*host::devices, actions()};
+    ::world::Florida scenery;
+    std::shared_ptr<art::Controls> rig;
+    input::Actions player{*host::devices,actions()}, navigation{*host::devices,ui::navigation()};
+    ::game::Session session;
+    ::game::Saves saves;
     ui::FlightHud hud;
-    sound::Mixer sounds;
-    sound::Voice theme;
+    ui::Menu menu;
+    ui::Canvas canvas;
+    audio::Deck deck;
     raster::Controls controls;
-    materials::Environment sky = host::makeSky();
+    materials::Environment sky=host::makeSky();
     render::OpenSky morning;
     std::unique_ptr<gpu::Pipeline> pipeline;
     Views views;
-    sim::State previous, current, shown;
-    double behind = 0, shownTime = 0;
-    bool title = !host::quiet, paused = false;
+    const host::Preset automatic=host::preset;
+    double behind{};
+    bool flying=false,reading=false;
+    bool playing() const {return flying&&!menu.active()&&!views.photo;}
 
-    void place() {
-        using glm::vec3;
-        const auto pose = jetPose(shown);
-        (void)world.stage.move(airframe, pose);
-        const auto& canopy = world.models.front();
-        (void)world.stage.move(canopy.object, glm::translate(pose, loofah::canopy) * canopy.fit);
-        (void)world.stage.move(ocean, glm::translate(glm::mat4(1), vec3(shown.position.x, easy::sea_m, shown.position.z)));
+    void place(float elapsed=0.f) {
+        const auto& jet=session.shown;
+        rig->jet=jet;
+        rig->time=float(session.shownTime);
+        (void)world.stage.move(world.models.front().object,jetPose(jet));
+        scenery.place(world.stage,jet.position+session.origin,session.origin,session.shownTime,unsigned(host::preset));
+        if(auto result=world.animate(elapsed);!result)problem=result.message();
     }
-
     void prepare() {
-        (void)world.stage.show(world.ground, false);
-        for (auto& material : world.materials(world.models.front())) {
-            material.base = {loofah::glass, 1};
-            material.roughness = loofah::glass_roughness;
-        }
+        scenery.load(world.stage,content);
+        canvas.art.load(world,content);
+        (void)world.stage.show(world.ground,false);
+        rig=art::bind(world);
         place();
     }
-
-    void tick(const input::State& keys) {
-        hud.sample(keys, player);
-        const sim::Input input{-keys.stick(Do::pitch).y, keys.stick(Do::roll).x,
-                               keys.axis(Do::yaw), keys.axis(Do::throttle), keys.down(Do::brakes)};
-        if (title && (keys.pressed(Do::guns) || input != sim::Input{})) {
-            title = false;
-            sounds.stop(theme, title_mix::fade_s);
-        }
-        if (keys.pressed(Do::pause) && !title)
-            paused = !paused;
-        if (title || paused)
+    void graphics(bool initial=false) {
+        auto& o=menu.options;
+        if(host::quiet)return;
+        if(o.quality>0)host::preset=host::Preset(std::min(2,o.quality-1));
+        else host::preset=automatic;
+        if(initial) {
+            raster::samples=o.samples();
             return;
-        previous = current;
-        sim::step(current, input);
+        }
+        if(raster::samples!=o.samples()) {
+            raster::samples=o.samples();
+            controls.reload(pipeline,world,config,sky);
+        }
+        choose();
+        platform::quality(o.quality);
     }
-
+    void page(Page next) {
+        menu.show(next,flying,session.fight.campaign,session.fight.sparring);
+        platform::active(playing(),flying&&session.fight.campaign,flying);
+    }
+    void setOrigin(glm::vec3 old) {
+        raster::origin=session.origin;
+        if(session.origin==old)return;
+#ifdef RAYSYNAPSE_SHIFT_ORIGIN
+        engine::shiftOrigin(old-session.origin,world.stage,views.cameras,*pipeline);
+#else
+        views.cameras.cut();
+#endif
+        morning.driftX=-double(session.origin.x);
+        morning.driftZ=-double(session.origin.z);
+    }
+    void launch(Command what) {
+        const auto old=session.origin;
+        session.start(what,menu,saves);
+        setOrigin(old);
+        scenery.resetWater(session.shownTime);
+        views.photo=false;
+        views.reset();
+        if(what!=Command::checkpoint)views.view=flight_camera::View::chase;
+        views.update(session.shown,session.fight,menu.options,0);
+        place();
+        hud.waypoint=what==Command::flyTo || (what==Command::resumeFree&&menu.destination!=0);
+        hud.noticeLeft=0;
+#ifdef __EMSCRIPTEN__
+        if(!host::quiet&&EM_ASM_INT({return navigator.platform.startsWith('Win')?1:0;})&&
+           !host::settings().get("tips.shift",false)) {
+            hud.message("Hold Shift for power. Five taps may open Sticky Keys.");
+            host::settings().set("tips.shift",true);
+        }
+#endif
+        flying=true;
+        deck.launch(session.fight);
+        if(session.fight.campaign && session.fight.beat==sim::Beat::departure)deck.say("m01.takeoff.01",true);
+        page(Page::none);
+    }
+    void title() {
+        if(flying)session.remember(saves,menu.destination);
+        flying=false;
+        views.photo=false;
+        page(Page::title);
+        deck.playTitle();
+    }
+    void menuInput(const input::State& nav) {
+        if(reading)return;
+        const auto result=menu.step(nav,player,saves,canvas);
+        if(result.changed)deck.gains(menu.options);
+        if(result.graphics)graphics();
+        if(result.confirm||result.select)deck.menu(result.confirm);
+        switch(result.action) {
+            case Command::launch:case Command::runway:case Command::approach:
+            case Command::flyTo:case Command::resumeFree:case Command::range:
+            case Command::newGame:case Command::continueGame:case Command::finish:
+            case Command::checkpoint:launch(result.action);break;
+            case Command::waypoint:hud.waypoint=true;page(Page::none);break;
+            case Command::close:page(Page::none);break;
+            case Command::backToTitle:title();break;
+            case Command::savePosition:session.remember(saves,menu.destination);page(Page::none);break;
+            case Command::photo:views.enterPhoto(session.shown);page(Page::none);break;
+            default:break;
+        }
+    }
+    void tick(const input::State& k,const input::State& nav) {
+#ifdef _WIN32
+        if(!host::quiet&&nav.pressed(ui::Key::fullscreen))fullscreen.toggle(config.window,content.parent_path());
+#endif
+        auto& f=session.fight;
+        if(menu.active()) {
+            menuInput(nav);
+            return;
+        }
+        hud.sample(k,player);
+        if(views.photo) {
+            if(k.pressed(Do::pause)||nav.pressed(ui::Key::photo)) {
+                views.photo=false;page(Page::none);
+            } else views.framePhoto(nav,session.shown);
+            return;
+        }
+        if(k.pressed(Do::pause)){page(Page::pause);return;}
+        if(nav.pressed(ui::Key::chart)&&!f.campaign&&!f.sparring){page(Page::chart);return;}
+        if(nav.pressed(ui::Key::photo)&&features::photo){
+            views.enterPhoto(session.shown);
+            return;
+        }
+        if(host::quiet&&nav.pressed(ui::Key::accept)&&features::campaign&&!f.campaign) {
+            launch(Command::newGame);
+            return;
+        }
+        if(session.retry(k)) {launch(Command::checkpoint);return;}
+        views.input(k,nav,f);
+        hud.board=k.down(Do::squad);
+        hud.noticeLeft=std::max(0.f,hud.noticeLeft-sim::tick);
+        const auto in=session.read(k,menu.options.invert);
+        const auto buttons=session.triggers(k,deck.order());
+        session.simulate(in,buttons,saves,menu.destination);
+        scenery.waterStep(sim::tick);
+        for(const auto& splash:scenery.splashes())deck.splash(splash.at-session.origin);
+        for(int i=0;i<f.eventCount;++i) {
+            const auto& event=f.events[std::size_t(i)];
+            if(event.cue!=sim::Cue::splash)continue;
+            const auto position=event.position+session.origin;
+            if(::world::height(position.x,position.z)<=0)
+                scenery.impact(position,event.speed,event.subject==int(sim::Shot::orange));
+        }
+        for(const auto& v:f.vessels)
+            if(v.active&&!v.flat&&(v.kind==sim::Kind::barge||v.kind==sim::Kind::peelboat))
+                scenery.wake(v.position+session.origin,v.velocity,2*v.hull[0].radius);
+        deck.step(session.current,session.previous,in,f);
+        if(session.current.body.guard>0)hud.message("Terrain clearance");
+        else if(!f.campaign&&!f.sparring&&(buttons.guns||buttons.missile||buttons.orange))
+            hud.message("Free Flight    /    Weapons safe");
+        if(f.result!=sim::Result::flying) {
+            session.debrief(menu,saves);
+            platform::active(false,false);
+        }
+    }
   public:
-    Commandos(const gpu::Config& device, const std::filesystem::path& root)
-        : config(device), content(root), world(root), hud(root),
-          sounds(root / "sounds", {.volume = host::quiet ? 0.f : 1.f}) {
-        airframe = world.stage.spawn(world.stage.load(art::tangent(), "Tangent"));
-        ocean = world.stage.spawn(world.stage.load(art::sea(), "Sea"));
+    Commandos(const gpu::Config& device,const std::filesystem::path& root)
+        :config(device),content(root),world(root),canvas(root),deck(root) {
+        if(!host::quiet) {
+            const auto keys=host::settings().get("controls","");
+            if(!keys.empty())(void)player.load(keys);
+        }
+        deck.gains(menu.options);
+        if(host::quiet){flying=true;page(Page::none);}else title();
+        graphics(true);
+        raster::origin={};
         prepare();
-        render::placeSky(morning, {.latitude = site_center::lat, .longitude = site_center::lon},
-                         {.year = int(loofah::year), .month = int(loofah::month), .day = int(loofah::day),
-                          .hour = loofah::hour_utc});
-        pipeline = std::make_unique<gpu::Pipeline>(world.stage.scene(), config, raster::prepared(sky, world.stage.scene()));
-        raster::select(*pipeline);
-        views.update(shown, title, 0);
-        if (title)
-            theme = sounds.play("title", {.volume = title_mix::gain, .loop = true, .group = sound::groups::music});
+        render::placeSky(morning,{.latitude=site_center::lat,.longitude=site_center::lon},
+                         {.year=int(loofah::year),.month=int(loofah::month),.day=int(loofah::day),.hour=loofah::hour_utc});
+        pipeline=std::make_unique<gpu::Pipeline>(world.stage.scene(),config,raster::prepared(sky,world.stage.scene()));
+        choose();
+        views.update(session.shown,session.fight,menu.options,0);
     }
-
-    gpu::Pipeline& renderer() override { return *pipeline; }
-    bool escape() override { return true; }
-    void choose() override { controls.choose(*pipeline, problem); }
-
+    gpu::Pipeline& renderer() override {return *pipeline;}
+    bool escape() override {return true;}
+    void choose() override {
+        controls.choose(*pipeline,problem);
+#ifdef GAME_UPSCALING
+        if(!host::quiet&&raster::samples==1)pipeline->setUpscale({.mode=gpu::UpscaleMode(menu.options.upscale)});
+#endif
+    }
+    void leave() override {
+        if(flying)session.remember(saves,menu.destination);
+        saves.leave();
+    }
     void reload(host::Saved saved) override {
-        if (saved == host::Saved::sounds) {
-            sounds.reload();
+        if(saved==host::Saved::sounds){deck.sounds.reload();return;}
+        world.reload(content,saved!=host::Saved::values);
+        prepare();
+        controls.reload(pipeline,world,config,sky);
+    }
+    host::Input script(unsigned frame) override {
+        const auto right=1u<<unsigned(host::Key::d);
+        return {.held=frame<unsigned(display::smoke_turn_s*easy::tick_hz)?right:0u};
+    }
+    void update(const host::Input&,float seconds) override {
+        player.update(); navigation.update();
+        controls.output.seconds=seconds;
+        menu.sampleAxes();
+        saves.advance(seconds,playing());
+        reading=menu.hearing(player);
+        behind+=seconds;
+        while(behind>=sim::tick) {
+            const auto& k=player.step(sim::tick);
+            const auto& nav=navigation.step(sim::tick);
+            tick(k,nav);
+            behind-=sim::tick;
+        }
+        if(playing()) {
+            const auto old=session.origin;
+            if(session.rebase()!=glm::vec3{})setOrigin(old);
+            // The interpolator, director, models, sky and water share one clock.
+            const auto elapsed=session.interpolate(behind);
+            if(session.rescued) {
+                session.rescued=false;
+                scenery.resetWater(session.shownTime);
+                views.reset();
+                views.update(session.shown,session.fight,menu.options,0);
+                hud.message("Rescued    /    Fort Loofah");
+            }
+            place(elapsed);
+            if(elapsed>0)views.update(session.shown,session.fight,menu.options,elapsed);
+        } else if(views.photo)views.update(session.shown,session.fight,menu.options,seconds);
+        deck.render(session.shown,session.fight,views.inside(),!playing()&&menu.page!=Page::debrief);
+        deck.sounds.listen(views.cameras.shown().view(1.f),0,session.shown.position);
+        deck.sounds.update(seconds);
+    }
+    void draw(unsigned width,unsigned height) override {
+        pipeline->resize(width,height);
+        (void)world.stage.sync(*pipeline);
+        canvas.begin(width,height);
+        const auto& jet=session.shown;
+        const auto shot=views.cameras.frame(width,height);
+        if(menu.active())menu.draw(canvas,player,saves,jet,session.origin,deck.blocked());
+        else {
+            hud.caption=deck.caption();
+            hud.draw(canvas,shot.camera,jet,session.fight,session.origin,menu,views,saves,hud.inputs(player));
+        }
+        canvas.feedback(problem);
+        if(!flying) {
+            pipeline->present(canvas.hud);
             return;
         }
-        world.reload(content, saved != host::Saved::values);
-        prepare();
-        const auto& scene = world.stage.scene();
-        if (saved == host::Saved::shaders || raster::needsLobes(*pipeline, scene) || raster::needsReflections(*pipeline, scene))
-            controls.reload(pipeline, world, config, sky);
-    }
-
-    host::Input script(unsigned frame) override {
-        const auto right = 1u << unsigned(host::Key::d);
-        return {.held = frame < unsigned(display::smoke_turn_s * easy::tick_hz) ? right : 0u};
-    }
-
-    void update(const host::Input& input, float seconds) override {
-        controls.update(input, seconds, *pipeline);
-        player.update();
-        behind += seconds;
-        const bool wasTitle = title;
-        while (behind >= sim::tick) {
-            tick(player.step(sim::tick));
-            behind -= sim::tick;
+        auto effects=raster::frame(jet.position,false,controls.output,*pipeline);
+        morning.tier=host::preset==host::Preset::low?render::SkyTier::low:
+                     host::preset==host::Preset::medium?render::SkyTier::medium:render::SkyTier::high;
+        morning.time=float(session.shownTime);
+        effects.openSky=morning;
+        effects.packedMotion=true;
+        effects.finish.blur(shot.blur);
+        const render::ViewInput view{.camera=shot.camera,.width=width,.height=height,.time=float(session.shownTime),
+                                     .sampling=render::Sampling::temporal,.shot=shot.number};
+        scenery.paintWater(*pipeline);
+        pipeline->setHud(canvas.hud);
+        observed.draw(*pipeline,view,raster::lighting(world),effects,world.stage.policy(),raster::level().cascades);
+        if(views.snap) {
+            views.snap=false; platform::photograph(*pipeline);
+            deck.camera();
         }
-        // One tick of latency lets the camera and the jet sample exactly the same continuous time.
-        if (!title && !paused && current.ticks > 0) {
-            const float fraction = float(behind / sim::tick);
-            const double time = double(previous.ticks) * sim::tick + behind;
-            shown = sim::interpolate(previous, current, fraction);
-            place();
-            if (time > shownTime || wasTitle)
-                views.update(shown, false, float(time - shownTime));
-            shownTime = time;
-        }
-        sounds.update(seconds);
     }
-
-    void draw(unsigned width, unsigned height) override {
-        const auto shot = views.cameras.frame(width, height);
-        auto effects = raster::frame(shown.position, false, controls.output, *pipeline);
-        morning.tier = host::preset == host::Preset::low ? render::SkyTier::low :
-                       host::preset == host::Preset::medium ? render::SkyTier::medium : render::SkyTier::high;
-        morning.time = float(shownTime);
-        effects.openSky = morning;
-        const render::ViewInput view{.camera = shot.camera, .width = width, .height = height, .time = float(shownTime),
-                                     .sampling = render::Sampling::temporal, .shot = shot.number};
-        pipeline->resize(width, height);
-        (void)world.stage.sync(*pipeline);
-        pipeline->setHud(hud.draw(width, height, shown, title, paused, sounds.state().status == sound::Status::blocked,
-                                  hud.inputs(player), problem, controls.status(*pipeline)));
-        observed.draw(*pipeline, view, raster::lighting(world), effects, world.stage.policy(), raster::level().cascades);
-    }
-
     void inspect(host::StateSnapshot& out) const override {
-        host::fillState(out, world, observed, {}, views.cameras.why());
-        if (!out.hudLines.empty()) out.hudLines.erase(out.hudLines.begin()); // Greeting above the HUD clip.
+        host::fillState(out,world,observed,{},views.cameras.why());
+        if(!out.hudLines.empty())out.hudLines.erase(out.hudLines.begin());
     }
     void state(host::StateWriter& out) const override {
-        out.text("commit", GAME_COMMIT);
-        out.text("mode", title ? "title" : paused ? "paused" : "easy");
-        out.text("actions", hud.inputs(player));
-        out.integer("ticks", std::int64_t(current.ticks));
-        out.vec3("position", shown.position);
-        out.number("speed_mps", shown.speed);
-        out.number("heading_rad", shown.heading);
-        out.number("bank_rad", shown.bank);
-        out.number("throttle", shown.throttle);
-        out.json("sound", sounds.json());
+        const auto& f=session.fight;
+        const auto& jet=session.shown;
+        out.text("commit",GAME_COMMIT);
+        out.text("mode",!flying?"title":views.photo?"photo":menu.active()?"paused":jet.mode==sim::Mode::sim?"sim":"easy");
+        out.text("page",menu.currentPage());out.text("selected",menu.selectedLabel());
+        out.text("camera",views.cameras.why());out.integer("guesses",views.guesses);
+        out.integer("samples",raster::samples);out.integer("tier",int(host::preset));
+        out.text("actions",hud.inputs(player));
+        out.integer("ticks",std::int64_t(session.current.ticks));
+        out.vec3("position",jet.position+session.origin);
+        out.vec3("origin",session.origin);out.integer("shifts",session.shifts);
+        out.number("speed_mps",jet.speed); out.number("heading_rad",jet.heading);
+        out.number("bank_rad",jet.bank); out.number("throttle",jet.throttle);
+        out.number("gear",jet.gear); out.flag("grounded",jet.grounded);
+        out.flag("landed",jet.landed);out.flag("bailed",jet.bailed);
+        out.integer("destination",menu.destination);
+        out.flag("campaign",f.campaign&&flying);out.integer("beat",int(f.beat));
+        out.integer("pops",f.popped);out.integer("score",f.score);
+        out.flag("bottle",f.bottle.visible);out.integer("gulps",f.bottle.mouthfuls);
+        out.integer("result",int(f.result));out.integer("medals",f.medals);
+        out.flag("logbook",saves.ready);out.flag("bookmark",saves.pilot.freeFlight);
+        out.flag("savedCampaign",saves.pilot.campaign);
+        const auto& cache=::world::streaming();
+        out.integer("resident",cache.resident);out.integer("pending",cache.pending);
+        out.integer("misses",cache.misses);out.text("lastMiss",cache.lastMiss);
+        out.json("sound",deck.sounds.json());
     }
 };
 
-std::unique_ptr<host::Game> host::createGame(const gpu::Config& config, const std::filesystem::path& content) {
-    return std::make_unique<Commandos>(config, content);
+std::unique_ptr<host::Game> host::createGame(const gpu::Config& config,const std::filesystem::path& content) {
+    return std::make_unique<Commandos>(config,content);
 }

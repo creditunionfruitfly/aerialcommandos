@@ -1,0 +1,36 @@
+{
+  "_source": "The inverse bind matrices and joint translations of the original Tangent flight export. Coordinates are metres in engine axes. The triangle, overlap and unit-normal and frame-to-frame luminance tolerances are art review design values. docs/canon.md defines the bottle, cap, fill and gesture.",
+  "aircraft": {
+    "head": [0,1.135,-2.28],
+    "jaw": [0,1.066,-2.366],
+    "neck": [0,0.97,-2.28],
+    "spine": [0,0.7,-2.23],
+    "upperarm_L": [-0.218,0.856,-2.18],
+    "forearm_L": [-0.303,0.669,-2.259],
+    "hand_L": [-0.308,0.776,-2.539],
+    "upperarm_R": [0.218,0.856,-2.18],
+    "forearm_R": [0.303,0.669,-2.259],
+    "hand_R": [0.264,0.781,-2.561],
+    "stick": [0.26,0.58,-2.57],
+    "throttle": [-0.31,0.66,-2.54],
+    "bottle": [-0.179,0.721,-2.462],
+    "cap": [-0.179,0.813,-2.462],
+    "fill": [-0.179,0.621,-2.462]
+  },
+  "local": {
+    "bottle": [-0.179,0.021,-0.232],
+    "cap": [0,0.092,0],
+    "fill": [0,-0.1,0],
+    "jaw": [0,-0.069,-0.086]
+  },
+  "motion": {"luminance_step": 56, "frame_fraction": 0.045, "max_average_step": 7},
+  "limits": {
+    "bind_m": 0.00001,
+    "camera_check_m": 0.55,
+    "duplicate_quantization_m": 0.0000001,
+    "normal_squared": 0.0001,
+    "weight_sum": 0.00001,
+    "minimum_double_area_m2": 1e-13,
+    "minimum_altitude_to_side": 0.003
+  }
+}

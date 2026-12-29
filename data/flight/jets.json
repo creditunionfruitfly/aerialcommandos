@@ -1,0 +1,15 @@
+{
+  "_source": "README The cast and the jets and Flight model. The Tangent uses the reference scales in aero.json. The other two are design values for original fictional jets, relative to the reference mass, inertia, wing area, thrust and control authority. The fitted wing is aerodynamic, independent of the displayed mesh.",
+  "tangent": {
+    "mass": 1, "inertia": 1, "area": 1, "thrust": 1, "control": 1,
+    "roll_dps": 240
+  },
+  "pulp_wagon": {
+    "mass": 1.48, "inertia": 1.72, "area": 1.43, "thrust": 1.32, "control": 0.93,
+    "roll_dps": 132
+  },
+  "zephyr_peel": {
+    "mass": 0.96, "inertia": 0.88, "area": 0.83, "thrust": 1.05, "control": 1.08,
+    "roll_dps": 210
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "_source": "World Artist design values for Fort Loofah, a fictional training facility. Coordinates and dimensions in metres. Ground colors are linear. Patch frequencies tuned against the first aerial view at 320 m. No real buildings or identifiers are depicted.",
+  "cover": {
+    "low": [0.034, 0.088, 0.038], "middle": [0.105, 0.179, 0.063],
+    "mown": [0.208, 0.259, 0.091], "reeds": [0.339, 0.269, 0.101],
+    "dry": [0.427, 0.361, 0.172], "silt": [0.168, 0.169, 0.094],
+    "frequencies_m": [246, 77, 26], "weights": [0.45, 0.34, 0.21],
+    "drift_m": 44, "warp_uv": 0.39, "rotation": 0.521,
+    "lawn_width_m": 91, "lawn_depth_m": 1370, "lawn_feather_m": 82, "lane_pitch_m": 13,
+    "rim_loops": 12, "ripples": [8, 19, 29], "amplitude": [0.021, 0.012, 0.008],
+    "envelope": 0.051, "rough": 0.13, "fleck": 0.18, "islands": 0.39,
+    "forest_radius": 0.46, "radial_scatter": 0.41, "angle_scatter": 0.32,
+    "beach_edge": 0.944, "shells": 0.057, "salt_width": 0.018
+  },
+  "service": {
+    "road_width_m": 11, "drive_m": 8.5, "corner_cut_m": 23,
+    "pad_tower": [82, 0, 80], "drive_tower": [263, 0, 426],
+    "pad_tank": [64, 0, 61], "pad_shed": [103, 0, 32],
+    "edge_line_m": 0.24, "bay_span_m": 11, "bay_spacing_m": 4.4, "bay_count": 9,
+    "compound": [-219, 0, -944], "compound_size": [166, 0, 174],
+    "mast": [-256, 0, -968], "mast_height_m": 47, "mast_radius_m": 1.86,
+    "mast_lifts": 9, "mast_poles": 3, "mast_taper": 0.29, "bar_m": 0.147,
+    "fuel": [337, 0, -766], "fuel_bases": 4, "fuel_spacing_m": 28,
+    "fuel_radius_m": 10, "fuel_height_m": 12, "fuel_pad": [88, 0, 167], "fuel_sides": 18,
+    "supply": [-204, 0, -916], "supply_size": [47, 9, 29],
+    "cargo_size": [5.8, 2.32, 2.71], "cargo_rows": 3, "cargo_cols": 6, "cargo_gap_m": 1.2,
+    "tractor_size": [4.87, 1.36, 2.2], "tractor_hub_m": 0.46, "wheel_thickness_m": 0.31,
+    "marker_tall_m": 17, "marker_pitch_m": 93, "marker_radius_m": 0.17,
+    "roof_box_m": [5, 1.88, 6.5], "eave_shafts": 4, "aircon_pitch_m": 11.3,
+    "tree_line": [366, 0, 650], "tree_pitch_m": 24, "tree_count": 14,
+    "outer_shore_m": 43, "cluster_spread_m": 31, "cluster_min": 4, "cluster_max": 14
+  }
+}

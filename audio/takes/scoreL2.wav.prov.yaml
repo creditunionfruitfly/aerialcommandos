@@ -1,0 +1,16 @@
+author_role: sound
+date: '2026-12-29'
+edits: Unmodified source reel. The section timings in the request are targets. See tools/audio for edit points.
+first_beat_s: 0
+license: generated-sound
+prompt: '{"caption":{"description":"Playful instrumental training march at 104 BPM for a rare sunny day at a comic
+  airfield. Crisp snare stick work, a cheeky piccolo, bouncing pizzicato, muted marimba, one deeply confident
+  tuba and warm orchestral horns over a flying walking bass. Humorous, proud, light-footed. 104 bpm steady even
+  tempo, no change in tempo. Grow from measured expectations into brisk big band heroism, then return to the opening
+  theme to loop. No vocals, no ambience, studio orchestral mix."},"seconds":38,"seed":8137}'
+role: sound
+sha256: 9c81a9563d646f51e6a822b92dca4d56259df4aa72d9663519eaf928b9109100
+source: chatgpt-sound-generator
+take: scoreL2
+tempo_bpm_target: 104
+tool: Sound by OpenAI

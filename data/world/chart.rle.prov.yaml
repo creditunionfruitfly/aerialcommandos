@@ -1,0 +1,5 @@
+source: USGS 3DEP, USGS Annual NLCD 2024, original palette and fictional Fort Loofah. Input hashes in data/world/chart.sources.json
+tool: tools/map/chart.py using GDAL and PROJ
+date: "2026-12-29"
+license: US-public-data
+role: world

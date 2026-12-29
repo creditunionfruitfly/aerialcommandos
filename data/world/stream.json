@@ -1,0 +1,28 @@
+{
+  "_source": "README Florida reserves a single 200 m base, 40 m regions and 10 m theater grids in EPSG 3086. Original design choices for the M3 flight corridor, streaming lead, tile cache, signed coast distance encoding, fallbacks, blend margins and color grading. USGS and NOAA heights share NAVD88. A positive minimum dry height and a negative minimum wet height keep the mean waterline unambiguous. Unmeasured lake beds and offshore depths are illustrative.",
+  "base": "florida",
+  "regions": {
+    "step_m": 40, "edge_m": 32000, "guard": 10, "dem_resolution": 1, "dem_factor": 1, "depth_factor": 8,
+    "tiles": [[16, 11], [16, 12], [16, 13], [17, 11], [17, 12], [17, 13], [18, 13], [18, 10], [18, 11], [18, 12], [19, 10], [19, 11], [19, 12], [19, 13], [20, 10], [20, 11], [20, 12], [21, 10], [21, 11], [21, 12], [22, 10], [22, 11], [22, 12], [23, 10], [23, 11]]
+  },
+  "theater": {
+    "step_m": 10, "edge_m": 16000, "guard": 10, "dem_resolution": 13, "dem_factor": 1, "depth_factor": 4,
+    "tiles": [
+      {"id": "skyway", "west": 524400, "north": 410400, "imagery": [-82.742, 27.536, -82.57, 27.708]},
+      {"id": "lower-bay", "west": 540400, "north": 410400, "imagery": [-82.579, 27.533, -82.407, 27.705]},
+      {"id": "tampa", "west": 543400, "north": 443000, "imagery": [-82.546, 27.824, -82.374, 27.996]}
+    ]
+  },
+  "encoding": {
+    "min_height_m": 0.35, "min_depth_m": 0.55, "bridge_depth_m": 1.3, "soundings_edge_cells": 8, "inland_depth_m": 4.6, "offshore_depth_m": 18,
+    "base_depth_factor": 32, "dem_factor": 4, "coast_scale": 16, "coast_bias": 128,
+    "height_scale": 10, "aerial_pixels": 1640, "strip_samples": 16384, "format_version": 1
+  },
+  "lod": {
+    "region_blend_m": 1200, "theater_blend_m": 850, "region_lead_m": 19000, "theater_lead_m": 23500,
+    "region_fade_m": 2700, "theater_fade_m": 2300, "resident_regions": 6, "resident_theaters": 4,
+    "decode_budget_us": 720, "uploads_per_frame": 3, "retry_s": 20, "cache_margin_m": 1800,
+    "near_spacing_m": 10, "far_spacing_m": 10240, "patch_cells": 16, "height_factor": 2, "seam_depth_m": 82, "surface_pixels": 256, "surface_relief": 0.32,
+    "horizon_m": 290000, "normal_step_m": 8, "ray_step_m": 20, "ray_refine_steps": 12
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "_source": "Original design values for the training field. Metres, linear-light material factors, texture frequencies in repetitions per tile, and prop counts. No real facility depicted.",
+  "surface": {
+    "breakup_m": 21, "grain_weight": 0.34, "noise_cells": [8, 32, 128], "noise_weights": [0.29, 0.15, 0.14],
+    "asphalt_bias": 0.79, "seam_width_px": 1.6, "seam_interval": 2, "seam_value": 0.62,
+    "grass_bias": 0.745, "rough_bias": 0.84, "rough_variation": 0.19, "normal_scale": 0.72,
+    "soil_strength": 0.31, "tile_shade": 0.095, "patch_m": 82, "wind_direction": [0.233, 0.57, 0.33],
+    "moisture": 0.21, "field_frequency": [15, 9, 4], "field_weights": [0.33, 0.42, 0.25],
+    "plantation_m": 435, "plantation_width_m": 17, "panel_length_m": 12, "panel_width_m": 8,
+    "runway_darkening": 0.18, "touchdown_offset_m": 416, "rubber_count": 160, "rubber_spread_m": 14, "rubber_min_m": 12,
+    "rubber_max_m": 108, "rubber_stretch_m": 256, "rubber_width_m": 0.47, "rubber_weight": 0.57,
+    "digit_width_m": 9, "digit_length_m": 26, "digit_pitch_m": 14, "digit_stroke_m": 2.4,
+    "digit_offset_m": 87, "piano_width": 0.52, "marker_pitch_m": 103, "marker_width_m": 2.2,
+    "marker_length_m": 19, "marker_inset_m": 18, "marker_step_m": 3.6, "marker_rows": 3,
+    "line_width_m": 0.41, "hold_east_m": 66, "hold_length_m": 2.2, "hold_offset_m": 1.8,
+    "turn_segments": 14, "turn_corner_m": 19, "road_width_m": 12, "road_west_m": 196,
+    "road_north_m": 610, "road_extension_m": 340, "apron_join_m": 1.5,
+    "light_stand_m": 0.16, "lamp_radius_m": 0.27, "lamp_metallic": 0.44, "lamp_roughness": 0.3,
+    "lamp_sides": 6, "gate_step_m": 7.6, "approach_step_m": 34, "approach_count": 7, "crossbar_count": 4,
+    "approach_lateral_m": 3.8, "lane_lights_m": 32, "path_light_east_m": 52, "path_light_south_m": 890,
+    "light_height_m": 0.63, "light_span_m": 1.14, "light_depth_m": 0.78, "light_pitch_m": 5,
+    "beacon": [2.1, 0.145, 0.051], "sign_height_m": 1.65, "sign_offset_m": 3.2
+  },
+  "structures": {
+    "fascia_m": 0.58, "gutter_m": 1.6, "roof_arc_m": 6.8, "hangar_panels": 12,
+    "hangar_sill_m": 1.4, "hangar_doors": 8, "hangar_door_gap_m": 0.22, "hangar_end_m": 4,
+    "hung_height_m": 2.7, "rib_width_m": 0.28, "rib_pitch_m": 4.2, "glass_height_m": 1.94,
+    "window_margin_m": 0.32, "walk_width_m": 1.6, "glass_roughness": 0.14, "glass_metallic": 0.23,
+    "metal_roughness": 0.42, "metal_metallic": 0.63, "steel_coat": 0.18, "glass_coat": 0.74,
+    "roof_tile_m": 6, "tower_floor_m": 4.8, "tower_steps": 12, "tower_railing_m": 1.27,
+    "tower_column_m": 0.30, "tower_slab_m": 0.75, "tower_antenna_m": 11,
+    "tower_core": [11, 0, 16], "tower_cap_m": 11.8, "tower_base": [31, 7, 38],
+    "tower_radio_m": 0.105, "tower_rail_m": 0.074, "radio_levels": 5, "barrack_roof_m": 1.9,
+    "barrack_windows": 9, "barrack_glass_m": 2.75,
+    "sleeve_origin": [-69, 0, 774], "pole_height_m": 11, "pole_radius_m": 0.14, "sleeve_sections": 7,
+    "sleeve_length_m": 5.9, "sleeve_radius_m": 0.84, "sleeve_drop_m": 1.55,
+    "sleeve_end": 0.42, "sleeve_sides": 12, "sleeve_wind": [-0.64, 0, -0.77],
+    "tank_position": [-323, 0, 392], "tank_radius_m": 7.9, "tank_rings": 16, "tank_height_m": 38,
+    "tank_supports": 6, "tank_leg_width_m": 0.39, "tank_brace_m": 0.14, "tank_bays": 3,
+    "tank_fill": [0.192, 0.37, 0.404], "service_road_m": 64
+  },
+  "plants": {
+    "palm_radius_m": 0.255, "palm_min_m": 6.8, "palm_max_m": 18.6, "palm_segments": 4, "palm_sides": 6,
+    "palm_sway": 0.27, "frond_radius_m": 4.7, "frond_count": 11, "frond_width_m": 0.65,
+    "frond_steps": 3, "broad_min_m": 4.2, "broad_max_m": 13.6, "broad_sides": 6,
+    "broad_height": 0.78, "clear_radius": 0.51, "plant_limit": 0.925,
+    "inner_cluster_radius_m": 15, "line_pitch_m": 50, "line_west_m": 170,
+    "inner_reserve": 27, "inland_reeds": 920, "shore_reeds": 1024, "reed_fans": 4,
+    "reed_height_m": 1.31, "reed_width_m": 0.45, "reed_spread_m": 1.14, "clearance_m": 9.5,
+    "shadow_tint": [0.055, 0.073, 0.046]
+  }
+}

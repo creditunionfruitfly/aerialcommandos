@@ -1,0 +1,40 @@
+author_role: sound
+date: '2026-12-29'
+edits: 56.94 to 58.7s, mono, head and tail fades, peak match
+license: generated-sound
+prompt: '{"caption":{"description":"A clean, unscored professional stereo sound effects reel for an original comedy adventure.
+  Each source is isolated and alone with no other sounds. Three clearly separated variations per cue, reset the perspective
+  with each change in the timed list. No voice, no music, no clapper."},"seconds":69,"sections":[{"start":0,"end":2,"label":"steam
+  1","description":"Hot metal hissing with steam and a small ping settling."},{"start":2,"end":4,"label":"steam 2","description":"Hot
+  metal hissing with steam and a small ping settling."},{"start":4,"end":6,"label":"steam 3","description":"Hot metal hissing
+  with steam and a small ping settling."},{"start":6,"end":9,"label":"leak 1","description":"Air escaping from a small hole
+  in a big inflatable, wavering squeal, seamless loop."},{"start":9,"end":12,"label":"leak 2","description":"Air escaping
+  from a small hole in a big inflatable, wavering squeal, seamless loop."},{"start":12,"end":15,"label":"leak 3","description":"Air
+  escaping from a small hole in a big inflatable, wavering squeal, seamless loop."},{"start":15,"end":19,"label":"missile
+  1","description":"Small rocket motor in flight with fluttering leaves, seamless loop."},{"start":19,"end":23,"label":"missile
+  2","description":"Small rocket motor in flight with fluttering leaves, seamless loop."},{"start":23,"end":27,"label":"missile
+  3","description":"Small rocket motor in flight with fluttering leaves, seamless loop."},{"start":27,"end":30,"label":"seek
+  1","description":"Soft, slow, repeating electronic pulse with a marimba-like tone, clean and discrete."},{"start":30,"end":33,"label":"seek
+  2","description":"Soft, slow, repeating electronic pulse with a marimba-like tone, clean and discrete."},{"start":33,"end":36,"label":"seek
+  3","description":"Soft, slow, repeating electronic pulse with a marimba-like tone, clean and discrete."},{"start":36,"end":38,"label":"locked
+  1","description":"Soft electronic marimba-like note held with a steady pitch for exactly two seconds."},{"start":38,"end":40,"label":"locked
+  2","description":"Soft electronic marimba-like note held with a steady pitch for exactly two seconds."},{"start":40,"end":42,"label":"locked
+  3","description":"Soft electronic marimba-like note held with a steady pitch for exactly two seconds."},{"start":42,"end":44,"label":"release
+  1","description":"Wooden latch opening, a heavy fruit sliding off a rack, soft whistle downward."},{"start":44,"end":46,"label":"release
+  2","description":"Wooden latch opening, a heavy fruit sliding off a rack, soft whistle downward."},{"start":46,"end":48,"label":"release
+  3","description":"Wooden latch opening, a heavy fruit sliding off a rack, soft whistle downward."},{"start":48,"end":51,"label":"splash
+  1","description":"Heavy round object falling into the sea, deep plunge, tall splash, bubbles."},{"start":51,"end":54,"label":"splash
+  2","description":"Heavy round object falling into the sea, deep plunge, tall splash, bubbles."},{"start":54,"end":57,"label":"splash
+  3","description":"Heavy round object falling into the sea, deep plunge, tall splash, bubbles."},{"start":57,"end":59,"label":"rip
+  1","description":"Thick rubber fabric tearing quickly, air rushing out."},{"start":59,"end":61,"label":"rip 2","description":"Thick
+  rubber fabric tearing quickly, air rushing out."},{"start":61,"end":63,"label":"rip 3","description":"Thick rubber fabric
+  tearing quickly, air rushing out."},{"start":63,"end":65,"label":"umbrella 1","description":"A large beach umbrella snapping
+  open in the wind followed by soft fabric flutter."},{"start":65,"end":67,"label":"umbrella 2","description":"A large beach
+  umbrella snapping open in the wind followed by soft fabric flutter."},{"start":67,"end":69,"label":"umbrella 3","description":"A
+  large beach umbrella snapping open in the wind followed by soft fabric flutter."}]}'
+role: sound
+sha256: 129ed5f4430561860e345e4f9a3f85a05e223d92c2b556d790e0698575031449
+source: chatgpt-sound-generator
+take:
+- pulp
+tool: Sound by OpenAI

@@ -1,0 +1,6 @@
+{
+  "_source": "README Multiplayer and docs/MULTIPLAYER-NETWORKING.md sections 5 and 8. Version 1 wire widths, sample window and lead/lag tolerances are design values for local protocol tests. No transport enabled.",
+  "version": 1, "header_bytes": 16, "snapshot_plane_bytes": 28,
+  "slots": 16, "max_bytes": 1200, "input_window": 3, "axis_scale": 127,
+  "future_ticks": 6, "stale_ticks": 60, "host_timeout_s": 10
+}

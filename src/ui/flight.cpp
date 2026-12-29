@@ -1,0 +1,199 @@
+#include "ui/flight.hpp"
+#include <numbers>
+
+namespace ui {
+namespace {
+constexpr float tau=2*std::numbers::pi_v<float>;
+std::string bearing(int degrees) {
+    return std::to_string(1000+(degrees%360+360)%360).substr(1);
+}
+void strip(Canvas& c,float y,std::string_view text,Color color=white) {
+    if(text.empty())return;
+    const float w=std::min(c.w-96,std::max(250.f,float(text.size())*9.3f+45.f));
+    c.rect((c.w-w)*.5f,y-6,w,35,fade(ink,.85f),5);
+    c.centerText(text,c.w*.5f,y,16,color);
+}
+void photo(Canvas& c,const Views& views) {
+    if(views.hide||views.snap)return;
+    const auto& lens=views.glass();
+    c.rect(24,22,288,92,fade(ink,.88f),6);
+    c.label("PHOTO MODE",39,32,15,amber,Canvas::Align::left,2);
+    c.label(integer(lens.focal)+" mm   /   f "+decimal(lens.stop)+"   /   "+integer(lens.shutter)+" deg",39,56,18);
+    c.label("Focus   "+decimal(views.focus)+" m",39,83,15,aqua);
+    c.rect(0,c.h-75,c.w,75,fade(ink,.85f));
+    c.centerText("WASD   Move     Q E   Height     Mouse   Aim     [ ]   Roll     - +   Zoom     H   Hide",c.w*.5f,c.h-65,16);
+    c.centerText("J L   Focus     I K   Iris     U O   Shutter     Enter   Take photo     P   Fly",c.w*.5f,c.h-37,16,amber);
+}
+std::string_view tip(const sim::State& jet,const sim::Encounter& f) {
+    if(jet.bailed)return "Rescue boat on the way";
+    if(f.hud.incoming)return "Incoming fruit    /    F   Drop flares";
+    if(jet.stall)return "Stall    /    Ease the nose down and add power";
+    if(jet.landed)return "Wheels down    /    Hold B and X to stop";
+    if(jet.landing)return wet_copy::easy_final;
+    if(f.campaign) {
+        switch(f.beat) {
+            case sim::Beat::departure:return wet_copy::departure;
+            case sim::Beat::range:return wet_copy::range;
+            case sim::Beat::parade:return wet_copy::parade;
+            case sim::Beat::approach:return f.returning && jet.mode==sim::Mode::sim?wet_copy::sim_final:wet_copy::approach;
+        }
+    }
+    if(jet.grounded)return wet_copy::departure;
+    if(float(jet.ticks)*sim::tick>display::tip_s)return {};
+    if(f.sparring)return "T   Target    /    Space   Guns    /    V   Missile    /    G   Orange";
+    if(jet.gear>0 && jet.mode==sim::Mode::sim)return wet_copy::sim_final;
+    return "W S   Pitch     A D   Bank     Shift   Power     X   Slow down     Z   Camera";
+}
+}
+
+void FlightHud::instruments(Canvas& c,const sim::State& jet,bool metric) const {
+    const auto mx=c.w*.5f;
+    const float hdg=glm::degrees(jet.heading);
+    const auto center=int(std::lround(hdg));
+    c.rect(mx-164,21,328,35,fade(ink,.67f),6);
+    for(int i=center-30;i<=center+30;++i)if(i%5==0) {
+        const auto x=mx+5.1f*(float(i)-hdg);
+        if(std::abs(mx-x)<32)continue;
+        c.rect(x,24,1,i%15==0?9.f:5.f,fog);
+        if(i%15==0)c.centerText(bearing(i),x,34,12,white,1);
+    }
+    c.rect(mx-30,18,60,40,ink,4);
+    c.centerText(bearing(center),mx,23,21,white,1);
+    c.rect(mx-4,52,8,8,amber,1,.785f);
+    const auto block=[&](float x,std::string_view title,float n,std::string_view unit) {
+        c.rect(x,21,165,82,fade(ink,.8f),6);
+        c.label(title,x+14,30,12,fog,Canvas::Align::left,1.7f);
+        c.label(integer(n),x+13,45,34,white);
+        c.right(unit,x+151,66,14,aqua);
+    };
+    block(24,"AIRSPEED",metric?jet.speed:jet.speed*display::seconds_per_hour/display::metres_per_nm,metric?"m/s":"KT");
+    block(c.w-189,"ALTITUDE",metric?jet.position.y:jet.position.y/display::metres_per_ft,metric?"m":"FT");
+    c.rect(24,109,165,35,fade(ink,.79f),5);
+    c.label("THR",37,117,13,white,Canvas::Align::left,.8f);
+    c.rect(74,124,60,6,ash,2);
+    c.rect(74,124,60*std::clamp(jet.throttle,0.f,1.f),6,jet.throttle>display::throttle_warning?amber:aqua,2);
+    c.right(integer(100*jet.throttle)+"%",179,116,14,white);
+    c.rect(c.w-189,109,165,35,fade(ink,.79f),5);
+    c.label(jet.mode==sim::Mode::easy?"EASY":"SIM",c.w-174,116,14,amber,Canvas::Align::left,1.5f);
+    c.right(decimal(jet.load)+" G",c.w-37,116,15);
+    if(jet.gear>0||jet.flaps>0||jet.airbrake>0||jet.trim!=0) {
+        const std::string levers=std::string(jet.gear>.5f?"GEAR   ":"")+(jet.flaps>0?"FLAPS "+integer(100*jet.flaps)+"%   ":"")+
+            (jet.airbrake>0?"BRAKE   ":"")+(jet.trim!=0?"TRIM "+decimal(jet.trim):"");
+        c.right(levers,c.w-27,152,14,white,0,true);
+    }
+}
+
+void FlightHud::radar(Canvas& c,const sim::State& jet,const sim::Encounter& f,glm::vec3 beacon) const {
+    const float r=display::radar_radius;
+    const V2 p{c.w-33-r,c.h-57-r};
+    c.disc(p,r+5,fade(ink,.78f));
+    c.ring(p,r,1,fade(aqua,.6f)); c.ring(p,r*.5f,1,fade(fog,.4f));
+    c.rect(p.x-r,p.y,2*r,1,fade(fog,.4f));
+    c.rect(p.x,p.y-r,1,2*r,fade(fog,.4f));
+    const auto project=[&](glm::vec3 at) {
+        const V2 d{at.x-jet.position.x,at.z-jet.position.z};
+        const float cs=std::cos(jet.heading), sn=std::sin(jet.heading);
+        return p+V2(cs*d.x+sn*d.y,cs*d.y-sn*d.x)*(r-4)/std::max(glm::length(d),display::radar_m);
+    };
+    for(int i=0;i<int(f.vessels.size());++i) {
+        const auto& v=f.vessels[std::size_t(i)];
+        if(!v.active||v.flat||v.hidden)continue;
+        const auto q=project(v.position);
+        c.disc(q,3,amber);
+        if(i==f.hud.target)c.ring(q,6,1.5f,white,12);
+    }
+    if(f.tanker) {
+        const auto t=project(f.juiceBox);
+        c.rect(t.x-3,t.y-3,6,6,aqua);
+    }
+    if(waypoint||f.campaign) {
+        const auto t=project(beacon);
+        c.rect(t.x-3,t.y-3,6,6,white,0,.785f);
+    }
+    c.line(p-V2(0,7),p+V2(-4,4),2,white); c.line(p-V2(0,7),p+V2(4,4),2,white);
+}
+
+void FlightHud::sights(Canvas& c,const engine::render::Perspective& camera,const sim::State& jet,
+                       const sim::Encounter& f,glm::vec3 beacon,bool marker) const {
+    const auto xy=[&](glm::vec3 point)->std::optional<V2> {
+        const auto screen=camera.project(point);
+        if(screen&&screen->inside)return screen->uv*V2(c.w,c.h);
+        return {};
+    };
+    if(marker) {
+        const float km=glm::distance(beacon,jet.position)/display::dist_km;
+        if(const auto aim=xy(beacon);aim && aim->y>85 && aim->y<c.h-134) {
+            c.rect(aim->x-8,aim->y-8,16,16,ink,1,.785f);
+            c.rect(aim->x-6,aim->y-6,12,12,amber,1,.785f);
+            c.centerText(decimal(km)+" km",aim->x,aim->y+14,15,white,0,true);
+        } else {
+            const auto d=beacon-jet.position;
+            const auto t=std::atan2(d.x,-d.z)-jet.heading;
+            const V2 pos=c.center()+V2(std::sin(t),-std::cos(t))*174.f;
+            c.rect(pos.x-12,pos.y-4,24,8,fade(ink,.85f),2,t);
+            c.rect(pos.x-8,pos.y-2,16,4,amber,1,t);
+            c.centerText(decimal(km)+" km",pos.x,pos.y+11,15,white,0,true);
+        }
+    }
+    if(!f.campaign&&!f.sparring)return;
+    if(auto ret=xy(jet.position+sim::forward(jet.heading,jet.pitch)*display::reticle_m)) {
+        c.disc(*ret,2,white);
+        c.ring(*ret,13,1.4f,white,24);
+        for(float side:{-1.f,1.f}) c.line(*ret+V2(13*side,0),*ret+V2(25*side,0),2,white);
+    }
+    if(f.hud.target>=0) {
+        if(const auto aim=xy(f.hud.aim)) {
+            const bool ready=f.stock.lock>=1;
+            const auto tone=ready?amber:aqua;
+            c.ring(*aim,27,4,fade(ink,.6f),48);
+            c.ring(*aim,27,3,tone,48,0,tau*f.stock.lock);
+            c.centerText(std::string(ready?"LOCK  ":"")+integer(f.hud.distance)+" m",aim->x,aim->y-52,15,tone,.5f,true);
+        }
+        if(f.hud.hasLead) if(const auto lead=xy(f.hud.lead)) {
+            c.ring(*lead,9,2,amber,16);
+            c.disc(*lead,2,amber);
+        }
+    }
+    if(f.hud.hasImpact) if(const auto impact=xy(f.hud.impact)) {
+        c.ring(*impact,12,2,aqua,24);
+        c.line(*impact-V2(5,0),*impact+V2(5,0),2,aqua);
+        c.line(*impact-V2(0,5),*impact+V2(0,5),2,aqua);
+    }
+}
+
+void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const sim::State& jet,
+                     const sim::Encounter& f,glm::vec3 origin,const Menu& menu,const Views& views,
+                     const ::game::Saves& saves,std::string_view actions) {
+    if(views.photo){photo(c,views);return;}
+    const bool armed=f.campaign||f.sparring;
+    const bool marker=f.campaign?f.beat!=sim::Beat::departure&&f.hud.target<0:waypoint;
+    const auto& place=::world::places()[std::size_t(menu.destination)];
+    const auto beacon=f.campaign?f.hud.waypoint:place.position-origin;
+    if(!views.cameras.live(flight_camera::View::portrait))sights(c,camera,jet,f,beacon,marker);
+    instruments(c,jet,menu.options.metric);
+    if(armed||waypoint)radar(c,jet,f,beacon);
+    if(armed) {
+        c.rect(24,c.h-177,178,119,fade(ink,.82f),6);
+        c.label("MSL   "+std::to_string(f.stock.missiles)+"    ORG   "+std::to_string(f.stock.oranges),37,c.h-169,17,white);
+        c.label("FLARES   "+std::to_string(f.stock.flares),37,c.h-143,14,aqua);
+        for(int i=0;i<2;++i) {
+            const auto value=i?f.stock.heat:jet.juice;
+            const auto y=c.h-108+float(i)*23;
+            c.label(i?(f.stock.overheated?"COOL":"HEAT"):"JUICE",37,y-10,13,fog);
+            c.rect(93,y-3,95,6,ash,2);
+            c.rect(93,y-3,95*value,6,amber,2);
+        }
+        c.centerText("SCORE   "+std::to_string(f.score),c.w*.5f,74,14,white,1.2f,true);
+    } else if(waypoint)c.centerText(place.name,c.w*.5f,78,16,amber,1,true);
+    if(menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)strip(c,c.h-91,tip(jet,f));
+    if(menu.options.captions)strip(c,c.h-139,caption,aqua);
+    if(noticeLeft>0)strip(c,116,notice,amber);
+    else if(saves.notice>0)strip(c,116,saves.note,aqua);
+    c.rect(0,c.h-36,c.w,36,fade(ink,.75f));
+    c.label(f.campaign?"01    /    WET FEET":f.sparring?"PRACTICE RANGE":"FREE FLIGHT",24,c.h-28,13,amber,Canvas::Align::left,1.2f);
+    c.centerText(actions.empty()?(armed?"P    Photo      /      ESC    Pause":"M    Chart      /      P    Photo      /      ESC    Pause"):actions,
+                 c.w*.5f,c.h-28,14,white,.4f);
+    c.right("BUILD    "+std::string(GAME_COMMIT).substr(0,std::size_t(display::build_digits)),c.w-24,c.h-28,13,fog,.5f);
+    if(board)strip(c,185,"TANGENT     /     COMMANDO      •      "+std::to_string(f.popped)+" popped      •      "+std::to_string(f.hits)+" hits");
+}
+} // namespace ui

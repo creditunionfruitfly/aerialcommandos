@@ -1,0 +1,18 @@
+{
+  "_source": "Original silhouettes from README Weapons, vessels and pilots. The collision radii and centers mirror data/missions/wet-feet.json, data/ai.json and the flight team pressure model. Dimensions are design values, in Blender metres. Hull entries give radius and Blender center, forward along +Y. The last two actors are rescue props.",
+  "hulls": {
+    "duck": {"body": [65,0,0,0], "head": [40,0,40,62], "tail": [30,0,-55,32]},
+    "rindcraft": {"body": [13,0,0,0]},
+    "pith": {"front": [58,0,46.4,0],"rear": [58,0,-46.4,0]},
+    "peelboat": {"body": [14,0,0,0]},
+    "barge": {"front": [27,0,21.6,0],"rear": [27,0,-21.6,0]},
+    "juicebox": {"front": [58,0,46.4,0],"rear": [58,0,-46.4,0]},
+    "ring": {"body": [1,0,0,0]},
+    "umbrella": {"body": [1.38,0,0,0]}
+  },
+  "colors": {
+    "Rind": "fcc52b", "BloodOrange": "fa6319", "Pith": "ffedbd", "Sail": "227584",
+    "Marine": "102c43", "Hull": "47605e", "Fleece": "9c5937", "Jet": "1c1823"
+  },
+  "max_bytes": 716800, "max_draws": 8
+}

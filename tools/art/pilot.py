@@ -127,7 +127,7 @@ def helmet(g, h, factor=1, hero=False, stowed=False):
     g.verts[first:]=[tuple(V(h)+V(p)*factor) for p in g.verts[first:]]
 
 
-def bottle(g, center, hero=False):
+def bottle(g, center, hero=False, marking=None):
     p = V(center)
     g.bone="bottle"
     h=C["bottle_height"]
@@ -138,12 +138,15 @@ def bottle(g, center, hero=False):
                                           (.046,.066),(.031,.075),(.031,.086)]],
            caps=("Amber",None),flip=True)
     g.rows("Cream",[ring(.050,-.056),ring(.050,.034)],flip=True)
-    start=len(g.verts)
-    g.label("Ink","VITAMIN C",p+V((0,.051,-.008)),.124,-X,Z)
-    for i in range(start,len(g.verts)):
-        q=V(g.verts[i])-p
-        theta=q.x/.050
-        g.verts[i]=tuple(p+V((.051*sin(theta),.051*cos(theta),q.z)))
+    if marking:
+        marking(g,p)
+    else:
+        start=len(g.verts)
+        g.label("Ink","VITAMIN C",p+V((0,.051,-.008)),.124,-X,Z)
+        for i in range(start,len(g.verts)):
+            q=V(g.verts[i])-p
+            theta=q.x/.050
+            g.verts[i]=tuple(p+V((.051*sin(theta),.051*cos(theta),q.z)))
     g.bone="cap"
     g.tube("Cream",p+Z*.076,p+Z*half,.038,22)
     g.ring("Amber",p+Z*.079,Z,.038,.0025,22,4)

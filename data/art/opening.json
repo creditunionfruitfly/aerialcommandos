@@ -4,6 +4,15 @@
   "end": 2160,
   "master": [3840,2160],
   "delivery": [1920,1080],
+  "render": {
+    "engine": "CYCLES", "seed": 128, "samples": 6,
+    "max_bounces": 4, "diffuse_bounces": 1, "transmission_bounces": 3,
+    "volume_biased": true, "volume_step_rate": 7, "volume_max_steps": 45,
+    "volume_bounces": 0, "sample_clamp_indirect": 4, "adaptive_threshold": 0.079,
+    "view": "AgX", "look": "Medium High Contrast", "exposure": 0.12,
+    "glow": {"threshold": 1.27, "strength": 0.237, "size": 0.243},
+    "preview_width": 576, "preview_samples": 4, "master_codec": "DWAA", "vector_codec": "ZIP"
+  },
   "markers": {
     "F01_Steam": [1,288,85,2.8],
     "F02_Eye": [289,480,100,2.8],

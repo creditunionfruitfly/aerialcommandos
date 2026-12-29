@@ -7,6 +7,8 @@ namespace game {
 inline void fields(engine::save::Fields& f, Logbook& v) {
     f("campaign",v.campaign); f("freeFlight",v.freeFlight);
     f("mission",v.mission); f("beat",v.beat); f("difficulty",v.difficulty); f("mode",v.mode);
+    f("campaignJet",v.campaignJet,{"tangent","pulp_wagon","zephyr_peel"});
+    f("freeJet",v.freeJet,{"tangent","pulp_wagon","zephyr_peel"});
     f("medals",v.medals); f("freeMode",v.freeMode); f("position",v.position);
     f("heading",v.heading); f("speed",v.speed); f("grounded",v.grounded); f("destination",v.destination);
 }

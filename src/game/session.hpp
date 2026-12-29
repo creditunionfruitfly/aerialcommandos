@@ -26,6 +26,7 @@ class Session : public Snapshot {
     sim::State previous=current,shown=current;
     double shownTime{},autoSave{};
     unsigned shifts{};
+    bool rescued{};
 
     void start(ui::Action action,ui::Menu& menu,Saves& saves) {
         using A=ui::Action;
@@ -59,7 +60,7 @@ class Session : public Snapshot {
         previous=shown=current;
         autoSave=0;
         shownTime=double(current.ticks)*sim::tick;
-        shifts=0;
+        shifts=0; rescued=false;
         flaps=trim=0;
         held=action==ui::Action::checkpoint;
     }
@@ -103,7 +104,11 @@ class Session : public Snapshot {
             saves.pilot.beat=int(fight.beat);
             saves.request();
         }
-        if(current.ticks<previous.ticks)previous=current;
+        if(previous.bailed&&!current.bailed) {
+            previous=shown=current;
+            shownTime=double(current.ticks)*sim::tick;
+            rescued=true;
+        }
         autoSave+=sim::tick;
         if(autoSave>=play_data::auto_save_s)remember(saves,destination);
     }

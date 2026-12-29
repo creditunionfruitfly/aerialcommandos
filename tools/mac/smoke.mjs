@@ -30,8 +30,12 @@ try {
   console.log('Title playback',title.game.sound)
   if(process.env.EVIDENCE_DIR) await page.screenshot({path:resolve(process.env.EVIDENCE_DIR,'app-title.png')})
   await page.keyboard.press('Space')
-  await page.waitForFunction(async()=> (await game.snapshot()).game.ticks>60)
-  const flight = await page.evaluate(()=>game.snapshot())
+  let flight
+  const end=Date.now()+60000
+  do {
+    flight=await page.evaluate(()=>game.snapshot())
+    assert.ok(Date.now()<end,'Flight timed out')
+  } while (flight.game.ticks<=60)
   assert.equal(flight.game.mode,'easy')
   console.log('Flight',flight.game.commit,flight.game.position)
   if(process.env.EVIDENCE_DIR) await page.screenshot({path:resolve(process.env.EVIDENCE_DIR,'app-flight.png')})

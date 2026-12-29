@@ -257,6 +257,13 @@ class Commandos final : public host::Game {
             if(session.rebase()!=glm::vec3{})setOrigin(old);
             // The interpolator, director, models, sky and water share one clock.
             const auto elapsed=session.interpolate(behind);
+            if(session.rescued) {
+                session.rescued=false;
+                scenery.resetWater(session.shownTime);
+                views.reset();
+                views.update(session.shown,session.fight,menu.options,0);
+                hud.message("Rescued    /    Fort Loofah");
+            }
             place(elapsed);
             if(elapsed>0)views.update(session.shown,session.fight,menu.options,elapsed);
         } else if(views.photo)views.update(session.shown,session.fight,menu.options,seconds);

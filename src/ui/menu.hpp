@@ -49,7 +49,6 @@ class Menu {
     void push(Page to) {
         stack.push_back({page,selected});
         rows.clear(); page=to; selected=first=0; note.clear(); bindings.note.clear();
-        if(to==Page::bindings) selected=0;
     }
     Action back() {
         if(stack.empty()) {
@@ -81,7 +80,6 @@ class Menu {
     void show(Page to,bool airborne=false,bool inMission=false,bool inRange=false) {
         page=to; rows.clear(); stack.clear(); selected=first=0; note.clear();
         flying=airborne; mission=inMission; sparring=inRange;
-        if(page==Page::title && !features::campaign) selected=1;
     }
     std::string_view selectedLabel() const {
         if(selected<0 || std::size_t(selected)>=rows.size()) return {};

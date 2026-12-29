@@ -1,4 +1,5 @@
 #include "menu.hpp"
+#include <algorithm>
 #include <array>
 
 namespace ui {
@@ -170,6 +171,11 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             break;
     }
     selected=std::clamp(selected,0,std::max(0,int(rows.size())-1));
+    // A feature gate or save-state change can disable the current row.
+    if(!rows.empty()&&!rows[std::size_t(selected)].enabled()) {
+        const auto nextRow=std::ranges::find_if(rows,&Row::enabled);
+        if(nextRow!=rows.end())selected=int(nextRow-rows.begin());
+    }
 }
 
 void Menu::change(const Row& r,int by,Command& request,engine::input::Actions& pilot) {

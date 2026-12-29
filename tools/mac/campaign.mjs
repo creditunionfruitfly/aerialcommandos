@@ -181,7 +181,7 @@ try {
     await wait('fresh screening',s=>s.mode==='opening'&&s.movie&&s.sceneSeconds>1)
     await skip('opening')
     await wait('Extras return',s=>s.page==='extras'&&heard(s,'title'))
-  }else assert.notEqual(screening.selected,'Bath Time’s Over')
+  }else assert.equal(screening.selected,'Credits')
   assert.equal(await page.locator('#opening-film').count(),0)
   await key('Escape')
   const end=await shot('back')

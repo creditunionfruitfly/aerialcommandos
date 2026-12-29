@@ -1,0 +1,4 @@
+{
+  "_source": "README Content rules and the owner's Sunshine Skyway entry in data/pois.json. The quiet zone is an original design radius around the crossing that includes both low approaches and their shoreline.",
+  "quiet_radius_m": 10000
+}

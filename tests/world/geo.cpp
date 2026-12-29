@@ -3,6 +3,8 @@
 #include "chart_palette.hpp"
 #include "chart_settings.hpp"
 #include "runway.hpp"
+#include "skyway.hpp"
+#include "world/tampa.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -38,6 +40,13 @@ int main() {
         const auto d = world::fromMap(uv) - p;
         check(std::hypot(d.x, d.z) < .125f, "Chart click misses place");
     }
+    const auto bridge = world::tampa::bridge();
+    check(world::protectedFlight(bridge.x, bridge.z), "Missing protection over the bridge");
+    for (float sign : {-1.f, 1.f}) {
+        check(world::protectedFlight(bridge.x, bridge.z + sign * skyway::quiet_radius_m),
+              "Missing protection at approach boundary");
+    }
+    check(!world::protectedFlight(0, 0), "Training field inside the quiet area");
     const auto center = runway::center;
     const float edge = center.x + .5f * runway::width_m;
     check(world::onRunway(edge, center.z) && !world::onRunway(edge + .01f, center.z), "Incorrect runway width");

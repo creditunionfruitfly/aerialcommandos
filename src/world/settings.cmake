@@ -78,3 +78,4 @@ file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/coast.inc" CONTENT "
 capy_settings(impact_settings data/sea/effects.json impact)
 capy_settings(foam_settings data/sea/effects.json foam)
 capy_settings(spray_settings data/sea/effects.json spray)
+capy_settings(skyway data/world/skyway.json)

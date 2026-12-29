@@ -35,6 +35,8 @@ glm::vec2 mapUV(glm::vec3 position);
 glm::vec3 fromMap(glm::vec2 uv);
 std::vector<std::uint8_t> chart(); // 1024 x 1024 RGBA8 (sRGB)
 
+// The entire Skyway and its approaches are quiet scenery in every mode.
+bool protectedFlight(float east, float south);
 bool onRunway(float east, float south);
 float height(float east, float south);
 glm::vec3 normal(float east, float south);

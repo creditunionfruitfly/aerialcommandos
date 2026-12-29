@@ -4,6 +4,8 @@
 #include "chart_settings.hpp"
 #include "runway.hpp"
 #include "terrain.hpp"
+#include "tampa.hpp"
+#include "skyway.hpp"
 #include "ground_palette.hpp"
 #include "structures.hpp"
 #include "loofah_cover.hpp"
@@ -130,6 +132,12 @@ float elevation(float r) {
     return std::lerp(beach_m, 0.f, std::min(1.f, (r - sand) / (water - sand)));
 }
 } // namespace loofah
+
+bool protectedFlight(float east, float south) {
+    const auto center = tampa::bridge();
+    const auto d = glm::vec2(east - center.x, south - center.z);
+    return glm::dot(d, d) <= skyway::quiet_radius_m * skyway::quiet_radius_m;
+}
 
 bool onRunway(float east, float south) {
     return 2.f * std::abs(east - runway::center.x) <= runway::width_m &&

@@ -537,12 +537,12 @@ Two films are rendered in Blender Cycles with the game's own characters. Everyth
 
 | Film | Plays | Length | Shots, lines and cues |
 | --- | --- | --- | --- |
-| *Bath Time's Over* | At the first start | 90 s, eight shots, 2,160 frames | [docs/opening-film.md](docs/opening-film.md) |
+| *Bath Time's Over* | At the start of every New Campaign | 90 s, eight shots, 2,160 frames | [docs/opening-film.md](docs/opening-film.md) |
 | *Meanwhile, in the Florida Keys…* | Between missions 6 and 7 | 44 s, seven shots, 1,056 frames | [docs/meanwhile-in-the-keys.md](docs/meanwhile-in-the-keys.md) |
 
 - **They are previsualized in the engine.** The same Blender cameras play as a RaySynapse film with gray models, so timing, framing and sound are locked before the long render starts.
 - **Each ships as one MP4,** H.264 video with AAC sound, 1920 × 1080. RaySynapse plays no video, so each host does: a `<video>` element above the canvas in the browser, [Media Foundation](https://learn.microsoft.com/en-us/windows/win32/medfound/supported-media-formats-in-media-foundation) on Windows. `src/film/player.hpp` is the shared interface.
-- **They are polite.** Captions are on, any key held for one second skips, and the game loads behind them. Each plays once by itself and then waits under Extras.
+- **Playback.** Captions start on. Hold any key for one second to skip. The game loads during the film. New Campaign plays the opening, Continue resumes the saved flight and Extras lets you watch the film again. The Keys film plays once at the midpoint and then joins Extras.
 - **They can fail.** If a system cannot play the file, the engine shows the previsualization with final sound instead.
 
 H.264 is a patented format that [may carry royalties](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API/Codec_selection); the owner checks this before any sale.
@@ -810,6 +810,8 @@ Actions are pinned to full commit hashes. Emscripten is pinned at 7.0.5 the way 
 
 Work moves in daily sprints; a milestone closes when its exit check passes on both builds, not on a date. The Master writes `docs/sprints/S<n>.md` each morning and records the review each evening.
 
+**Current playtest order.** The owner brought M5’s visual work into M1–M3, including the cast, cockpits, water, presets, photography and opening film. Stop after the preliminary M3 build reaches Pages for the first official playtest. The next approved single-player goal is M6, the five missions of Act 1. Keep Squadron Ops and Versus disabled until the owner approves network play after protocol and readiness tests. The milestone numbers and exit checks below stay available for release tracking.
+
 | # | Milestone | What exists at the end | Exit check |
 | --- | --- | --- | --- |
 | M0 | Foundation (Day 1) | The repository, the pinned fork, both players, CI, Pages; a gray jet over a blue plane with every key wired; the room directory running locally | A clean clone builds both players; tests pass; the live page flies in Easy; `v0.0.0` |
@@ -824,7 +826,7 @@ Work moves in daily sprints; a milestone closes when its exit check passes on bo
 
 **M0 in detail** is the Day 1 bootstrap in [AGENTS.md](AGENTS.md) and [docs/kickstart-day1.md](docs/kickstart-day1.md).
 
-**What runs side by side.** Artists start with Commando, the Tangent and the Tampa Bay dossier in M1. The Cinematics Director previsualizes the opening film in M1 and locks its cut in M2, so the long render starts before M5. The Sound Director delivers the bottle's rattle, engine loops and weapon foley in M2, voices for Act 1 in M5. The Network Engineer writes the protocol and its tests in M1.
+**What runs side by side.** Artists start with Commando, the Tangent and the Tampa Bay dossier in M1. The Cinematics Director previsualizes the opening film in M1 and locks its cut in M2 for the M3 playtest. The Sound Director delivers the bottle's rattle, engine loops and weapon foley in M2, voices for Act 1 in M5. The Network Engineer writes the protocol and its tests in M1.
 
 **After 1.0:** ranked play on an independent server (stage P4 of the specification), more operations, phones and tablets, and path tracing in the browser once WebGPU has ray queries.
 

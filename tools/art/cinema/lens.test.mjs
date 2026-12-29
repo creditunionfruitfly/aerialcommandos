@@ -31,6 +31,16 @@ test('A tracked window keeps its original texture while the lens travels with it
   assert.deepEqual(run(8),sample(8,print(0),print(0)))
 })
 
+test('The bus label keeps its own lettering on every bottle beat',()=>{
+  const bottle=cuts.F05_Bus.zones.find(z=>z.bounds[1]>0)
+  const shot=[{...bottle,mask:[1]}]
+  const label=print(215,120,22)
+  const sample=neighbor=>expose(print(neighbor),label,print(neighbor),bottle.light[1],shot)
+  assert.deepEqual(sample(0),sample(255))
+  assert.ok(sample(0)[0]<215)
+  assert.deepEqual([...sample(0).subarray(1)],[120,22])
+})
+
 test('Final exposure moves in linear stops and holds the last level',()=>{
   const zone={...lens,light:[4,8,10,10],stops:[-2,-1,0]}
   const white=print(255)

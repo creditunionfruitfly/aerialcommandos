@@ -79,6 +79,8 @@ python3 tools/art/cinema/manifest.py --through 744
 
 The [lens sheet](../../data/art/lenses.json) follows the splash at the pool, the leaves beside the crane camera, the passing lights above the bus and the causeway rails. At the middle of the overtake the lens tracks the windows to recover the passengers’ faces. The grove uses an animated matte rendered from the four branches in the original shot. At the hangar, a separate matte follows both moving doors and softens the slats without softening the runway beyond them. In the barracks the Cycles motion pass drives a vector blur on the linear Beauty pass before glow and the AgX transform. The lens follows the faces at the centre of the aisle. On the final frame the shutter closes. The outgoing motion vectors reach into the hangar cut and produced a near-black frame in the first composite. The manifest now verifies that the shutter output on frame 1920 is the unaltered camera print before the lens grade. The contact print uses the full movement of the film. Do not grade across a cut.
 
+In the bus close-up the light along the windows moves as Yuzu shakes his bottle. The retake keeps the two short movements small and lets the sleeve follow the last, longer one. The window reflections soften first. On the label, compress only the brightest parts of each individual camera frame. Blending the neighbouring exposures left a second set of letters during the shake. Check frames 1277 and 1293 at full size for a single, legible label.
+
 ```sh
 blender -b out/art/isolated/opening-grove.blend -t 2 --python-exit-code 1 -P tools/art/cinema/matte.py -- --cut F05_Grove
 blender -b out/art/isolated/opening-hangar.blend -t 2 --python-exit-code 1 -P tools/art/cinema/matte.py -- --cut F08_Hangar

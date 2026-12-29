@@ -6,10 +6,12 @@
 #include "plants.hpp"
 #include "runway.hpp"
 #include "structures.hpp"
+#include "sheet.hpp"
 
 namespace world::detail {
 namespace {
 namespace a = airfield;
+namespace c = cladding;
 namespace s = structures;
 namespace p = plants;
 namespace yard = loofah_service;
@@ -17,7 +19,7 @@ constexpr float ground = runway::center.y - a::apron_drop_m;
 constexpr vec3 east{1, 0, 0}, south{0, 0, 1};
 
 struct Yard {
-    Batch walls, steel, glazing, cloth, lights;
+    Batch walls, steel, glazing, cloth, lights, panels;
 
     void hangar(vec3 origin, int index) {
         const vec3 size = a::hangar_size;
@@ -39,7 +41,23 @@ struct Yard {
             const vec3 w = eave + section(float(i + 1) / s::hangar_panels);
             const vec3 span = east * (half + s::gutter_m);
             const vec3 roof = i % 2 ? a::roof : glm::mix(a::roof, a::white, s::steel_coat);
-            steel.quad(v - span, v + span, w + span, w - span, roof);
+            const float wear = 1.f - c::roof_wear * (.5f + noise(i,index));
+            panels.quad(v-span,v+span,w+span,w-span,roof*wear);
+            if (i == int(c::skylight_panel) || i == int(s::hangar_panels-c::skylight_panel)-1) {
+                const auto a0 = glm::mix(v,w,.5f-.5f*c::skylight_band);
+                const auto a1 = glm::mix(v,w,.5f+.5f*c::skylight_band);
+                const auto width = east * c::skylight_span_m*.5f;
+                for (int j = 0; j < int(c::skylight_count); ++j) {
+                    const auto d = east*((float(j)+.5f-.5f*c::skylight_count)*c::skylight_step_m);
+                    const auto p = a0 + d + up*c::skylight_lift_m;
+                    const auto q = a1 + d + up*c::skylight_lift_m;
+                    glazing.quad(p-width,p+width,q+width,q-width,c::lights);
+                    for (const auto base : {p,q})
+                        steel.rod(base-width,base+width,c::strut_m,c::strut_m,a::white,4);
+                    for (const float t : {-1.f,0.f,1.f})
+                        steel.rod(p+width*t,q+width*t,c::strut_m,c::strut_m,a::white,4);
+                }
+            }
             for (float sign : {-1.f, 1.f}) {
                 const vec3 edge = sign * span;
                 const vec3 l = sign > 0 ? v : w;
@@ -56,7 +74,9 @@ struct Yard {
         for (int i = 0; i < int(s::hangar_doors); ++i) {
             const vec3 sill = front - east * lip + south * (bay * (float(i) + .5f) + s::hangar_end_m - depth);
             const vec3 tint = i == 0 || i == int(s::hangar_doors) - 1 ? a::safety : doorColor;
-            walls.box(sill + up * high * .5f, {lip, high, bay - s::hangar_door_gap_m}, tint);
+            panels.box(sill + up * high * .5f, {lip, high, bay - s::hangar_door_gap_m}, tint);
+            steel.box(sill-east*lip + up*c::shutter_sill_m,
+                      {c::stiffener_m, c::stiffener_m, bay}, c::hoist);
             glazing.box(sill + up * (high + s::glass_height_m * .5f),
                         {lip, s::glass_height_m, bay - s::window_margin_m}, a::glass);
             steel.box(sill - east * lip + up * s::hangar_sill_m,
@@ -64,6 +84,28 @@ struct Yard {
             for (float z : {-bay * .5f, 0.f})
                 steel.box(sill - east * lip + up * high * .5f + south * z,
                           {s::rib_width_m, high, s::rib_width_m}, a::rail);
+        }
+        const float rail = high + s::glass_height_m;
+        const auto braceEnd = front - east*s::gutter_m;
+        steel.box(braceEnd + up*rail, {lip, lip, size.z},a::white);
+        steel.box(braceEnd + up*(rail+c::rail_height_m), {lip, lip, size.z},a::rail);
+        const float count = s::hangar_doors*c::truss_steps;
+        for (int i = 0; i < int(count); ++i) {
+            const auto low = braceEnd + south*(size.z * (float(i)/count-.5f));
+            const auto next = low + south * (size.z/count);
+            const auto begin = low + up*(rail+(i%2 ? 0.f : c::rail_height_m));
+            const auto end = next + up*(rail+(i%2 ? c::rail_height_m : 0.f));
+            steel.rod(begin,end,c::strut_m,c::strut_m,a::rail,4);
+        }
+        for (float sign : {-1.f,1.f}) {
+            for (int i = 0; i < int(c::bollard_count); ++i) {
+                const auto foot = front + south*(sign*(depth - s::hangar_end_m))
+                                  - east*(s::gutter_m + float(i)*c::bollard_gap_m);
+                const float r = c::bollard_radius_m;
+                const auto head = foot + up*c::bollard_m;
+                steel.rod(foot,head,r,r,a::ochre,6,true);
+                steel.rod(head-up*lip,head-up*s::rib_width_m,r+c::strut_m,r+c::strut_m,a::rail,6);
+            }
         }
         for (float sign : {-1.f, 1.f}) {
             const auto base = origin + south * depth * sign;
@@ -168,6 +210,43 @@ struct Yard {
         }
     }
 
+    void receiver() {
+        const auto at = c::dish + up*ground;
+        const auto joint = at + up*c::dish_height_m;
+        const auto axis = glm::normalize(c::dish_lean);
+        const auto u = glm::normalize(glm::cross(up,axis)), v = glm::cross(axis,u);
+        const auto rim = [&](int i, float t) {
+            const auto point = circle(turn*float(i%int(c::dish_sides))/c::dish_sides);
+            return joint + (u*point.x + v*point.y)*(t*c::dish_radius_m) + axis*(t*t*c::dish_depth_m);
+        };
+        steel.rod(at,joint,c::collar_m,c::feed_radius_m,a::rail,10);
+        steel.rod(joint-axis*c::collar_m,joint,c::feed_radius_m,c::collar_m,a::safety,12,true);
+        const auto feed = joint + axis*c::feed_m;
+        steel.rod(feed,feed+axis*c::feed_radius_m,c::feed_radius_m,c::feed_radius_m,a::safety,10,true);
+        for (int i = 0; i < int(c::dish_sides); ++i) {
+            const auto color = i%2 ? a::white : a::paint;
+            const auto next = i+1;
+            for (int j = 0; j < int(c::dish_rings); ++j) {
+                const auto low = float(j)/c::dish_rings, high = float(j+1)/c::dish_rings;
+                const auto p = rim(i,low), q = rim(i,high), r = rim(next,high), k = rim(next,low);
+                if (j == 0) {
+                    const auto first = steel.next();
+                    for (auto corner : {p,q,r})
+                        steel.mesh.vertices.push_back({corner,axis,{}, {u,1}, {color,1}});
+                    steel.face(first, first+1, first+2);
+                    continue;
+                }
+                steel.quad(p,q,r,k,color);
+                steel.quad(k,r,q,p,a::sage);
+            }
+            const auto tip = rim(i,1);
+            steel.rod(joint-axis*c::collar_m,tip,c::strut_m,c::strut_m,a::rail,4);
+            steel.rod(tip,rim(next,1),c::strut_m,c::strut_m,a::white,4);
+            if (i % int(c::dish_sides/c::struts) == 0)
+                steel.rod(tip,feed,c::strut_m,c::strut_m,a::rail,4);
+        }
+    }
+
     void radio() {
         const vec3 pole = yard::mast + ground * up;
         const auto shape = [&](int i, int j) {
@@ -239,7 +318,7 @@ struct Yard {
 
     void apron() {
         const auto cargo = yard::cargo_size;
-        const vec3 origin = a::apron + east * (a::apron_size.x * .36f) - south * (a::apron_size.z * .25f);
+        const vec3 origin = a::apron + east * (a::apron_size.x * .28f) - south * (a::apron_size.z * .25f);
         for (int i = 0; i < int(yard::cargo_cols); ++i) {
             for (int j = 0; j < int(yard::cargo_rows); ++j) {
                 const auto offset = east * ((cargo.x + yard::cargo_gap_m) * float(i)) +
@@ -285,7 +364,9 @@ struct Yard {
 
     Scene finish() {
         MeshBuilder builder;
-        const auto grain = aggregate(builder, unsigned(a::tarmac_grain)/2, true);
+        const auto grain = sheet(builder);
+        panels.submit(builder, {.name = "Pressed roof", .roughness = c::sheet_roughness,
+                                 .metallic = c::metallic}, grain);
         walls.submit(builder, {.name = "Hangar siding", .roughness = a::roughness, .normalScale = surface::soil_strength}, grain);
         steel.submit(builder, {.name = "Galvanized steel", .roughness = s::metal_roughness,
                                 .metallic = s::metal_metallic, .coat = s::steel_coat});
@@ -438,9 +519,11 @@ struct Grove {
 Scene buildings() {
     Yard yard;
     yard.walls.repeat = s::roof_tile_m;
+    yard.panels.repeat = c::sheet_m;
     for (int i = 0; i < int(a::hangar_count); ++i)
         yard.hangar(a::hangar_base + up * ground + south * (float(i) * a::hangar_pitch_m), i);
     yard.radio();
+    yard.receiver();
     yard.depot();
     yard.apron();
     yard.lookout();

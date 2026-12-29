@@ -2,6 +2,7 @@
 #include "airfield.hpp"
 #include "chart_palette.hpp"
 #include "chart_settings.hpp"
+#include "cladding.hpp"
 #include "runway.hpp"
 #include "terrain.hpp"
 #include "crossing.hpp"
@@ -369,6 +370,8 @@ bool obstacles(vec3 start, vec3 end, float radius) {
         const vec3 base = foot + vec3(0, runway::center.y - a::apron_drop_m, 0);
         return segmentBox(start, end, base - width - radius, base + width + vec3(0, size.y, 0) + radius);
     };
+    const auto dish = cladding::dish_radius_m;
+    if (solid(cladding::dish, {dish*2, cladding::dish_height_m+dish, dish*2})) return true;
     const float cap = 2 * s::tower_cap_m;
     const float barrel = 2 * s::tank_radius_m;
     namespace yard = loofah_service;

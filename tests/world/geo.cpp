@@ -2,6 +2,7 @@
 #include "airfield.hpp"
 #include "chart_palette.hpp"
 #include "chart_settings.hpp"
+#include "cladding.hpp"
 #include "runway.hpp"
 #include "skyway.hpp"
 #include "world/crossing.hpp"
@@ -115,6 +116,8 @@ int main() {
     const glm::vec3 crossing(airfield::tower_span_m * 2, 0, 0);
     check(world::obstacle(tower - crossing, tower + crossing), "Swept crossing missed tower");
     check(!world::obstacle(tower - crossing, tower - crossing), "Distant point hit tower");
+    const auto dish = center + cladding::dish + glm::vec3(0, cladding::dish_height_m, 0);
+    check(world::obstacle(dish-crossing,dish+crossing), "Radio dish missed by sweep");
     const auto chart = world::chart();
     constexpr auto width = int(chart_settings::pixels);
     check(chart.size() == width * width * 4, "Chart size");

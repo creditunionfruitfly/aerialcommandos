@@ -1,0 +1,9 @@
+{
+  "_source": "README The campaign. Fort Loofah is fictional. Day 2 design values agreed by Flight, World and Character. Positions are east, height and south in metres relative to the Fort Loofah origin in data/pois.json. The ground contact offset is measured from the Tangent's rig origin.",
+  "center": [0, 5, 0],
+  "width_m": 64,
+  "length_m": 2400,
+  "spawn_south_m": 1060,
+  "approach": [0, 165, 4100],
+  "wheel_height_m": 1.8
+}

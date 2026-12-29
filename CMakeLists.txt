@@ -6,6 +6,46 @@ if(NOT RAYSYNAPSE_USE_PACKAGE)
 endif()
 project(Game LANGUAGES CXX)
 
+# Apply the project's warning policy to our sources, never to the starter hosts or dependencies.
+function(capy_strict)
+    if(MSVC)
+        set(options /W4 /WX /permissive- /utf-8 /EHsc)
+    else()
+        set(options -Wall -Wextra -Werror)
+    endif()
+    if(ARGN)
+        set_property(SOURCE ${ARGN} APPEND PROPERTY COMPILE_OPTIONS ${options})
+    endif()
+endfunction()
+
+file(GLOB_RECURSE core_sources CONFIGURE_DEPENDS src/sim/*.cpp src/net/protocol/*.cpp)
+capy_strict(${core_sources})
+option(CAPY_CPU_ONLY "Build the portable flight and protocol tests only" OFF)
+if(CAPY_CPU_ONLY)
+    # Match the GLM version and digest used by the pinned renderer, without configuring it.
+    include(FetchContent)
+    set(GLM_BUILD_LIBRARY OFF)
+    set(GLM_BUILD_TESTS OFF)
+    set(GLM_BUILD_INSTALL OFF)
+    FetchContent_Declare(glm
+        URL https://codeload.github.com/g-truc/glm/zip/refs/tags/1.0.3
+        URL_HASH SHA256=3aa4347b8f13cba882df1c7b61a6ca910c75a875c56ec3d75d7dc9ae8eac34df
+        SYSTEM)
+    FetchContent_MakeAvailable(glm)
+    enable_testing()
+    file(GLOB_RECURSE cpu_tests CONFIGURE_DEPENDS tests/*.cpp)
+    capy_strict(${cpu_tests})
+    foreach(test IN LISTS cpu_tests)
+        cmake_path(GET test STEM name)
+        add_executable(${name} "${test}" ${core_sources})
+        target_compile_features(${name} PRIVATE cxx_std_23)
+        target_include_directories(${name} PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}/generated")
+        target_link_libraries(${name} PRIVATE glm::glm)
+        add_test(NAME ${name} COMMAND ${name})
+    endforeach()
+    return()
+endif()
+
 # ./dev passes the renderer that raysynapse.json pins. In an IDE set RAYSYNAPSE_ROOT to
 # the folder ./dev doctor prints.
 set(RAYSYNAPSE_ROOT "" CACHE PATH "Folder of the RaySynapse renderer")
@@ -44,20 +84,20 @@ endif()
 set(GAME_VIRTUAL_GEOMETRY ON)
 # Models leave the detail of such geometry and of large images in a .pages file beside them, and the game reads what the
 # camera needs while it plays. It starts sooner and needs less memory.
-set(GAME_STREAM_MODELS OFF)
+set(GAME_STREAM_MODELS ON)
 # Models without clips keep their skeleton, for faces, swinging parts and poses of your own. Avatars and models with
 # shape keys on a skeleton keep it anyway.
 set(GAME_KEEP_SKELETONS OFF)
 
 # Optional upscaling menus. OFF keeps the existing renderer and shader payload unchanged.
-option(GAME_UPSCALING "Prepare the upscaling mode and technique menus" OFF)
+option(GAME_UPSCALING "Prepare the upscaling mode and technique menus" ON)
 
 set(GAME_TEXTURES "fast" CACHE STRING "Texture packing mode: fast or compressed")
 if(NOT GAME_TEXTURES STREQUAL "fast" AND NOT GAME_TEXTURES STREQUAL "compressed")
     message(FATAL_ERROR "Unknown GAME_TEXTURES=\"${GAME_TEXTURES}\". Use fast or compressed.")
 endif()
 if(RAYSYNAPSE_USE_PACKAGE)
-    find_package(RaySynapse CONFIG REQUIRED COMPONENTS device stage text sound input save)
+    find_package(RaySynapse CONFIG REQUIRED COMPONENTS device stage text sound input save physics navigation)
     get_target_property(device_features RaySynapse::device INTERFACE_COMPILE_DEFINITIONS)
     if(GAME_TEXTURES STREQUAL "compressed" AND NOT "ENGINE_BASIS_TRANSCODER=1" IN_LIST device_features)
         message(FATAL_ERROR "GAME_TEXTURES=compressed needs an SDK built with ENGINE_BASIS_TRANSCODER=ON. Install that SDK or use -DGAME_TEXTURES=fast.")
@@ -70,6 +110,8 @@ else()
     set(ENGINE_BUILD_SOUND ON)
     set(ENGINE_BUILD_INPUT ON)
     set(ENGINE_BUILD_SAVE ON)
+    set(ENGINE_BUILD_PHYSICS ON)
+    set(ENGINE_BUILD_NAVIGATION ON)
     # Keep default ./dev offline: enable the Basis transcoder when packing compressed textures or
     # when the unified cache already holds the C++ sources. Recompute whenever GAME_TEXTURES or the
     # Basis cache changes so a stale OFF from an earlier ./dev build never leaks into ./dev package.
@@ -104,16 +146,20 @@ endif()
 
 set(player "${CMAKE_BINARY_DIR}/player")
 set(content "${player}/content")
-add_executable(game main.cpp)
+file(GLOB_RECURSE game_sources CONFIGURE_DEPENDS src/*.cpp)
+list(REMOVE_ITEM game_sources ${core_sources})
+capy_strict(${game_sources})
+add_executable(game main.cpp ${core_sources} ${game_sources})
+target_include_directories(game PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(game PRIVATE cxx_std_23)
 if(NOT GAME_ID)
     set(GAME_ID "${GAME_TITLE}")
 endif()
 target_compile_definitions(game PRIVATE GAME_TITLE="${GAME_TITLE}" GAME_ID="${GAME_ID}")
 if(RAYSYNAPSE_USE_PACKAGE)
-    target_link_libraries(game PRIVATE RaySynapse::device RaySynapse::stage RaySynapse::text RaySynapse::sound RaySynapse::input RaySynapse::save)
+    target_link_libraries(game PRIVATE RaySynapse::device RaySynapse::stage RaySynapse::text RaySynapse::sound RaySynapse::input RaySynapse::save RaySynapse::physics RaySynapse::navigation)
 else()
-    target_link_libraries(game PRIVATE engine::device engine::stage engine::text engine::sound engine::input engine::save)
+    target_link_libraries(game PRIVATE engine::device engine::stage engine::text engine::sound engine::input engine::save engine::physics engine::navigation)
 endif()
 set_target_properties(game PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${player}")
 # Windows takes a program called game.exe for a known game and starts its Game Bar, which

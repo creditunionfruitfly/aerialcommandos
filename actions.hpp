@@ -1,18 +1,33 @@
 #pragma once
-// What the player can do, and with which key, button or finger. To add something, give it a name in Do and a line
-// below, then ask for it in main.cpp: player.pressed(Do::jump). Keys are places, so WASD is right on every keyboard.
-// See docs/input.md in the RaySynapse repository, also for menus and players who choose their own controls.
-#include "host/game.hpp"
+#include <engine/input/input.hpp>
 
-enum class Do { move, copy, standard, toon, dissolve };
+// Each logical axis reads its own component of the same physical stick.
+// RaySynapse reports up as positive. Pushing the stick forward lowers the nose.
+enum class Do {
+    pitch, roll, yaw, throttle, guns, missile, orange, flares, lock, free_look,
+    camera, reset, gear, brakes, flaps, trim, pause, squad
+};
 
 inline std::vector<engine::input::Action> actions() {
     using namespace engine::input;
     return {
-        {Do::move, "move", Type::stick, {wasd, arrows, Pad::leftStick, Touch::stick}},
-        {Do::copy, "copy", Type::button, {Key::space, Pad::south, Touch::tap, Touch::button1}},
-        {Do::standard, "standard", Type::button, {Key::digit1, Pad::left}},
-        {Do::toon, "toon", Type::button, {Key::digit2, Pad::up}},
-        {Do::dissolve, "dissolve", Type::button, {Key::digit3, Pad::right}},
+        {Do::pitch, "pitch", Type::stick, {wasd, Pad::leftStick, Touch::stick}},
+        {Do::roll, "roll", Type::stick, {wasd, Pad::leftStick, Touch::stick}},
+        {Do::yaw, "yaw", Type::axis, {pair(Key::q, Key::e), pair(Pad::leftBumper, Pad::rightBumper)}},
+        {Do::throttle, "throttle", Type::axis, {pair(Key::leftControl, Key::leftShift), pair(Key::x, Key::leftShift), pair(Pad::leftTrigger, Pad::rightTrigger)}},
+        {Do::guns, "guns", Type::button, {Key::space, Pad::south, Touch::button1}},
+        {Do::missile, "missile", Type::button, {Key::v, Pad::east}},
+        {Do::orange, "orange", Type::button, {Key::g, Pad::west}},
+        {Do::flares, "flares", Type::button, {Key::f, Pad::down}},
+        {Do::lock, "lock", Type::button, {Key::t, Pad::north}},
+        {Do::free_look, "free_look", Type::button, {Key::c, Pad::rightStickUp, Pad::rightStickDown, Pad::rightStickLeft, Pad::rightStickRight}},
+        {Do::camera, "camera", Type::button, {Key::z, Pad::up}},
+        {Do::reset, "reset", Type::button, {Key::r}},
+        {Do::gear, "gear", Type::button, {Key::l, Pad::left}},
+        {Do::brakes, "brakes", Type::button, {Key::b, Pad::right}},
+        {Do::flaps, "flaps", Type::axis, {pair(Key::digit1, Key::digit2)}},
+        {Do::trim, "trim", Type::axis, {pair(Key::digit3, Key::digit4)}},
+        {Do::pause, "pause", Type::button, {Key::escape, Pad::start}},
+        {Do::squad, "squad", Type::button, {Key::tab, Pad::select}},
     };
 }

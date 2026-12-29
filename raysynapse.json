@@ -1,6 +1,7 @@
 {
   "title": "Capy Aerial Commandos",
   "id": "aerialcommandos",
+  "download": "https://github.com/creditunionfruitfly/aerialcommandos/releases",
   "renderer": {
     "repository": "https://github.com/creditunionfruitfly/raysynapse.git",
     "revision": "d7ee6189762ca53216cab1b38fe67cad9411c189"

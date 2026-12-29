@@ -1,7 +1,7 @@
 #pragma once
 #include "host/hud.hpp"
+#include "loofah.hpp"
 #include "host/upscaling.hpp"
-#include "looks.hpp"
 
 #include <engine/device/pipeline.hpp>
 
@@ -15,7 +15,8 @@ inline constexpr engine::gpu::RasterProfile performance{1, 512}, fine{4, 2048};
 // graphics memory at Medium. To save that and part of the download, set false here and remove
 // engine_stage_diffuse_grid from CMakeLists.txt. switchQuality turns it off too.
 // Read rendering.bounceLight after a scene draw. See docs/indirect-light.md.
-inline constexpr bool bounceLight = true;
+// A fast jet over featureless sea outruns the local probes. Use the open sky for the gray scene.
+inline constexpr bool bounceLight = false;
 inline bool bounces() { return bounceLight && !switchQuality && host::preset != host::Preset::low; }
 
 // What each host::Preset asks of the renderer: low, medium, high. Tune them for your game.
@@ -40,7 +41,7 @@ struct Level {
     // it, set fogTile to 16 for Medium or 8 for High.
     unsigned fogTile = 0;
     float fogExtinction = 0;
-    // Reflections on glossy surfaces, such as the robot's shell. They draw when a material in the
+    // Reflections on glossy surfaces, such as the canopy. They draw when a material in the
     // scene is under the roughness cutoff of .5 and cost nothing otherwise. False turns them off.
     // The yard's Paving has roughness .92: lower it to .3 for a wet floor.
     // Read rendering.reflectionTechnique after a scene draw. See docs/reflections.md for limits.
@@ -168,7 +169,8 @@ inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, 
     q.lobes = lobes;
     q.scatterBlur = scatter;
     q.screenReflections = reflections;
-    q.shaders = looks::shaders;
+    q.openSky = true;
+    q.reversedDepth = true;
     q.diffuseGrid = bounceLight && !switchQuality;
 #ifdef ENGINE_STUDIO_BENCHMARK
     q.benchmark = true;
@@ -248,7 +250,7 @@ inline engine::gpu::Effects frame(glm::vec3 player, bool motionFilter, host::Out
         fx.diffuseLight = engine::gpu::DiffuseLight::probes;
     }
     fx.samples = 1;
-    fx.environmentScale = .6f;
+    fx.environmentScale = loofah::environment_scale;
     fx.finish = {.filmic = true, .contrast = 1.05f, .saturation = 1.1f, .bloom = level().bloom};
     bloom(fx, motionFilter);
     // Mean metering at EV100 1.57 vs the authored -0.26 calls for +1.8 EV.
@@ -286,10 +288,6 @@ struct Controls {
     void update(const host::Input& input, float seconds, engine::gpu::Pipeline& pipeline) {
         if (switchQuality && input.pressed(host::Key::enter))
             toggle(pipeline);
-        if (input.pressed(host::Key::digit4)) {
-            motionFilter = !motionFilter;
-            pipeline.reset();
-        }
         output.update(input, seconds);
     }
     void reload(std::unique_ptr<engine::gpu::Pipeline>& pipeline, host::World& world, const engine::gpu::Config& config,

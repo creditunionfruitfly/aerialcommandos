@@ -19,6 +19,9 @@ function(capy_strict)
 endfunction()
 
 file(GLOB_RECURSE core_sources CONFIGURE_DEPENDS src/sim/*.cpp src/net/protocol/*.cpp)
+include(tools/engine/settings.cmake)
+capy_settings(easy data/flight/easy.json)
+capy_settings(feel data/input.json feel)
 capy_strict(${core_sources})
 option(CAPY_CPU_ONLY "Build the portable flight and protocol tests only" OFF)
 if(CAPY_CPU_ONLY)
@@ -150,8 +153,25 @@ file(GLOB_RECURSE game_sources CONFIGURE_DEPENDS src/*.cpp)
 list(REMOVE_ITEM game_sources ${core_sources})
 capy_strict(${game_sources})
 add_executable(game main.cpp ${core_sources} ${game_sources})
-target_include_directories(game PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_include_directories(game PRIVATE . src "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(game PRIVATE cxx_std_23)
+capy_settings(loofah data/loofah.json)
+capy_settings(site_center data/pois.json theaters 0 center)
+capy_settings(display data/hud.json)
+find_package(Git REQUIRED)
+execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --verify HEAD
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE commit OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT commit)
+    set(commit "unversioned")
+endif()
+# Refresh the HUD on subsequent builds when the checkout advances.
+execute_process(COMMAND "${GIT_EXECUTABLE}" symbolic-ref -q HEAD
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE branch OUTPUT_STRIP_TRAILING_WHITESPACE)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ".git/HEAD")
+if(branch AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git/${branch}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ".git/${branch}")
+endif()
+target_compile_definitions(game PRIVATE GAME_COMMIT="${commit}")
 if(NOT GAME_ID)
     set(GAME_ID "${GAME_TITLE}")
 endif()
@@ -201,11 +221,7 @@ set(model_options ${import_options})
 if(GAME_KEEP_SKELETONS)
     list(APPEND model_options --animated)
 endif()
-# Your surface shaders. List the same names in looks.hpp, used by raster.hpp.
-engine_stage_material(game NAME toon SOURCE shaders/toon.slang)
-engine_stage_material(game NAME dissolve SOURCE shaders/dissolve.slang)
-# VERTEX also stages the vertex programs for a shader that defines materialVertex.
-engine_stage_material(game NAME wobble SOURCE shaders/wobble.slang VERTEX)
+engine_stage_open_sky(game)
 # Bounce light at Medium and High (bounceLight in raster.hpp). It has to see every surface shader, so it runs
 # at the end of this file, wherever you add yours.
 cmake_language(DEFER CALL engine_stage_diffuse_grid game)
@@ -261,7 +277,7 @@ file(GLOB models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/models"
 file(GLOB_RECURSE model_parts CONFIGURE_DEPENDS "models/*")
 list(FILTER model_parts EXCLUDE REGEX "\\.(glb|gltf|vrm|fbx|obj|stl|ply|usdz)$|/\\.[^/]*$")
 string(SHA256 model_part_names "${model_parts}")
-file(GLOB fonts CONFIGURE_DEPENDS "fonts/*")
+file(GLOB fonts CONFIGURE_DEPENDS "fonts/*.ttf" "fonts/OFL.txt")
 # Compile into the build tree. Never change the working player at configure time.
 set(stage "${CMAKE_BINARY_DIR}/imports")
 set(packs)
@@ -321,7 +337,7 @@ set(publisher "${engine}/examples/starter/publish.mjs")
 # player.actions in game.json, and the build says so before the game can stop on a missing one.
 # Change this list together with main.cpp. game.json can hold more actions than these, and a
 # player without clips needs none.
-set(GAME_ACTIONS idle walk)
+set(GAME_ACTIONS "")
 list(JOIN GAME_ACTIONS "," actions)
 # Let the live editor run the same importer without reconfiguring the graphics toolchain.
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/live-actions.txt" CONTENT "${actions}")

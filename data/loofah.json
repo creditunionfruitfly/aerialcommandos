@@ -1,0 +1,23 @@
+{
+  "_source": "README Rendering on RaySynapse and Cameras and dollies for clip distances and field of view. Day 1 design values for the flight camera, clear morning in UTC, materials in linear RGB and gray jet dimensions in metres. Canopy length matches game.json. Fort Loofah coordinates come from data/pois.json.",
+  "year": 2026, "month": 6, "day": 21, "hour_utc": 13.5,
+  "near_m": 0.1, "far_m": 400000, "fov_deg": 60, "min_aspect": 1.24,
+  "chase_back": 16.5, "chase_up": 6.8, "chase_aim": 2.05,
+  "title_eye": [-11, 6, 12], "title_aim": [-2.9, 1.7, -3.2],
+  "sea_width": 500000, "water": [0.038, 0.225, 0.325], "water_roughness": 0.37,
+  "shell": [0.45, 0.48, 0.52], "wing": [0.58, 0.60, 0.62],
+  "pod_color": [0.19, 0.21, 0.24], "exhaust": [0.048, 0.055, 0.065],
+  "paint_roughness": 0.43, "metal_roughness": 0.27,
+  "glass": [0.05, 0.13, 0.19], "glass_roughness": 0.16,
+  "environment_scale": 1.15, "engine_glow": [0.34, 0.098, 0.024], "core_radius": 0.33, "core_length": 1.47,
+  "body_center": [0, 0, -1.0], "body_radius": [1.16, 1.02, 6.8], "canopy": [0, 0.78, -2.6],
+  "pod_offset": [1.43, -0.08, 1.3], "pod_radius": [0.72, 0.68, 3.9],
+  "outlet_offset": [1.43, -0.08, 4.48], "outlet_radius": 0.60, "outlet_length": 1.36,
+  "pipe_radius": 0.49, "pipe_length": 1.42,
+  "wing_offset": [3.4, 0, 0.54], "wing_span": 6.7, "wing_thickness": 0.22,
+  "root_chord": 5.25, "tip_chord": 1.35, "sweep": 3.3,
+  "tail_offset": [1.46, 1.14, 3.63], "tail_span": 2.12,
+  "tail_chord": 2.8, "tail_sweep": 1.1, "tail_cant_deg": 74,
+  "fin_offset": [2.4, 0.065, 4.0], "fin_span": 2.7, "fin_chord": 2.05,
+  "tip_ratio": 0.45
+}

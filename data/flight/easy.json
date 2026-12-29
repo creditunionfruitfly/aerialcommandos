@@ -1,0 +1,19 @@
+{
+  "_source": "README Flight model (Easy limits, tick rate and two steps per tick). Other parameters are Day 1 design values for the stand-in only.",
+  "tick_hz": 60,
+  "substeps": 2,
+  "start_height_m": 320,
+  "cruise_mps": 180,
+  "slow_mps": 95,
+  "boost_mps": 275,
+  "cruise_throttle": 0.55,
+  "acceleration_mps2": 45,
+  "bank_limit_deg": 70,
+  "climb_limit_deg": 60,
+  "turn_dps": 20,
+  "nudge_dps": 6,
+  "pitch_dps": 32,
+  "roll_dps": 100,
+  "clearance_m": 12,
+  "sea_m": 0
+}

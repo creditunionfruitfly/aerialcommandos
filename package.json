@@ -17,7 +17,8 @@
     "play": "node tools/stub.mjs",
     "site": "node tools/site/serve.mjs",
     "site:test": "node tools/site/smoke.mjs",
-    "pr:template": "node tools/roles.mjs --write"
+    "pr:template": "node tools/roles.mjs --write",
+    "package:mac": "node tools/mac/package.mjs"
   },
   "devDependencies": {
     "github-slugger": "2.0.0",

@@ -8,3 +8,4 @@ film/**/frames/
 .env
 .env.*
 .DS_Store
+builds/

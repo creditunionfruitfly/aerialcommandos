@@ -127,6 +127,45 @@ def helmet(g, h, factor=1, hero=False, stowed=False):
     g.verts[first:]=[tuple(V(h)+V(p)*factor) for p in g.verts[first:]]
 
 
+def capitals(g,center,label):
+    """Cylindrical, condensed upper-case lettering clear of the gripping fingers."""
+    radius=label["radius"]
+    width=label["width"]
+    height=label["height"]
+    stroke=label["stroke"]
+    # Center strokes in cap units. A separate bar across the A holds when
+    # compressed to the side of the cylinder in the 40 mm view.
+    strokes={
+        "V":[[(0,1),(.5,0),(1,1)]],
+        "I":[[(.5,0),(.5,1)]],
+        "T":[[(0,1),(1,1)],[(.5,1),(.5,0)]],
+        "A":[[(0,0),(.5,1),(1,0)],[(.207,.362),(.793,.362)]],
+        "M":[[(0,0),(0,1),(.5,.411),(1,1),(1,0)]],
+        "N":[[(0,0),(0,1),(1,0),(1,1)]],
+        "C":[[(1,.807),(.894,.941),(.711,1),(.291,1),(.062,.91),(0,.782),
+              (0,.236),(.089,.084),(.277,0),(.754,0),(.938,.067),(1,.179)]],
+        " ":[]
+    }
+    widths={"V":1,"I":.155,"T":1,"A":.947,"M":1.116,"N":1,"C":1.022," ":.394}
+    gap=.491
+    scale=width/(sum(widths[c] for c in label["text"])+gap*(len(label["text"])-1))
+    def on_glass(x,z):
+        t=-x/radius-radians(label.get("turn_degrees",0))
+        return center+V((radius*sin(t),radius*cos(t),z))
+    pen=-width*.5
+    for char in label["text"]:
+        length=widths[char]*scale
+        for path in strokes[char]:
+            points=[(pen+x*length,label["base"]+height*y) for x,y in path]
+            for (x,z),(u,v) in zip(points,points[1:]):
+                d=V((u-x,v-z)).normalized()
+                across=V((-d.y,d.x))*(stroke*.5)
+                a=V((x,z))-d*(stroke*.45)
+                b=V((u,v))+d*(stroke*.45)
+                g.poly("Ink",[on_glass(*p) for p in (a-across,b-across,b+across,a+across)])
+        pen+=length+gap*scale
+
+
 def bottle(g, center, hero=False, marking=None):
     p = V(center)
     g.bone="bottle"
@@ -140,6 +179,14 @@ def bottle(g, center, hero=False, marking=None):
     g.rows("Cream",[ring(.050,-.056),ring(.050,.034)],flip=True)
     if marking:
         marking(g,p)
+    elif not hero:
+        capitals(g,p,C["bottle_label"])
+        # Two ridges in the moulded neck catch the light below the lid.
+        g.box("Amber",p+V((0,-.033,.078)),(.021,.012,.013),bevel=.003)
+        g.tube("Amber",p+V((-.014,-.034,.084)),p+V((.014,-.034,.084)),.0032,10)
+        for dz in (.078,.084):
+            g.ring("Amber",p+Z*dz,Z,.0316,.0013,24,5)
+        g.ring("Amber",p-Z*.091,Z,.048,.0017,24,5)
     else:
         start=len(g.verts)
         g.label("Ink","VITAMIN C",p+V((0,.051,-.008)),.124,-X,Z)
@@ -150,7 +197,16 @@ def bottle(g, center, hero=False, marking=None):
     g.bone="cap"
     g.tube("Cream",p+Z*.076,p+Z*half,.038,22)
     g.ring("Amber",p+Z*.079,Z,.038,.0025,22,4)
-    if hero:
+    if not hero:
+        # Moulded seal visible inside the raised lid and short grip ribs.
+        g.tube("Amber",p+Z*.0738,p+Z*.0767,.0304,24)
+        g.tube("Cream",p+Z*.073,p+Z*.074,.0276,24)
+        g.ring("Cream",p+Z*.0731,Z,.0241,.00146,24,6)
+        g.ring("Cream",p+Z*.0732,Z,.0107,.00075,20,5)
+        for i in range(18):
+            a=tau*i/18
+            g.box("Cream",p+V((.038*sin(a),.038*cos(a),.091)),(.0037,.0021,.014),orient=rot(Z,-a))
+    else:
         for i in range(26):
             v = V((sin(tau*i/26)*.038,cos(tau*i/26)*.038,0))
             g.tube("Cream",p+v+Z*.084,p+v+Z*.098,.001,5)

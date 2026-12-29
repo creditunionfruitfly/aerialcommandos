@@ -22,6 +22,8 @@ def aircraft(hero=False):
     mesh.Mesh.tip_spacing=.002 if hero else head.H["flight"]["tip_spacing"]
     bpy.context.scene.collection.children.link(bpy.data.collections.new("Tangent"))
     bpy.context.view_layer.active_layer_collection=bpy.context.view_layer.layer_collection.children["Tangent"]
+    if not hero:
+        mesh.DESIGN["palette"]["Tongue"]=head.H["flight"]["tongue"]
     materials.library()
     bones = tangent.airframe_bones()
     bones.update(pilot.rider_bones())

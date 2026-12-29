@@ -54,43 +54,7 @@ def juice(rig):
 
 
 def orange_capitals(g,center):
-    """Cylindrical, condensed upper-case lettering clear of the gripping fingers."""
-    label=rails.ROUTES["bottle"]["label"]
-    radius=label["radius"]
-    width=label["width"]
-    height=label["height"]
-    stroke=label["stroke"]
-    # Center strokes in cap units. A separate bar across the A holds when
-    # compressed to the side of the cylinder in the 40 mm view.
-    strokes={
-        "V":[[(0,1),(.5,0),(1,1)]],
-        "I":[[(.5,0),(.5,1)]],
-        "T":[[(0,1),(1,1)],[(.5,1),(.5,0)]],
-        "A":[[(0,0),(.5,1),(1,0)],[(.207,.362),(.793,.362)]],
-        "M":[[(0,0),(0,1),(.5,.411),(1,1),(1,0)]],
-        "N":[[(0,0),(0,1),(1,0),(1,1)]],
-        "C":[[(1,.807),(.894,.941),(.711,1),(.291,1),(.062,.91),(0,.782),
-              (0,.236),(.089,.084),(.277,0),(.754,0),(.938,.067),(1,.179)]],
-        " ":[]
-    }
-    widths={"V":1,"I":.155,"T":1,"A":.947,"M":1.116,"N":1,"C":1.022," ":.394}
-    gap=.491
-    scale=width/(sum(widths[c] for c in label["text"])+gap*(len(label["text"])-1))
-    def on_glass(x,z):
-        t=-x/radius
-        return center+V((radius*sin(t),radius*cos(t),z))
-    pen=-width*.5
-    for char in label["text"]:
-        length=widths[char]*scale
-        for path in strokes[char]:
-            points=[(pen+x*length,label["base"]+height*y) for x,y in path]
-            for (x,z),(u,v) in zip(points,points[1:]):
-                d=V((u-x,v-z)).normalized()
-                across=V((-d.y,d.x))*(stroke*.5)
-                a=V((x,z))-d*(stroke*.45)
-                b=V((u,v))+d*(stroke*.45)
-                g.poly("Ink",[on_glass(*p) for p in (a-across,b-across,b+across,a+across)])
-        pen+=length+gap*scale
+    pilot.capitals(g,center,rails.ROUTES["bottle"]["label"])
 
 
 def dress(rig):

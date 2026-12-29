@@ -232,6 +232,8 @@ def face_finish(character,hero):
         mask=smooth(.024,.128,row)*smooth(.988,.888,row)
         shafts*=mask
         color*=.84+.16*nose[...,None]
+        lip=smooth(.119,.004,abs(col-.5))*smooth(.233,.646,row)
+        color*=1-H["flight"]["lip_darken"]*lip[...,None]
     detail=(.16*shafts+.048*grain+.05*fleck)*(1-nose)
     color*=np.maximum(.28,1+.071*coarse+.082*grain+.13*fleck+detail+.145*(pores-.5))[...,None]
     height=(.035*coarse+.053*grain+.082*fleck+.18*(pores-.5)+.11*shafts*(1-nose))*(.9 if hero else .55)

@@ -99,8 +99,8 @@ def face(character="Commando", helmet=False, dense=False, flight_cage=False):
         g.oval("Lid",(0,.198,-.075),(.099,.09,.018),18,7)
     first = len(g.verts)
     if flight:
-        g.oval("Tongue",(0,.208,-.042),(.064,.062,.016),16,7,
-               deform=lambda x,y,z:(x,y,z-.316*x*x-.19*exp(-(x/.13)**2)))
+        g.oval("Tongue",(0,.195,-.045),(.062,.06,.014),16,7,
+               deform=lambda x,y,z:(x,y,z-.313*x*x-.139*exp(-(x/.18)**2)))
     else:
         g.oval("Tongue",(0,.217,-.060),(.074,.082,.015),16,7)
     patches["tongue"]=(first,len(g.verts))
@@ -251,13 +251,23 @@ def controls(ob, parts, reference, offset, scale=1):
         t=np.clip((y-start)/width,0,1)
         lower=chin*t*t*(3-2*t)
     lip=mask*upper*np.clip((.095-z)/.134,0,1)
-    puffy=mouth*np.exp(-((y-.145)/.12)**2-((z+.022)/.095)**2)
-    corner=mouth*np.exp(-((y-.192)/.078)**2-((z+.066)/.068)**2)
+    # Inflating the cheeks stretches the skin and its whiskers. Leave the
+    # teeth, tongue and roof of the mouth seated inside the moving cheeks.
+    pads=mouth-region("floor","tongue","palate") if flight else mouth
+    puffy=pads*np.exp(-((y-.145)/.12)**2-((z+.022)/.095)**2)
+    corner=pads*np.exp(-((y-.192)/.078)**2-((z+.066)/.068)**2)
     bridge=region('nostril_L','nostril_R')+skull*np.clip((y-.202)*11,0,1)
     sign=np.tanh(x/.021)
     ob.shape_key_add(name="Basis")
     def store(name, dx=0, dy=0, dz=0):
         delta=np.stack(np.broadcast_arrays(np.zeros(n)+dx,np.zeros(n)+dy,np.zeros(n)+dz),axis=1)
+        if flight:
+            # Use the displacement of the follicle along the entire bristle.
+            # A spatial cheek mask would otherwise fold a whisker into a loop.
+            for key in ("whiskers_L","whiskers_R"):
+                lo,hi=parts[key]
+                strands=delta[lo:hi].reshape(H["flight"]["whiskers"],-1,3)
+                strands[:]=np.mean(strands[:,:6],axis=1,keepdims=True)
         shaped=((xyz+delta)*scale+np.array(offset)).astype(np.float32)
         key=ob.shape_key_add(name=name, from_mix=False)
         key.value = 0

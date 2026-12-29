@@ -10,6 +10,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 import briefing_review
+import lookbook
 
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -97,6 +98,27 @@ def check_idle():
     print(len(sample),"finite idle poses")
 
 
+def check_print():
+    action=RIG.animation_data.action
+    action.use_fake_user=True
+    pivot=Vector(lookbook.R["hinge"])
+    seen=[]
+    for name,mark in lookbook.LOOK["positions"].items():
+        g=mark.get("gesture")
+        if not g or g["seconds"] not in lookbook.LOOK["print"]["audit"]:
+            continue
+        props=lookbook.gesture(RIG,mark,action)
+        cam=lookbook.briefing_camera(mark)
+        assert lookbook.stamp_visibility(name,cam),name
+        center=RIG.pose.bones["cap"].matrix_basis@pivot
+        assert (center-pivot).length<FIT["limits"]["bind_m"],(name,"floating lid")
+        seen.append(g["seconds"])
+        if props:
+            bpy.data.objects.remove(props,do_unlink=True)
+        bpy.data.objects.remove(cam,do_unlink=True)
+    assert seen==lookbook.LOOK["print"]["audit"]
+
+
 def check_jaw():
     """Ensure the moving hinge is opaque from both sides throughout each take."""
     stress=briefing_review.SETUP["stress"]
@@ -134,4 +156,5 @@ check_weights()
 check_poses()
 check_liner()
 check_idle()
+check_print()
 check_jaw()

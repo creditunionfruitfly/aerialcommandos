@@ -1,31 +1,4 @@
-// parameters = match seconds, absolute east/south grid center, quality index.
-// The preset fraction stores marks at .5 and a high-eye fade in [0, .25].
-// Negative quality marks a temporary crown and its droplets.
-// Projected wave vectors are integral cycles on a common phase lattice.
-struct SeaWave {
-    float east, south, k, phase, q, lake, gulf, slow, fast;
-};
-#include "wave-table.slang"
-#include "palette.slang"
-
-float2 seaGrid(float2 rest, float4 params) {
-    return frac(params.yz / sea_period_m) * sea_period_m + rest;
-}
-
-float gulfWeight(float2 rest, float4 params) {
-    return smoothstep(sea_inner_m, sea_outer_m, length(rest + params.yz));
-}
-
-// Components are vertical displacement and its quadrature. Each sea state
-// keeps its own dispersion in the transition belt between lake and coast.
-float2 crestMotion(SeaWave w, float2 p, float t, float openSea) {
-    float phase = w.k * dot(p, float2(w.east, w.south)) + w.phase;
-    float a = phase - w.slow * t;
-    float b = phase - w.fast * t;
-    if (openSea <= 0) return w.lake * float2(sin(a), cos(a));
-    if (openSea >= 1) return w.gulf * float2(sin(b), cos(b));
-    return lerp(w.lake * float2(sin(a), cos(a)), w.gulf * float2(sin(b), cos(b)), openSea);
-}
+#include "sea-field.slang"
 
 void materialVertex(MaterialVertexInput i, inout MaterialVertex v) {
     if (i.parameters.w < 0) {
@@ -37,58 +10,7 @@ void materialVertex(MaterialVertexInput i, inout MaterialVertex v) {
         if (i.uv.y > 0) v.position.y -= .5 * sea_gravity * t * t;
         return;
     }
-    float high = saturate(frac(2 * i.parameters.w) * 2);
-    if (high == 1) return;
-    float2 p = seaGrid(i.position.xz, i.parameters);
-    float openSea = gulfWeight(i.position.xz, i.parameters);
-    float nearField = 1 - smoothstep(sea_detail_m, sea_level_m, length(i.position.xz));
-    float3 shift = float3(0);
-    if (nearField > 0) {
-        [unroll] for (int j = 0; j < sea_count; ++j) {
-            SeaWave w = sea_waves[j];
-            float2 pulse = crestMotion(w, p, i.parameters.x, openSea);
-            shift += float3(w.east * w.q * pulse.y, pulse.x, w.south * w.q * pulse.y);
-        }
-    }
-    v.position += shift * (nearField * (1 - high)) * (1 - stillWater(i.position.xz + i.parameters.yz));
-}
-
-// Periodic, smoothly interpolated wind and bottom patches break up long rows
-// of glints. Each octave wraps on the same lattice as the swells.
-float seaHash(uint2 cell) {
-    uint h = cell.x * 104729u + cell.y * 15485863u;
-    h = (h ^ (h >> 16)) * 2654435761u;
-    return float((h ^ (h >> 12)) & 65535u) / 65535;
-}
-
-// Return centered value and the two analytic slope components. A pair of
-// perpendicular integer axes turns each octave without opening a seam at
-// a world-origin shift. The slope costs no additional lattice lookups.
-float3 seaPatch(float2 p, float3 grid, float footprint) {
-    float2 x = grid.xy, y = float2(-x.y, x.x);
-    float cells = grid.z;
-    float coverage = footprint * cells * length(x) / sea_period_m;
-    if (coverage >= 1) return float3(0);
-    float2 q = frac(float2(dot(p, x), dot(p, y)) / sea_period_m) * cells;
-    uint2 a = min(uint2(q), uint(cells) - 1u);
-    uint2 b = uint2(a.x + 1u < uint(cells) ? a.x + 1u : 0u, a.y + 1u < uint(cells) ? a.y + 1u : 0u);
-    float2 u = q - float2(a);
-    float2 w = u * u * (3 - 2 * u);
-    float2 dw = 6 * u * (1 - u);
-    float nw = seaHash(a), ne = seaHash(uint2(b.x, a.y));
-    float sw = seaHash(uint2(a.x, b.y)), se = seaHash(b);
-    float top = lerp(nw, ne, w.x), bottom = lerp(sw, se, w.x);
-    float2 gradient = x * (dw.x * lerp(ne - nw, se - sw, w.y)) + y * (dw.y * (bottom - top));
-    float fade = 1 - smoothstep(sea_patch_fade, 1, coverage);
-    return float3(lerp(top, bottom, w.y) - .5, gradient / length(x)) * fade;
-}
-
-float4 waterMarks(float2 rest) {
-    float2 uv = rest / sea_wake_width_m + .5;
-    float edge = max(abs(uv.x - .5), abs(uv.y - .5)) * sea_wake_pixels;
-    float fade = saturate(.5 * sea_wake_pixels - edge - 1);
-    if (fade <= 0) return float4(0);
-    return hostPicture0.SampleLevel(wrap, uv, 0) * fade;
+    v.position += seaOffset(i.position.xz, i.parameters);
 }
 
 // Private to the current fragment. Use the same path length for the
@@ -124,66 +46,21 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
         return;
     }
     float radius = length(i.uv);
-    float angular = i.parameters.w < 1 ? sea_footprint_scale.x :
-                    (i.parameters.w < 2 ? sea_footprint_scale.y : sea_footprint_scale.z);
     float traceWeight = 0;
     if (i.parameters.w >= 1 && radius < sea_trace_end_m) {
         traceWeight = (1 - smoothstep(sea_trace_start_m, sea_trace_end_m, radius))
                     * (1 - smoothstep(sea_trace_wide_m, sea_trace_fade_m, footprint));
     }
-    footprint = max(footprint, radius * angular);
-    float t = i.parameters.x;
-    float2 p = seaGrid(i.uv, i.parameters);
+    SeaFacet f = seaFacet(i.uv, i.parameters, footprint);
     float2 absolute = i.parameters.yz + i.uv;
-    float openSea = gulfWeight(i.uv, i.parameters);
-    float still = stillWater(absolute);
-    float2 slope = float2(0);
-    float crest = 0;
-    // The table is sorted long to short. Once a wavelength has vanished
-    // under this footprint there are no smaller scales left to evaluate.
-    [loop] for (int j = 0; j < sea_count; ++j) {
-        SeaWave w = sea_waves[j];
-        float strength = w.k * saturate(1 - footprint * w.k * sea_detail_cutoff);
-        if (strength <= 0) break;
-        float2 pulse = crestMotion(w, p, t, openSea);
-        slope += float2(w.east, w.south) * (pulse.y * strength);
-        crest += pulse.x * strength;
-    }
-    float2 drift = sea_wind.xy * (t * sea_wind.z);
-    float3 broad = seaPatch(p, sea_broad, footprint);
-    float3 gust = seaPatch(p - drift, sea_gust, footprint);
-    float3 flecks = seaPatch(p - slope - drift * sea_wind_shear, sea_fleck, footprint);
-    float2 turbulence = float2(broad.x + gust.x, flecks.x);
-    float turnPerMetre = 6.28318530718 / sea_period_m;
-    float2 wind = round(sea_wind.xy * sea_ripple_frequency / turnPerMetre) * turnPerMetre;
-    float2 crossWind = round(float2(-wind.y, wind.x) * sea_ripple_cross.x / turnPerMetre) * turnPerMetre;
-    float fine = saturate(1 - footprint * sea_ripple_frequency * sea_detail_cutoff);
-    float2 small = float2(0);
-    if (fine > 0) {
-        float2 ripple = float2(dot(p, wind), dot(p, crossWind));
-        ripple += t * float2(-sea_ripple_speed, sea_wind.z) + (turbulence + slope) * sea_breakup;
-        small = cos(ripple + sea_ripple_cross.y * sin(ripple.yx));
-    }
-    // Resolve long waves at every detail level. The smaller wind chop
-    // changes only optical normals, leaving the displacement table intact.
-    float2 chop = broad.yz * sea_chop.x + gust.yz * sea_chop.y + flecks.yz * sea_chop.z;
-    slope *= sea_facet_gain * lerp(sea_distant_facets, 1, fine);
-    slope += chop + small * fine * sea_ripple_strength;
-    slope *= (1 + sea_gust_gain * turbulence.x) * (1 - still);
-    float4 marks = float4(0);
-    if (frac(i.parameters.w) >= .5) marks = waterMarks(i.uv);
-    if (marks.a > 0) {
-        float dx = sea_wake_width_m / sea_wake_pixels;
-        float2 outer = float2(waterMarks(i.uv + float2(dx, 0)).a, waterMarks(i.uv + float2(0, dx)).a);
-        slope += (outer - marks.a) * sea_spray_slope_gain;
-    }
+    float2 turbulence = f.turbulence;
+    float4 marks = f.marks;
+    float crest = f.crest, still = f.still, lace = f.lace;
     Behind floorHit = behind();
     float3 delta = floorHit.position - i.position;
     float3 incoming = dot(delta, delta) > 0 ? normalize(delta) : float3(0, -1, 0);
-    float3 n = normalize(float3(-slope.x, 1, -slope.y));
-    s.normal = normalize(n - incoming * max(0, dot(n, incoming) - sea_glancing * incoming.y));
+    s.normal = seaNormal(f.slope, incoming);
     float depth = max(0, floorHit.depth);
-    float lace = saturate(small.x * small.y * fine + sea_mottle + turbulence.y);
     float wash = (1 - smoothstep(0, sea_foam_m, depth)) * lerp(sea_strand_froth, 1, lace);
     float swash = 1 - smoothstep(sea_foam_m, sea_spray_m, depth);
     float breaker = smoothstep(sea_crest, sea_crest + sea_crest_width, crest);
@@ -196,7 +73,7 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
     float3 through = waterPath(floorHit, ray, medium.absorption, traceWeight);
     reflectionTint = medium.reflection;
     float seabed = exp(-depth / sea_shore_color_m);
-    float grain = 1 + sea_shelf_grain * (broad.x + turbulence.y);
+    float grain = 1 + sea_shelf_grain * (f.broad + turbulence.y);
     float3 base = lerp(medium.deep, medium.shelf * grain, saturate(seabed * grain));
     base *= 1 + sea_mosaic * (turbulence.x + turbulence.y);
     s.color = lerp(base * (1 - through), sea_foam, foam);

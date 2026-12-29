@@ -177,7 +177,8 @@ class Commandos final : public host::Game {
             if(v.active&&!v.flat&&(v.kind==sim::Kind::barge||v.kind==sim::Kind::peelboat))
                 scenery.wake(v.position+session.origin,v.velocity,2*v.hull[0].radius);
         deck.step(session.current,session.previous,in,f);
-        if(!f.campaign&&!f.sparring&&(buttons.guns||buttons.missile||buttons.orange))
+        if(session.current.body.guard>0)hud.message("Terrain clearance");
+        else if(!f.campaign&&!f.sparring&&(buttons.guns||buttons.missile||buttons.orange))
             hud.message("Free Flight    /    Weapons safe");
         if(f.result!=sim::Result::flying) {
             session.debrief(menu,saves);

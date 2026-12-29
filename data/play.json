@@ -1,10 +1,11 @@
 {
-  "_source": "README Controls, Cameras and dollies, Rendering on RaySynapse, Fort Loofah approach in data/flight/runway.json. Action timings, presentation size, default sliders, air starts and save limits are design values in SI units. Twelve medal slots follow data/campaign.json.",
+  "_source": "README Controls, Cameras and dollies, Rendering on RaySynapse, Fort Loofah approach in data/flight/runway.json. Action timings, presentation size, default sliders, air starts and save limits are design values in SI units. Twelve medal slots follow data/campaign.json. Minimum pose duration is the web step limit divided by the maximum pace ratio in camera-director.hpp.",
   "simulation": {
     "camera_hold_s": 0.35,
     "retry_hold_s": 1,
     "skip_hold_s": 1,
     "step_m": 4096,
+    "min_pose_s": 0.00625,
     "recover_s": 5,
     "auto_save_s": 120,
     "notice_s": 3.5,

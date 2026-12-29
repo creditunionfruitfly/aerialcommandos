@@ -85,7 +85,8 @@ class Session : public Snapshot {
     }
     void simulate(sim::Input in,sim::CombatInput buttons,Saves& saves,int destination) {
         const auto p=current.position+origin;
-        const sim::Environment env{.ground=::world::height(p.x,p.z),.runwayCenter=::runway::center-origin};
+        const sim::Environment env{.ground=::world::height(p.x,p.z),.runwayCenter=::runway::center-origin,
+                                   .obstacle=::world::obstacle,.noBail=::world::protectedFlight(p.x,p.z)};
         previous=current;
         sim::step(current,in,env);
         const auto beat=fight.beat;
@@ -118,9 +119,12 @@ class Session : public Snapshot {
     }
     float interpolate(double remainder) {
         if(!current.ticks)return 0;
-        shown=sim::interpolate(previous,current,float(remainder/sim::tick));
         const double instant=double(previous.ticks)*sim::tick+remainder;
         const float elapsed=float(std::max(0.,instant-shownTime));
+        // The first tick after launch or a resume can leave a fraction of a millisecond.
+        // Keep both poses until the view advances far enough for the director to measure a pace.
+        if (elapsed<play_data::min_pose_s)return 0;
+        shown=sim::interpolate(previous,current,float(remainder/sim::tick));
         shownTime=instant;
         return elapsed;
     }

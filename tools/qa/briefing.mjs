@@ -69,14 +69,23 @@ if(import.meta.main){
   const local=target?null:await serve()
   const folder=process.env.EVIDENCE_DIR??'builds/qa/briefing'
   const engine=process.env.BROWSER??'chromium'
-  const browser=await ({chromium,firefox,webkit})[engine].launch(engine==='chromium'?{channel:'chromium'}:{})
+  const browser=await ({chromium,firefox,webkit})[engine].launch({
+    headless:process.env.VISIBLE_QA!=='1',
+    ...(engine==='chromium'?{channel:'chromium'}:{})
+  })
   try {
     const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2})
     const errors=events(page)
+    page.on('crash',()=>console.error('Player crashed'))
     const {ready,select,state,shot,frames}=controls(page,folder)
+    const start=Date.now()
     await page.goto(target??local.url)
+    // Cold Metal pipeline compilation in Firefox can exceed the ordinary
+    // ready() timeout. Count that separately from the moving scene.
+    await page.waitForFunction(()=>game.state==='failed'||game.state==='playing',null,{timeout:360000})
     const setup=await ready()
-    console.log('title',setup.resolution)
+    const titleMs=Date.now()-start
+    console.log('title',titleMs,setup.resolution)
     await select('Campaign')
     assert.equal((await state()).selected,'New Campaign')
     const trace=page.evaluate(record,{probeMs,flightMs})
@@ -84,6 +93,7 @@ if(import.meta.main){
     await frames(3)
     await page.keyboard.up('Enter')
     const samples=await trace
+    samples.titleMs=titleMs
     const summary=report(samples)
     console.log(samples.ua,samples.viewport)
     console.table(summary.groups)

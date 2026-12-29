@@ -13,10 +13,13 @@ namespace g = eola_garden;
 inline void avenues(std::vector<woodland::Tree>& group) {
     namespace b = boulevards;
     detail::Random rng{std::uint32_t(b::seed)};
-    const auto limit=group.size()+std::size_t(b::count);
-    const auto plant=[&](vec2 pt) {
-        if (group.size()>=limit || std::abs(pt.x)>b::far_east_m || std::abs(pt.y)>b::far_south_m) return;
-        const auto r=rng.range(b::radius_min,b::radius_max);
+    constexpr auto measured=std::size(urban::inland::crowns);
+    static_assert(measured<=std::size_t(b::count));
+    auto limit=group.size()+std::size_t(b::count)-measured;
+    const auto plant=[&](vec2 pt,float observed=0) {
+        if (group.size()>=limit || cityEdge(pt)<=central::feather_m) return;
+        if (observed==0 && (std::abs(pt.x)>b::far_east_m || std::abs(pt.y)>b::far_south_m)) return;
+        const auto r=observed>0 ? observed/b::height : rng.range(b::radius_min,b::radius_max);
         if (offset(pt)<g::limit_m+r) return;
         for (const auto& road : urban::traces) if (road.gap(pt)<b::clear_m) return;
         for (const auto& site : urban::lakefront()) {
@@ -48,6 +51,10 @@ inline void avenues(std::vector<woodland::Tree>& group) {
             plant(at+circle(angle)*(rng.unit()*b::grove_m));
         }
     }
+    // Preserve the total count and the lakeside planting. The outer
+    // canopy follows dry, green cells with measured vertical relief.
+    limit+=measured;
+    for (const auto& q : urban::inland::crowns) plant(vec2(q),q.z);
 }
 
 inline const woodland::Forest& trees() {

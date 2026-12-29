@@ -12,6 +12,7 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
 #include <numbers>
 #include <string_view>
 #include <vector>
@@ -99,7 +100,8 @@ struct Plan {
     std::span<const Lot> towers;
     std::span<const std::string_view> rows;
     float seed, street, west, north, ground, tallest;
-    std::span<const Road> streets{};
+    std::span<const Road> streets;
+    std::span<const Lot> perimeter;
     glm::vec2 point(float east, float south) const {
         const auto axis = detail::circle(street*(std::numbers::pi_v<float>/180.f));
         return axis*east+glm::vec2(-axis.y,axis.x)*south;
@@ -107,9 +109,9 @@ struct Plan {
 };
 
 inline constexpr Plan bayPlan{bay::skyline,bay::streetPlan,district::seed,district::street_degrees,
-                              district::west_m,district::north_m,district::base_m,tampa_facts::tallest_ft,arteries};
+                              district::west_m,district::north_m,district::base_m,tampa_facts::tallest_ft,arteries,bay::perimeter};
 inline constexpr Plan lakePlan{inland::skyline,inland::streetPlan,central::seed,central::street_degrees,
-                               central::west_m,central::north_m,central::base_m,orlando_facts::tallest_ft,traces};
+                               central::west_m,central::north_m,central::base_m,orlando_facts::tallest_ft,traces,inland::perimeter};
 
 inline std::vector<Building> blocks(const Plan& plan) {
     using namespace cityPlan;
@@ -141,6 +143,9 @@ inline std::vector<Building> blocks(const Plan& plan) {
         }
         south += block_depth_m;
     }
+    // The low outer masses are fitted between surveyed roads and the
+    // existing blocks. Adding them last preserves each interior footprint.
+    for (const auto& site : plan.perimeter) result.emplace_back(site);
     return result;
 }
 

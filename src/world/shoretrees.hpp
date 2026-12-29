@@ -15,13 +15,16 @@ inline const woodland::Forest& gardens() {
         woodland::Forest plantsHere(std::vector<woodland::Tree>{});
         std::vector<vec2> occupied;
         occupied.reserve(std::size_t(t::limit));
-        const auto plant=[&](vec2 p,bool onWalk) {
-            if (occupied.size()>=std::size_t(t::limit) ||
-                glm::any(glm::greaterThan(glm::abs(p),vec2(t::reserved_m))) ||
+        constexpr auto measured=std::size(urban::bay::crowns);
+        static_assert(measured<=std::size_t(t::limit));
+        auto limit=std::size_t(t::limit)-measured;
+        const auto plant=[&](vec2 p,bool onWalk,float observed=0) {
+            if (occupied.size()>=limit ||
+                (observed==0 && glm::any(glm::greaterThan(glm::abs(p),vec2(t::reserved_m)))) ||
                 margin(p)<=g::edge_m) return;
             const float ground=surface(p);
             if (ground<g::min_m) return;
-            const auto radius=rng.range(t::radius_min_m,t::radius_max_m);
+            const auto radius=observed>0 ? observed/t::height_factor : rng.range(t::radius_min_m,t::radius_max_m);
             for (const auto& road : urban::arteries) if (road.gap(p)<radius*t::street_bias) return;
             for (const auto& site : urban::downtown()) {
                 const auto v=p-site.lot.center;
@@ -66,12 +69,15 @@ inline const woodland::Forest& gardens() {
             }
         }
         for (unsigned pass=0;pass<unsigned(t::tests_per_park);++pass) {
-            if (occupied.size()>=std::size_t(t::limit)) break;
+            if (occupied.size()>=limit) break;
             for (const auto& patch : groves) {
                 const auto axis=detail::circle(rng.unit()*detail::turn);
                 plant(vec2(patch)+axis*(patch.z*std::sqrt(rng.unit())),false);
             }
         }
+        // The survey shifts part of the planting budget to the outskirts.
+        limit+=measured;
+        for (const auto& q : urban::bay::crowns) plant(vec2(q),false,q.z);
         return plantsHere;
     }();
     return groups;

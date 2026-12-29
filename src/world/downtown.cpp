@@ -152,6 +152,9 @@ void crown(Batch& trim, const Tier& tier) {
 void equipment(Batch& metal, Batch& trims, const Tier& tier, Random& random) {
     const auto& b = tier.building;
     if (tier.skin == Skin::copper || b.lot.form == Form::crown || b.lot.form == Form::step) return;
+    // Keep the smaller edge roofs flat. Their surveyed height already
+    // includes the roofline and the window and parapet meshes remain.
+    if (b.lot.form==Form::block && b.lot.height<d::low_m.x) return;
     const auto lift = b.roof();
     const auto startMetal = metal.next();
     const auto startTrim = trims.next();

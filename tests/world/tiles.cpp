@@ -1,10 +1,15 @@
 #include "assets.hpp"
 #include "world/inflate.hpp"
+#include "world/eola.hpp"
+#include "world/skyline.hpp"
+#include "world/tampa.hpp"
+#include "tile_encoding.hpp"
 #include "world/storage.hpp"
 #include "orlando_grade.hpp"
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -75,6 +80,45 @@ void district(const Tile& tile) {
     require(file.peek() == std::char_traits<char>::eof(), "Unexpected city samples");
 }
 
+// Compare the added low masses and outer tree sites with the actual
+// survey, even if another tile is resident in the game when we arrive.
+void perimeter(const Tile& tile,glm::vec3 origin,const world::urban::Plan& plan,
+               std::span<const glm::vec3> crowns) {
+    const auto& t=*tile.spec;
+    const auto index=[&](glm::vec3 offset) {
+        const auto at=world::projected(origin+offset,world::fort());
+        const auto x=std::lround((at.east-t.west)/t.spacing);
+        const auto y=std::lround((t.north-at.north)/t.spacing);
+        require(x>=0 && x<t.cols && y>=0 && y<t.rows,"Perimeter extends outside the survey");
+        return std::size_t(y)*std::size_t(t.cols)+std::size_t(x);
+    };
+    for (const auto& lot : plan.perimeter) {
+        const world::urban::Building block(lot);
+        for (const auto& road : plan.streets)
+            require(road.gap(lot.center)>.5f*glm::length(lot.size),"Low block in a mapped road");
+        unsigned built=0;
+        for (int z=-2;z<=2;++z) {
+            for (int x=-2;x<=2;++x) {
+                const auto at=block.at(lot.size*glm::vec2(x,z)*.25f,0);
+                const auto& q=tile.grid.at(index(at));
+                require(q.land!=11 && q.height>0 && q.height/tile_encoding::height_scale<block.roof(),
+                        "Low block in water or hidden under the terrain");
+                built+=unsigned(q.land>=22 && q.land<=24);
+            }
+        }
+        require(built*4>=25*3,"Low block lacks developed cover");
+    }
+    for (const auto& point : crowns) {
+        const auto k=index(world::detail::horizontal(glm::vec2(point)));
+        const auto photo=tile.photo.at(k);
+        const auto& q=tile.grid.at(k);
+        const int r=(photo>>11)*8, g=((photo>>5)&63)*4, b=(photo&31)*8;
+        require(g>=std::max(r,b)+5 && q.land!=11 && q.height>0,"Outer canopy lost its dry green cover");
+    }
+    std::cout<<t.id<<" survey checked "<<plan.perimeter.size()<<" low blocks and "
+             <<crowns.size()<<" outer tree sites\n";
+}
+
 Edges checkTile(const Spec& descriptor, const std::filesystem::path& path) {
     auto source = read(path, descriptor);
     Reader reader;
@@ -102,7 +146,10 @@ Edges checkTile(const Spec& descriptor, const std::filesystem::path& path) {
     const auto width = std::size_t(descriptor.cols), height = std::size_t(descriptor.rows);
     require(tile.grid.size() == width * height, "Wrong sample count");
     require(tile.photo.size() == (descriptor.photo() ? width * height : 0), "Wrong image size");
+    if (descriptor.id == "tampa")
+        perimeter(tile,world::tampa::city(),world::urban::bayPlan,world::urban::bay::crowns);
     if (descriptor.id == "lake-eola") {
+        perimeter(tile,world::eola::reference,world::urban::lakePlan,world::urban::inland::crowns);
         district(tile);
         bool surface = false;
         for (std::size_t i = 0; i < tile.grid.size(); ++i) {

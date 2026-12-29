@@ -34,6 +34,16 @@ The material uses projected metres throughout. A slow variation in local scale b
 
 Check the [surface test](../../tests/world/cover.cpp) with `ctest --preset cpu -R cover -V`. It compares the surveyed color at a district edge, the phase after a rebase, and contrast on each side of a full texture wrap. In flight, cross the west edge of each downtown district from 850 m and review the Miami shore from 120 m. The 200 m grid smooths coves and roofs remain flat on the unmodeled coast. Keep the ground texture continuous until mapped cover changes. Check the horizon again with distant detail reduced.
 
+### Commercial edges
+
+The low outer blocks use the same public point clouds as the [Hillsborough skyline](tampa-bay.md#downtown) and the [Lake Eola approach](orlando.md#downtown-approach). Transform levels 3 to 7 from EPSG 3857 into 3086, measure east and south from the chart pin, then compare with the 10 m 3DEP, Annual NLCD and USDA NAIP samples for that city. The following thresholds are art direction choices for selecting anonymous masses and groups of trees. They give no information about a building’s use or occupants.
+
+* Compare the outer rows of the original commercial grid to the 80th percentile of returns above local grade. Require at least 25 samples between 3 m and 90 m. Where the estimate is below 77 percent of the block’s intended height, step down toward the low tier under 16 m or the middle tier under 23 m. Keep the individual landmark towers intact.
+* Seek level groups of returns 4–30 m above grade on a 4 m grid, with at least two returns per cell or one building-class return. Keep cells with variance at most 1.05 m². Check windows between 20 and 44 m wide. Require two thirds of the cells to qualify and a standard deviation below 1.25 m among their mean elevations. For Orange County also require 70 percent building-class support. Hillsborough lacks that class in the sample, so the flatness and land-cover checks carry more weight. Inset the mass by 1 m and subtract median ground level. Keep each footprint dry and clear of roads, large buildings and existing trees.
+* Look for foliage in dry green cells with at least three unclassified returns 3–24 m above grade and a standard deviation of at least 1 m. Use groups of neighboring cells with rounded mean heights of 8–15 m. Reassign part of the existing tree budget to these groups. Individual tree shapes remain artistic.
+
+The [Tampa](../../data/world/downtown.json) and [Orlando](../../data/world/lakefront.json) plans store the rounded offsets. Run `ctest --preset cpu -R 'tiles|geo|destinations'` to compare them with the tiles and the collision model. The two cities keep their original roads and high-rise footprints. The west side of the Tampa district and the south side of the Orlando district still have open gaps. Review the abrupt ends of the road strips on low approaches.
+
 ## Review priorities
 
 Use the [approach comparisons and Blender workflow](approaches.md) for paired wide and close views.

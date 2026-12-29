@@ -11,6 +11,7 @@
 #include "world/skyline.hpp"
 #include "world/shoretrees.hpp"
 #include "world/eola.hpp"
+#include "world/park.hpp"
 #include "world/grove.hpp"
 
 #include <cmath>
@@ -196,6 +197,13 @@ void waterfront(glm::vec3 city) {
         planted(tree.base,tree.base+h::up*(tree.height*canopy::shoulder));
     for (const auto& palm : plants.palms) planted(palm.base,palm.crown());
 }
+void planted(std::span<const glm::vec3> survey,const world::woodland::Forest& plants) {
+    for (const auto& site : survey) {
+        check(std::any_of(plants.trees.begin(),plants.trees.end(),[&](const auto& tree) {
+            return world::detail::xz(tree.base)==glm::vec2(site) && std::abs(site.z-tree.height)<.001f;
+        }),"Dropped a measured canopy at the district edge");
+    }
+}
 void skyline(glm::vec3 city, std::span<const world::urban::Building> lots, float reserve, float reference) {
     for (std::size_t i=0; i<lots.size(); ++i) {
         for (std::size_t j=0; j<i; ++j)
@@ -290,6 +298,8 @@ int main() {
     causeways(bridge);
     const auto city = world::tampa::city();
     waterfront(city);
+    planted(world::urban::bay::crowns,world::tampa::river::gardens());
+    planted(world::urban::inland::crowns,world::eola::trees());
     const auto& lots = world::urban::downtown();
     skyline(city,lots,district::reserve_m,tampa_facts::tallest_ft);
     const auto& lake = world::urban::lakefront();

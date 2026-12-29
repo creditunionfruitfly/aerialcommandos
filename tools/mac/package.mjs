@@ -26,6 +26,7 @@ writeFileSync(join(dir, 'package.json'), JSON.stringify({
   name: 'aerialcommandos', productName: name, main: 'main.cjs', version, description: 'Capy Aerial Commandos playtest'
 }))
 cpSync('tools/mac/main.cjs', join(dir, 'main.cjs'))
+cpSync('tools/mac/range.cjs', join(dir, 'range.cjs'))
 cpSync('dist/web', join(dir, 'web'), { recursive: true })
 writeFileSync(join(dir, 'web/version.json'), JSON.stringify({commit, milestone, tag:null, time:new Date().toISOString()}))
 const [folder] = await packager({

@@ -2,6 +2,7 @@
 const { app, BrowserWindow, Menu, protocol, net, session } = require('electron')
 const { resolve, sep } = require('node:path')
 const { pathToFileURL } = require('node:url')
+const {media} = require('./range.cjs')
 const root = resolve(__dirname, 'web')
 const start = 'capy://game/aerialcommandos/'
 protocol.registerSchemesAsPrivileged([{ scheme: 'capy', privileges: {
@@ -17,7 +18,8 @@ async function resource(request) {
   catch { return new Response(null, { status: 400 }) }
   const path = resolve(root, relative || 'index.html')
   if (!path.startsWith(root + sep)) return new Response(null, { status: 403 })
-  const file = await net.fetch(pathToFileURL(path).href, { method: request.method, headers: request.headers })
+  const file = /\.(pages|mp4|tile)$/.test(path) ? await media(path, request) :
+    await net.fetch(pathToFileURL(path).href, { method: request.method, headers: request.headers })
   if (!file.ok) return file
   const types = { css:'text/css', png:'image/png', wasm: 'application/wasm', js: 'text/javascript', mjs: 'text/javascript', vtt: 'text/vtt',
     mp4: 'video/mp4', ogg: 'audio/ogg', html: 'text/html;charset=utf-8' }

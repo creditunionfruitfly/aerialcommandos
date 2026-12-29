@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
-import { resolve } from 'node:path'
+import { resolve, join } from 'node:path'
+import { mkdtempSync,rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { _electron } from 'playwright'
 
 const milestone = process.argv[2] ?? 'local'
 const appName = 'Capy Aerial Commandos'
 const program = resolve('builds', milestone, appName + '.app/Contents/MacOS', appName)
-const app = await _electron.launch({ executablePath:program, args:[] })
+const profile=mkdtempSync(join(tmpdir(),'capy-smoke-'))
+const app = await _electron.launch({ executablePath:program, args:['--user-data-dir='+profile] })
 try {
   const page = await app.firstWindow()
   const failures = []
@@ -17,7 +20,7 @@ try {
   await page.waitForFunction(() => ['failed','playing'].includes(window.game?.state), null, {timeout:90000})
   const startup = await page.evaluate(() => ({status:game.state,error:game.error, secure:isSecureContext,
     paths:performance.getEntriesByType('resource').map(item=>item.name)}))
-  console.log(startup)
+  console.log(startup.status,startup.error,startup.paths.length)
   assert.ok(startup.secure)
   assert.ok(startup.paths.every(url=>/^(?:capy|data|blob):/.test(url)))
   assert.equal(startup.status,'playing')
@@ -35,4 +38,5 @@ try {
   assert.deepEqual(failures,[])
 } finally {
   await app.close()
+  rmSync(profile,{recursive:true,force:true})
 }

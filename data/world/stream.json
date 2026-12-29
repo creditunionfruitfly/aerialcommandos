@@ -4,7 +4,7 @@
   "regions": {
     "step_m": 40, "edge_m": 32000, "guard": 10, "dem_resolution": 1, "dem_factor": 1, "depth_factor": 8,
     "coasts": {
-      "_source": "Original 32 km design footprints in EPSG 3086 around data/pois.json pins and their southern approaches outside the Fort-to-Bay corridor. Same samples, encoding, guards and blend as the 40 m corridor. Tile metadata and accepted source records live in theaters/florida/manifest.json.",
+      "_source": "Original 32 km design footprints in EPSG 3086 around data/pois.json pins and their southern approaches outside the Fort-to-Bay corridor. Same samples, encoding, guards and blend as the 40 m corridor. Retain sand above the modeled waterline unless valid 3DEP and CUDEM samples are both below the minimum depth in encoding. This reconciles offshore sand with neighboring soundings on the Naples approach. Tile metadata and accepted source records live in theaters/florida/manifest.json.",
       "tiles": [
         {"id": "region-miami", "west": 765000, "north": 217000, "pins": ["miami-brickell"]},
         {"id": "region-key-west", "west": 606000, "north": 79000, "pins": ["key-west"]},

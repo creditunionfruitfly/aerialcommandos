@@ -135,14 +135,23 @@ def distance_field(wet):
     return field
 
 
-def coastal_floor(grid, group, land, terrain, wet, survey):
+def coastal_floor(grid, group, land, terrain, wet, survey, *, verify_sand=False):
     water, bathy, skipped = cudem(grid, group["depth_factor"], survey)
     # Land cover can follow the road across a bridge. Its deck belongs to the
     # landmark model, never to a raised wall of dirt across the ship channel.
-    deck = ((water != MISSING) & (water < -ENC["bridge_depth_m"]) &
-            np.isin(land, CONFIG["cover"]["classes"]["built"]))
-    wet |= deck
-    land[deck] = 11
+    classes = CONFIG["cover"]["classes"]
+    submerged = ((water != MISSING) & (water < -ENC["bridge_depth_m"]) &
+                 np.isin(land, classes["built"]))
+    if verify_sand:
+        # Naples has NLCD sand cells a full sample seaward of the bank.
+        # Retain the published cover unless both NAVD88 grids place that
+        # sample below the shallowest modeled floor. Never infer from nodata.
+        threshold = -ENC["min_depth_m"]
+        submerged |= (np.isin(land, classes["sand"]) &
+                      (water != MISSING) & (water < threshold) &
+                      (terrain != MISSING) & (terrain < threshold))
+    wet |= submerged
+    land[submerged] = 11
     measured = wet & (water != MISSING) & (water < -ENC["min_depth_m"])
     distance = distance_field(wet)
     # Local modeled shallows are identified in the manifest, never described
@@ -161,7 +170,7 @@ def coastal_floor(grid, group, land, terrain, wet, survey):
     return distance, measured, bathy, skipped
 
 
-def classify(grid, land, group, imagery=None, survey=None, raised_lakes=False):
+def classify(grid, land, group, imagery=None, survey=None, raised_lakes=False, *, verify_sand=False):
     terrain, dem = elevations(grid, land, group["dem_resolution"], group["dem_factor"])
     # Open water has a flat mean surface at zero. The (usually quite different)
     # floor receives measured depths only where a matching vertical datum exists.
@@ -177,7 +186,8 @@ def classify(grid, land, group, imagery=None, survey=None, raised_lakes=False):
         measured = np.zeros_like(wet)
         bathy, skipped = [], []
     else:
-        distance, measured, bathy, skipped = coastal_floor(grid, group, land, terrain, wet, survey)
+        distance, measured, bathy, skipped = coastal_floor(
+            grid, group, land, terrain, wet, survey, verify_sand=verify_sand)
         if imagery is not None:
             imagery[wet] = 0
     quantized = np.rint(terrain * ENC["height_scale"])
@@ -392,7 +402,7 @@ def coastal_regions(catalog):
         key, x, y = tile["id"], tile["west"], tile["north"]
         grid = footprint(group, x, y)
         land, sources = cover_grid(grid, key)
-        data, more, skipped = classify(grid, land, group)
+        data, more, skipped = classify(grid, land, group, verify_sand=True)
         catalog.record(key, sources + more, skipped)
         cut = trim(data, grid)
         for field, layer in cut.items():

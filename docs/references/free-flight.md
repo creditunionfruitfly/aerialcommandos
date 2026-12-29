@@ -32,7 +32,7 @@ Eight [32 km regions](../../data/world/stream.json) use the same 40 m spacing, 1
 
 [Annual NLCD 2024](https://www.usgs.gov/centers/eros/science/annual-nlcd-data-access) supplies land and water classes. [USGS 3DEP](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services) supplies one arcsecond elevations with NAVD88 metadata. The Naples and Keys regions include [NOAA CUDEM](https://www.ncei.noaa.gov/products/coastal-elevation-models) samples with a verified vertical datum. Miami, Jacksonville and the Space Coast retain the [illustrative floor profile](tampa-bay.md#map-build-and-review) where the available files lack that datum. The [source ledger](../../theaters/florida/manifest.json) records the input URLs, hashes and excluded files. These are game surfaces. Tides, piers, causeways and canals narrower than a sample can differ from a current chart.
 
-The extra regions total 2,778,717 bytes. The browser stages them as separate files. Only the original 5,816,707-byte base grid joins the startup data. The [launch test](../../tests/world/map.test.mjs) checks every new region against Fort Loofah’s streaming radius. Run `pnpm map` and `ctest --preset cpu -R 'tiles|route|destinations' -V` to check 40 payloads, 45 complete shared borders, the initial resident set and the approaches.
+The extra regions total 2,778,001 bytes. The browser stages them as separate files. Only the original 5,816,707-byte base grid joins the startup data. The [launch test](../../tests/world/map.test.mjs) checks every new region against Fort Loofah’s streaming radius. Run `pnpm map` and `ctest --preset cpu -R 'tiles|route|destinations' -V` to check 40 payloads, 45 complete shared borders, the initial resident set and the approaches.
 
 ### Shoreline comparison
 
@@ -43,14 +43,22 @@ For a repeatable comparison, request a separate Annual NLCD window around each l
 | Miami and Brickell | 8.8% | 3.4% | 41.7% | 26.8% |
 | Key West | 5.8% | 2.6% | 41.8% | 24.6% |
 | Seven Mile Bridge | 1.4% | 0.6% | 28.4% | 19.0% |
-| Naples Pier | 5.8% | 2.3% | 38.7% | 21.0% |
+| Naples Pier | 5.8% | 2.1% | 38.7% | 20.1% |
 | Naval Air Station Jacksonville | 5.5% | 2.6% | 42.2% | 31.5% |
 | Mayport | 8.6% | 3.6% | 41.6% | 28.3% |
 | Vehicle Assembly Building | 10.4% | 3.3% | 39.5% | 22.5% |
 | Cape Canaveral | 4.2% | 1.5% | 42.1% | 24.7% |
 | Patrick | 5.1% | 1.6% | 42.2% | 23.2% |
 
-Across 522,729 comparisons, mismatches fell from 32,374 to 12,487. Of the 45,838 near shore, 18,558 differed on the base and 11,443 differed at 40 m. The largest remaining near-shore fraction is on the Jacksonville riverbank. Check the small channels from a low approach before expanding detail there.
+Across 522,729 comparisons, mismatches fell from 32,374 to 12,369. Of the 45,838 near shore, 18,558 differed on the base and 11,392 differed at 40 m. The largest remaining near-shore fraction is on the Jacksonville riverbank. Check the small channels from a low approach before expanding detail there.
+
+### Sand at the Naples waterfront
+
+The initial region raised a broken strip of sand off the beach. Both elevation grids placed it underwater. At 40 m spacing that left a false inlet between the strip and the coast. On the outlying regions the [map bake](../../tools/map/tiles.py) now keeps an Annual NLCD sand sample underwater only when the 3DEP elevation and the NOAA sounding both lie below −0.55 m NAVD88, the minimum modeled depth. Both observations must be present. The [offline regression](../../tests/world/map_cache.py) covers missing observations, an exposed bank, the exact cutoff, marsh and bridge samples. Run `python -B tests/world/map_cache.py` with the map dependencies installed.
+
+For a profile check, take the 140 east–west rows closest to offsets of 3,000 m north to 2,560 m south of Naples Pier, every 40 m. Within 1,800 m east or west, count rows whose westernmost dry run of at most eight samples is separated from a second dry run of more than eight. The count fell from 43 to zero. Comparing the three regions with soundings to the first regional bake, 308 sand samples at Naples and two at Key West became wet. All 2,535 positive-grade sand samples and the depths under 1,873 bridge-class samples were preserved. No previously open water became dry. The shoreline-distance update shifted 141 existing wet samples by one decimetre. The Middle Keys payload and all region borders stayed byte-identical.
+
+A CPU comparison sampled both axes for 80 m on each side of those 310 edits, at 1 m intervals. The floor query and the geometry sampler agreed at all 99,820 positions. Surface contact in local float coordinates agreed within 0.5 mm. At each edited grid point the floating-body sampler ran for 600 ticks at 60 Hz. All 186,000 results matched the prior bake exactly. This tests mean contact and water motion at the edited sites. It does not establish navigable depth.
 
 ## Ground at flight altitude
 

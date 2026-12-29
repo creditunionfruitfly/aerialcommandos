@@ -16,7 +16,7 @@ inline constexpr engine::gpu::RasterProfile performance{1, 512}, fine{4, 2048};
 // engine_stage_diffuse_grid from CMakeLists.txt. switchQuality turns it off too.
 // Read rendering.bounceLight after a scene draw. See docs/indirect-light.md.
 // A fast jet over featureless sea outruns the local probes. Use the open sky for the gray scene.
-inline constexpr bool bounceLight = false;
+inline constexpr bool bounceLight = true;
 inline bool bounces() { return bounceLight && !switchQuality && host::preset != host::Preset::low; }
 
 // What each host::Preset asks of the renderer: low, medium, high. Tune them for your game.
@@ -75,7 +75,7 @@ using History = engine::gpu::TemporalHistory;
 // metres that sun shadows reach, and shadows from rays.
 inline constexpr Level levels[]{
     {512, 0, false, 0, 128},
-    {1024, .15f, true, 3, 1024, 40, 0, .01f, false, {}, Scale::native, History::output, true, 320},
+    {1024, .15f, true, 3, 1024, 40, 0, .01f, true, {}, Scale::native, History::output, true, 320},
     {2048, .15f, true, 4, 1024, 80, 0, .01f, true, {}, Scale::native, History::automatic, true, 320, true}};
 inline const Level& level() {
     return levels[unsigned(host::preset)];
@@ -169,7 +169,9 @@ inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, 
     q.lobes = lobes;
     q.scatterBlur = scatter;
     q.screenReflections = reflections;
-    q.openSky = true;
+    q.openSky = q.weather = true;
+    q.volumes = 16;
+    q.shaders = {"sea"};
     q.reversedDepth = true;
     q.diffuseGrid = bounceLight && !switchQuality;
 #ifdef ENGINE_STUDIO_BENCHMARK

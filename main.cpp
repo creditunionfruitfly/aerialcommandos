@@ -1,8 +1,10 @@
+#include "ui/canvas.hpp"
+#include "ui/options.hpp"
+#include "game/saves.hpp"
 #include "art/controls.hpp"
 #include "world/florida.hpp"
 #include "world/geo.hpp"
 #include "actions.hpp"
-#include "art/tangent.hpp"
 #include "host/game.hpp"
 #include "host/state.hpp"
 #include "host/world.hpp"
@@ -24,7 +26,6 @@ class Commandos final : public host::Game {
     gpu::Config config;
     std::filesystem::path content;
     host::World world;
-    stage::Object ocean;
     ::world::Florida scenery;
     std::shared_ptr<art::Controls> rig;
     glm::vec3 origin{};
@@ -45,8 +46,7 @@ class Commandos final : public host::Game {
         rig->jet = shown;
         rig->time = float(shownTime);
         (void)world.stage.move(world.models.front().object, jetPose(shown));
-        (void)world.stage.move(ocean, glm::translate(glm::mat4(1), glm::vec3(shown.position.x, easy::sea_m, shown.position.z)));
-        scenery.place(world.stage, shown.position + origin, origin);
+        scenery.place(world.stage, shown.position + origin, origin, shownTime + elapsed, unsigned(host::preset));
         if (auto report = world.animate(elapsed); !report) problem = report.message();
     }
 
@@ -77,8 +77,7 @@ class Commandos final : public host::Game {
     Commandos(const gpu::Config& device, const std::filesystem::path& root)
         : config(device), content(root), world(root), hud(root),
           sounds(root / "sounds", {.volume = host::quiet ? 0.f : 1.f}) {
-        scenery.load(world.stage);
-        ocean = world.stage.spawn(world.stage.load(art::sea(), "Sea"));
+        scenery.load(world.stage,content);
         prepare();
         render::placeSky(morning, {.latitude = site_center::lat, .longitude = site_center::lon},
                          {.year = int(loofah::year), .month = int(loofah::month), .day = int(loofah::day),

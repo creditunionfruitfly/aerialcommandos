@@ -19,7 +19,8 @@ function(capy_strict)
 endfunction()
 
 file(GLOB_RECURSE core_sources CONFIGURE_DEPENDS src/sim/*.cpp src/net/protocol/*.cpp src/world/geo.cpp
-    src/world/inflate.cpp src/world/storage.cpp src/world/terrain.cpp)
+    src/world/inflate.cpp src/world/storage.cpp src/world/terrain.cpp
+    src/world/rings.cpp src/world/stream.cpp src/world/sea.cpp)
 include(tools/engine/settings.cmake)
 capy_settings(easy data/flight/easy.json)
 capy_settings(feel data/input.json feel)
@@ -152,7 +153,7 @@ else()
         message(FATAL_ERROR "GAME_TEXTURES=compressed requires ENGINE_BASIS_TRANSCODER=ON. Reconfigure with -DENGINE_BASIS_TRANSCODER=ON or use -DGAME_TEXTURES=fast.")
     endif()
     set(BUILD_TESTING OFF)
-    add_subdirectory("${engine}/engine" engine)
+    add_subdirectory("${engine}/engine" engine SYSTEM)
 endif()
 
 set(player "${CMAKE_BINARY_DIR}/player")
@@ -166,6 +167,7 @@ target_compile_features(game PRIVATE cxx_std_23)
 capy_settings(loofah data/loofah.json)
 capy_settings(rig_settings data/art/rig.json)
 capy_settings(choices data/play.json options)
+capy_settings(features data/flags.json defaults)
 capy_settings(rig_view data/play.json camera)
 capy_settings(site_center data/pois.json theaters 0 center)
 capy_settings(display data/hud.json)
@@ -215,6 +217,8 @@ engine_stage_contact_shadows(game) # Fine shadows where things touch, at Medium 
 engine_stage_ray_shadows(game) # Shadows from rays at High, on Windows cards that can trace.
 engine_stage_reflections(game) # Glossy surfaces at High. See raster.hpp.
 engine_stage_fog(game)
+engine_stage_weather(game)
+engine_stage_volumes(game)
 engine_stage_hud(game)
 set(import_options)
 if(NOT GAME_VIRTUAL_GEOMETRY)

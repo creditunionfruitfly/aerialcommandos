@@ -43,6 +43,7 @@ export class FilmScreen {
     movie.src = './bath-times-over.mp4'
     this.dom.body.appendChild(movie)
     if (track.track) track.track.mode = captions ? 'showing' : 'disabled'
+    this.skip(0)
     try { movie.play().catch(fail) } catch { fail() }
   }
   time() {
@@ -54,17 +55,13 @@ export class FilmScreen {
   }
   skip(progress) {
     if (!this.movie) return
-    if (progress <= 0) {
-      this.notch?.remove()
-      this.notch = null
-      return
-    }
     if (!this.notch) {
       this.notch = this.dom.createElement('div')
       this.notch.id = 'film-skip'
       this.dom.body.appendChild(this.notch)
     }
-    this.notch.textContent = 'Skip   ' + Math.ceil(Math.min(1, progress)*100) + '%'
+    const label = progress > 0 ? 'Skip   ' + Math.ceil(Math.min(1, progress)*100) + '%' : 'Hold a key to skip'
+    if (this.notch.textContent !== label) this.notch.textContent = label
   }
   stop() {
     const previous = this.movie

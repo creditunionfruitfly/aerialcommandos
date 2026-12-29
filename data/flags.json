@@ -2,6 +2,7 @@
   "_source": "README Playtest builds and CI/CD and Milestones. Unfinished features default off.",
   "defaults": {
     "campaign": true,
+    "opening_film": false,
     "rooms": false,
     "range": true,
     "photo": true,

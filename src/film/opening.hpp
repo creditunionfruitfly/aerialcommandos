@@ -18,16 +18,16 @@ struct Screening : engine::stage::Policy {
 class Opening {
     Player video;
     Reel cut;
-    engine::sound::Voice soundtrack;
     std::vector<engine::stage::Object> objects;
     std::vector<bool> visible;
     Skip skip;
-    bool running{},extras{},started{};
+    bool running{},extras{},failed{};
     void sets(host::World& world);
-    void end(host::World& world,audio::Deck& deck);
+    void end(host::World& world);
   public:
     bool active() const {return running;}
     bool replay() const {return extras;}
+    bool unavailable() const {return failed;}
     bool decoded() const {return video.active();}
     float time() const {return decoded()?float(video.time()):cut.time();}
     std::string_view shot() const;
@@ -35,7 +35,7 @@ class Opening {
     engine::gpu::Lighting light() const;
     void load(host::World& world);
     void begin(void* window,const std::filesystem::path& folder,const ui::Options& options,bool replay);
-    bool update(float seconds,host::World& world,audio::Deck& deck,flight_camera::Rigs& views,const ui::Options& options);
+    bool update(float seconds,host::World& world,flight_camera::Rigs& views,const ui::Options& options);
     void paint(ui::Canvas& canvas,bool captions) const;
 };
 } // namespace film

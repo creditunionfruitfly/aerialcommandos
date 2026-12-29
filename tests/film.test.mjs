@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {FilmScreen} from '../src/film/video.mjs'
 import {sets,tracks,captions,speech,edit} from '../tools/film/cut.mjs'
 
@@ -9,6 +10,32 @@ const json=path=>JSON.parse(read(path))
 const timeline=json('data/art/opening-tracks.json')
 const stage=json('data/art/previs.json')
 const screen=json('data/cinema.json').screen
+
+test('Only the reviewed cut can ship in a production build',()=>{
+  const release=json('data/film-release.json')
+  if(!json('data/flags.json').defaults.opening_film) {
+    assert.equal(release.reviewed_frames,0)
+    assert.equal(release.sha256,'')
+    return
+  }
+  const master=json('film/manifest.json')
+  const plan=json('data/art/opening.json')
+  assert.equal(release.reviewed_frames,plan.end)
+  assert.equal(master.frameCount,plan.end)
+  assert.equal(master.frames.length,plan.end)
+  assert.equal(master.fps,plan.fps)
+  assert.equal(master.frameCount,screen.seconds*master.fps)
+  assert.deepEqual(master.delivery.size,[screen.width,screen.height])
+  for(const [i,[frame,linear,graded]] of master.frames.entries()) {
+    assert.equal(frame,i+1)
+    assert.match(linear,/^[a-f0-9]{64}$/)
+    assert.match(graded,/^[a-f0-9]{64}$/)
+  }
+  const movie=readFileSync('film/out/bath-times-over.mp4')
+  const pointer=/^version https:\/\/git-lfs.github.com\/spec\/v1\r?\noid sha256:([a-f0-9]{64})\r?\nsize \d+\s*$/.exec(movie.subarray(0,256).toString())
+  if(!pointer)assert.equal(movie.toString('ascii',4,8),'ftyp')
+  assert.equal(release.sha256,pointer?.[1]??createHash('sha256').update(movie).digest('hex'))
+})
 
 test('Ten camera moves and all visible sets occupy one 24 fps cut',()=>{
   assert.equal(timeline.fps,24)
@@ -82,7 +109,7 @@ class Element extends EventTarget {
   emit(type){this.dispatchEvent(new Event(type))}
 }
 
-test('A failed decoder yields to the same playhead and cannot stop a fresh showing',async()=>{
+test('A failed decoder releases the screen and cannot stop a fresh showing',async()=>{
   const body=new Element()
   const film=new FilmScreen({body,createElement:()=>new Element()})
   assert.equal(body.children.length,0)

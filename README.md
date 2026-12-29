@@ -543,7 +543,7 @@ Two films are rendered in Blender Cycles with the game's own characters. Everyth
 - **They are previsualized in the engine.** The same Blender cameras play as a RaySynapse film with gray models, so timing, framing and sound are locked before the long render starts.
 - **Each ships as one MP4,** H.264 video with AAC sound, 1920 × 1080. RaySynapse plays no video, so each host does: a `<video>` element above the canvas in the browser, [Media Foundation](https://learn.microsoft.com/en-us/windows/win32/medfound/supported-media-formats-in-media-foundation) on Windows. `src/film/player.hpp` is the shared interface.
 - **Playback.** Captions start on. Hold any key for one second to skip. The game loads during the film. New Campaign plays the opening, Continue resumes the saved flight and Extras lets you watch the film again. The Keys film plays once at the midpoint and then joins Extras.
-- **They can fail.** If a system cannot play the file, the engine shows the previsualization with final sound instead.
+- **Only finished films play.** The developer camera edit stays in scripted captures. Until the completed Cycles lighting, animation, grading, stereo mix and captions pass review, New Campaign starts at the live briefing. On a decoder failure the campaign proceeds to the briefing and a screening returns to Extras.
 
 H.264 is a patented format that [may carry royalties](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API/Codec_selection); the owner checks this before any sale.
 

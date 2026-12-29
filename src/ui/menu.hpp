@@ -75,6 +75,7 @@ class Menu {
     int medals{},points{};
     bool victory{};
     std::string outcome;
+    void filmUnavailable() {message("This device couldn’t play the film.");}
     bool active() const {return page!=Page::none;}
     bool chart() const {return page==Page::chart;}
     void show(Page to,bool airborne=false,bool inMission=false,bool inRange=false) {

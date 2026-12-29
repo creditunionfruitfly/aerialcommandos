@@ -1,5 +1,5 @@
 // The only startup request for the movie is a new campaign or an Extras selection.
-// A decoder error hands the playhead back to the matching in-engine cameras.
+// A decoder error returns control to the live briefing or Extras.
 export class FilmScreen {
   constructor(dom) {
     this.dom = dom

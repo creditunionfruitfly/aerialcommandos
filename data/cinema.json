@@ -15,7 +15,7 @@
     "title_fade_s": 0.32, "title_tail_s": 0.35, "timeout_s": 8,
     "plate_h": 54, "caption_y": 73, "bar_y": 38, "badge_w": 175, "badge_h": 33,
     "badge_y": 24, "badge_x": 24, "caption_size": 20, "key_label": 14, "caption_gutter": 20,
-    "set_layer": 4, "fallback_gain": 0.9, "fill": [2.4,2.29,2.08],
+    "set_layer": 4, "movie_gain": 0.9, "fill": [2.4,2.29,2.08],
     "key_up": 0.55, "key_across": -0.38, "opening_s": 0.35, "title_aspect": 2.4
   }
 }

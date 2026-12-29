@@ -43,14 +43,14 @@ bool Player::start(void* host,const std::filesystem::path& folder,float volume,b
 }
 
 Playback Player::update(float seconds,float skip) {
-    if(!decoder)return Playback::fallback;
+    if(!decoder)return Playback::unavailable;
     if(skip>=1)return Playback::finished;
     const double t=decoder->time(skip);
     if(t==-2 || t>=cinema_data::seconds)return Playback::finished;
-    if(!std::isfinite(t)||t<0)return Playback::fallback;
+    if(!std::isfinite(t)||t<0)return Playback::unavailable;
     if(t>prior)waiting=0;
     else waiting+=seconds;
     prior=t;
-    return waiting>=cinema_data::timeout_s?Playback::fallback:Playback::playing;
+    return waiting>=cinema_data::timeout_s?Playback::unavailable:Playback::playing;
 }
 } // namespace film

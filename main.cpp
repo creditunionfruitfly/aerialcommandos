@@ -158,10 +158,11 @@ class Commandos final : public host::Game {
         }
 #endif
         flying=true;
-        if(!host::quiet&&what==Command::newGame) {
+        const bool newCampaign=!host::quiet&&what==Command::newGame;
+        if(newCampaign&&features::opening_film) {
             screening(false);
             page(Page::none);
-        } else if(showBriefing||(!host::quiet&&what==Command::finish))briefing();
+        } else if(newCampaign||showBriefing||(!host::quiet&&what==Command::finish))briefing();
         else takeoff();
     }
     void title() {
@@ -310,11 +311,12 @@ class Commandos final : public host::Game {
         }
         if(intro.active()) {
             const float filmStep=viewReady||host::quiet||intro.decoded()?seconds:0.f;
-            if(!intro.update(filmStep,world,deck,views,menu.options)) {
+            if(!intro.update(filmStep,world,views,menu.options)) {
                 if(!intro.replay())briefing();
                 else if(host::quiet)takeoff();
                 else {
                     deck.playTitle();
+                    if(intro.unavailable())menu.filmUnavailable();
                     platform::active(false,false,false);
                 }
             }
@@ -407,6 +409,7 @@ class Commandos final : public host::Game {
         out.text("commit",GAME_COMMIT);
         out.flag("viewReady",viewReady);
         out.flag("movie",intro.decoded());
+        out.flag("filmReady",features::opening_film);
         out.text("scene",intro.active()?intro.shot():brief.active()?brief.shot():std::string_view{});
         out.number("sceneSeconds",intro.active()?intro.time():brief.active()?brief.time():0);
         out.text("mode",intro.active()?"opening":brief.active()?"briefing":!flying?"title":views.photo?"photo":menu.active()?"paused":jet.mode==sim::Mode::sim?"sim":"easy");

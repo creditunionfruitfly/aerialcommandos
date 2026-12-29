@@ -31,7 +31,8 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
         case Page::extras:
             header="EXTRAS";
             hint="THE SCREENING ROOM";
-            add(Action::reel,"Bath Time’s Over","1:30");
+            if(features::opening_film) add(Action::reel,"Bath Time’s Over","1:30");
+            else add(Action::locked,"Bath Time’s Over","In production");
             next(Page::credits,"Credits");
             backRow();
             break;

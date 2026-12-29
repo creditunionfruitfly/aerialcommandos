@@ -28,11 +28,11 @@ void Opening::begin([[maybe_unused]] void* window,[[maybe_unused]] const std::fi
                     [[maybe_unused]] const ui::Options& options,bool replay) {
     running=true;
     extras=replay;
-    started=false;
+    failed=false;
     skip.reset();
-    cut.play();
+    if(host::quiet)cut.play();
 #ifdef CAPY_MOVIE
-    if(!host::quiet)(void)video.start(window,folder,options.gains[0]*d::fallback_gain,options.captions);
+    if(!host::quiet)(void)video.start(window,folder,options.gains[0]*d::movie_gain,options.captions);
 #endif
 }
 
@@ -72,11 +72,9 @@ void Opening::sets(host::World& world) {
     }
 }
 
-void Opening::end(host::World& world,audio::Deck& deck) {
+void Opening::end(host::World& world) {
     video.stop();
     cut.stop();
-    if(soundtrack)(void)deck.sounds.stop(soundtrack);
-    soundtrack={};
     for(std::size_t i=0;i<objects.size();++i)if(visible[i]) {
         (void)world.stage.show(objects[i],false);
         visible[i]=false;
@@ -84,23 +82,18 @@ void Opening::end(host::World& world,audio::Deck& deck) {
     running=false;
 }
 
-bool Opening::update(float seconds,host::World& world,audio::Deck& deck,flight_camera::Rigs& views,const ui::Options& options) {
+bool Opening::update(float seconds,host::World& world,flight_camera::Rigs& views,const ui::Options& options) {
     skip.update(seconds);
-    if(skip.amount>=1) {end(world,deck);return false;}
-    if(decoded()) {
+    if(skip.amount>=1) {end(world);return false;}
+    if(!host::quiet) {
         const auto result=video.update(seconds,skip.amount);
         if(result==Playback::playing)return true;
-        if(result==Playback::finished) {end(world,deck);return false;}
-        cut.play(float(video.time()));
-        video.stop();
+        failed=result==Playback::unavailable;
+        end(world);
+        return false;
     }
-    if(!started && seconds>0) {
-        if(!host::quiet)
-            soundtrack=deck.sounds.play("film/bath_times_over",{.volume=d::fallback_gain,.from=cut.time(),
-                                        .group=engine::sound::groups::all});
-        started=true;
-    }
-    if(!cut.step(views,seconds,options.steady)){end(world,deck);return false;}
+    // Only developer recordings visit the camera blocking sets.
+    if(!cut.step(views,seconds,options.steady)){end(world);return false;}
     sets(world);
     return true;
 }

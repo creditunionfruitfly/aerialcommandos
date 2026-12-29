@@ -4,8 +4,8 @@
 
 namespace film {
 // A negative clock signals an unavailable decoder or the end of the reel.
-// The caller owns the scene transition and uses the last good time on error.
-enum class Playback { playing, finished, fallback };
+// The caller handles a skip or a return to the game on error.
+enum class Playback { playing, finished, unavailable };
 class Player {
     struct Decoder;
     std::unique_ptr<Decoder> decoder;

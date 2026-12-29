@@ -7,6 +7,7 @@
 #include "terrain.hpp"
 #include "crossing.hpp"
 #include "skyline.hpp"
+#include "spring.hpp"
 #include "bridge_details.hpp"
 #include "skyway.hpp"
 #include "ground_palette.hpp"
@@ -154,6 +155,8 @@ float height(float east, float south) {
         std::abs(south - runway::center.z) <= 2 * airfield::island_south_m) {
         const float r = loofah::radius(east, south);
         if (r <= airfield::water) return loofah::elevation(r);
+        const auto deck = spring::height(glm::vec2(east,south) - detail::xz(coasts::spring));
+        if (deck > 0) return deck;
     }
     return std::max(0.f, atlas().floor(projected({east, 0, south}, fort())));
 }
@@ -284,6 +287,32 @@ const std::vector<Solid>& bridgeParts() {
     return parts;
 }
 
+// The springs have solid shelter, roof and deck rails. Keep the opening
+// above the pool clear, including the shallow passage to the boardwalk.
+const std::vector<Solid>& bathParts() {
+    namespace b = bath;
+    static const auto parts = [] {
+        std::vector<Solid> shapes;
+        const vec3 center = b::gallery + vec3(0,b::span_m.y*.5f,0);
+        const vec3 x(b::span_m.x*.5f,0,0);
+        shapes.push_back(Solid::beam(center-x,center+x,b::span_m.z,b::span_m.y));
+        for (float side : {-1.f,1.f})
+            shapes.push_back(Solid::beam(spring::peak,spring::eave(side),spring::roofWidth,b::roof_m));
+        const auto mid = [](float east) {
+            const auto at = spring::board(east);
+            return vec3(at.x,(at.y + b::handrail_m)*.5f,at.z);
+        };
+        float previous = b::start_m;
+        for (const float east : {b::ramp_end_m,b::pier_end_m,b::end_m}) {
+            const auto a = mid(previous), c = mid(east);
+            shapes.push_back(Solid::beam(a,c,b::width_m,std::max(a.y,c.y)*2));
+            previous = east;
+        }
+        return shapes;
+    }();
+    return parts;
+}
+
 // A bevel, drum or pitched roof needs a convex sweep. Each side is a plane
 // clipped in city coordinates so the same geometry survives an origin shift.
 struct CityPart {
@@ -356,6 +385,7 @@ std::optional<Hit> scenery(vec3 start, vec3 direction, float range, float radius
     };
     trace(tampa::bridge(), bridge_layout::reserve_m, bridgeParts);
     trace(tampa::city(), district::reserve_m, cityParts);
+    trace(coasts::spring, bath::end_m+bath::width_m, bathParts);
     const auto half = canopy::occlusion_extent_m + vec3(radius,ground_palette::safe_height_m+radius,radius);
     if (segmentBox(start, start + direction*range, -half, half)) {
         static const woodland::Grid grid(woodland::forest());

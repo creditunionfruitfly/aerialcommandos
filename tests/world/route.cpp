@@ -3,6 +3,7 @@
 #include "world/skyline.hpp"
 #include "world/tampa.hpp"
 #include "world/stream.hpp"
+#include "world/spring.hpp"
 #include "airfield.hpp"
 #include "chart_settings.hpp"
 #include "runway.hpp"
@@ -50,6 +51,22 @@ void queries() {
     const auto roof = airfield::tower_base + glm::vec3(0, airfield::tower_height_m, 0);
     require(world::blocked(roof + glm::vec3(-50,0,0), roof + glm::vec3(50,0,0), 2), "Tower missed");
     require(!world::blocked({0, 8, -1000}, {0, 8, 1000}, 1), "Runway obstructed");
+}
+
+void spring() {
+    const auto center = coasts::spring;
+    namespace b = bath;
+    require(world::height(center.x,center.z) == 0, "Pool covered by land");
+    const auto where = world::projected(center,world::fort());
+    require(world::atlas().floor(where) <= -b::depth_m, "Basin floor blocked");
+    require(world::height(center.x + b::basin_m.x*2,center.z) == b::coping_m, "Missing wet coping");
+    const auto above = glm::vec3(0,b::span_m.y*2,0);
+    const auto roof = world::raycast(center+b::gallery+above,-above,above.y);
+    require(roof && roof->position.y > b::span_m.y, "Shelter ridge missed");
+    const auto pool = world::raycast(center+above,-above,above.y);
+    require(pool && std::abs(pool->position.y) < .001f, "Pool opening blocked");
+    const auto pier = center+world::spring::board(b::pier_end_m*.5f);
+    require(world::obstacle(pier-above,pier+above), "Boardwalk rails absent");
 }
 
 // Regression for the continuous light band seen from the departure camera.
@@ -191,6 +208,7 @@ int main() {
     world::Stream stream;
     stream.load(world::test::directory());
     shoreline();
+    spring();
     dynamicDetail();
 #if CAPY_WORLD_PAGES
     delivery();

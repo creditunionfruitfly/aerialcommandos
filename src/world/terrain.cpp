@@ -1,6 +1,7 @@
 #include "terrain.hpp"
 #include "airfield.hpp"
 #include "bank.hpp"
+#include "spring.hpp"
 #include "ground_palette.hpp"
 #include "tile_encoding.hpp"
 #include "tile_lod.hpp"
@@ -343,6 +344,11 @@ Ground Atlas::query(Projected position) const {
                     const float weight = glm::smoothstep(0.f, profile.span, profile.distance);
                     const float scallop = weight * (1 - weight) * weeds * littoral::slope_gain;
                     blend({start, profile.distance, detail::bank::bottom(profile, weeds)}, 1 - weight - scallop);
+                }
+                const auto d = glm::distance(at, detail::xz(coasts::spring));
+                if (d < bath::shelf_end_m) {
+                    const auto outer = glm::smoothstep(bath::shelf_m, bath::shelf_end_m, d);
+                    blend({bath::floor_m, d, ink::silt}, 1 - outer);
                 }
             }
         }

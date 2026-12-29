@@ -20,26 +20,28 @@ inline std::uint8_t channel(float value) {
     return std::uint8_t(.5f + 255.f * std::clamp(value, 0.f, 1.f));
 }
 
-inline MeshBuilder::Maps finishMaps(MeshBuilder& builder, engine::render::Texture& color,
-                                    engine::render::Texture& normals, engine::render::Texture& orm) {
-    const auto extent = color.width;
-    // Area-average complete mip chains. A normal is normalized after sampling.
-    for (auto* t : {&color, &normals, &orm}) {
-        auto& bytes = t->bytes;
-        for (unsigned size = extent; size > 1; size /= 2) {
-            const auto first = bytes.size() - size * size * 4;
-            for (unsigned y = 0; y < size; y += 2) {
-                for (unsigned x = 0; x < size; x += 2) {
-                    for (unsigned k = 0; k < 4; ++k) {
-                        const auto i = first + 4 * (y * size + x) + k;
-                        const auto j = i + 4 * size;
-                        const auto mean = (bytes[i] + bytes[j] + bytes[i + 4] + bytes[j + 4] + 2) / 4;
-                        bytes.push_back(std::uint8_t(mean));
-                    }
+// Area-average complete mip chains. A normal is normalized after sampling.
+inline void finishLevels(engine::render::Texture& map) {
+    const auto extent = map.width;
+    auto& bytes = map.bytes;
+    for (unsigned size = extent; size > 1; size /= 2) {
+        const auto first = bytes.size() - size * size * 4;
+        for (unsigned y = 0; y < size; y += 2) {
+            for (unsigned x = 0; x < size; x += 2) {
+                for (unsigned k = 0; k < 4; ++k) {
+                    const auto i = first + 4 * (y * size + x) + k;
+                    const auto j = i + 4 * size;
+                    const auto mean = (bytes[i] + bytes[j] + bytes[i + 4] + bytes[j + 4] + 2) / 4;
+                    bytes.push_back(std::uint8_t(mean));
                 }
             }
         }
     }
+}
+
+inline MeshBuilder::Maps finishMaps(MeshBuilder& builder, engine::render::Texture& color,
+                                    engine::render::Texture& normals, engine::render::Texture& orm) {
+    for (auto* image : {&color,&normals,&orm}) finishLevels(*image);
     return {.albedo = builder.texture(std::move(color)), .normal = builder.texture(std::move(normals)),
             .orm = builder.texture(std::move(orm))};
 }

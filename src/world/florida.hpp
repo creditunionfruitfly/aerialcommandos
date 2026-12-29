@@ -1,6 +1,7 @@
 #pragma once
 #include <engine/stage/stage.hpp>
 #include <glm/vec3.hpp>
+#include "steam.hpp"
 #include "landscape.hpp"
 #include "water.hpp"
 
@@ -25,6 +26,9 @@ class Florida {
     WaterSurface water_;
     engine::stage::Object island_, buildings_, vegetation_;
     engine::stage::Object bridge_, fittings_, towers_, roofs_;
+    engine::stage::Object bath_, garden_;
+    Steam steam_;
+    bool bathVisible_ = false, gardenVisible_ = false;
     glm::vec3 origin_{};
     bool spanVisible_ = false, fittingsVisible_ = false;
     bool towersVisible_ = false, roofsVisible_ = false;

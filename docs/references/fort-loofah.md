@@ -58,6 +58,12 @@ The M1 departure view showed one pale ring around the island. Its [profile](../.
 
 The shape and sediments here are [original design values](../../data/world/littoral.json). The USGS photographs guide the contrast. The lake has no simulated tides, sediment transport or seasonal plant changes. For review, approach from the south at 165 m, then depart at 320 m and look across both banks. Compare the broken wet margin with the tan vegetation in the first reference.
 
+### Sheltered spring
+
+A timber walk leads across the inlet to a second bath, 632 m west and 1,380 m south of runway center. The opening film takes place before the bus trip. This separate [Fort set](../../data/world/bath.json) echoes its dark basalt, wet gray stone, broad leaves, paper lanterns and warm cedar gallery. The basin is 0.56 m deep. Its surface belongs to the main water grid. The reflection plane follows the same [spring position](../../data/sea/geography.json) during origin shifts.
+
+Look from 4.85 m south of the pool, 1.63 m above the water, toward the middle lantern. Check the shadow on the wet coping, the lanterns in the water and slow steam above it. The jet and trees use solid sweeps. The shelter and boardwalk use simplified solid bounds. Individual plants, lanterns and stones are decorative. Steam is a small group of translucent wisps tied to the match clock. It pauses in Photo mode.
+
 ## Exclusions
 
 - No signs of real units, insignia, recognizable facilities or real-world incidents.

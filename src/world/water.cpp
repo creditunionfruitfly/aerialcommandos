@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <array>
 #include "sea_settings.hpp"
-#include "sea_field.hpp"
+#include "sea-frame.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace world {
@@ -153,9 +153,9 @@ void WaterSurface::place(engine::stage::Stage& stage, glm::vec3 position, glm::v
     events_.origin(origin);
     showSpray(stage, position, origin, seconds);
     origin_ = origin;
-    auto midpoint = glm::round(position / w::anchor_step_m) * w::anchor_step_m;
-    midpoint.y = 0;
-    center_ = detail::xz(midpoint);
+    const auto grid = sea::frame(position, seconds, quality, foam_.active() != 0);
+    center_ = grid.center;
+    const auto midpoint = detail::horizontal(center_);
     if (midpoint - origin != anchor_) {
         anchor_ = midpoint - origin;
         (void)stage.move(object_, glm::translate(glm::mat4(1), anchor_), engine::stage::Motion::teleport);
@@ -164,11 +164,6 @@ void WaterSurface::place(engine::stage::Stage& stage, glm::vec3 position, glm::v
     // same regional hue even if they do not evaluate the custom shader.
     auto& material = stage.materials(model_).front();
     material.base = glm::vec4(sea::palette({position.x, position.z}).water.deep, 1);
-    // Surface coordinates and wave phases stay in the world grid on a rebase.
-    // The preset fraction carries a wake flag and a smooth high-eye fade.
-    // This skips quiet-sea wake reads and subpixel vertex work at altitude.
-    const float high = glm::smoothstep(sea_field::level_m, w::displace_below_m, position.y);
-    const float flags = (foam_.active() ? .5f : 0.f) + .25f * high;
-    (void)stage.parameters(object_, glm::vec4(float(seconds), midpoint.x, midpoint.z, float(quality) + flags));
+    (void)stage.parameters(object_, grid.parameters);
 }
 } // namespace world

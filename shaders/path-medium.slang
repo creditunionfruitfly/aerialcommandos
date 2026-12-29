@@ -8,14 +8,14 @@
 // optical normal once, at the final hit. The original plane may be elevated.
 float3 pathOffset(uint shader, float4 parameters, float3 absolutePosition, float3 eye, float seconds) {
     if (shader != sea_material_slot || parameters.w < 0) return float3(0);
-    return seaOffset(absolutePosition.xz - parameters.yz, parameters);
+    return seaOffset(absolutePosition.xz - seaAnchor(parameters), parameters);
 }
 
 float3 pathDisplacement(uint shader, float4 parameters, float3 absolutePosition, float3 eye,
                         float seconds, float footprint, out float3 normal) {
     normal = float3(0, 1, 0);
     if (shader != sea_material_slot || parameters.w < 0) return float3(0);
-    float2 rest = absolutePosition.xz - parameters.yz;
+    float2 rest = absolutePosition.xz - seaAnchor(parameters);
     float3 offset = seaOffset(rest, parameters);
     float3 delta = absolutePosition - eye + offset;
     SeaFacet f = seaFacet(rest, parameters, footprint, length(delta.xz));

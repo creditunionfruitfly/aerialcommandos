@@ -1,4 +1,4 @@
-// parameters = match seconds, absolute east/south grid center, quality index.
+// parameters = match seconds, packed grid center (east/south), quality index.
 // The preset fraction stores marks at .5 and a high-eye fade in [0, .25].
 // Negative quality marks a temporary crown and its droplets.
 // Projected wave vectors are integral cycles on a common phase lattice.
@@ -7,6 +7,19 @@ struct SeaWave {
 };
 #include "wave-table.slang"
 #include "palette.slang"
+
+float seaHigh(float4 params) {
+    return saturate(frac(2 * params.w) * 2);
+}
+
+// A moving grid stores the midpoint between its snapped anchor and the
+// continuous focus. Even at a half-step this stays within a quarter step
+// of the correct anchor, clear of differences in tie breaking. Fully flat
+// water (including the elevated lake) stores its exact origin instead.
+float2 seaAnchor(float4 params) {
+    if (seaHigh(params) == 1) return params.yz;
+    return round(params.yz / sea_anchor_step_m) * sea_anchor_step_m;
+}
 
 float2 seaGrid(float2 rest, float4 params) {
     return frac(params.yz / sea_period_m) * sea_period_m + rest;
@@ -47,13 +60,16 @@ float2 crestMotion(SeaWave w, float2 p, float t, float openSea) {
 // Both renderers receive the undeformed grid point in local metres. The
 // match clock is carried by the material, including in paused photographs.
 float3 seaOffset(float2 rest, float4 params) {
-    float high = saturate(frac(2 * params.w) * 2);
+    float high = seaHigh(params);
     if (high == 1) return float3(0);
+    float2 anchor = seaAnchor(params);
+    float2 focus = (params.yz - anchor) * 2;
+    params.yz = anchor;
     float3 fronts = sin(groupPhase(rest + params.yz, params.x));
     float2 p = seaGrid(rest, params) + groupBend(fronts);
     float2 gain = groupStrength(fronts);
     float openSea = gulfWeight(rest, params);
-    float nearField = 1 - smoothstep(sea_detail_m, sea_level_m, length(rest));
+    float nearField = 1 - smoothstep(sea_detail_m, sea_level_m, length(rest - focus));
     float3 shift = float3(0);
     if (nearField > 0) {
         [unroll] for (int j = 0; j < sea_count; ++j) {
@@ -112,6 +128,7 @@ struct SeaFacet {
 // The grid moves in steps. Filter it by the horizontal range from the eye,
 // keeping wave phase, wake lookups and the coast in their original frames.
 SeaFacet seaFacet(float2 rest, float4 params, float footprint, float radius) {
+    params.yz = seaAnchor(params);
     float angular = params.w < 1 ? sea_footprint_scale.x :
                     (params.w < 2 ? sea_footprint_scale.y : sea_footprint_scale.z);
     footprint = max(footprint, radius * angular);

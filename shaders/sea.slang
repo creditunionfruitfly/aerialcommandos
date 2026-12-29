@@ -58,7 +58,7 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
                     * (1 - smoothstep(sea_trace_wide_m, sea_trace_fade_m, footprint));
     }
     SeaFacet f = seaFacet(i.uv, i.parameters, footprint, radius);
-    float2 absolute = i.parameters.yz + i.uv;
+    float2 absolute = seaAnchor(i.parameters) + i.uv;
     float2 turbulence = f.turbulence;
     float4 marks = f.marks;
     float crest = f.crest, still = f.still, lace = f.lace;

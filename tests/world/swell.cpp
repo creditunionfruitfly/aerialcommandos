@@ -1,4 +1,5 @@
 #include "world/sea.hpp"
+#include "world/sea-frame.hpp"
 #include "world/foam.hpp"
 #include "world/waves.hpp"
 #include "world/regions.hpp"
@@ -155,6 +156,65 @@ void energy() {
     std::cout << "Measured RMS vertical offset, lake " << lake << " m, Gulf " << gulf << " m\n";
 }
 
+// Decode the same four values as the shader, using ties-to-even for its
+// nearest-grid operation. C++ rounds half steps away from zero.
+void framePacking() {
+    using namespace world::sea;
+    using namespace reference;
+    const float step = sea_settings::anchor_step_m;
+    const float top = sea_settings::displace_below_m;
+    const auto anchor = [step](glm::vec4 p) {
+        const glm::vec2 encoded(p.y, p.z);
+        return glm::fract(p.w * 2.f) >= .5f ? encoded : glm::roundEven(encoded / step) * step;
+    };
+    double worst = 0;
+    unsigned count = 0;
+    for (const auto site : {fort.offset, skyway.offset, panhandle.offset, jacksonville.offset, keys.offset}) {
+        const auto grid = glm::round(site / step) * step;
+        for (const auto sign : {-1.f, 1.f}) {
+            const auto tie = grid + glm::vec2(sign, -sign) * (.5f * step);
+            for (const auto delta : {-.125f, -.0625f, -.03125f, 0.f, .03125f, .0625f, .125f}) {
+                const auto point = tie + glm::vec2(delta, -delta);
+                const auto desired = glm::round(point / step) * step;
+                const auto previous = previousOrigin(point);
+                const glm::dvec2 relative = glm::dvec2(point) - previous;
+                const auto local = glm::vec2(relative - (glm::dvec2(desired) - previous));
+                for (const auto altitude : {0.f, sea_field::level_m, (sea_field::level_m + top) * .5f,
+                                            top - .01f, top, top * 2.f})
+                    for (unsigned quality = 0; quality < 5; ++quality)
+                        for (const bool wake : {false, true}) {
+                            const glm::vec3 focus(point.x, altitude, point.y);
+                            const double clock = 2713.625;
+                            const auto [center, p] = frame(focus, clock, quality, wake);
+                            check(center == desired && anchor(p) == desired, "Rounded water grid slipped");
+                            check(frame(focus, clock, quality, wake).parameters == p && p.x == float(clock),
+                                  "Paused Photo frame advanced the waves");
+                            check(unsigned(p.w) == quality && (glm::fract(p.w) >= .5f) == wake,
+                                  "Quality or wake flag lost");
+                            const glm::vec2 stored(p.y, p.z);
+                            const bool flat = glm::fract(2.f * p.w) >= .5f;
+                            if (flat) check(stored == desired, "High-altitude water retained a false offset");
+                            if (altitude >= top) check(flat, "High-altitude vertex work stayed active");
+                            if (altitude <= sea_field::level_m) check(!flat, "Near-field waves skipped");
+                            if (!flat) {
+                                // Focus may lose one bit where the absolute grid is far
+                                // from the Fort. Bound the resulting displacement error
+                                // using the maximum derivative of smoothstep (3/2).
+                                const auto error = glm::distance((stored - anchor(p)) * 2.f, local);
+                                const double bound = 1.5 * sea_settings::max_displacement_m * error /
+                                    (sea_field::level_m - sea_field::detail_m);
+                                check(bound <= sea_review::rebase_error_m, "Camera focus lost on a grid shift");
+                                worst = std::max(worst, bound);
+                            }
+                            ++count;
+                        }
+            }
+        }
+    }
+    check(anchor({0, region::sea_eola, .25f}) == region::sea_eola, "Elevated lake pin was snapped");
+    std::cout << count << " water frames across signed half-steps, max displacement error bound " << worst << " m\n";
+}
+
 void foam() {
     using world::sea::Foam;
     Foam field;
@@ -236,6 +296,7 @@ void foam() {
 int main() {
     colors();
     rebasing();
+    framePacking();
     energy();
     foam();
     using namespace world::sea;

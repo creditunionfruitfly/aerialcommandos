@@ -42,7 +42,8 @@ engine::render::Scene ocean() {
     }
     detail::MeshBuilder b;
     surface.submit(b, {.name = "Florida water", .base = {w::deep, 1}, .roughness = w::roughness,
-                       .blend = true, .shader = int(w::shader_slot), .displacement = w::max_displacement_m});
+                       .blend = true, .shader = int(w::shader_slot), .displacement = w::max_displacement_m,
+                       .lobes = {.ior = sea::region::sea_medium_ior}});
     return b.finish();
 }
 } // namespace

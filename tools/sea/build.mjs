@@ -90,7 +90,9 @@ for (const cpu of [false, true]) {
     const colors = ['deep', 'shelf', 'absorption', 'reflection'].map(name => vector(medium[name]))
     emit(cpu ? 'Medium' : 'SeaMedium', key, '{' + colors.join(', ') + '}')
   }
-  if (!cpu) {
+  if (cpu) {
+    emit('float', 'medium_ior', literal(surface.index))
+  } else {
     emit('uint', 'material_slot', String(mesh.shader_slot) + 'u')
     emit('float', 'medium_roughness', literal(surface.roughness))
     emit('float', 'medium_shelf_m', literal(surface.shore_color_m))

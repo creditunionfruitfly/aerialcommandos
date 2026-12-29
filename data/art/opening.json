@@ -1,0 +1,57 @@
+{
+  "_source": "Original staging, movement and palette. docs/opening-film.md defines the cut, lens plan and film length. Word times, gestures and foley are design measurements supplied by the production team on 2026-12-29. Metres, seconds, 24 fps. Water gravity from data/flight/aero.json when available and otherwise a design value for the splash.",
+  "fps": 24,
+  "end": 2160,
+  "master": [3840,2160],
+  "delivery": [1920,1080],
+  "markers": {
+    "F01_Steam": [1,288,85,2.8],
+    "F02_Eye": [289,480,100,2.8],
+    "F03_Boots": [481,720,35,4],
+    "F04_Two": [721,1008,50,4],
+    "F05_Grove": [1009,1200,28,4],
+    "F05_Bus": [1201,1392,40,4],
+    "F06_Causeway": [1393,1680,200,8],
+    "F07_Barracks": [1681,1920,24,4],
+    "F08_Hangar": [1921,2088,20,5.6],
+    "F08_Title": [2089,2160,20,5.6]
+  },
+  "cues": {
+    "purr": 4, "footsteps": [21.04,21.69,22.45,23.24], "torch": 23.87,
+    "cadet": [31.15,31.55], "yuzu": [31.98,32.43],
+    "bath": 34.12, "times": 34.59, "over": [35.07,35.53],
+    "five": 37.23, "more": 37.8, "minutes": [38.43,39.16],
+    "orange": 40, "shakes": [53,78.7], "loudspeaker": 72, "ignition": 85
+  },
+  "spring": {
+    "cadet": [0,-0.86,-0.421],
+    "colonel": [0,0.944,0.094], "coping": [0,0.496,0.094],
+    "dolly": [3.66,2.16], "water": 0, "bottom": -0.56,
+    "orange_radius": 0.077, "gravity": 9.81, "splash": [0.312,-0.524,0],
+    "lantern": [0.264,0.296,0.592], "moon": [-2.802,-1.923,2.334],
+    "seed": 881,
+    "portrait": {
+      "density": 3.8, "officer_density": 1.93, "radius_factor": 0.553,
+      "jaw_width": 1.087, "jaw_rise": 0.008, "lip_closure": 0.31,
+      "ear_height": 0.902, "ear_width": 0.901,
+      "skin": {
+        "Lid": ["452921",0.32,0.00077,618],
+        "Nose": ["563b30",0.29,0.00113,632],
+        "Leather": ["754437",0.62,0.00152,636],
+        "Ginger": ["945630",0.76,0.00176,555],
+        "Tanned": ["774930",0.64,0.00121,591]
+      }
+    }
+  },
+  "colors": {
+    "Wet basalt": ["334044",0.305],"Granite": ["566165",0.31],"Basalt edge": ["5e6560",0.263],
+    "Moss": ["52653e",0.72],"Sea grape": ["244c3b",0.35],"Reed": ["77965e",0.42],
+    "Cypress": ["472820",0.492],"Cedar": ["8f5b31",0.54],"Soil": ["171d24",0.922],
+    "Steam": ["9cacb7",0.73],"Towel": ["f1cf9d",0.72],"Cotton": ["a9bfc0",0.744],
+    "Bolt": ["7eb2b8",0.237,0.81],"Bronze": ["aa7248",0.321,0.8],
+    "Ink black": ["121a1e",0.411,0.17],"Fruit stem": ["544d14",0.452],
+    "Fruit": ["f98812",0.361],"Leaf green": ["729225",0.35],
+    "Paper": ["ffc37b",0.48,0,2.23],"Wick": ["ffd8a3",0.46,0,14.2],
+    "White light": ["fff0e0",0.24,0,5.5],"Cold light": ["bfeaff",0.22,0,4.67]
+  }
+}

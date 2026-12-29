@@ -1,0 +1,11 @@
+{
+  "fps": 24,
+  "size": [1920, 1080],
+  "quality": "high",
+  "steps": [
+    { "record": "bath-times-over", "steps": [
+      { "press": "digit6" },
+      { "wait": true, "frames": 2159 }
+    ] }
+  ]
+}

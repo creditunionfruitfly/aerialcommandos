@@ -24,7 +24,7 @@ def roots(mask,count,rng):
     data=mask.data
     data.calc_loop_triangles()
     tri=np.array([t.vertices[:] for t in data.loop_triangles
-                  if data.materials[t.material_index].name in COAT], dtype=np.int32)
+                  if data.materials[t.material_index].name.rstrip('0123456789').rstrip('.') in COAT], dtype=np.int32)
     p=np.empty((len(data.vertices),3),np.float32)
     n=p.copy()
     data.vertices.foreach_get("co",p.ravel())
@@ -44,7 +44,7 @@ def roots(mask,count,rng):
     return r,normal,anchor,p[anchor]
 
 
-def guides(mask,count,offset,scale=1,wet=False,region='face'):
+def guides(mask,count,offset,scale=1,wet=False,region='face',portrait=None):
     rng=np.random.default_rng(C["groom_seed"])
     face=region=="face"
     n=count
@@ -81,6 +81,33 @@ def guides(mask,count,offset,scale=1,wet=False,region='face'):
         keep &= ~((y>.18)&(z<-.059)&(z>-.075))
         # Short stubble covers the whisker pads right up to the cleft.
         cap=np.where((y>.213)&(z<.015),.008+.009*np.exp(-((y-.245)/.046)**2),cap)
+        if portrait:
+            # The film aperture is an ellipse in the local eye plane. Cut it
+            # around the lids instead of clearing the entire socket in 3-D.
+            dx,dy,dz=ax-.135,y-.087,z-.078
+            across=dx*.524-dy*.852
+            elev=dz*.952-.258*dx-.158*dy+.091*across
+            aperture=(across/.034)**2+(elev/.017)**2
+            sock=near_eye<2.1
+            keep|=sock & (aperture>1.13)
+            fringe=sock & (aperture<4.4)
+            cap=np.where(fringe,.012+.002*np.sin(222*y),cap)
+            flow[fringe,2]=np.sign(elev[fringe])*.42
+            lift=np.where(fringe,.19,lift)
+            # Clumps along the cheek are combed back from the nose. Hair on
+            # the auricle is much shorter and grows up and over the rim.
+            ear=(z>.09)&(y<-.055)&(ax>.104)
+            cap=np.where(ear,.013+.006*np.sin(z*90)**2,cap)
+            flow[ear,0]=sign[ear]*(ax[ear]-.144)*19
+            flow[ear,1]=-.32
+            flow[ear,2]=.6+.3*np.sin(ax[ear]*27)
+            lift=np.where(ear,.86,lift)
+            lift=np.where(chin,.46,lift)
+            keep|=chin & (y<.28) & (ax>.071)
+            # The guard hair ends just below the sparse, short muzzle stubble.
+            stubble=(z>.007)&(y>.259)&(y<.297)&(ax>.069)&(z<.032)
+            cap=np.where(stubble,.0035+.004*np.sin(z*75)**2,cap)
+            keep|=stubble & (near_muzzle>.88)
     elif region=='body':
         shade=z<-.065
         flow=np.stack((-sign*.08,-np.ones(n),-.39+.11*np.cos(9*y)),axis=1)
@@ -98,7 +125,7 @@ def guides(mask,count,offset,scale=1,wet=False,region='face'):
     flow += curl * (.19 if wet else .095)
     tangent=unit(flow-norm*(flow*norm).sum(axis=1,keepdims=True))
     across=unit(np.cross(norm,tangent))
-    drift=rng.normal(0,.161 if not wet else .056,size=n)
+    drift=rng.normal(0,.128 if portrait else (.161 if not wet else .056),size=n)
     tangent=unit(tangent+drift[:,None]*across)
     length=cap*rng.uniform(.69,1.23,size=n)
     length*=scale
@@ -206,9 +233,9 @@ def attach(ob,mask,anchor,bind):
         tree.links.new(a,b)
 
 
-def plant(rig,mask,offset,scale=1,character="Commando",wet=False,region="face",density=1):
+def plant(rig,mask,offset,scale=1,character="Commando",wet=False,region="face",density=1,portrait=None):
     count=int(G[region+"_strands"]*density)
-    strands,across,width,shade,anchor,bind=guides(mask,count,offset,scale,wet,region)
+    strands,across,width,shade,anchor,bind=guides(mask,count,offset,scale,wet,region,portrait)
     if region=="face":
         bones={"head":~shade, "jaw":shade}
     elif region=="neck":
@@ -218,6 +245,15 @@ def plant(rig,mask,offset,scale=1,character="Commando",wet=False,region="face",d
     else:
         bones={"hips":np.ones(len(strands),dtype=bool)}
     radius=G['fibre_radius']*(1.31 if wet else 1)*min(1.52,density**-.38)
+    if portrait:
+        radius*=portrait["radius_factor"]
+        # Treat the auricles as independent grooms so the root and tip both
+        # pivot with every ear twitch, even at macro distances.
+        p=(strands[:,0]-np.array(offset))/scale
+        ear=(p[:,2]>.084)&(p[:,1]<-.054)&(abs(p[:,0])>.102)
+        bones['head']&=~ear
+        bones['ear_L']=ear & (p[:,0]<0)
+        bones['ear_R']=ear & (p[:,0]>0)
     for bone,take in bones.items():
         n=int(take.sum())
         if not n:

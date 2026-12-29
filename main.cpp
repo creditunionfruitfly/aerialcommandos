@@ -52,7 +52,9 @@ class Commandos final : public host::Game {
     render::OpenSky morning;
     std::unique_ptr<gpu::Pipeline> pipeline;
     Views views;
+#ifndef __EMSCRIPTEN__
     const host::Preset automatic=host::preset;
+#endif
     double behind{};
     bool flying=false,reading=false,viewReady=false;
     bool playing() const {return flying&&!menu.active()&&!views.photo&&!brief.active()&&!intro.active();}
@@ -91,7 +93,11 @@ class Commandos final : public host::Game {
         auto& o=menu.options;
         if(host::quiet)return;
         if(o.quality>0)host::preset=host::Preset(std::min(2,o.quality-1));
+#ifndef __EMSCRIPTEN__
         else host::preset=automatic;
+#endif
+        // Auto on the web belongs to the host's adapter tuner. The startup
+        // tier can be a saved manual choice, including after a page reload.
         if(initial) {
             raster::samples=o.samples();
             controls.active=host::preset;
@@ -397,8 +403,13 @@ class Commandos final : public host::Game {
             observed.draw(*pipeline,view,light,effects,world.stage.policy(),raster::level().cascades);
         }
         if(!viewReady) {
-            const auto state=pipeline->upscaleState();
-            viewReady=state.outputWidth!=0&&!state.preparing;
+            // Four-sample views have no upscaler, so their upscaling
+            // dimensions always stay at zero, even after a completed draw.
+            if(raster::samples>1)viewReady=pipeline->compiling()==0;
+            else {
+                const auto state=pipeline->upscaleState();
+                viewReady=state.outputWidth!=0&&!state.preparing;
+            }
         }
         if(views.snap) {
             views.snap=false; platform::photograph(*pipeline);

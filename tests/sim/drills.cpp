@@ -140,8 +140,20 @@ void service() {
            "Juice Box did not service the jet");
     for (int i = 0; i < 5; ++i) play::damage(fight, player, Shot::juice);
     expect(player.bailed && cue(fight, Cue::juiced) != -2, "Full juice must release the pool float");
-    for (int i = 0; i < ticks(juice_data::respawn_s); ++i) combat(fight, player, {});
-    expect(!player.bailed && player.juice == 0 && player.jet == Jet::pulpWagon, "Practice restart");
+    // A late rescue must not make a running view wait for the new
+    // aircraft's clock to catch up with the old one.
+    player.ticks = 10 * 60 * hz;
+    const auto wait = ticks(juice_data::respawn_s);
+    int rescues = 0;
+    for (int i = 0; i < wait; ++i) {
+        const auto before = player.ticks;
+        step(player, {});
+        combat(fight, player, {});
+        expect(player.ticks == before + 1, "Rescue rewound the flight clock");
+        if (cue(fight, Cue::rescue) != -2) ++rescues;
+    }
+    expect(!player.bailed && player.juice == 0 && player.jet == Jet::pulpWagon && rescues == 1,
+           "Practice restart");
 }
 
 void pilots() {

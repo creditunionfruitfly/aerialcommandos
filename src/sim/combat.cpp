@@ -223,7 +223,10 @@ void combat(Encounter& f, State& player, const CombatInput& input, const Environ
     if (f.campaign) play::mission(f, player, world);
     else if (player.bailed && ++f.respawn >= play::ticks(juice_data::respawn_s)) {
         const auto origin = runway::center - world.runwayCenter;
+        // Replace the aircraft without restarting the view and weather clocks.
+        const auto elapsed = player.ticks;
         player = airStart(player.mode, glm::vec3{0, easy::start_height_m, 0} - origin, 0, easy::cruise_mps, player.jet);
+        player.ticks = elapsed;
         f.respawn = 0;
         play::supply(f, player.jet);
         play::emit(f, Cue::rescue, player.position);

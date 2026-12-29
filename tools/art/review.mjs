@@ -120,11 +120,85 @@ export function reviewVessel(bytes, name) {
   return { draws: primitives.length, bytes: bytes.length }
 }
 
+const briefing = json('data/art/briefing.json')
+const durations = json('data/art/cast.json').motion
+
+export function reviewOfficer (bytes) {
+  const { gltf: g, binary } = parse(bytes)
+  assert.ok(bytes.length <= briefing.marmalade.transfer_bytes, 'Colonel transfer budget')
+  assert.equal(g.skins.length, 1)
+  const bones = g.skins[0].joints.map(i => g.nodes[i].name)
+  for (const name of ['root', 'hips', 'spine', 'neck', 'head', 'jaw', 'eye_L', 'eye_R',
+    'ear_L', 'ear_R', 'hand_L', 'hand_R', 'foot_L', 'foot_R']) {
+    assert.ok(bones.includes(name), 'Colonel missing control ' + name)
+  }
+  const face = g.nodes.find(n => n.name === 'Marmalade.Face')
+  assert.equal(face.skin, 0)
+  assert.deepEqual(new Set(g.meshes[face.mesh].extras.targetNames), new Set(pilotKeys))
+  assert.ok(g.meshes[face.mesh].weights.every(w => w === 0), 'Colonel face must start neutral')
+  for (const name of ['idle', 'walk', 'salute']) {
+    const clip = g.animations.find(c => c.name === name)
+    assert.ok(clip?.channels.length, 'Colonel missing ' + name)
+    const seconds = Math.max(...clip.samplers.map(s => g.accessors[s.input].max[0]))
+    assert.ok(Math.abs(seconds - durations[name] / briefing.fps) < 1e-5, name + ' duration')
+  }
+  let vertices = 0
+  for (const part of g.meshes.flatMap(m => m.primitives)) {
+    const { JOINTS_0, WEIGHTS_0, POSITION, TEXCOORD_0 } = part.attributes
+    const ids = g.accessors[JOINTS_0], weights = g.accessors[WEIGHTS_0]
+    const a = g.bufferViews[ids.bufferView], b = g.bufferViews[weights.bufferView]
+    assert.equal(ids.count, g.accessors[POSITION].count)
+    assert.equal(weights.count, ids.count)
+    assert.equal(g.accessors[TEXCOORD_0].count, ids.count)
+    assert.ok([5121, 5123].includes(ids.componentType))
+    assert.equal(weights.componentType, 5126)
+    const size = ids.componentType === 5121 ? 1 : 2
+    for (let j = 0; j < ids.count; j++) {
+      let total = 0
+      for (let k = 0; k < 4; k++) {
+        const id = (a.byteOffset ?? 0) + (ids.byteOffset ?? 0) + j * (a.byteStride ?? 4 * size) + k * size
+        const w = (b.byteOffset ?? 0) + (weights.byteOffset ?? 0) + j * (b.byteStride ?? 16) + k * 4
+        assert.ok(binary.readUIntLE(id, size) < bones.length)
+        const value = binary.readFloatLE(w)
+        assert.ok(value >= 0 && value <= 1)
+        total += value
+      }
+      assert.ok(Math.abs(total - 1) < 1e-5, 'Colonel skin weight')
+    }
+    vertices += ids.count
+  }
+  assert.ok(g.materials.find(m => m.name === 'Camo')?.normalTexture)
+  return { vertices, controls: bones.length, expressions: pilotKeys.length, bytes: bytes.length }
+}
+
+export function reviewStatic (bytes, name) {
+  const { gltf: g } = parse(bytes)
+  assert.ok(!g.skins?.length && !g.animations?.length)
+  const parts = g.meshes.flatMap(m => m.primitives)
+  assert.ok(parts.length)
+  for (const p of parts) {
+    const position = g.accessors[p.attributes.POSITION]
+    assert.ok(position.count >= 3 && g.accessors[p.indices].count % 3 === 0)
+    assert.equal(g.accessors[p.attributes.NORMAL].count, position.count)
+    assert.ok([...position.min, ...position.max].every(Number.isFinite))
+  }
+  if (name === 'stairs') {
+    const top = Math.max(...parts.map(p => g.accessors[p.attributes.POSITION].max[1]))
+    const floor = Math.min(...parts.map(p => g.accessors[p.attributes.POSITION].min[1]))
+    const deck = briefing.actor.position[1] - briefing.stairs.position[1]
+    assert.ok(Math.abs(floor) < .005 && top > deck)
+    assert.ok(Math.abs(deck - briefing.equipment.platform[2]) < 1e-6)
+  }
+  return { draws: parts.length, bytes: bytes.length }
+}
+
 function publish(name) {
   const source = 'art/export/' + name + '.glb'
   const destination = 'models/' + name + '.glb'
   const bytes = readFileSync(source)
-  const result = name === 'tangent' ? review(bytes) : reviewVessel(bytes, name)
+  const result = name === 'tangent' ? review(bytes) :
+    name === 'marmalade' ? reviewOfficer(bytes) :
+    fleet.hulls[name] ? reviewVessel(bytes, name) : reviewStatic(bytes, name)
   for (const suffix of ['', '.prov.yaml']) {
     const content = suffix ? readFileSync(source + suffix) : bytes
     const out = destination + suffix
@@ -136,5 +210,5 @@ function publish(name) {
 }
 
 if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const name of ['tangent', ...Object.keys(fleet.hulls)]) publish(name)
+  for (const name of ['tangent', ...Object.keys(fleet.hulls), 'marmalade', 'stairs']) publish(name)
 }

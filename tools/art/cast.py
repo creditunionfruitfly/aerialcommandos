@@ -239,8 +239,8 @@ def ribbons(g):
         g.tube("Butter",c+Y*.008,c+Y*.01,.005,10)
 
 
-def uniform(rig,character):
-    g=Mesh(rig.name+".Uniform","hips")
+def uniform(rig,character,mesh_type=Mesh):
+    g=mesh_type(rig.name+".Uniform","hips")
     pilotwear=character=="Commando"
     mat="Uniform" if pilotwear else "Camo"
     rows=[]
@@ -319,7 +319,7 @@ def uniform(rig,character):
         g.bone=c
         boots(g,r,side)
     g.build(rig)
-    neck=Mesh(rig.name+".Neck","neck")
+    neck=mesh_type(rig.name+".Neck","neck")
     neck.oval("Ginger" if pilotwear else "Tanned",(0,.001,1.144),(.153,.145,.145),30,20)
     return neck.build(rig)
 

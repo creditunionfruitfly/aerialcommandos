@@ -46,12 +46,12 @@ def surface(t,a,lower=False,flight=False):
     return V((x,y,z))
 
 
-def face(character="Commando", helmet=False, dense=False):
+def face(character="Commando", helmet=False, dense=False, flight_cage=False):
     g=Mesh("Capybara.Face","head")
     patches = {}
     pelt = face_finish(character,dense)
     coat = "Tanned" if character=="Marmalade" else "Ginger"
-    flight=helmet and not dense
+    flight=(helmet or flight_cage) and not dense
     n = 48 if dense else H["flight"]["sections"]
     for lower,key in [(False,"skull"),(True,"chin")]:
         rows = (len(H[key])-1)*(5 if dense else H["flight"]["stations"])
@@ -295,8 +295,9 @@ def controls(ob, parts, reference, offset, scale=1):
     return ob.data.shape_keys
 
 
-def add_face(rig, offset, character="Commando", helmet=True, scale=1, dense=False, animate=True):
-    geo,regions=face(character,helmet,dense)
+def add_face(rig, offset, character="Commando", helmet=True, scale=1, dense=False, animate=True,
+             flight_cage=False):
+    geo,regions=face(character,helmet,dense,flight_cage)
     raw=geo.verts
     geo.verts=[tuple(V(offset)+scale*V(p)) for p in raw]
     ob=geo.build(rig)

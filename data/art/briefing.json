@@ -1,0 +1,34 @@
+{
+  "_source": "Original blocking for the Fort Loofah briefing. Master’s shot durations, 24 fps, 0.1 m near plane, 49.3 degree cockpit field of view, gear contact and offsets supplied on 29 December 2026. World positions and gaze are engine metres, X right, Y up, −Z forward. All equipment, camera easing and colours are design values.",
+  "fps": 24, "end": 270, "near": 0.1, "sensor": 36,
+  "actor": {"model":"marmalade.glb", "position":[-3,-0.071,-3], "yawDeg":-103.5},
+  "stairs": {"model":"stairs.glb", "position":[-3,-1.8,-3], "yawDeg":0},
+  "equipment": {
+    "platform": [1.37,1.238,1.729], "steps": 9, "run": 2.468, "tread": 1.035,
+    "rail": 0.906, "roller": 0.112, "caster": 0.078,
+    "materials": {
+      "Ground crew green": ["284d54",0.395,0.37], "Sand paint": ["d9b980",0.427,0.21],
+      "Orange stripe": ["f28a27",0.315,0.14], "Steel": ["859493",0.348,0.812],
+      "Paving": ["666973",0.659], "Tyre": ["181f24",0.626]
+    }
+  },
+  "markers": {
+    "B01_Step": [1,84,50,4],
+    "B02_Call": [85,192,22.07,4],
+    "B03_Name": [193,270,65,4]
+  },
+  "cameras": {
+    "B01_Step": [[1,[-0.975,0.505,-7.423],[-3.026,0.719,-3.05]],
+                 [41,[-1.152,0.916,-5.926],[-2.958,0.999,-3.029]],
+                 [84,[-1.473,1.129,-4.881],[-2.886,1.122,-2.978]]],
+    "B02_Call": [[85,[0.246,1.163,-3.175],[0,1.064,-2.32]],
+                 [192,[0.246,1.163,-3.175],[0,1.064,-2.32]]],
+    "B03_Name": [[193,[-1.447,1.211,-1.314],[-2.892,1.143,-2.986]],
+                 [245,[-1.523,1.238,-1.437],[-2.879,1.165,-2.983]],
+                 [270,[-1.523,1.238,-1.437],[-2.879,1.165,-2.983]]]
+  },
+  "pilot_fov": 49.3,
+  "marmalade": {"transfer_bytes": 4194304, "head_sections": 32, "head_stations": 3,
+                "whiskers": 4, "camera_maps": 320, "boots": 14, "limbs": 10, "hardware": 10, "bevel_cutoff": 0.021},
+  "proxy_bytes": 12582912
+}

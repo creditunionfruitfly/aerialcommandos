@@ -10,6 +10,8 @@ import { checkRecord } from '../provenance/assets.mjs'
 const strings = JSON.parse(readFileSync('data/strings.json'))
 const pattern = JSON.parse(readFileSync('data/gags.json')).vitamin_c.rattle.pattern_s
 const read = file => readFileSync(file, 'utf8')
+const boarding = JSON.parse(read('data/cinema.json')).briefing
+const mix = JSON.parse(read('data/mix.json')).flight
 const credits = read('CREDITS.md')
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 const rows = []
@@ -83,6 +85,20 @@ for (const file of files) {
       assert.ok(record.loop)
       assert.ok(join<.065,'discontinuous join '+join)
       if(music) assert.ok(Math.abs(n-48000*4*60*record.bars/record.tempo_bpm)<1.1)
+    }
+    if(file==='sounds/fx/fx_vitamins_gulp_01.wav'||file==='sounds/fx/fx_pencil_01.wav') {
+      // The pencil releases the short swallow. The original flight take
+      // continues well past the pause before Marmalade names the cadet.
+      const gulp=file.endsWith('gulp_01.wav')
+      const from=gulp?mix.brief_gulp_from_s:mix.brief_pencil_from_s
+      const at=gulp?boarding.gulp_s:boarding.pencil_s
+      const finish=gulp?boarding.gulp_s+boarding.answer_release_s:boarding.name_s
+      const end=gulp?Math.round((from+boarding.pencil_s-at+mix.attack_s)*sampleRate):n
+      const cue=channelData[0].subarray(Math.round(from*sampleRate),end)
+      const contact=cue.reduce((best,x,i)=>Math.abs(x)>Math.abs(cue[best])?i:best,0)/sampleRate
+      assert.ok(contact>mix.brief_foley_fade_s&&at+contact<finish,'Foley missed its action')
+      const after=cue.subarray(Math.round((boarding.name_s-at)*sampleRate))
+      assert.ok(after.every(sample=>Math.abs(sample)<.01),'Foley covers the call sign')
     }
     if(file.includes('rattle_')) {
       let at=0

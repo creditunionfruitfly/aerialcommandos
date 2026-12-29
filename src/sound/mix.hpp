@@ -11,7 +11,7 @@ namespace audio {
 namespace s=engine::sound;
 class Deck {
     s::Group engines,vitamins,weapons;
-    s::Voice title,voice,idle,flight,burner,inside,wind,buffet,shore,gun,warning,lock,seek;
+    s::Voice title,voice,swallow,idle,flight,burner,inside,wind,buffet,shore,gun,warning,lock,seek;
     std::string spoken;
     float captionLeft{},gunTail{},lastPower{};
     int musicCue=-1;
@@ -34,7 +34,8 @@ class Deck {
     void vitamin(std::string_view name){effect(name,vitamins);}
     void splash(glm::vec3 point);
     void camera() {effect("camera");}
-    void pencil() {effect("pencil");}
+    void briefingGulp();
+    void pencil();
     bool order() const {return important&&captionLeft>0;}
     std::string_view caption() const {return captionLeft>0?std::string_view(spoken):std::string_view{};}
     void time(float dt){captionLeft=std::max(0.f,captionLeft-dt);}

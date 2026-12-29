@@ -9,7 +9,7 @@ namespace {
 namespace c = city_paint;
 namespace d = district;
 namespace w = city_windows;
-using tampa::Building, tampa::Form, tampa::Tier, tampa::Skin;
+using urban::Building, urban::Form, urban::Tier, urban::Skin;
 
 vec3 paint(const Building& b) {
     constexpr std::array palette{c::ivory, c::limestone, c::apricot, c::silver, c::bronze, c::sapphire, c::foam};
@@ -193,12 +193,12 @@ void equipment(Batch& metal, Batch& trims, const Tier& tier, Random& random) {
 }
 } // namespace
 
-Scene downtown() {
+static Scene skyline(std::span<const Building> sites) {
     Batch stone, panes, bands, metal;
     stone.repeat = d::roof_pitch_m;
-    for (const auto& building : tampa::downtown()) {
+    for (const auto& building : sites) {
         const auto tint = paint(building);
-        tampa::tiers(building, [&](const Tier& tier) {
+        urban::tiers(building, [&](const Tier& tier) {
             for (int i = 0; i < tier.sides(); ++i) {
                 const auto shade = 1.f - d::side_shade*(.5f + noise(i, int(building.lot.center.x)));
                 switch (tier.skin) {
@@ -224,11 +224,11 @@ Scene downtown() {
     return mesh.finish();
 }
 
-Scene rooftops() {
+static Scene fixtures(std::span<const Building> sites) {
     Batch trim, metal;
     Random random{std::uint32_t(d::seed)};
-    for (const auto& building : tampa::downtown()) {
-        tampa::tiers(building, [&](const Tier& tier) {
+    for (const auto& building : sites) {
+        urban::tiers(building, [&](const Tier& tier) {
             crown(trim, tier);
             if (tier.high == building.roof()) equipment(metal, trim, tier, random);
         });
@@ -238,4 +238,8 @@ Scene rooftops() {
     metal.submit(mesh, {.name="Roof fans", .roughness=c::metal_roughness, .metallic=c::metallic});
     return mesh.finish();
 }
+Scene downtown() { return skyline(urban::downtown()); }
+Scene rooftops() { return fixtures(urban::downtown()); }
+Scene lakefront() { return skyline(urban::lakefront()); }
+Scene lakefrontRoofs() { return fixtures(urban::lakefront()); }
 } // namespace world::detail

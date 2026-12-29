@@ -1,5 +1,7 @@
 #pragma once
 #include "coasts.hpp"
+#include "central.hpp"
+#include "urban_tint.hpp"
 #include "eola_site.hpp"
 #include "regions.hpp"
 #include "scatter.hpp"
@@ -16,6 +18,7 @@ namespace s = eola_site;
 using glm::vec2, glm::vec3;
 using detail::horizontal, detail::circle, detail::turn;
 inline constexpr vec2 pin = sea::region::sea_eola;
+inline constexpr vec3 reference{pin.x,0,pin.y};
 inline constexpr vec3 center{pin.x,s::level_m,pin.y};
 inline constexpr float radius[] = {
 #include "eola_trace.inc"
@@ -24,6 +27,13 @@ inline constexpr int count = int(std::size(radius));
 static_assert(count > 3 && int(s::rim_steps)%count == 0);
 static_assert(s::extent_m >= coasts::lake_eola_m+s::blend_m);
 static_assert(s::merge_m < s::end_m && s::end_m < s::retain_m);
+
+inline float cityEdge(vec2 local) {
+    constexpr vec2 corner{urban_tint::west_m,urban_tint::north_m};
+    constexpr auto middle=corner+vec2(urban_tint::side*urban_tint::spacing_m*.5f);
+    const auto delta=vec2(central::extent_east_m,central::extent_south_m)-glm::abs(local-middle);
+    return std::min(delta.x,delta.y);
+}
 
 inline bool within(vec2 local) {
     return std::abs(local.x) < s::extent_m && std::abs(local.y) < s::extent_m;

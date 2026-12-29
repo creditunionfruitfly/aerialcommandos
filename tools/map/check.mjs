@@ -12,6 +12,7 @@ const help = [
   'pnpm map                         Verify committed grids or Git LFS pointers, offline',
   'pnpm map --rebuild               Bake from the cached public sources, fetching missing inputs',
   'pnpm map --rebuild --chart       Also regenerate the cockpit chart and coastal mask',
+  'python tools/map/eola.py --rebuild   Recheck the raw lake sources and regenerate the city tints',
   'For a rebake use Python 3.12 with python -m pip install -r tools/map/requirements.txt.',
   'Activate that environment first, or set PYTHON to its interpreter. Raw rasters stay in art/map/raw/.'
 ].join('\n')
@@ -45,6 +46,11 @@ const coast = json(join(root, 'data/sea/coast.sources.json'))
 const geography = json(join(root, 'data/sea/geography.json'))
 if (sha(readFileSync(join(root, 'data/sea/coast.rle'))) !== coast.sha256 ||
     coast.max_error_deg.some(error => error > geography.map.max_error_deg)) throw Error('Coastal mask or projection changed')
+const town = json(join(root, 'data/world/lakefront.json')).cover
+const urban = readFileSync(join(root, 'data/world/orlando.tint'))
+if (urban.length * 2 !== town.side ** 2 || town.palette.rgb.length !== 16 || sha(urban) !== town.digest) {
+  throw Error('Orlando tint classes changed. Recheck the lake sources.')
+}
 const inputs = new Set(manifest.inputs.map(item => item.file))
 if (sha(readFileSync(join(root, 'data/world/chart.rle'))) !== chart.sha256) throw Error('Chart checksum changed')
 for (const item of [...manifest.inputs, ...chart.inputs, ...coast.inputs]) {

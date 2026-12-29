@@ -1,6 +1,9 @@
 #pragma once
 
 #include "district.hpp"
+#include "orlando_facts.hpp"
+#include "central.hpp"
+#include <span>
 #include "scatter.hpp"
 #include "tampa_facts.hpp"
 #include <algorithm>
@@ -13,7 +16,7 @@
 #include <string_view>
 #include <vector>
 
-namespace world::tampa {
+namespace world::urban {
 namespace cityPlan = district;
 
 enum class Tone { ivory, limestone, apricot, silver, bronze, sapphire, foam };
@@ -24,14 +27,18 @@ struct Lot {
     Form form;
     Tone tone;
 };
+namespace bay {
 #include "tampa_blocks.inc"
+}
+namespace inland {
+#include "orlando_blocks.inc"
+}
 
 struct Building {
     Lot lot;
     glm::vec2 right, along;
 
     explicit Building(Lot site) : lot(site) {
-        if (lot.height == 0) lot.height = tampa_facts::tallest_ft * cityPlan::foot_m;
         const auto angle = lot.orientation * (std::numbers::pi_v<float> / 180.f);
         right = {std::cos(angle), std::sin(angle)};
         along = {-right.y, right.x};
@@ -54,35 +61,77 @@ struct Building {
     }
 };
 
+struct Road {
+    float width,x0,z0,x1,z1;
+    glm::vec2 from() const { return {x0,z0}; }
+    glm::vec2 to() const { return {x1,z1}; }
+    float gap(glm::vec2 p) const {
+        const auto along=to()-from();
+        const auto relative=p-from();
+        const float u=glm::clamp(glm::dot(relative,along)/glm::dot(along,along),0.f,1.f);
+        return glm::length(relative-u*along)-width*.5f;
+    }
+};
+#include "orlando_roads.inc"
+
 // The high-rise silhouettes are hand placed. Fill the surrounding commercial
 // grid only where marked, keeping an alley clear of every high-rise footprint.
-inline const std::vector<Building>& downtown() {
-    static const auto sites = [] {
-        using namespace cityPlan;
-        std::vector<Building> result;
-        for (auto tower : skyline) result.emplace_back(tower);
-        detail::Random random{std::uint32_t(seed)};
-        const auto select = [&](glm::vec3 v) { return v[int(random.unit() * 3)]; };
-        const Building grid({{}, {}, street_degrees, 0, 0, Form::block, Tone::ivory});
-        float south = north_m;
-        for (auto row : streetPlan) {
-            float east = west_m;
-            for (const char code : row) {
-                const auto center = grid.right*east + grid.along*south;
-                east += block_width_m;
-                if (code == '.') continue;
-                const float h = select(code == 't' ? high_m : code == 'm' ? medium_m : low_m);
-                const auto count = unsigned(Tone::foam) + 1;
-                const auto tone = Tone(unsigned(random.unit() * float(count)));
-                const Building b({center, {select(midrise_width_m), select(midrise_depth_m)},
-                                  street_degrees, base_m, h, Form::block, tone});
-                if (std::none_of(result.begin(), result.end(), [&](const Building& a) { return b.touches(a); }))
-                    result.push_back(b);
-            }
-            south += block_depth_m;
+struct Plan {
+    std::span<const Lot> towers;
+    std::span<const std::string_view> rows;
+    float seed, street, west, north, ground, tallest;
+    std::span<const Road> streets{};
+    glm::vec2 point(float east, float south) const {
+        const auto axis = detail::circle(street*(std::numbers::pi_v<float>/180.f));
+        return axis*east+glm::vec2(-axis.y,axis.x)*south;
+    }
+};
+
+inline constexpr Plan bayPlan{bay::skyline,bay::streetPlan,district::seed,district::street_degrees,
+                              district::west_m,district::north_m,district::base_m,tampa_facts::tallest_ft};
+inline constexpr Plan lakePlan{inland::skyline,inland::streetPlan,central::seed,central::street_degrees,
+                               central::west_m,central::north_m,central::base_m,orlando_facts::tallest_ft,traces};
+
+inline std::vector<Building> blocks(const Plan& plan) {
+    using namespace cityPlan;
+    std::vector<Building> result;
+    for (auto tower : plan.towers) {
+        if (tower.height==0) tower.height=plan.tallest*foot_m;
+        result.emplace_back(tower);
+    }
+    detail::Random random{std::uint32_t(plan.seed)};
+    const auto select = [&](glm::vec3 v) { return v[int(random.unit() * 3)]; };
+    float south = plan.north;
+    for (auto row : plan.rows) {
+        float east = plan.west;
+        for (const char code : row) {
+            const auto center = plan.point(east,south);
+            east += block_width_m;
+            if (code == '.') continue;
+            const float h = select(code == 't' ? high_m : code == 'm' ? medium_m : low_m);
+            const auto count = unsigned(Tone::foam) + 1;
+            const auto tone = Tone(unsigned(random.unit() * float(count)));
+            Building b({center, {select(midrise_width_m), select(midrise_depth_m)},
+                        plan.street, plan.ground, h, Form::block, tone});
+            float clearance=std::max(b.lot.size.x,b.lot.size.y)*.5f;
+            for (const auto& road : plan.streets) clearance=std::min(clearance,road.gap(center));
+            if (clearance<alley_m) continue;
+            b.lot.size=glm::min(b.lot.size,glm::vec2(clearance*2));
+            if (std::none_of(result.begin(), result.end(), [&](const Building& a) { return b.touches(a); }))
+                result.push_back(b);
         }
-        return result;
-    }();
+        south += block_depth_m;
+    }
+    return result;
+}
+
+inline const std::vector<Building>& downtown() {
+    static const auto sites = blocks(bayPlan);
+    return sites;
+}
+
+inline const std::vector<Building>& lakefront() {
+    static const auto sites = blocks(lakePlan);
     return sites;
 }
 
@@ -171,4 +220,4 @@ void tiers(const Building& site, Emit emit) {
         slab(roof, form == Form::drum ? size : size * terrace_scale, Skin::zinc);
     }
 }
-} // namespace world::tampa
+} // namespace world::urban

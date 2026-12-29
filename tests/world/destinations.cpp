@@ -70,7 +70,8 @@ void lake(Place place) {
         if (!obstacle(p+up*5.f,p-up*2.f))
             throw std::runtime_error("Missing landing at lake");
     });
-    if (eola::trees().trees.empty()) throw std::runtime_error("Missing park canopy");
+    if (eola::trees().trees.size()<=std::size_t(boulevards::count))
+        throw std::runtime_error("Missing park canopy or street plantings");
     for (const auto& tree : eola::trees().trees) {
         const auto p = place.position+tree.base;
         if (!obstacle(p+up*tree.height,p-up,1))

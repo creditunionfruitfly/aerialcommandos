@@ -1,4 +1,5 @@
 #include "detail.hpp"
+#include "avenues.hpp"
 #include "bank.hpp"
 #include "materials.hpp"
 #include "park.hpp"
@@ -148,6 +149,7 @@ Scene eolaPark() {
     promenade(walk,timber);
     water(lake);
     MeshBuilder b;
+    avenues::draw(b);
     bank.submit(b,{.name="Eola lawns and bed"},aggregate(b,unsigned(g::pixels),false));
     walk.submit(b,{.name="Lakeside path"},aggregate(b,unsigned(g::pixels),true));
     timber.submit(b,{.name="Western landing"});

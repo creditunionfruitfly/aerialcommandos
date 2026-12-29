@@ -64,9 +64,13 @@ cover::Surface surfaceAt(Patch p, int i, int j) {
         const auto sample = atlas().sample(at);
         auto finish = cover::paint(sample,east,north-south);
         const auto delta = float(at.east-base.east)-eola::pin.x;
-        if (std::abs(delta)<eola_site::extent_m) {
+        if (std::abs(delta)<-urban_tint::west_m) {
             const vec2 place(delta,float(base.north-at.north)-eola::pin.y);
-            if (eola::within(place)) finish.height=eola::underlay(eola::offset(place),finish.height);
+            const float edge=eola::cityEdge(place);
+            if (edge>0) {
+                finish.height-=central::substrate_m*glm::smoothstep(0.f,central::feather_m,edge);
+                if (eola::within(place)) finish.height=eola::underlay(eola::offset(place),finish.height);
+            }
         }
         return finish;
     };

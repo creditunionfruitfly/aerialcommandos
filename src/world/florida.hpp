@@ -27,9 +27,10 @@ class Florida {
     engine::stage::Object island_, buildings_, vegetation_;
     engine::stage::Object bridge_, fittings_, towers_, roofs_;
     engine::stage::Object bath_, garden_;
-    engine::stage::Object park_, grove_;
+    engine::stage::Object park_, grove_, lakefront_, lakefrontRoofs_;
     Steam steam_;
     bool parkVisible_ = false, groveVisible_ = false;
+    bool quartersVisible_ = false, rooflineVisible_ = false;
     bool bathVisible_ = false, gardenVisible_ = false;
     glm::vec3 origin_{};
     bool spanVisible_ = false, fittingsVisible_ = false;

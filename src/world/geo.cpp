@@ -336,7 +336,7 @@ struct CityPart {
     std::vector<Face> faces;
     vec3 low, high;
 
-    explicit CityPart(const tampa::Tier& tier) {
+    explicit CityPart(const urban::Tier& tier) {
         const auto center = tier.building.at({}, tier.high);
         const auto r = glm::length(tier.foot);
         low = {center.x - r, tier.low, center.z - r};
@@ -372,11 +372,12 @@ struct CityPart {
     }
 };
 
+template<auto Sites>
 const std::vector<CityPart>& cityParts() {
     static const auto parts = [] {
         std::vector<CityPart> result;
-        for (const auto& building : tampa::downtown()) {
-            tampa::tiers(building, [&](const auto& tier) { result.emplace_back(tier); });
+        for (const auto& building : Sites()) {
+            urban::tiers(building, [&](const auto& tier) { result.emplace_back(tier); });
         }
         return result;
     }();
@@ -400,14 +401,24 @@ std::optional<Hit> scenery(vec3 start, vec3 direction, float range, float radius
         }
     };
     trace(tampa::bridge(), bridge_layout::reserve_m, bridgeParts);
-    trace(tampa::city(), district::reserve_m, cityParts);
+    trace(tampa::city(), district::reserve_m, cityParts<urban::downtown>);
+    trace(eola::reference,central::reserve_m,cityParts<urban::lakefront>);
     trace(coasts::spring, bath::end_m+bath::width_m, bathParts);
     trace(eola::center,eola_site::extent_m,landingParts);
-    const vec3 box(eola_site::extent_m+radius);
+    const vec3 box(central::reserve_m+radius);
     const auto districtStart = start-eola::center;
     if (segmentBox(districtStart,districtStart+direction*range,-box,box)) {
-        static const woodland::Grid grid(eola::trees());
-        if (auto hit = grid.trace(districtStart,direction,range,radius)) {
+        // Queries made before the base loads see only the authored park.
+        // Keep those from fixing a reduced collision set for a later flight.
+        const auto& parkGrid=[]() -> const woodland::Grid& {
+            if (atlas().size()) {
+                static const woodland::Grid full(eola::trees());
+                return full;
+            }
+            static const woodland::Grid park(eola::trees());
+            return park;
+        }();
+        if (auto hit = parkGrid.trace(districtStart,direction,range,radius)) {
             hit->position += eola::center;
             range = hit->distance;
             closest = hit;

@@ -8,6 +8,7 @@
 #include "bridge_layout.hpp"
 #include "district.hpp"
 #include "park.hpp"
+#include "central.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace world {
@@ -29,9 +30,12 @@ void Florida::load(engine::stage::Stage& stage, const std::filesystem::path& con
     roofs_ = stage.spawn(stage.load(detail::rooftops(), "Roof fittings"), urban);
     park_ = stage.spawn(stage.load(detail::eolaPark(), "Lake Eola"));
     grove_ = stage.spawn(stage.load(detail::vegetation(eola::trees()), "Park canopy"));
-    for (const auto object : {bridge_, fittings_, towers_, roofs_, bath_, garden_, park_, grove_})
+    lakefront_ = stage.spawn(stage.load(detail::lakefront(), "Lakefront towers"));
+    lakefrontRoofs_ = stage.spawn(stage.load(detail::lakefrontRoofs(), "Lakefront details"));
+    for (const auto object : {bridge_, fittings_, towers_, roofs_, bath_, garden_, park_, grove_,
+                              lakefront_, lakefrontRoofs_})
         (void)stage.show(object, false);
-    parkVisible_ = groveVisible_ = false;
+    parkVisible_ = groveVisible_ = quartersVisible_ = rooflineVisible_ = false;
     spanVisible_ = fittingsVisible_ = towersVisible_ = roofsVisible_ = false;
     origin_ = {};
     baseVisible_ = nearVisible_ = true;
@@ -56,6 +60,8 @@ void Florida::place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 o
     show(coasts::spring, bath::hysteresis_m, garden_, gardenVisible_, bath::handwork_m);
     show(eola::center,eola_site::hysteresis_m,park_,parkVisible_,eola_site::visible_m);
     show(eola::center,eola_site::hysteresis_m,grove_,groveVisible_,eola_site::detail_m);
+    show(eola::reference,central::hysteresis_m,lakefront_,quartersVisible_,central::visible_m);
+    show(eola::reference,central::hysteresis_m,lakefrontRoofs_,rooflineVisible_,central::detail_m);
     if (parkVisible_) {
         // The local water vertices already sit at the surveyed level. Keep
         // the regional material in absolute coordinates without swell.

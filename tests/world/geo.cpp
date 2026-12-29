@@ -7,6 +7,7 @@
 #include "skyway.hpp"
 #include "world/crossing.hpp"
 #include "world/skyline.hpp"
+#include "world/eola.hpp"
 #include "world/grove.hpp"
 
 #include <cmath>
@@ -17,6 +18,26 @@
 namespace {
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
+}
+void skyline(glm::vec3 city, std::span<const world::urban::Building> lots, float reserve, float reference) {
+    for (std::size_t i=0; i<lots.size(); ++i) {
+        for (std::size_t j=0; j<i; ++j)
+            check(!lots[i].touches(lots[j]), "Building lots overlap");
+    }
+    float top = 0;
+    for (const auto& building : lots) {
+        const auto roof = city + building.at({}, building.roof());
+        const auto hit = world::raycast(roof + glm::vec3(0,1,0), {0,-1,0}, 2);
+        check(hit && hit->normal.y > .99f && std::abs(hit->distance - 1) < .003f, "Roof ray missed");
+        const auto a = city + building.at({-building.lot.size.x,0},building.roof() - 1);
+        const auto b = city + building.at({building.lot.size.x,0},building.roof() - 1);
+        check(world::obstacle(a,b), "Swept crossing missed building");
+        check(!world::obstacle(roof + glm::vec3(0,1,0), roof + glm::vec3(0,5,0)), "Air over roof obstructed");
+        check(glm::length(building.lot.center) + glm::length(building.lot.size) < reserve,
+              "Building outside collision reserve");
+        top = std::max(top, building.lot.height);
+    }
+    check(std::abs(top - reference*district::foot_m)<.001f, "Skyline reference height");
 }
 } // namespace
 
@@ -81,21 +102,17 @@ int main() {
         check(std::abs(glm::dot(field.right, field.along)) < 1e-5f, "Invalid deck frame");
     }
     const auto city = world::tampa::city();
-    const auto& lots = world::tampa::downtown();
-    float top = 0;
-    for (const auto& building : lots) {
-        const auto roof = city + building.at({}, building.roof());
-        const auto hit = world::raycast(roof + glm::vec3(0,1,0), {0,-1,0}, 2);
-        check(hit && hit->normal.y > .99f && std::abs(hit->distance - 1) < .003f, "Roof ray missed");
-        const auto a = city + building.at({-building.lot.size.x,0},building.roof() - 1);
-        const auto b = city + building.at({building.lot.size.x,0},building.roof() - 1);
-        check(world::obstacle(a,b), "Swept crossing missed building");
-        check(!world::obstacle(roof + glm::vec3(0,1,0), roof + glm::vec3(0,5,0)), "Air over roof obstructed");
-        check(glm::length(building.lot.center) + glm::length(building.lot.size) < district::reserve_m,
-              "Building outside collision reserve");
-        top = std::max(top, building.lot.height);
+    const auto& lots = world::urban::downtown();
+    skyline(city,lots,district::reserve_m,tampa_facts::tallest_ft);
+    const auto& lake = world::urban::lakefront();
+    skyline(world::eola::reference,lake,central::reserve_m,orlando_facts::tallest_ft);
+    for (const auto& site : lake) {
+        for (float x : {-.5f,.5f}) for (float z : {-.5f,.5f}) {
+            const auto corner=site.at(site.lot.size*glm::vec2(x,z),0);
+            const auto distance=world::eola::offset(world::detail::xz(corner));
+            check(distance > central::park_clear_m,"Urban footprint extends into park");
+        }
     }
-    check(std::abs(top - tampa_facts::tallest_ft*district::foot_m)<.001f, "Skyline reference height");
     const auto& ridge = lots.front();
     const auto away = glm::vec2(.35f * ridge.lot.size.x, 0);
     const auto above = city + ridge.at(away, ridge.roof() - 1);

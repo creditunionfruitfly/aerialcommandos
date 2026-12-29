@@ -107,6 +107,8 @@ float canopyShade(vec2 position);
 Scene vegetation();
 Scene vegetation(const woodland::Forest& cover);
 Scene eolaPark();
+Scene lakefront();
+Scene lakefrontRoofs();
 Scene bathhouse();
 Scene garden();
 Scene steam();

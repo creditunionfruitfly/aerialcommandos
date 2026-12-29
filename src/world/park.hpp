@@ -2,9 +2,52 @@
 #include "eola.hpp"
 #include "eola_garden.hpp"
 #include "woodland.hpp"
+#include "boulevards.hpp"
+#include "skyline.hpp"
+#include "terrain.hpp"
 
 namespace world::eola {
 namespace g = eola_garden;
+
+// This site uses only the always-resident statewide elevation grid.
+// Keep plantings off the street beds, commercial footprints and wet ground.
+inline void avenues(std::vector<woodland::Tree>& group) {
+    namespace b = boulevards;
+    detail::Random rng{std::uint32_t(b::seed)};
+    const auto limit=group.size()+std::size_t(b::count);
+    const auto plant=[&](vec2 pt) {
+        if (group.size()>=limit || std::abs(pt.x)>b::far_east_m || std::abs(pt.y)>b::far_south_m) return;
+        const auto r=rng.range(b::radius_min,b::radius_max);
+        if (offset(pt)<g::limit_m+r) return;
+        for (const auto& road : urban::traces) if (road.gap(pt)<b::clear_m) return;
+        for (const auto& site : urban::lakefront()) {
+            const auto v=pt-site.lot.center;
+            const auto d=glm::abs(vec2(glm::dot(v,site.right),glm::dot(v,site.along)));
+            if (glm::all(glm::lessThan(d,site.lot.size*.5f+r))) return;
+        }
+        const auto surface=atlas().floor(projected(reference+horizontal(pt),fort()));
+        if (surface<b::dry_m) return;
+        const auto base=horizontal(pt,surface-s::level_m);
+        group.push_back({base,r,r*b::height,rng.unit()*turn});
+    };
+    for (const auto& street : urban::traces) {
+        const auto span=street.to()-street.from();
+        const auto tangent=glm::normalize(span);
+        const auto side=vec2(-tangent.y,tangent.x);
+        for (float d=rng.unit()*b::spacing_m; d<glm::length(span); d+=b::spacing_m) {
+            if (rng.unit()>b::line_fraction) continue;
+            const auto setback=street.width*.5f+rng.range(b::edge_low_m,b::edge_high_m);
+            plant(street.from()+tangent*d+side*(rng.unit()<.5f?setback:-setback));
+        }
+    }
+    for (int n=0; n<int(b::attempts) && group.size()<limit; ++n) {
+        const vec2 at{rng.range(-b::far_east_m,b::far_east_m),rng.range(-b::far_south_m,b::far_south_m)};
+        for (int i=0; i<int(b::cluster_count); ++i) {
+            const auto angle=rng.unit()*turn;
+            plant(at+circle(angle)*(rng.unit()*b::grove_m));
+        }
+    }
+}
 
 inline const woodland::Forest& trees() {
     static const auto vegetation = [] {
@@ -26,6 +69,12 @@ inline const woodland::Forest& trees() {
         }
         return woodland::Forest(std::move(group));
     }();
-    return vegetation;
+    if (!atlas().size()) return vegetation;
+    static const auto full = [] {
+        auto town=vegetation;
+        avenues(town.trees);
+        return town;
+    }();
+    return full;
 }
 } // namespace world::eola

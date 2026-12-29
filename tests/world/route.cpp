@@ -124,8 +124,8 @@ void dynamicDetail() {
         require(grid.photo.size() == std::size_t(item.cols * item.rows), "Aerial color missing");
         world::atlas().insert(std::move(grid));
         if (item.id == "tampa") {
-            for (const auto& building : world::tampa::downtown()) {
-                world::tampa::tiers(building, [&](const auto& tier) {
+            for (const auto& building : world::urban::downtown()) {
+                world::urban::tiers(building, [&](const auto& tier) {
                     if (tier.low != district::foundation_m) return;
                     for (int i = 0; i < tier.sides(); ++i) {
                         const auto p = world::tampa::city() + tier.corner(i, false);

@@ -9,8 +9,8 @@ enum class Plant { bough, palm, reed, grass };
 // A leaf is a tapered stroke in one quadrant. All four quadrants are original
 // and periodic at the common margin. The broad leaves have an asymmetric rib.
 // Keep the uncovered texels green across mip levels to avoid bright outlines.
-struct Atlas {
-    static constexpr auto edge = unsigned(m::edge);
+template<unsigned edge>
+struct Sheet {
     static constexpr auto levels = std::bit_width(edge);
     using Texture = engine::render::Texture;
     using Format = engine::render::Format;
@@ -115,6 +115,8 @@ struct Atlas {
         return finishMaps(builder,color,normals,orm);
     }
 };
+
+using Atlas = Sheet<unsigned(m::edge)>;
 
 inline void card(Batch& batch, Plant plant, vec3 a, vec3 b, vec3 width, vec3 bottom, vec3 top,
                  float low = 0, float high = 1) {

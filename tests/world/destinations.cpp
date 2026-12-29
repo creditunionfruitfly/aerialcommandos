@@ -1,6 +1,7 @@
 #include "assets.hpp"
 #include "world/stream.hpp"
 #include "world/cover.hpp"
+#include "world/park.hpp"
 #include "easy.hpp"
 #include "ground_palette.hpp"
 #include "play_data.hpp"
@@ -33,6 +34,48 @@ void materials() {
     const auto mixed = cover::paint(point,197,311);
     if (glm::length(tint-mixed.tint) > .0001f || glm::length(uv-mixed.uv) > .0001f)
         throw std::runtime_error("Material weights lost during shading");
+}
+
+void lake(Place place) {
+    namespace m = eola_site;
+    const auto up = glm::vec3(0,1,0);
+    if (glm::distance(place.position,eola::center) > .02f)
+        throw std::runtime_error("Lake does not match the chart");
+    if (normal(place.position.x,place.position.z) != up)
+        throw std::runtime_error("Expected a level water surface");
+    const auto bed = atlas().floor(projected(place.position,fort()));
+    if (std::abs(m::level_m-bed-m::depth_m) > .01f)
+        throw std::runtime_error("Lake basin missing");
+    for (int i=0; i<int(m::rim_steps); ++i) {
+        const float angle = detail::turn*float(i)/m::rim_steps;
+        const auto r = eola::shore(angle);
+        if (r+m::overlap_m >= coasts::lake_eola_m)
+            throw std::runtime_error("Calm plane does not cover the full lake");
+        const auto sample = [&](float d) {
+            return place.position + detail::horizontal(detail::circle(angle)*(r+d));
+        };
+        const auto inner=sample(-m::shoal_m);
+        const auto wet = raycast(inner+up*100.f,-up,150);
+        if (!wet || std::abs(wet->position.y-m::level_m) > .01f)
+            throw std::runtime_error("Water missed during lake crossing");
+        const auto bank=sample(m::walk_m);
+        if (std::abs(height(bank.x,bank.z)-m::level_m-eola::profile(m::walk_m)) > .01f)
+            throw std::runtime_error("Disagreement at raised walk");
+        const auto outer=sample(m::end_m);
+        if (blocked(inner+up*100.f,outer+up*100.f,ground_palette::flight_radius_m))
+            throw std::runtime_error("Obstructed low lake flyby");
+    }
+    eola::landing([&](auto a,auto b,float) {
+        const auto p = place.position+(a+b)*.5f;
+        if (!obstacle(p+up*5.f,p-up*2.f))
+            throw std::runtime_error("Missing landing at lake");
+    });
+    if (eola::trees().trees.empty()) throw std::runtime_error("Missing park canopy");
+    for (const auto& tree : eola::trees().trees) {
+        const auto p = place.position+tree.base;
+        if (!obstacle(p+up*tree.height,p-up,1))
+            throw std::runtime_error("Missing park tree");
+    }
 }
 
 struct Coverage {
@@ -84,6 +127,7 @@ void inspect(Stream& stream, Place place, Coverage& coverage) {
                       place.position+glm::vec3(0,play_data::arrival_height_m,play_data::approach_offset_m);
     const auto& approach = arrive(stream,from);
     const auto& destination = arrive(stream,place.position);
+    if (place.id == "orlando-lake-eola") lake(place);
     for (const auto* tile : {&approach,&destination}) {
         if (fortStart && tile->ring == Ring::base)
             throw std::runtime_error("Training island lacks a regional grid");

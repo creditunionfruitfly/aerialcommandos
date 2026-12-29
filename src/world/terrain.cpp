@@ -1,6 +1,7 @@
 #include "terrain.hpp"
 #include "airfield.hpp"
 #include "cover.hpp"
+#include "eola.hpp"
 #include "spring.hpp"
 #include "ground_palette.hpp"
 #include "tile_encoding.hpp"
@@ -310,6 +311,16 @@ Ground Atlas::query(Projected position) const {
     // than the sheltered peat margins. Outside this shelf use the tile bed.
     const auto home = fort();
     const auto eastM = float(position.east - home.east);
+    if (std::abs(eastM-eola::pin.x) < eola_site::extent_m) {
+        const auto at = glm::vec2(eastM,float(home.north-position.north))-eola::pin;
+        if (eola::within(at)) {
+            namespace site = eola_site;
+            const float d = eola::offset(at);
+            const float amount = 1.f-glm::smoothstep(site::retain_m,site::blend_m,d);
+            const auto layer = cover::classify(d < 0 ? 11 : d < site::reserve_m ? 21 : 23,0);
+            blend({site::level_m+eola::profile(d),-d,layer.tint,layer.layers},amount);
+        }
+    }
     if (std::abs(eastM) < airfield::island_east_m * 2) {
         const auto southM = float(home.north - position.north);
         if (std::abs(southM) < airfield::island_south_m * 2) {

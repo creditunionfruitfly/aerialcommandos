@@ -38,7 +38,7 @@ The mission brief calls for dusk. Check the warm bank against the cooler reflect
 | [City of Orlando photo history](https://www.orlando.gov/Parks-the-Environment/Directory/Lake-Eola-Park/Lake-Eola-History) | Lakeside setting and features to omit | City and credited photographers. Reference only |
 | [USGS 3DEP](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services) | USGS_1_n29w082, 1 arc second | U.S. public data. XML reports NAVD88 and publication 3 November 2022 |
 
-Keep aerial files and review images local. No photos enter the game or the repository.
+The [lake measurements and design](../../data/world/eola.json) define 72 shore stations in projected metres from the original pin. The game uses the same curve for the bed, edge, walk and planting. The mirror and water material sit at the measured surface, including after a shift of the flight origin. For a fresh check, run `python tools/map/eola.py` with the [artist dependencies](../../tools/map/requirements.txt). The check uses the source checksums and independently resamples the trace and median. Keep aerial files and review images local. No photos enter the game or the repository.
 
 ## Exclusions
 

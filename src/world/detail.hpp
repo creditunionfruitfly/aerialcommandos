@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdint>
 
+namespace world::woodland { struct Forest; }
 namespace world::detail {
 using glm::vec4;
 using engine::render::Geometry, engine::render::MeshBuilder, engine::render::Scene, engine::render::Vertex;
@@ -104,6 +105,8 @@ Scene island();
 Scene buildings();
 float canopyShade(vec2 position);
 Scene vegetation();
+Scene vegetation(const woodland::Forest& cover);
+Scene eolaPark();
 Scene bathhouse();
 Scene garden();
 Scene steam();

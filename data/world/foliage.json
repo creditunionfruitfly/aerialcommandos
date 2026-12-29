@@ -1,7 +1,7 @@
 {
   "_source": "Original design for the fictional Fort Loofah island, guided by National Park Service hardwood hammock photographs in docs/references/fort-loofah.md. No photo data. Colors in linear light, distances in metres. Crown, frond and reed silhouettes are authored mathematically. Placement and shadow margins use the commissioned runway layout.",
   "canopy": {
-    "seed": 91393, "count": 1280, "clumps_low": 8, "clumps_high": 25,
+    "grove_pixels": 128, "seed": 91393, "count": 1280, "clumps_low": 8, "clumps_high": 25,
     "core_area": 0.79, "radius_low": 5.2, "radius_high": 15.2, "height_factor": 1.64,
     "height_variation": 0.23, "bark_m": 0.34, "branch_sides": 3,
     "forest_drift_m": 57, "forest_narrow_m": 28, "finger_m": 120, "turn_rad": 0.7,

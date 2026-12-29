@@ -170,6 +170,21 @@ struct Grove {
         }
     }
 };
+
+template<unsigned size>
+Scene plant(const woodland::Forest& cover, bool undergrowth) {
+    Grove grove;
+    for (const auto& tree : cover.trees) grove.hardwood(tree);
+    for (const auto& palm : cover.palms) grove.palm(palm);
+    if (undergrowth) grove.understory();
+    MeshBuilder builder;
+    grove.trunks.submit(builder, {.name = "Palm bark"});
+    grove.canopy.submit(builder, {.name = "Coastal hammock"});
+    grove.leaves.submit(builder, {.name = "Fronds and reeds", .roughness = leaf_map::leaf_roughness,
+                                  .normalScale = leaf_map::normal_strength, .cutoff = leaf_map::cutoff,
+                                  .doubleSided = true}, leaf::Sheet<size>{}.finish(builder));
+    return builder.finish();
+}
 } // namespace
 
 float canopyShade(vec2 position) {
@@ -177,17 +192,6 @@ float canopyShade(vec2 position) {
     return cover.sample(position);
 }
 
-Scene vegetation() {
-    Grove grove;
-    for (const auto& tree : woodland::forest().trees) grove.hardwood(tree);
-    for (const auto& palm : woodland::forest().palms) grove.palm(palm);
-    grove.understory();
-    MeshBuilder builder;
-    grove.trunks.submit(builder, {.name = "Palm bark"});
-    grove.canopy.submit(builder, {.name = "Coastal hammock"});
-    grove.leaves.submit(builder, {.name = "Fronds and reeds", .roughness = leaf_map::leaf_roughness,
-                                  .normalScale = leaf_map::normal_strength, .cutoff = leaf_map::cutoff,
-                                  .doubleSided = true}, leaf::Atlas{}.finish(builder));
-    return builder.finish();
-}
+Scene vegetation() { return plant<unsigned(leaf_map::edge)>(woodland::forest(),true); }
+Scene vegetation(const woodland::Forest& cover) { return plant<unsigned(c::grove_pixels)>(cover,false); }
 } // namespace world::detail

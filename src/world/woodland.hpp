@@ -6,6 +6,7 @@
 #include "loofah_service.hpp"
 #include "plants.hpp"
 #include "runway.hpp"
+#include <utility>
 
 namespace world::woodland {
 namespace a = airfield;
@@ -48,6 +49,7 @@ struct Palm {
 struct Forest {
     std::vector<Tree> trees;
     std::vector<Palm> palms;
+    explicit Forest(std::vector<Tree> planting) : trees(std::move(planting)) {}
     Forest() {
         hammocks();
         rows();

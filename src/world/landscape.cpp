@@ -2,6 +2,7 @@
 #include "chart_settings.hpp"
 #include "detail.hpp"
 #include "cover.hpp"
+#include "eola.hpp"
 #include "materials.hpp"
 #include "tile_lod.hpp"
 
@@ -57,9 +58,17 @@ void triangles(Geometry& shape, unsigned first) {
 
 cover::Surface surfaceAt(Patch p, int i, int j) {
     const int x = p.x + i * p.step, z = p.z + j * p.step;
+    static const auto base = fort();
     const auto get = [](int east, int south) {
-        const auto sample = atlas().sample({double(east), double(north-south)});
-        return cover::paint(sample,east,north-south);
+        const Projected at{double(east),double(north-south)};
+        const auto sample = atlas().sample(at);
+        auto finish = cover::paint(sample,east,north-south);
+        const auto delta = float(at.east-base.east)-eola::pin.x;
+        if (std::abs(delta)<eola_site::extent_m) {
+            const vec2 place(delta,float(base.north-at.north)-eola::pin.y);
+            if (eola::within(place)) finish.height=eola::underlay(eola::offset(place),finish.height);
+        }
+        return finish;
     };
     const int vertical = i == 0 ? p.edges[0] : i == int(cells) ? p.edges[1] : p.step;
     const int horizontal = j == 0 ? p.edges[2] : j == int(cells) ? p.edges[3] : p.step;

@@ -12,6 +12,7 @@
 #include "skyway.hpp"
 #include "ground_palette.hpp"
 #include "grove.hpp"
+#include "park.hpp"
 #include "structures.hpp"
 #include "loofah_cover.hpp"
 #include "loofah_service.hpp"
@@ -151,6 +152,8 @@ bool onRunway(float east, float south) {
 
 float height(float east, float south) {
     if (onRunway(east, south)) return runway::center.y;
+    const auto lake = glm::vec2(east,south)-eola::pin;
+    if (eola::within(lake) && eola::offset(lake) <= 0) return eola_site::level_m;
     if (std::abs(east - runway::center.x) <= 2 * airfield::island_east_m &&
         std::abs(south - runway::center.z) <= 2 * airfield::island_south_m) {
         const float r = loofah::radius(east, south);
@@ -287,6 +290,19 @@ const std::vector<Solid>& bridgeParts() {
     return parts;
 }
 
+const std::vector<Solid>& landingParts() {
+    static const auto parts = [] {
+        std::vector<Solid> shapes;
+        eola::landing([&](vec3 a, vec3 b, float width) {
+            const auto cover = vec3(0,eola_site::post_height_m*.5f,0);
+            a.y=b.y=0;
+            shapes.push_back(Solid::beam(a+cover,b+cover,width,eola_site::post_height_m));
+        });
+        return shapes;
+    }();
+    return parts;
+}
+
 // The springs have solid shelter, roof and deck rails. Keep the opening
 // above the pool clear, including the shallow passage to the boardwalk.
 const std::vector<Solid>& bathParts() {
@@ -386,6 +402,17 @@ std::optional<Hit> scenery(vec3 start, vec3 direction, float range, float radius
     trace(tampa::bridge(), bridge_layout::reserve_m, bridgeParts);
     trace(tampa::city(), district::reserve_m, cityParts);
     trace(coasts::spring, bath::end_m+bath::width_m, bathParts);
+    trace(eola::center,eola_site::extent_m,landingParts);
+    const vec3 box(eola_site::extent_m+radius);
+    const auto districtStart = start-eola::center;
+    if (segmentBox(districtStart,districtStart+direction*range,-box,box)) {
+        static const woodland::Grid grid(eola::trees());
+        if (auto hit = grid.trace(districtStart,direction,range,radius)) {
+            hit->position += eola::center;
+            range = hit->distance;
+            closest = hit;
+        }
+    }
     const auto half = canopy::occlusion_extent_m + vec3(radius,ground_palette::safe_height_m+radius,radius);
     if (segmentBox(start, start + direction*range, -half, half)) {
         static const woodland::Grid grid(woodland::forest());
@@ -440,10 +467,12 @@ std::optional<Hit> raycast(vec3 start, vec3 direction, float range) {
     const auto landmark = scenery(start, direction, range, 0);
     const auto limit = landmark ? landmark->distance : range;
 #if CAPY_WORLD_PAGES
-    // Keep the analytic runway and island query where it can be reached.
+    // Keep analytic queries near the island and the elevated park lake.
     // Elsewhere the engine walks the exact cells of all resident levels.
     const vec3 half(airfield::island_east_m * 2, ground_palette::safe_height_m, airfield::island_south_m * 2);
-    if (atlas().size() && !segmentBox(start, start + direction * limit, -half, half) &&
+    const auto end = start+direction*limit;
+    if (atlas().size() && !segmentBox(start,end,-half,half) &&
+        !segmentBox(start,end,eola::center-eola_site::extent_m,eola::center+eola_site::extent_m) &&
         start.y > height(start.x, start.z)) {
         const auto crosses = direction.y < 0 && -direction.y * limit >= start.y;
         const float dryRange = crosses ? -start.y / direction.y : limit;

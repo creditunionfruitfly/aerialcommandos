@@ -1,6 +1,7 @@
 #include "water.hpp"
 #include "detail.hpp"
 #include "coasts.hpp"
+#include "eola.hpp"
 #include "spray_settings.hpp"
 #include "foam_settings.hpp"
 #include "regions.hpp"
@@ -56,10 +57,9 @@ void prepareWater(engine::gpu::Quality& quality, glm::vec3 origin) {
     if (quality.screenReflections) {
         // The list is borrowed during construction and copied into the pipeline.
         static thread_local std::array<ReflectionPlane, 2> planes;
-        const auto lake = sea::region::sea_eola;
         planes[0] = {.center=coasts::spring - origin, .halfExtent=glm::vec2(coasts::spring_m),
                      .maxRoughness=coasts::river_roughness};
-        planes[1] = {.center=glm::vec3(lake.x, 0, lake.y) - origin, .halfExtent=glm::vec2(coasts::lake_eola_m),
+        planes[1] = {.center=eola::center-origin, .halfExtent=glm::vec2(coasts::lake_eola_m),
                      .maxRoughness=coasts::river_roughness};
         quality.reflectionPlanes = planes;
     } else {

@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {instrument} from '../tools/qa/briefing-local.mjs'
 import {flightSize} from '../src/platform/flight-size.mjs'
 import {TIERS,tuner,pickQuality} from '../host/web/support.js'
 
@@ -46,4 +47,17 @@ test('Only sustained late draws lower the live pixel budget, never settings or m
   assert.deepEqual(size.profile(false,TIERS),menu)
   size.reset()
   assert.equal(pixels(),config.pixels.high)
+})
+
+test('Installed browser measurements use a separate document with embedded timing code',()=>{
+  const base=readFileSync('host/web/index.html','utf8')
+  const settings={probeMs:150,flightMs:6000}
+  const page=instrument(base,settings)
+  assert.ok(page.includes('async function record('))
+  assert.ok(page.includes('function report('))
+  assert.ok(page.includes(JSON.stringify(settings)))
+  assert.equal(page.slice(0,base.indexOf('</body>')),base.slice(0,base.indexOf('</body>')))
+  assert.equal(page.match(/<\/body>/g).length,1)
+  assert.throws(()=>instrument('',settings),/body/)
+  assert.throws(()=>instrument(base,{...settings,probeMs:0}),/timing/)
 })

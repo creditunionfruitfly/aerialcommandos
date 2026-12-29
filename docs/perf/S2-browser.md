@@ -12,7 +12,9 @@ BROWSER=webkit EVIDENCE_DIR=builds/qa/webkit node tools/qa/briefing.mjs
 BROWSER=chromium EVIDENCE_DIR=builds/qa/chromium node tools/qa/briefing.mjs
 ```
 
-Each command can take a running site URL as its final argument. [The test](../../tools/qa/briefing.mjs) uses a fresh profile at 1440 × 900 CSS pixels and 2× display density. Keep the window visible for Firefox. The headless Firefox build on this Mac offered no WebGPU adapter. The WebKit run exercises Playwright's build of WebKit. A separate run in the installed Safari is valuable.
+Each command can take a running site URL as its final argument. [The test](../../tools/qa/briefing.mjs) uses a fresh profile at 1440 × 900 CSS pixels and 2× display density. Keep the window visible for Firefox. The headless Firefox build on this Mac offered no WebGPU adapter. The WebKit run exercises Playwright's build of WebKit.
+
+For a run in the installed Safari or Firefox, start `node tools/qa/briefing-local.mjs` after packaging. Open its loopback address in a fresh window. Select Campaign, wait for the prompt, press Enter and keep the tab visible. The timing table appears after six seconds on the runway. Save the JSON there if needed. The [local check](../../tools/qa/briefing-local.mjs) uses a temporary copy of the packaged player and the same recorder as the automated check. The results stay on the computer. Stop the local server with Ctrl+C.
 
 The JSON includes the browser version, commit, drawing buffer changes and raw display times. FPS counts submitted game frames within those display intervals. The delay columns measure the intervals between display callbacks. A callback can repeat a picture. This diagnostic therefore complements the GPU timestamps from `./dev measure`. State probes occur at most once each [150 ms](../../data/measurement.json), so a transition can land in the adjacent interval. The first observed moving frame gives an upper bound on the wait after New Campaign. The combined `briefingTotal` includes the first-pose hold. Check `titleMs` and `firstMotionMs` as well as the moving dialogue.
 

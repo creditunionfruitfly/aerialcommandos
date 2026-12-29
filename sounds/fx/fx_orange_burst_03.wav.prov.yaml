@@ -1,0 +1,36 @@
+author_role: sound
+date: '2026-12-29'
+edits: 28.99 to 30.64s, mono, head and tail fades, peak match
+license: generated-sound
+prompt: '{"caption":{"description":"A clean, unscored professional stereo sound effects reel for an original comedy adventure.
+  Each source is isolated and alone with no other sounds. Three clearly separated variations per cue, reset the perspective
+  with each change in the timed list. No voice, no music, no clapper."},"seconds":53.7,"sections":[{"start":0,"end":4,"label":"gun
+  1","description":"Rapid mechanical popping, like a fast wooden machine launching vegetables with air pressure, dry, crunchy,
+  steady rate, seamless loop."},{"start":4,"end":8,"label":"gun 2","description":"Rapid mechanical popping, like a fast
+  wooden machine launching vegetables with air pressure, dry, crunchy, steady rate, seamless loop."},{"start":8,"end":12,"label":"gun
+  3","description":"Rapid mechanical popping, like a fast wooden machine launching vegetables with air pressure, dry, crunchy,
+  steady rate, seamless loop."},{"start":12,"end":13.55,"label":"hit 1","description":"Firm carrot thudding into a tight
+  inflatable toy, short hollow and comic. Single thwack then silence."},{"start":13.55,"end":15.1,"label":"hit 2","description":"Firm
+  carrot thudding into a tight inflatable toy, short hollow and comic. Single thwack then silence."},{"start":15.1,"end":16.65,"label":"hit
+  3","description":"Firm carrot thudding into a tight inflatable toy, short hollow and comic. Single thwack then silence."},{"start":16.65,"end":19.1,"label":"launch
+  1","description":"Tiny rocket igniting beside you, whoosh moving away, leaves fluttering."},{"start":19.1,"end":21.55,"label":"launch
+  2","description":"Tiny rocket igniting beside you, whoosh moving away, leaves fluttering."},{"start":21.55,"end":24,"label":"launch
+  3","description":"Tiny rocket igniting beside you, whoosh moving away, leaves fluttering."},{"start":24,"end":26.55,"label":"burst
+  1","description":"A huge ripe orange bursting on impact, very wet juicy splattering pulp, deep and satisfying."},{"start":26.55,"end":29.1,"label":"burst
+  2","description":"A huge ripe orange bursting on impact, very wet juicy splattering pulp, deep and satisfying."},{"start":29.1,"end":31.65,"label":"burst
+  3","description":"A huge ripe orange bursting on impact, very wet juicy splattering pulp, deep and satisfying."},{"start":31.65,"end":34.5,"label":"pop
+  1","description":"An enormous balloon popping outdoors, soft low boom, flapping rubber, confetti falling."},{"start":34.5,"end":37.35,"label":"pop
+  2","description":"An enormous balloon popping outdoors, soft low boom, flapping rubber, confetti falling."},{"start":37.35,"end":40.2,"label":"pop
+  3","description":"An enormous balloon popping outdoors, soft low boom, flapping rubber, confetti falling."},{"start":40.2,"end":42.3,"label":"flare
+  1","description":"A handful of citrus peels sparkling and fizzing past with bright crackle."},{"start":42.3,"end":44.4,"label":"flare
+  2","description":"A handful of citrus peels sparkling and fizzing past with bright crackle."},{"start":44.4,"end":46.5,"label":"flare
+  3","description":"A handful of citrus peels sparkling and fizzing past with bright crackle."},{"start":46.5,"end":48.9,"label":"gear
+  1","description":"Hydraulic landing gear lowering, whir, two heavy clunks, lock."},{"start":48.9,"end":51.3,"label":"gear
+  2","description":"Hydraulic landing gear lowering, whir, two heavy clunks, lock."},{"start":51.3,"end":53.7,"label":"gear
+  3","description":"Hydraulic landing gear lowering, whir, two heavy clunks, lock."}]}'
+role: sound
+sha256: 76f5ed0c59fb7b089243cb5ab24793a356c67bf7e259453c62d0976b7a3a8604
+source: chatgpt-sound-generator
+take:
+- battle
+tool: Sound by OpenAI

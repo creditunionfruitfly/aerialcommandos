@@ -1,0 +1,33 @@
+author_role: sound
+date: '2026-12-29'
+edits: 25.35 to 27.91s, mono, head and tail fades, peak match
+license: generated-sound
+prompt: '{"caption":{"description":"A clean, unscored professional stereo sound effects reel for an original comedy adventure.
+  Each source is isolated and alone with no other sounds. Three clearly separated variations per cue, reset the perspective
+  with each change in the timed list. No voice, no music, no clapper."},"seconds":74.7,"sections":[{"start":0,"end":8,"label":"water
+  1","description":"Very close quiet intimate sound of a shallow mineral spring continuously bubbling, gentle undulations
+  and liquid splashes in warm water on rocks. Timid frogs far away."},{"start":8,"end":16,"label":"water 2","description":"Very
+  close quiet intimate sound of a shallow mineral spring continuously bubbling, gentle undulations and liquid splashes in
+  warm water on rocks. Timid frogs far away."},{"start":16,"end":24,"label":"water 3","description":"Very close quiet intimate
+  sound of a shallow mineral spring continuously bubbling, gentle undulations and liquid splashes in warm water on rocks.
+  Timid frogs far away."},{"start":24,"end":26.9,"label":"animal 1","description":"A contented large gentle animal gives
+  one soft, low, satisfied purr. Very close to the ear, reassuring, no voice."},{"start":26.9,"end":29.8,"label":"animal
+  2","description":"A contented large gentle animal gives one soft, low, satisfied purr. Very close to the ear, reassuring,
+  no voice."},{"start":29.8,"end":32.7,"label":"animal 3","description":"A contented large gentle animal gives one soft,
+  low, satisfied purr. Very close to the ear, reassuring, no voice."},{"start":32.7,"end":38.7,"label":"diesel 1","description":"Inside
+  a school bus speeding across a wet road, steady grumble of a big diesel engine vibrating the seats, loopable."},{"start":38.7,"end":44.7,"label":"diesel
+  2","description":"Inside a school bus speeding across a wet road, steady grumble of a big diesel engine vibrating the
+  seats, loopable."},{"start":44.7,"end":50.7,"label":"diesel 3","description":"Inside a school bus speeding across a wet
+  road, steady grumble of a big diesel engine vibrating the seats, loopable."},{"start":50.7,"end":53.7,"label":"wiper 1","description":"One
+  lone windshield wiper squeaking over wet glass inside a bus. Then silence."},{"start":53.7,"end":56.7,"label":"wiper 2","description":"One
+  lone windshield wiper squeaking over wet glass inside a bus. Then silence."},{"start":56.7,"end":59.7,"label":"wiper 3","description":"One
+  lone windshield wiper squeaking over wet glass inside a bus. Then silence."},{"start":59.7,"end":64.7,"label":"dawn 1","description":"Birdsong
+  in a Florida orange grove in the bright early morning, soft humid breeze."},{"start":64.7,"end":69.7,"label":"dawn 2","description":"Birdsong
+  in a Florida orange grove in the bright early morning, soft humid breeze."},{"start":69.7,"end":74.7,"label":"dawn 3","description":"Birdsong
+  in a Florida orange grove in the bright early morning, soft humid breeze."}]}'
+role: sound
+sha256: aaa0c51ec4da66064c21db7031428c99d9add2f2226f7d05f6614af296551034
+source: chatgpt-sound-generator
+take:
+- pool
+tool: Sound by OpenAI

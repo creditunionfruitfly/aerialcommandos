@@ -33,6 +33,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           player: web
+      - run: pnpm sound:check
       - run: ./dev package --web --pinned
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm site:test

@@ -8,10 +8,10 @@
   },
   "scripts": {
     "check": "node --test tests/data.test.mjs tests/guards.test.mjs && node tools/check.mjs",
-    "art": "node tools/stub.mjs",
+    "art": "node tools/art/review.mjs",
     "map": "node tools/stub.mjs",
-    "sound:check": "node tools/stub.mjs",
-    "sound:audition": "node tools/stub.mjs",
+    "sound:check": "node tools/audio/check.mjs",
+    "sound:audition": "node tools/audio/check.mjs --audition",
     "rooms": "node tools/stub.mjs",
     "rooms:test": "node tools/stub.mjs",
     "play": "node tools/stub.mjs",
@@ -21,6 +21,7 @@
     "package:mac": "node tools/mac/package.mjs"
   },
   "devDependencies": {
+    "@wasm-audio-decoders/ogg-vorbis": "0.1.20",
     "github-slugger": "2.0.0",
     "markdown-it": "15.2.2",
     "picomatch": "4.0.7",

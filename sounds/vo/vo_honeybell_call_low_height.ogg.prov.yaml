@@ -1,0 +1,53 @@
+author_role: sound
+caption_id: call.low_height
+character: Honeybell
+date: '2026-12-29'
+edits: 26.42 to 28.83s, mono, filtered, gentle saturation, level match, radio ticks
+license: generated-sound
+prompt: '{"caption":{"description":"Perform a sequence of three takes of a morning announcement and flight calls. Clean
+  and close to the studio microphone, crisp and cheerful, quick pace with wry emphasis, as if this were a normal summer
+  camp. Separate each sentence clearly with silences. Dry vocal only.","language":"English"},"seconds":47,"transcript":[{"start":0.25,"end":4.95,"text":"Towels
+  on the left. Oranges on the right. [a beat] Dignity, at the door."},{"start":5.65,"end":10.1,"text":"Cadet, you are cleared
+  for take-off. You were cleared nine minutes ago."},{"start":11,"end":12.85,"text":"Pull up, please. Please. Pull up."},{"start":13.6,"end":15,"text":"Copy.
+  Let him finish."},{"start":15.85,"end":20.55,"text":"Towels on the left. Oranges on the right. [a beat] Dignity, at the
+  door."},{"start":21.25,"end":25.7,"text":"Cadet, you are cleared for take-off. You were cleared nine minutes ago."},{"start":26.6,"end":28.45,"text":"Pull
+  up, please. Please. Pull up."},{"start":29.2,"end":30.6,"text":"Copy. Let him finish."},{"start":31.45,"end":36.15,"text":"Towels
+  on the left. Oranges on the right. [a beat] Dignity, at the door."},{"start":36.85,"end":41.3,"text":"Cadet, you are cleared
+  for take-off. You were cleared nine minutes ago."},{"start":42.2,"end":44.05,"text":"Pull up, please. Please. Pull up."},{"start":44.8,"end":46.2,"text":"Copy.
+  Let him finish."}]}
+
+  {"caption":{"description":"A clean, unscored professional stereo sound effects reel for an original comedy adventure.
+  Each source is isolated and alone with no other sounds. Three clearly separated variations per cue, reset the perspective
+  with each change in the timed list. No voice, no music, no clapper."},"seconds":41,"sections":[{"start":0,"end":2,"label":"half
+  1","description":"Hard round pellets shaken three times in a small half empty plastic bottle, short short long. Loose
+  and countable."},{"start":2,"end":4,"label":"half 2","description":"Hard round pellets shaken three times in a small half
+  empty plastic bottle, short short long. Loose and countable."},{"start":4,"end":6,"label":"half 3","description":"Hard
+  round pellets shaken three times in a small half empty plastic bottle, short short long. Loose and countable."},{"start":6,"end":7.45,"label":"cap
+  1","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":7.45,"end":8.9,"label":"cap
+  2","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":8.9,"end":10.35,"label":"cap
+  3","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":10.35,"end":12.35,"label":"rush
+  1","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":12.35,"end":14.35,"label":"rush
+  2","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":14.35,"end":16.35,"label":"rush
+  3","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":16.35,"end":18.05,"label":"cheeks
+  1","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":18.05,"end":19.75,"label":"cheeks
+  2","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":19.75,"end":21.45,"label":"cheeks
+  3","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":21.45,"end":23.05,"label":"fabric
+  1","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":23.05,"end":24.65,"label":"fabric
+  2","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":24.65,"end":26.25,"label":"fabric
+  3","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":26.25,"end":27.55,"label":"card
+  1","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":27.55,"end":28.85,"label":"card
+  2","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":28.85,"end":30.15,"label":"card
+  3","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":30.15,"end":31.75,"label":"confirm
+  1","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":31.75,"end":33.35,"label":"confirm
+  2","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":33.35,"end":34.95,"label":"confirm
+  3","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":34.95,"end":36.95,"label":"pencil
+  1","description":"Sharp pencil quickly writing one word on paper, then tapping the page."},{"start":36.95,"end":38.95,"label":"pencil
+  2","description":"Sharp pencil quickly writing one word on paper, then tapping the page."},{"start":38.95,"end":40.95,"label":"pencil
+  3","description":"Sharp pencil quickly writing one word on paper, then tapping the page."}]}'
+role: sound
+sha256: 57efec55943c7b908f208791de696590f6e53d68bb671fcb21b0d7a1459c98f7
+source: chatgpt-sound-generator
+take:
+- honeybell
+- pilot
+tool: Sound by OpenAI

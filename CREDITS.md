@@ -12,6 +12,8 @@ The Day 1 gray jet, its cockpit canopy and the flat sea were created for this pr
 
 The owner provided the main title theme under a Suno production license. The original recording and its content credentials stay in `data/`. The game loops an Ogg Vorbis conversion on the title screen.
 
+The four speaking parts in the opening and training flight, effects and original orchestral cues were made with Sound by OpenAI. Source reels live in `audio/takes/`. The [edit list](data/audio/cuts.json) and the provenance records identify the excerpts.
+
 ## Generated images
 
 The owner's reference pictures in [Canon](docs/canon.md) are for art direction only.

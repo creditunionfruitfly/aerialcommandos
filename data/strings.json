@@ -1,13 +1,99 @@
 {
-  "_source": "README Controls and Cameras and dollies. docs/canon.md for Satsuma's exact call. Day 1 HUD copy is a design value.",
+  "_source": "docs/opening-film.md, docs/sound-bible.md and docs/canon.md for exact lines. HUD and button labels are design values.",
   "language": "en",
   "captions_default": true,
   "call.vitamins.01": {
     "speaker": "Satsuma",
-    "caption": "Command, he's taking his vitamins again."
+    "caption": "Command, he's taking his vitamins again.",
+    "file": "vo/vo_satsuma_call_vitamins_01",
+    "duration_s": 3.28
   },
   "music.title": "[Main title music]",
   "controls.slow": "X slows down",
   "flight.location": "Fort Loofah",
-  "flight.mode": "Easy"
+  "flight.mode": "Easy",
+  "film.cadet": {
+    "speaker": "Marmalade",
+    "caption": "Cadet Yuzu.",
+    "file": "vo/vo_marmalade_film_cadet",
+    "duration_s": 1.67
+  },
+  "film.bath": {
+    "speaker": "Marmalade",
+    "caption": "Bath time's over.",
+    "file": "vo/vo_marmalade_film_bath",
+    "duration_s": 1.73
+  },
+  "film.minutes": {
+    "speaker": "Yuzu",
+    "caption": "...Five more minutes.",
+    "file": "vo/vo_commando_film_minutes",
+    "duration_s": 2.47
+  },
+  "film.towels": {
+    "speaker": "Honeybell",
+    "caption": "Towels on the left. Oranges on the right. Dignity, at the door.",
+    "file": "vo/vo_honeybell_film_towels",
+    "duration_s": 5.0
+  },
+  "m01.brief.01": {
+    "speaker": "Marmalade",
+    "caption": "This is a jet. That is the sky. Introduce them.",
+    "file": "vo/vo_marmalade_m01_brief_01",
+    "duration_s": 3.04
+  },
+  "m01.brief.02": {
+    "speaker": "Marmalade",
+    "caption": "Call sign?",
+    "file": "vo/vo_marmalade_m01_brief_02",
+    "duration_s": 1.14
+  },
+  "m01.brief.03": {
+    "speaker": "Commando",
+    "caption": "Can't, man. No.",
+    "file": "vo/vo_commando_m01_brief_03",
+    "duration_s": 1.82
+  },
+  "m01.brief.04": {
+    "speaker": "Marmalade",
+    "caption": "Commando. Fine.",
+    "file": "vo/vo_marmalade_m01_brief_04",
+    "duration_s": 2.13
+  },
+  "m01.takeoff.01": {
+    "speaker": "Honeybell",
+    "caption": "Cadet, you are cleared for take-off. You were cleared nine minutes ago.",
+    "file": "vo/vo_honeybell_m01_takeoff_01",
+    "duration_s": 4.99
+  },
+  "m01.first_hit.01": {
+    "speaker": "Commando",
+    "caption": "Huh. It hissed at me.",
+    "file": "vo/vo_commando_m01_first_hit_01",
+    "duration_s": 2.05
+  },
+  "call.vitamins.02": {
+    "speaker": "Honeybell",
+    "caption": "Copy. Let him finish.",
+    "file": "vo/vo_honeybell_call_vitamins_02",
+    "duration_s": 1.94
+  },
+  "call.juiced": {
+    "speaker": "Commando",
+    "caption": "I'm wet. In the wrong way.",
+    "file": "vo/vo_commando_call_juiced",
+    "duration_s": 2.34
+  },
+  "call.low_height": {
+    "speaker": "Honeybell",
+    "caption": "Pull up, please. Please. Pull up.",
+    "file": "vo/vo_honeybell_call_low_height",
+    "duration_s": 2.65
+  },
+  "call.lock": {
+    "speaker": "Satsuma",
+    "caption": "Locked. Politely.",
+    "file": "vo/vo_satsuma_call_lock",
+    "duration_s": 2.39
+  }
 }

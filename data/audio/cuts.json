@@ -1,0 +1,411 @@
+{
+  "_source": "Edit decision list in seconds. Measured against the original Sound reels on 2026-12-29. Levels and crossfades are design values. Dialogue and cue IDs follow docs/sound-bible.md and docs/opening-film.md. Beats in data/gags.json.",
+  "rate": 48000,
+  "loop_fade": 0.22,
+  "speech_rms_db": -19,
+  "loop_rms_db": -20,
+  "peak_db": -2.8,
+  "fx_peak_db": -5,
+  "score_bpm": 104,
+  "bars": 16,
+  "march_bpm": 96,
+  "voice": [
+    [
+      "film.cadet",
+      "marmalade",
+      0.18,
+      1.85,
+      "Cadet Yuzu."
+    ],
+    [
+      "film.bath",
+      "marmalade",
+      2.89,
+      4.62,
+      "Bath time's over."
+    ],
+    [
+      "film.minutes",
+      "commando",
+      21.13,
+      23.6,
+      "...Five more minutes."
+    ],
+    [
+      "film.towels",
+      "honeybell",
+      15.75,
+      20.75,
+      "Towels on the left. Oranges on the right. Dignity, at the door."
+    ],
+    [
+      "m01.brief.01",
+      "marmalade",
+      4.95,
+      7.99,
+      "This is a jet. That is the sky. Introduce them."
+    ],
+    [
+      "m01.brief.02",
+      "marmalade",
+      8.35,
+      9.49,
+      "Call sign?"
+    ],
+    [
+      "m01.brief.03",
+      "commando",
+      3.45,
+      5.27,
+      "Can't, man. No."
+    ],
+    [
+      "m01.brief.04",
+      "marmalade",
+      10.59,
+      12.72,
+      "Commando. Fine."
+    ],
+    [
+      "m01.takeoff.01",
+      "honeybell",
+      21.1,
+      25.85,
+      "Cadet, you are cleared for take-off. You were cleared nine minutes ago."
+    ],
+    [
+      "m01.first_hit.01",
+      "commando",
+      5.74,
+      7.79,
+      "Huh. It hissed at me."
+    ],
+    [
+      "call.vitamins.01",
+      "satsuma",
+      0.1,
+      3.14,
+      "Command, he's taking his vitamins again."
+    ],
+    [
+      "call.vitamins.02",
+      "honeybell",
+      29.06,
+      30.76,
+      "Copy. Let him finish."
+    ],
+    [
+      "call.juiced",
+      "commando",
+      8,
+      10.1,
+      "I'm wet. In the wrong way."
+    ],
+    [
+      "call.low_height",
+      "honeybell",
+      26.42,
+      28.83,
+      "Pull up, please. Please. Pull up."
+    ],
+    [
+      "call.lock",
+      "satsuma",
+      4.11,
+      6.26,
+      "Locked. Politely."
+    ]
+  ],
+  "loops": {
+    "tangent_idle": [
+      "jet",
+      7.21,
+      13.8
+    ],
+    "tangent_cockpit": [
+      "jet",
+      49.23,
+      55.41
+    ],
+    "tangent_flight": [
+      "jet",
+      28.2,
+      34.86
+    ],
+    "tangent_burner": [
+      "air",
+      6.05,
+      11.7
+    ],
+    "air_rush": [
+      "air",
+      18.4,
+      23.4
+    ],
+    "buffet": [
+      "air",
+      36.1,
+      40.88
+    ],
+    "carrotgun": [
+      "battle",
+      4.1,
+      7.95
+    ],
+    "leak": [
+      "pulp",
+      10.32,
+      13.52
+    ],
+    "missile": [
+      "jet",
+      63.14,
+      65.92
+    ],
+    "seek": [
+      "pulp",
+      29.75,
+      31.53
+    ],
+    "locked": [
+      "pulp",
+      35.95,
+      37.59
+    ],
+    "shore": [
+      "pool",
+      8.02,
+      15.84
+    ]
+  },
+  "effects": {
+    "vitamins_gulp_01": [
+      "vitamins",
+      18.67,
+      20.44
+    ],
+    "vitamins_gulp_02": [
+      "vitamins",
+      15.05,
+      16.65
+    ],
+    "vitamins_gulp_03": [
+      "vitamins",
+      22.4,
+      24.05
+    ],
+    "vitamins_purr_01": [
+      "pool",
+      25.35,
+      27.91
+    ],
+    "vitamins_cap_01": [
+      "pilot",
+      6.08,
+      7.38
+    ],
+    "vitamins_rush_01": [
+      "pilot",
+      8.91,
+      10.95
+    ],
+    "vitamins_pour_01": [
+      "pilot",
+      16.53,
+      17.74
+    ],
+    "vitamins_pour_02": [
+      "pilot",
+      18.18,
+      19.53
+    ],
+    "vitamins_pour_03": [
+      "pilot",
+      19.88,
+      21.42
+    ],
+    "vitamins_cheeks_01": [
+      "pilot",
+      21.75,
+      22.91
+    ],
+    "gear_down_01": [
+      "battle",
+      46.05,
+      47.98
+    ],
+    "touchdown_01": [
+      "air",
+      57.02,
+      59.65
+    ],
+    "flaps_01": [
+      "battle",
+      46.06,
+      47.23
+    ],
+    "flyby_01": [
+      "air",
+      71.97,
+      77.7
+    ],
+    "tangent_burner_01": [
+      "jet",
+      61.9,
+      64.62
+    ],
+    "carrot_hit_01": [
+      "battle",
+      11.97,
+      12.52
+    ],
+    "carrot_hit_02": [
+      "battle",
+      13.51,
+      14.03
+    ],
+    "carrot_hit_03": [
+      "battle",
+      15.04,
+      15.66
+    ],
+    "carrotgun_steam_01": [
+      "pulp",
+      1.97,
+      3.84
+    ],
+    "missile_launch_01": [
+      "battle",
+      19.05,
+      20.77
+    ],
+    "orange_drop_01": [
+      "pulp",
+      41.88,
+      42.95
+    ],
+    "orange_burst_01": [
+      "battle",
+      23.92,
+      25.54
+    ],
+    "orange_burst_02": [
+      "battle",
+      26.47,
+      28.03
+    ],
+    "orange_burst_03": [
+      "battle",
+      28.99,
+      30.64
+    ],
+    "orange_splash_01": [
+      "battle",
+      42.37,
+      44.21
+    ],
+    "rip_01": [
+      "pulp",
+      56.94,
+      58.7
+    ],
+    "pop_big_01": [
+      "battle",
+      31.61,
+      33.68
+    ],
+    "flares_01": [
+      "battle",
+      21.49,
+      23.16
+    ],
+    "umbrella_01": [
+      "pulp",
+      59.96,
+      62.53
+    ],
+    "menu_select_01": [
+      "pilot",
+      26.34,
+      26.74
+    ],
+    "menu_accept_01": [
+      "pilot",
+      31.72,
+      33.13
+    ],
+    "pencil_01": [
+      "pilot",
+      37.08,
+      38.44
+    ],
+    "camera_01": [
+      "spring",
+      151.43,
+      152.76
+    ]
+  },
+  "rattles": {
+    "full": [
+      [
+        0.195,
+        0.42,
+        0.66
+      ],
+      [
+        2.19,
+        2.415,
+        2.647
+      ],
+      [
+        4.19,
+        4.41,
+        4.645
+      ],
+      [
+        2.185,
+        4.42,
+        0.66
+      ]
+    ],
+    "half": [
+      [
+        4.19,
+        2.42,
+        0.69
+      ],
+      [
+        0.2,
+        4.42,
+        2.675
+      ],
+      [
+        2.19,
+        0.42,
+        4.665
+      ],
+      [
+        4.19,
+        2.42,
+        2.68
+      ]
+    ],
+    "empty": [
+      [
+        6.11,
+        6.36,
+        6.62
+      ],
+      [
+        8.015,
+        8.27,
+        8.53
+      ],
+      [
+        9.913,
+        10.19,
+        10.45
+      ]
+    ]
+  }
+}

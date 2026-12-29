@@ -1,0 +1,32 @@
+author_role: sound
+date: '2026-12-29'
+edits: 18.4 to 23.4s, mono, equal-power join, level match
+license: generated-sound
+loop: true
+prompt: '{"caption":{"description":"A clean, unscored professional stereo sound effects reel for an original comedy adventure.
+  Each source is isolated and alone with no other sounds. Three clearly separated variations per cue, reset the perspective
+  with each change in the timed list. No voice, no music, no clapper."},"seconds":84,"sections":[{"start":0,"end":6,"label":"burn
+  1","description":"Continuous jet afterburner, deep crackling roar, powerful low end, seamless loop."},{"start":6,"end":12,"label":"burn
+  2","description":"Continuous jet afterburner, deep crackling roar, powerful low end, seamless loop."},{"start":12,"end":18,"label":"burn
+  3","description":"Continuous jet afterburner, deep crackling roar, powerful low end, seamless loop."},{"start":18,"end":24,"label":"air
+  1","description":"Fast air rushing past a smooth surface, no engine, seamless loop."},{"start":24,"end":30,"label":"air
+  2","description":"Fast air rushing past a smooth surface, no engine, seamless loop."},{"start":30,"end":36,"label":"air
+  3","description":"Fast air rushing past a smooth surface, no engine, seamless loop."},{"start":36,"end":41,"label":"buffet
+  1","description":"Metal airframe shuddering in rough air, deep irregular thuds and rattles, seamless loop."},{"start":41,"end":46,"label":"buffet
+  2","description":"Metal airframe shuddering in rough air, deep irregular thuds and rattles, seamless loop."},{"start":46,"end":51,"label":"buffet
+  3","description":"Metal airframe shuddering in rough air, deep irregular thuds and rattles, seamless loop."},{"start":51,"end":53,"label":"flaps
+  1","description":"Small electric motor moving wing flaps, one second, soft stop."},{"start":53,"end":55,"label":"flaps
+  2","description":"Small electric motor moving wing flaps, one second, soft stop."},{"start":55,"end":57,"label":"flaps
+  3","description":"Small electric motor moving wing flaps, one second, soft stop."},{"start":57,"end":60,"label":"touchdown
+  1","description":"Rubber tires chirping onto a runway, then a rolling rumble."},{"start":60,"end":63,"label":"touchdown
+  2","description":"Rubber tires chirping onto a runway, then a rolling rumble."},{"start":63,"end":66,"label":"touchdown
+  3","description":"Rubber tires chirping onto a runway, then a rolling rumble."},{"start":66,"end":72,"label":"flyby 1","description":"Fighter
+  jet passing low overhead from left to right, long tail over open water."},{"start":72,"end":78,"label":"flyby 2","description":"Fighter
+  jet passing low overhead from left to right, long tail over open water."},{"start":78,"end":84,"label":"flyby 3","description":"Fighter
+  jet passing low overhead from left to right, long tail over open water."}]}'
+role: sound
+sha256: 1ee38c5a3b698312db67961d68e267824b0bde0525e139c46187a058bb087385
+source: chatgpt-sound-generator
+take:
+- air
+tool: Sound by OpenAI

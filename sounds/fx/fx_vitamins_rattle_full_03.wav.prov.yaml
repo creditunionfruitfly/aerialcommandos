@@ -1,0 +1,37 @@
+author_role: sound
+date: '2026-12-29'
+edits: Splice at [4.19, 4.41, 4.645] seconds using data/gags.json, full fill
+license: generated-sound
+pattern_s:
+- 0.15
+- 0.08
+- 0.15
+- 0.08
+- 0.4
+prompt: '{"caption":{"description":"A clean, unscored professional stereo sound effects reel for an original comedy adventure.
+  Each source is isolated and alone with no other sounds. Three clearly separated variations per cue, reset the perspective
+  with each change in the timed list. No voice, no music, no clapper."},"seconds":34.2,"sections":[{"start":0,"end":2,"label":"rattle
+  1","description":"Tight close recording of a small plastic bottle full of hard round pellets shaken three times. Short
+  short long. Dry dense rattle, very close, followed by silence."},{"start":2,"end":4,"label":"rattle 2","description":"Tight
+  close recording of a small plastic bottle full of hard round pellets shaken three times. Short short long. Dry dense rattle,
+  very close, followed by silence."},{"start":4,"end":6,"label":"rattle 3","description":"Tight close recording of a small
+  plastic bottle full of hard round pellets shaken three times. Short short long. Dry dense rattle, very close, followed
+  by silence."},{"start":6,"end":7.9,"label":"empty 1","description":"Empty plastic bottle shaken short short long, only
+  a loose cap ticking, close."},{"start":7.9,"end":9.8,"label":"empty 2","description":"Empty plastic bottle shaken short
+  short long, only a loose cap ticking, close."},{"start":9.8,"end":11.7,"label":"empty 3","description":"Empty plastic
+  bottle shaken short short long, only a loose cap ticking, close."},{"start":11.7,"end":13.3,"label":"pour 1","description":"A
+  handful of hard round pellets dropping out of a little bottle on something soft, close."},{"start":13.3,"end":14.9,"label":"pour
+  2","description":"A handful of hard round pellets dropping out of a little bottle on something soft, close."},{"start":14.9,"end":16.5,"label":"pour
+  3","description":"A handful of hard round pellets dropping out of a little bottle on something soft, close."},{"start":16.5,"end":18.6,"label":"gulp
+  1","description":"One enormous cartoon swallow, deep, round, slow, then silence. Close mic."},{"start":18.6,"end":20.7,"label":"gulp
+  2","description":"One enormous cartoon swallow, deep, round, slow, then silence. Close mic."},{"start":20.7,"end":22.8,"label":"gulp
+  3","description":"One enormous cartoon swallow, deep, round, slow, then silence. Close mic."},{"start":22.8,"end":26.6,"label":"purr
+  1","description":"One short low satisfied purring rumble of a very large sleepy rodent, warm and close."},{"start":26.6,"end":30.4,"label":"purr
+  2","description":"One short low satisfied purring rumble of a very large sleepy rodent, warm and close."},{"start":30.4,"end":34.2,"label":"purr
+  3","description":"One short low satisfied purring rumble of a very large sleepy rodent, warm and close."}]}'
+role: sound
+sha256: a04440b7de40210c6aced0f6bcbaa5583405beb4dc9f3188a3b1a2ea75bb208a
+source: chatgpt-sound-generator
+take:
+- vitamins
+tool: Sound by OpenAI

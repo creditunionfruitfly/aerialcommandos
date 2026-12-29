@@ -1,0 +1,21 @@
+author_role: sound
+caption_id: m01.brief.03
+character: Commando
+date: '2026-12-29'
+edits: 3.45 to 5.27s, mono, filtered, gentle saturation, level match
+license: generated-sound
+prompt: '{"caption":{"description":"Three close mic, clean, isolated takes of a sleepy cadet''s replies in an air comedy.
+  Stay nearly asleep, no shouting. First plead to stay in a warm bath. Later, the colonel asks for your call sign while
+  your mouth is full. Only your words, keep the pauses without extraneous sound.","language":"English"},"seconds":32,"transcript":[{"start":0.45,"end":2.45,"text":"[drowsy,
+  resigned, soft] ...Five more minutes."},{"start":3.6,"end":5,"text":"[mouth full] Can''t, man. No."},{"start":5.9,"end":7.55,"text":"[delighted
+  surprise, very dry] Huh. It hissed at me."},{"start":8.15,"end":9.9,"text":"I''m wet. In the wrong way."},{"start":10.85,"end":12.85,"text":"[drowsy,
+  resigned, soft] ...Five more minutes."},{"start":14,"end":15.4,"text":"[mouth full] Can''t, man. No."},{"start":16.3,"end":17.95,"text":"[delighted
+  surprise, very dry] Huh. It hissed at me."},{"start":18.55,"end":20.3,"text":"I''m wet. In the wrong way."},{"start":21.25,"end":23.25,"text":"[drowsy,
+  resigned, soft] ...Five more minutes."},{"start":24.4,"end":25.8,"text":"[mouth full] Can''t, man. No."},{"start":26.7,"end":28.35,"text":"[delighted
+  surprise, very dry] Huh. It hissed at me."},{"start":28.95,"end":30.7,"text":"I''m wet. In the wrong way."}]}'
+role: sound
+sha256: b785640aa999d088eca6c94810cd73df1bb6b4ae576e9ae0778da46e3d480323
+source: chatgpt-sound-generator
+take:
+- commando
+tool: Sound by OpenAI

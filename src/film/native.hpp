@@ -10,9 +10,11 @@
 #include <bit>
 #include <filesystem>
 #include <vector>
-#include "display.hpp"
+// The Windows SDK defines all three as legacy RPC macros.
 #undef near
 #undef far
+#undef small
+#include "display.hpp"
 
 namespace film {
 class Native {

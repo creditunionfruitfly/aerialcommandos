@@ -20,6 +20,7 @@ if (lake.waves.length !== gulf.waves.length) throw Error('Sea states must share 
 let maximum = 0, steep = 0
 const table = lake.waves.map((a, i) => {
   const b = gulf.waves[i]
+  if (i && a.length_m > lake.waves[i-1].length_m) throw Error('Sort waves by descending wavelength for filtering')
   for (const key of ['length_m', 'heading_deg', 'phase_rad', 'steepness']) {
     if (a[key] !== b[key]) throw Error('Cannot blend unaligned waves')
   }

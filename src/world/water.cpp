@@ -7,6 +7,7 @@
 #include <engine/device/pipeline.hpp>
 #include <array>
 #include "sea_settings.hpp"
+#include "sea_field.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace world {
@@ -161,6 +162,10 @@ void WaterSurface::place(engine::stage::Stage& stage, glm::vec3 position, glm::v
     auto& material = stage.materials(model_).front();
     material.base = glm::vec4(sea::palette({position.x, position.z}).water.deep, 1);
     // Surface coordinates and wave phases stay in the world grid on a rebase.
-    (void)stage.parameters(object_, glm::vec4(float(seconds), midpoint.x, midpoint.z, float(quality)));
+    // The preset fraction carries a wake flag and a smooth high-eye fade.
+    // This skips quiet-sea wake reads and subpixel vertex work at altitude.
+    const float high = glm::smoothstep(sea_field::level_m, w::displace_below_m, position.y);
+    const float flags = (foam_.active() ? .5f : 0.f) + .25f * high;
+    (void)stage.parameters(object_, glm::vec4(float(seconds), midpoint.x, midpoint.z, float(quality) + flags));
 }
 } // namespace world

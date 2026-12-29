@@ -1,9 +1,9 @@
 {
-  "_source": "Original art direction for a clear morning. Metres, seconds and linear color. Deep-water hues and shelf contrast from docs/references/fort-loofah.md and docs/references/tampa-bay.md. Gravity follows the standard value in data/flight. Gerstner dispersion follows README Water, sky and effects. Refractive index is a design approximation consistent with RaySynapse docs/recipes/clear-water.md.",
+  "_source": "Original art direction for a clear morning. Metres, seconds and linear color. Deep-water hues and shelf contrast from docs/references/fort-loofah.md and docs/references/tampa-bay.md. Gravity follows the standard value in data/flight. Gerstner dispersion follows README Water, sky and effects. Refractive index is a design approximation consistent with RaySynapse docs/recipes/clear-water.md. Angular filtering and distant planar-refraction ranges are design values for the high-DPI flight camera.",
   "mesh": {
     "segments": 192, "rings": 176, "inner_rings": 72, "near_m": 0.65,
     "horizon_m": 450000, "anchor_step_m": 24, "shader_slot": 0,
-    "max_displacement_m": 0.92, "roughness": 0.12, "deep": [0.009, 0.067, 0.092]
+    "max_displacement_m": 0.92, "displace_below_m": 520, "roughness": 0.12, "deep": [0.009, 0.067, 0.092]
   },
   "field": {
     "period_m": 4096, "gravity": 9.80665, "inner_m": 12000, "outer_m": 24000,
@@ -16,7 +16,9 @@
     "detail_cutoff": 0.124, "shore_color_m": 2.7, "facet_gain": 1.74, "shelf_grain": 0.21,
     "cells": [17, 93, 465], "gust_gain": 0.42, "mosaic": 0.24,
     "ripple_cross": [0.867, 1.491, 0.747], "sun_glint": 0.37,
-    "breakup": 1.84, "shore_dark": 0.23, "reflection_gain": 0.78,
+    "breakup": 1.84, "reflection_gain": 0.78,
+    "trace_start_m": 360, "trace_end_m": 850, "trace_wide_m": 0.7, "trace_fade_m": 2.3,
+    "footprint_scale": [0.0048, 0.0039, 0.0032], "patch_fade": 0.63,
     "wind": [0.821, -0.571, 0.332], "glancing": 0.63, "mottle": 0.22,
     "crest": 0.124, "crest_width": 0.081, "crest_gain": 0.34
   }

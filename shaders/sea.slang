@@ -1,4 +1,5 @@
 // parameters = match seconds, absolute east/south grid center, quality index.
+// The preset fraction stores marks at .5 and a high-eye fade in [0, .25].
 // Negative quality marks a temporary crown and its droplets.
 // Projected wave vectors are integral cycles on a common phase lattice.
 struct SeaWave {
@@ -36,6 +37,8 @@ void materialVertex(MaterialVertexInput i, inout MaterialVertex v) {
         if (i.uv.y > 0) v.position.y -= .5 * sea_gravity * t * t;
         return;
     }
+    float high = saturate(frac(2 * i.parameters.w) * 2);
+    if (high == 1) return;
     float2 p = seaGrid(i.position.xz, i.parameters);
     float openSea = gulfWeight(i.position.xz, i.parameters);
     float nearField = 1 - smoothstep(sea_detail_m, sea_level_m, length(i.position.xz));
@@ -47,7 +50,7 @@ void materialVertex(MaterialVertexInput i, inout MaterialVertex v) {
             shift += float3(w.east * w.q * pulse.y, pulse.x, w.south * w.q * pulse.y);
         }
     }
-    v.position += shift * nearField * (1 - stillWater(i.position.xz + i.parameters.yz));
+    v.position += shift * (nearField * (1 - high)) * (1 - stillWater(i.position.xz + i.parameters.yz));
 }
 
 // Periodic, smoothly interpolated wind and bottom patches break up long rows
@@ -60,8 +63,8 @@ float seaHash(uint2 cell) {
 
 float seaPatch(float2 p, float cells) {
     float2 q = frac(p / sea_period_m) * cells;
-    uint2 a = uint2(floor(q)) % uint(cells);
-    uint2 b = (a + 1u) % uint(cells);
+    uint2 a = min(uint2(q), uint(cells) - 1u);
+    uint2 b = uint2(a.x + 1u < uint(cells) ? a.x + 1u : 0u, a.y + 1u < uint(cells) ? a.y + 1u : 0u);
     float2 w = frac(q);
     w = w * w * (3 - 2 * w);
     return lerp(lerp(seaHash(a), seaHash(uint2(b.x, a.y)), w.x),
@@ -76,6 +79,13 @@ float4 waterMarks(float2 rest) {
     return hostPicture0.SampleLevel(wrap, uv, 0) * fade;
 }
 
+// Private to this fragment. The camera pass evaluates materialSurface before
+// lighting, so materialColor can reuse the floor hit and both medium factors.
+static Behind seaFloor;
+static float3 transmission;
+static float3 reflectionTint;
+static float traceWeight;
+
 void materialSurface(MaterialInput i, inout MaterialSurface s) {
     float footprint = max(length(ddx(i.uv)), length(ddy(i.uv)));
     if (i.parameters.w < 0) {
@@ -85,6 +95,15 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
         s.alpha = step(i.parameters.z, i.position.y);
         return;
     }
+    float radius = length(i.uv);
+    float angular = i.parameters.w < 1 ? sea_footprint_scale.x :
+                    (i.parameters.w < 2 ? sea_footprint_scale.y : sea_footprint_scale.z);
+    traceWeight = 0;
+    if (i.parameters.w >= 1 && radius < sea_trace_end_m) {
+        traceWeight = (1 - smoothstep(sea_trace_start_m, sea_trace_end_m, radius))
+                    * (1 - smoothstep(sea_trace_wide_m, sea_trace_fade_m, footprint));
+    }
+    footprint = max(footprint, radius * angular);
     float t = i.parameters.x;
     float2 p = seaGrid(i.uv, i.parameters);
     float2 absolute = i.parameters.yz + i.uv;
@@ -92,36 +111,45 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
     float still = stillWater(absolute);
     float2 slope = float2(0);
     float crest = 0;
-    [unroll] for (int j = 0; j < sea_count; ++j) {
+    // The table is sorted long to short. Once a wavelength has vanished
+    // under this footprint there are no smaller scales left to evaluate.
+    [loop] for (int j = 0; j < sea_count; ++j) {
         SeaWave w = sea_waves[j];
         float strength = w.k * saturate(1 - footprint * w.k * sea_detail_cutoff);
-        if (strength > 0) {
-            float2 pulse = crestMotion(w, p, t, openSea);
-            slope += float2(w.east, w.south) * (pulse.y * strength);
-            crest += pulse.x * strength;
-        }
+        if (strength <= 0) break;
+        float2 pulse = crestMotion(w, p, t, openSea);
+        slope += float2(w.east, w.south) * (pulse.y * strength);
+        crest += pulse.x * strength;
     }
-    float broad = seaPatch(p, sea_cells.x);
-    float gust = seaPatch(p - sea_wind.xy * (t * sea_wind.z), sea_cells.y);
-    float flecks = seaPatch(p - slope, sea_cells.z);
-    float detail = saturate(1 - footprint * sea_cells.z / sea_period_m);
+    float3 coverage = footprint * sea_cells / sea_period_m;
+    float broad = .5, gust = .5, flecks = .5;
+    if (coverage.x < 1) broad = lerp(seaPatch(p, sea_cells.x), .5, smoothstep(sea_patch_fade, 1, coverage.x));
+    if (coverage.y < 1) gust = lerp(seaPatch(p - sea_wind.xy * (t * sea_wind.z), sea_cells.y),
+                                     .5, smoothstep(sea_patch_fade, 1, coverage.y));
+    if (coverage.z < 1) flecks = seaPatch(p - slope, sea_cells.z);
+    float detail = saturate(1 - coverage.z);
     float2 turbulence = float2(broad + gust - 1, (flecks - .5) * detail);
     float turnPerMetre = 6.28318530718 / sea_period_m;
     float2 wind = round(sea_wind.xy * sea_ripple_frequency / turnPerMetre) * turnPerMetre;
     float2 crossWind = round(float2(-wind.y, wind.x) * sea_ripple_cross.x / turnPerMetre) * turnPerMetre;
     float fine = saturate(1 - footprint * sea_ripple_frequency * sea_detail_cutoff);
-    float2 ripple = float2(dot(p, wind), dot(p, crossWind));
-    ripple += t * float2(-sea_ripple_speed, sea_wind.z) + (turbulence + slope) * sea_breakup;
-    float2 small = cos(ripple + sea_ripple_cross.y * sin(ripple.yx));
+    float2 small = float2(0);
+    if (fine > 0) {
+        float2 ripple = float2(dot(p, wind), dot(p, crossWind));
+        ripple += t * float2(-sea_ripple_speed, sea_wind.z) + (turbulence + slope) * sea_breakup;
+        small = cos(ripple + sea_ripple_cross.y * sin(ripple.yx));
+    }
     slope = slope * sea_facet_gain + small * fine * sea_ripple_strength;
     slope *= (1 + sea_gust_gain * turbulence.x) * (1 - still);
-    float4 marks = waterMarks(i.uv);
+    float4 marks = float4(0);
+    if (frac(i.parameters.w) >= .5) marks = waterMarks(i.uv);
     if (marks.a > 0) {
         float dx = sea_wake_width_m / sea_wake_pixels;
         float2 outer = float2(waterMarks(i.uv + float2(dx, 0)).a, waterMarks(i.uv + float2(0, dx)).a);
         slope += (outer - marks.a) * sea_spray_slope_gain;
     }
     Behind floorHit = behind();
+    seaFloor = floorHit;
     float3 incoming = normalize(floorHit.position - i.position);
     float3 n = normalize(float3(-slope.x, 1, -slope.y));
     s.normal = normalize(n - incoming * max(0, dot(n, incoming) - sea_glancing * incoming.y));
@@ -135,6 +163,8 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
     foam = saturate(foam + sea_spray_foam_gain * (wake + marks.g));
     float pulp = saturate(marks.b * (1 + sea_spray_wake_lace * turbulence.y));
     SeaMedium medium = waterAt(absolute);
+    transmission = medium.absorption;
+    reflectionTint = medium.reflection;
     float seabed = exp(-depth / sea_shore_color_m);
     float grain = 1 + sea_shelf_grain * (broad - .5 + turbulence.y);
     float3 base = lerp(medium.deep, medium.shelf * grain, saturate(seabed * grain));
@@ -150,13 +180,24 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
 
 float3 materialColor(MaterialInput i, MaterialSurface s, float3 view, float3 lit) {
     if (i.parameters.w < 0) return lit;
-    SeaMedium medium = waterAt(i.parameters.yz + i.uv);
-    Behind seen = behind();
-    if (i.parameters.w >= 1 && seen.depth < sea_refraction_m)
-        seen = behindAlong(refract(-view, s.normal, 1 / sea_index), sea_refraction_m);
+    Behind seen = seaFloor;
+    float3 below = seen.color;
+    if (i.parameters.w >= 1 && seen.depth < sea_refraction_m) {
+        float3 ray = refract(-view, s.normal, 1 / sea_index);
+        // Below a pixel of detail the bottom is locally flat. Keep the
+        // refracted travel length but avoid marching another screen ray.
+        float depth = max(0, seen.depth);
+        float reach = -ray.y * sea_refraction_m > depth ? depth / -ray.y : sea_refraction_m;
+        below *= exp(-reach * transmission);
+        if (traceWeight > 0) {
+            Behind bent = behindAlong(ray, sea_refraction_m);
+            below = lerp(below, bent.color * exp(-max(0, bent.distance) * transmission), traceWeight);
+        }
+    } else {
+        below *= exp(-max(0, seen.distance) * transmission);
+    }
     float foam = saturate((s.roughness - sea_roughness) / (sea_foam_roughness - sea_roughness));
     float fresnel = pow(1 - saturate(dot(s.normal, view)), 5);
-    float3 through = exp(-max(0, seen.distance) * medium.absorption);
-    float3 tint = lerp(float3(1), medium.reflection, fresnel * (1 - foam) * sea_reflection_gain);
-    return lit * tint + seen.color * through * (1 - fresnel) * (1 - foam);
+    float3 tint = lerp(float3(1), reflectionTint, fresnel * (1 - foam) * sea_reflection_gain);
+    return lit * tint + below * (1 - fresnel) * (1 - foam);
 }

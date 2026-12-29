@@ -129,9 +129,11 @@ Surfaces controlsFor(double alpha, double beta, glm::dvec3 normalized, glm::dvec
     const auto surface = [scale](double value, double limit) {
         return std::clamp(value / scale, -limit * rad, limit * rad);
     };
+    // A saturated rudder cannot contribute the moment the inverse assumed.
+    // Reallocate its remaining roll request to preserve bank authority.
+    const double rudder = surface((t[27] * yaw - t[42] * roll) / determinant, handling::rudder_deg);
     return {surface(elevatorFor(alpha, normalized.y, moments.y), handling::elevator_deg),
-            surface((t[43] * roll - t[28] * yaw) / determinant, handling::aileron_deg),
-            surface((t[27] * yaw - t[42] * roll) / determinant, handling::rudder_deg)};
+            surface((roll - t[28] * rudder * scale) / t[27], handling::aileron_deg), rudder};
 }
 
 Trim trim(Jet jet, double speed, double height) {

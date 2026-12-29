@@ -1,57 +1,92 @@
 #include "flight.hpp"
-#include "feel.hpp"
+#include "frames.hpp"
+#include "handling.hpp"
+#include "physics.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
-#include <glm/trigonometric.hpp>
 
 namespace sim {
-namespace {
-constexpr float circle = 2 * std::numbers::pi_v<float>;
-float approach(float from, float to, float amount) {
-    return from + std::clamp(to - from, -amount, amount);
-}
-
-// Temporary Easy controller. The aerodynamic solver can replace this without changing the tick or input format.
-void advance(State& s, const Input& in, float dt) {
-    using namespace easy;
-    const float lever = in.brakes ? -1.f : in.throttle;
-    const float power = std::lerp(cruise_throttle, lever > 0 ? 1.f : 0.f, std::abs(lever));
-    s.throttle = approach(s.throttle, power, dt / (lever == 0 ? feel::key_release_s : feel::key_attack_s));
-    const float speed = s.throttle < cruise_throttle
-        ? std::lerp(slow_mps, cruise_mps, s.throttle / cruise_throttle)
-        : std::lerp(cruise_mps, boost_mps, (s.throttle - cruise_throttle) / (1 - cruise_throttle));
-    s.speed = approach(s.speed, speed, acceleration_mps2 * dt);
-    s.bank = approach(s.bank, glm::radians(bank_limit_deg * in.roll), glm::radians(roll_dps) * dt);
-    s.climb = approach(s.climb, glm::radians(climb_limit_deg * in.pitch), glm::radians(pitch_dps) * dt);
-    const float turn = turn_dps * s.bank / glm::radians(bank_limit_deg) + nudge_dps * in.yaw;
-    s.heading = std::remainder(s.heading + glm::radians(turn) * dt, circle);
-    s.position += forward(s.heading, s.climb) * (s.speed * dt);
-    if (s.position.y < sea_m + clearance_m) {
-        s.position.y = sea_m + clearance_m;
-        s.climb = std::abs(s.climb);
-    }
-}
-} // namespace
-
 glm::vec3 forward(float heading, float climb) {
     return {std::sin(heading) * std::cos(climb), std::sin(climb), -std::cos(heading) * std::cos(climb)};
 }
 
-void step(State& flight, const Input& input) {
-    for (int i = 0; i < int(easy::substeps); ++i)
-        advance(flight, input, tick / easy::substeps);
-    ++flight.ticks;
+State airStart(Mode mode, glm::vec3 position, float heading, float speed, Jet jet) {
+    State s;
+    s.position = position;
+    s.heading = heading;
+    s.speed = speed;
+    s.mode = mode;
+    s.jet = jet;
+    physics::initialize(s);
+    return s;
 }
 
-State interpolate(const State& a, const State& b, float t) {
+State onRunway(Mode mode, Jet jet) {
+    State s;
+    s.mode = mode;
+    s.jet = jet;
+    s.grounded = true;
+    s.position = runway::center + glm::vec3(0, runway::wheel_height_m, runway::spawn_south_m);
+    s.speed = s.throttle = 0;
+    s.gear = 1;
+    s.flaps = handling::takeoff_flaps;
+    physics::initialize(s);
+    return s;
+}
+
+State approach(Mode mode, Jet jet) {
+    State s;
+    s.mode = mode;
+    s.jet = jet;
+    s.position = runway::approach;
+    s.gear = s.flaps = 1;
+    s.landing = mode == Mode::easy;
+    s.speed = handling::approach_mps;
+    s.climb = -std::atan2(s.position.y - runway::center.y - runway::wheel_height_m,
+                          s.position.z - runway::center.z - handling::touchdown_south_m);
+    physics::initialize(s);
+    return s;
+}
+
+void step(State& flight, const Input& input, const Environment& world) {
+    physics::integrate(flight, input, world, static_cast<int>(easy::substeps));
+}
+
+State interpolate(const State& a, const State& b, float fraction) {
     State out = b;
-    out.position = a.position + (b.position - a.position) * t;
-    out.heading = a.heading + std::remainder(b.heading - a.heading, circle) * t;
-    out.bank = std::lerp(a.bank, b.bank, t);
-    out.climb = std::lerp(a.climb, b.climb, t);
-    out.speed = std::lerp(a.speed, b.speed, t);
-    out.throttle = std::lerp(a.throttle, b.throttle, t);
+    const auto blend = [fraction](float x, float y) { return std::lerp(x, y, fraction); };
+    const auto angle = [fraction](float x, float y) {
+        return x + std::remainder(y - x, 2 * std::numbers::pi_v<float>) * fraction;
+    };
+    out.position = a.position + (b.position - a.position) * fraction;
+    out.velocity = a.velocity + (b.velocity - a.velocity) * fraction;
+    out.speed = blend(a.speed, b.speed);
+    out.heading = angle(a.heading, b.heading);
+    out.climb = angle(a.climb, b.climb);
+    out.pitch = angle(a.pitch, b.pitch);
+    out.bank = angle(a.bank, b.bank);
+    out.throttle = blend(a.throttle, b.throttle);
+    out.alpha = blend(a.alpha, b.alpha);
+    out.beta = blend(a.beta, b.beta);
+    out.load = blend(a.load, b.load);
+    out.mach = blend(a.mach, b.mach);
+    out.gear = blend(a.gear, b.gear);
+    out.flaps = blend(a.flaps, b.flaps);
+    out.trim = blend(a.trim, b.trim);
+    out.elevator = blend(a.elevator, b.elevator);
+    out.aileron = blend(a.aileron, b.aileron);
+    out.rudder = blend(a.rudder, b.rudder);
+    out.airbrake = blend(a.airbrake, b.airbrake);
+    if (a.body.ready && b.body.ready) {
+        out.body.attitude = glm::slerp(a.body.attitude, b.body.attitude, double(fraction));
+        // A loop can take both heading and bank through a 180 degree change
+        // in one tick. Interpolate the full attitude through that singularity.
+        const auto orientation = frames::angles(out.body.attitude);
+        out.heading = static_cast<float>(orientation.heading);
+        out.pitch = static_cast<float>(orientation.pitch);
+        out.bank = static_cast<float>(orientation.bank);
+    }
     return out;
 }
 } // namespace sim

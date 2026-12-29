@@ -1,28 +1,62 @@
 #pragma once
+#include "aero.hpp"
 #include "easy.hpp"
+#include "runway.hpp"
 #include <cstdint>
-#include <glm/vec3.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 namespace sim {
 inline constexpr float tick = 1.f / easy::tick_hz;
+enum class Mode { easy, sim };
 
 struct Input {
-    float pitch{}, roll{}, yaw{}, throttle{}; // Normalized [-1, 1]. Positive pulls up, banks right, turns right, boosts.
-    bool brakes{};
+    float pitch{}, roll{}, yaw{}, throttle{}; // Positive pulls up, banks right, turns right and adds power.
+    bool brakes{};                          // Held.
+    bool gear{};                            // Pressed edges from here down.
+    int flaps{}, trim{};                    // -1, 0 or +1. Positive lowers flaps or raises the nose.
+    bool reset{}, land{};                   // Tap R for centered trim. Easy can request an approach.
     bool operator==(const Input&) const = default;
 };
 
+struct Environment {
+    float ground{};                         // Ground or water height at the aircraft, in local metres.
+    glm::vec3 wind{};                       // Air mass velocity in world axes, metres per second.
+    glm::vec3 runwayCenter = runway::center; // Subtract the same floating origin as State::position.
+};
+
+struct Dynamics {
+    glm::dquat attitude{1, 0, 0, 0};
+    glm::dvec3 rates{}, velocity{}, remainder{}, stick{};
+    double gearTarget{}, flapTarget{}, power{}, recovery{};
+    bool ready{}, departing{};
+    bool operator==(const Dynamics&) const = default;
+};
+
 struct State {
-    glm::vec3 position{0, easy::start_height_m, 0}; // East, height, south (m).
-    float speed = easy::cruise_mps;
-    float heading{}, climb{}, bank{}; // Radians clockwise from north, nose up, right wing down.
+    glm::vec3 position{0, easy::start_height_m, 0}; // East, height, south in metres.
+    float speed = easy::cruise_mps;                // True airspeed in metres per second.
+    float heading{}, climb{}, bank{};              // Nose clockwise from north, path up, right wing down.
     float throttle = easy::cruise_throttle;
     std::uint64_t ticks{};
+    Mode mode{Mode::easy};
+    Jet jet{Jet::tangent};
+    glm::vec3 velocity{0, 0, -easy::cruise_mps};   // World velocity, including wind.
+    float pitch{}, alpha{}, beta{};                 // Nose attitude, attack and sideslip. All angles in radians.
+    float load{1}, mach{}, highGSeconds{};
+    float gear{}, flaps{}, trim{};                  // Gear and flaps 0..1, trim in requested g above neutral.
+    float elevator{}, aileron{}, rudder{}, airbrake{}; // Physical deflections in radians, brake 0..1.
+    float juice{}, canopy{}, intake{}, flapJam{};  // Juice and temporary impairments, each 0..1.
+    bool grounded{}, landed{}, landing{}, stall{}, bailed{};
+    bool bounced{}, liftedOff{};                    // Single-tick events.
+    Dynamics body{};                                // Integrated state, retained verbatim by a checkpoint.
     bool operator==(const State&) const = default;
 };
 
-// Only step advances the flight. Presentation can sample between two completed ticks.
-void step(State& flight, const Input& input);
+State airStart(Mode mode, glm::vec3 position, float heading = 0, float speed = easy::cruise_mps,
+               Jet jet = Jet::tangent);
+State onRunway(Mode mode = Mode::easy, Jet jet = Jet::tangent);
+State approach(Mode mode = Mode::easy, Jet jet = Jet::tangent);
+void step(State& flight, const Input& input, const Environment& world = {});
 State interpolate(const State& previous, const State& current, float fraction);
 glm::vec3 forward(float heading, float climb);
 } // namespace sim

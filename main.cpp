@@ -104,7 +104,7 @@ class Commandos final : public host::Game {
         platform::quality(o.quality);
     }
     void page(Page next) {
-        menu.show(next,flying,session.fight.campaign,session.fight.sparring);
+        menu.show(next,flying,flying&&session.fight.campaign,flying&&session.fight.sparring);
         platform::active(playing(),flying&&session.fight.campaign,flying);
     }
     void setOrigin(glm::vec3 old) {
@@ -426,7 +426,7 @@ class Commandos final : public host::Game {
         out.flag("landed",jet.landed);out.flag("bailed",jet.bailed);
         out.integer("destination",menu.destination);
         out.flag("campaign",f.campaign&&flying);out.integer("beat",int(f.beat));
-        out.flag("range",f.sparring);out.integer("target",f.hud.target);out.number("lock",f.stock.lock);
+        out.flag("range",f.sparring&&flying);out.integer("target",f.hud.target);out.number("lock",f.stock.lock);
         out.integer("hits",f.hits);out.integer("impacts",f.impacts);
         out.integer("missiles",f.stock.missiles);out.integer("oranges",f.stock.oranges);
         out.integer("peels",f.stock.flares);out.number("juice",jet.juice);

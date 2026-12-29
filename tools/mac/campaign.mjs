@@ -49,7 +49,8 @@ try {
   const home=async()=>{
     await key('Escape')
     await select('Return to title')
-    await wait('title after flight',s=>s.page==='title')
+    const front=await wait('title after flight',s=>s.page==='title')
+    assert.ok(!front.campaign&&!front.range)
   }
   const airborne=async()=>wait('flyable scene',s=>s.mode==='easy'&&s.viewReady)
   const heard=(s,name)=>s.sound.voices.some(v=>v.heard&&v.sound===name)
@@ -70,7 +71,7 @@ try {
   // Copy the actual presented frames at the cut marks. Independent OS
   // screenshots can take longer than the interval between two short lines.
   const briefing=await page.evaluate(async()=>{
-    const cues=[[.5,'steps'],[4,'bottle'],[5.65,'call-sign'],[6.55,'answer'],[9,'salute']]
+    const cues=[[.5,'steps'],[4.32,'bottle'],[5.65,'call-sign'],[6.55,'answer'],[9,'salute']]
     const seen=new Set()
     const copies=[]
     const start=performance.now()
@@ -106,6 +107,7 @@ try {
   assert.ok(takeoff.campaign)
   assert.equal(takeoff.sound.failed,0)
   assert.equal(takeoff.sound.skipped,0)
+  await wait('takeoff radio',s=>heard(s,'vo/vo_honeybell_m01_takeoff_01'))
   assert.ok((await shot('runway')).grounded)
   await home()
   await wait('campaign save',s=>s.savedCampaign)
@@ -131,6 +133,12 @@ try {
   assert.equal(asks[0].cancelId,0)
   assert.ok((await state()).campaign)
   await home()
+  await select('Free Flight')
+  await select('Florida chart')
+  await key('ArrowDown')
+  assert.equal((await state()).selected,'Start here')
+  await key('Escape')
+  await key('Escape')
   await select('Practice Range')
   await select('Begin practice')
   assert.ok((await airborne()).range)

@@ -47,6 +47,8 @@ if(CAPY_CPU_ONLY)
         SYSTEM)
     FetchContent_MakeAvailable(glm)
     enable_testing()
+    add_test(NAME sound-list COMMAND "${CMAKE_COMMAND}" -P tests/film/sounds.cmake
+             WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
     add_library(capy_cpu STATIC ${core_sources})
     target_compile_features(capy_cpu PUBLIC cxx_std_23)
     target_include_directories(capy_cpu PUBLIC src "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -419,8 +421,13 @@ foreach(font IN LISTS fonts)
         DEPENDS "${font}" COMMENT "Copying fonts/${name}" VERBATIM)
     list(APPEND files "${content}/fonts/${name}")
 endforeach()
-# Every .wav, .ogg and .mp3 in sounds/ and its folders. main.cpp plays them by name. See docs/sound.md.
+# Stage only runtime sounds. The film carries its own mix.
 file(GLOB_RECURSE sounds CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "sounds/*.wav" "sounds/*.ogg" "sounds/*.mp3")
+include(src/sound/content.cmake)
+foreach(sound IN LISTS film_sources)
+    # Clear copies from a previous Windows package in this build tree.
+    file(REMOVE "${content}/${sound}")
+endforeach()
 foreach(sound IN LISTS sounds)
     add_custom_command(OUTPUT "${content}/${sound}"
         COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/${sound}" "${content}/${sound}"
@@ -429,7 +436,6 @@ foreach(sound IN LISTS sounds)
 endforeach()
 include(src/world/content.cmake)
 include(src/ui/content.cmake)
-include(src/sound/content.cmake)
 include(src/film/content.cmake)
 add_custom_target(content DEPENDS ${files})
 add_dependencies(game content)

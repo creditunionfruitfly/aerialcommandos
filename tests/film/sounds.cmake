@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.28)
+include(tools/engine/settings.cmake)
+file(GLOB_RECURSE sounds RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "sounds/*.wav" "sounds/*.ogg" "sounds/*.mp3")
+set(removed ${sounds})
+include(src/sound/content.cmake)
+list(REMOVE_ITEM removed ${sounds})
+
+# Compare the real staging list with the four dialogue takes used in the
+# finished mix. Other effects, even those used in the film, stay playable.
+set(expected sounds/film/bath_times_over.ogg)
+file(READ data/audio/opening.json sheet)
+file(READ data/strings.json dialogue)
+string(JSON count LENGTH "${sheet}" voices)
+math(EXPR last "${count}-1")
+foreach(i RANGE 0 ${last})
+    string(JSON id GET "${sheet}" voices ${i} 0)
+    string(JSON file GET "${dialogue}" "${id}" file)
+    list(APPEND expected "sounds/${file}.ogg")
+endforeach()
+list(SORT expected)
+if(NOT removed STREQUAL expected OR header MATCHES "film[.]")
+    message(FATAL_ERROR "Only mixed opening sources may be excluded. Removed ${removed}")
+endif()

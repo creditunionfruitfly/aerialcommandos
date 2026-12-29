@@ -1,5 +1,15 @@
 capy_settings(mix_levels data/mix.json flight)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS data/strings.json)
+# Editorial sources for Bath Time’s Over. A failed playback returns to the
+# briefing or Extras, so a second mix is never played by the game.
+set(film_sources
+    sounds/film/bath_times_over.ogg
+    sounds/vo/vo_commando_film_minutes.ogg
+    sounds/vo/vo_honeybell_film_towels.ogg
+    sounds/vo/vo_marmalade_film_bath.ogg
+    sounds/vo/vo_marmalade_film_cadet.ogg)
+list(REMOVE_ITEM sounds ${film_sources})
+
 file(READ data/strings.json lines)
 string(JSON n LENGTH "${lines}")
 math(EXPR last "${n}-1")
@@ -11,6 +21,12 @@ foreach(i RANGE 0 ${last})
         foreach(key IN ITEMS file speaker caption duration_s)
             string(JSON ${key} GET "${lines}" "${id}" ${key})
         endforeach()
+        if("sounds/${file}.ogg" IN_LIST film_sources)
+            if(NOT id MATCHES "^film[.]")
+                message(FATAL_ERROR "Live line ${id} uses excluded opening source ${file}")
+            endif()
+            continue()
+        endif()
         string(APPEND header "{\"${id}\",\"${file}\",\"${speaker}\",R\"line(${speaker}: ${caption})line\",float(${duration_s})},\n")
     endif()
 endforeach()

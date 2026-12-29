@@ -1,0 +1,35 @@
+# Free Flight coverage
+
+The chart has fifteen selectable places. Fort Loofah, the Sunshine Skyway and downtown Tampa have modeled landmarks. The twelve remaining places use the statewide terrain. A pin marks a geographic location even where the building, bridge or town has yet to be modeled.
+
+## What the player reaches
+
+The [arrival test](../../tests/world/destinations.cpp) uses the chart order, waits for tile delivery, checks both endpoints and sweeps the level approach. It then casts a vertical ray above the selected point. The numbers below are **game measurements**, rounded to 0.1 m. The first contact may be a roof, bridge, runway, land or water. It is neither a survey nor the height of the tallest landmark. Terrain spacing is the finest resident sample interval at both endpoints. Actual mesh spacing also depends on the eye height.
+
+Free Flight starts at Fort Loofah 320 m above the map datum. The other starts are 2,700 m south of the pin, 780 m above the pin’s terrain or water elevation. These settings come from [Easy flight](../../data/flight/easy.json) and the play configuration. Positions are the [owner’s projected places](../../data/pois.json).
+
+| Chart locality | Grid | First contact | Visible detail or gap |
+| --- | ---: | ---: | --- |
+| [Fort Loofah](fort-loofah.md) | 40 m | 5.0 m | Original island profile, marked runway, apron, tower, hangars, vegetation and sheltered spring |
+| Britton Hill | 200 m | 101.9 m | Rolling terrain only. The relief softens the summit. |
+| Miami and Brickell | 200 m | 1.2 m | Coast and developed ground. The skyline remains to be built. |
+| [Sunshine Skyway](tampa-bay.md) | 10 m | 60.8 m | Modeled stay fans, pylons, piers and curved approaches. The channel below the pin is 16.8 m deep. |
+| Downtown Orlando and Lake Eola | 200 m | 22.2 m | The coarse pin is dry. The calm-water mask alone does not supply an elevated lake. |
+| Green Banana Hole | 200 m | 0.0 m | Open water, as intended from the air. The game floor at the pin is 17.9 m below the surface and does not resolve the deeper rim. |
+| Vehicle Assembly Building | 200 m | 2.3 m | Ground and surrounding wetlands only. No building or lettering. |
+| Cape Canaveral | 200 m | 2.6 m | Land and water only. No facility models. |
+| Patrick | 200 m | 1.0 m | Barrier coast only. No facility models. |
+| Mayport | 200 m | 3.3 m | Coast and river mouth only. No facility models. |
+| Naval Air Station Jacksonville | 200 m | 4.9 m | Riverbank and land cover only. No facility models. |
+| [Downtown Tampa](tampa-bay.md) | 10 m | 22.2 m | Photographic ground tint, stepped skyline and roof details. The ground under the roof at the pin is 4.9 m. |
+| Naples Pier | 200 m | 0.4 m | Coast only. A future model needs the construction state in the current brief. |
+| Seven Mile Bridge | 200 m | 0.0 m | Sea and island relief. Neither bridge is modeled. |
+| Key West | 200 m | 0.5 m | Island outline and developed ground. No individual streets or waterfront buildings. |
+
+## Review priorities
+
+1. On the Loofah to Skyway route, compare the two wetland margins, shoreline resolution and continuity of the channel against the [Tampa reference views](tampa-bay.md#reference-photos). Review the gateway from both directions. The main crossing is modeled. The two neighboring fishing piers would help distinguish the low approaches.
+2. At downtown Tampa, check how the towers meet the water from the south. The strongest missing depth cue is foreground waterfront construction between the low urban ground and the tower cluster.
+3. Before calling another pin a finished theater, establish its dossier. Lake Eola needs its own waterline and shore, Miami a measured skyline, and Seven Mile Bridge its characteristic two spans. None of the real facilities or crossings is a target.
+
+Run `pnpm map` and `ctest --preset cpu -R destinations -V` after the CPU build with the Florida tiles fetched. A run that reports an LFS skip provides no terrain evidence. The separate [round-trip test](../../tests/world/route.cpp) checks coverage during movement. Neither CPU test measures presentation timing.

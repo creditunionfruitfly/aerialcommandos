@@ -24,8 +24,15 @@ runs:
     - if: inputs.player != 'cpu'
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
       with:
+        # Keep the renderer and tools. Restoring pnpm's Windows junctions
+        # can leave the importer's top-level packages without dependencies.
+        # Match children individually so tar cannot recurse into node_modules.
         path: |
-          .raysynapse/
+          .raysynapse/api
+          .raysynapse/recipes
+          .raysynapse/tools
+          .raysynapse/renderer-*/*
+          !.raysynapse/renderer-*/node_modules
           out/tools/basis-1.50.0.2
         key: engine-${{ runner.os }}-${{ hashFiles('raysynapse.json', '.github/actions/setup/action.yml') }}
     - if: inputs.player != 'cpu'

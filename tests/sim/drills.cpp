@@ -30,6 +30,20 @@ int cue(const Encounter& f, Cue kind) {
     return -2;
 }
 
+void loads() {
+    for(const auto& [type, capacity] : std::array{std::pair{Jet::tangent,orange_stock::tangent},
+        std::pair{Jet::pulpWagon,orange_stock::pulp_wagon}, std::pair{Jet::zephyrPeel,orange_stock::zephyr_peel}}) {
+        auto player=onRunway(Mode::easy,type);
+        auto mission=wetFeet(player);
+        auto range=practice(type,true);
+        const auto full=loadout(type);
+        expect(full.oranges==int(capacity)&&full.missiles==int(missile_data::carried),"Rack geometry disagrees with loadout");
+        for(const auto* stock:{&mission.stock,&range.stock})
+            expect(stock->oranges==full.oranges&&stock->missiles==full.missiles,"Incorrect stores at launch");
+        expect(player.jet==type,"Campaign changed the selected jet");
+    }
+}
+
 void belt() {
     auto player = airStart(Mode::sim, {0, 800, 0});
     auto fight = practice();
@@ -253,6 +267,7 @@ void gags() {
 } // namespace
 
 int main() {
+    loads();
     belt();
     locking();
     balloons();

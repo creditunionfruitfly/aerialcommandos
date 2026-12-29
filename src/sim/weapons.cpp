@@ -13,6 +13,14 @@
 #include <cmath>
 #include <numbers>
 
+namespace sim {
+Stock loadout(Jet jet) {
+    const float oranges = jet == Jet::pulpWagon ? orange_stock::pulp_wagon :
+                          jet == Jet::zephyrPeel ? orange_stock::zephyr_peel : orange_stock::tangent;
+    return {int(missile_data::carried), int(oranges), int(flares_data::carried)};
+}
+} // namespace sim
+
 namespace sim::play {
 namespace {
 namespace gun = guns_data;
@@ -259,9 +267,7 @@ int spawn(Encounter& f, Shot kind, glm::vec3 position, glm::vec3 velocity, int t
 }
 
 void supply(Encounter& f, Jet jet) {
-    const float oranges = jet == Jet::pulpWagon ? orange_stock::pulp_wagon :
-                          jet == Jet::zephyrPeel ? orange_stock::zephyr_peel : orange_stock::tangent;
-    f.stock = {static_cast<int>(msl::carried), static_cast<int>(oranges), static_cast<int>(peel::carried)};
+    f.stock = loadout(jet);
 }
 
 void damage(Encounter& f, State& player, Shot cause) {

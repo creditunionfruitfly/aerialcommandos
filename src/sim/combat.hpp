@@ -127,6 +127,7 @@ struct Terrain {
 // Signed distance in metres to the nearest side of the training box. Negative outside.
 float rangeMargin(glm::vec3 absolute);
 Encounter wetFeet(State& player, Beat from = Beat::departure);
+Stock loadout(Jet jet);
 Encounter practice(Jet jet = Jet::tangent, bool sparring = false);
 void combat(Encounter& fight, State& player, const CombatInput& input,
             const Environment& world = {}, const Terrain& terrain = {});

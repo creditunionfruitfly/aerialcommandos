@@ -7,7 +7,11 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
-const { Tangent: expected, palette } = json('data/art/design.json')
+const { Tangent, palette } = json('data/art/design.json')
+const { pulp_wagon, zephyr_peel } = json('data/art/airframes.json')
+const planes = { tangent: Tangent, pulp_wagon, zephyr_peel }
+const { orange, missile } = json('data/weapons.json')
+const { limits } = json('data/art/fit.json')
 const head = json('data/art/head.json')
 const finish = json('data/art/finish.json')
 const pilotKeys = [...head.face, ...Object.keys(head.visemes).map(v => 'viseme_' + v), ...head.special]
@@ -29,10 +33,39 @@ function parse(bytes) {
   return { gltf, binary }
 }
 
-export function review(bytes) {
+function mountPoints(g, expected, type) {
+  const pivot = (name, x, y, z) => {
+    const socket = g.nodes.find(node => node.name === name)
+    assert.ok(socket && [x, z, -y].every((v, i) => Math.abs(v - socket.translation[i]) < limits.bind_m),
+      type + ' incorrect pivot ' + name)
+  }
+  let count = 0
+  function pair(x, y, z) {
+    for (const side of [-1, 1]) pivot('rack_' + String(++count).padStart(2, '0'), side * x, y, z)
+  }
+  const fruit = []
+  for (const [y, ...xs] of expected.orange_rows) {
+    for (const x of xs) {
+      pair(x, y, expected.orange_z)
+      for (const [a, b] of fruit) assert.ok(Math.hypot(a - x, b - y) > orange.diameter_m, 'Crowded orange racks')
+      fruit.push([x, y])
+    }
+  }
+  assert.equal(count, orange.carried[type])
+  for (const [x, y] of expected.missile_pairs) pair(x, y, expected.missile_z)
+  assert.equal(count, orange.carried[type] + missile.carried)
+  for (const [i, [x, y, z, scale]] of expected.engines.entries()) {
+    pivot(i ? 'nozzle_R' : 'nozzle', x, y + expected.nozzle_pivot * scale, z)
+  }
+}
+
+export function review(bytes, type = 'tangent') {
+  const expected = planes[type]
+  const stores = orange.carried[type] + missile.carried
   const { gltf: g, binary } = parse(bytes)
-  assert.ok(bytes.length <= finish.limit.bytes, 'Tangent transfer budget')
-  assert.ok(g.images.length <= finish.limit.textures, 'Tangent texture budget')
+  assert.ok(bytes.length <= finish.limit.bytes, type + ' transfer budget')
+  assert.ok(g.images.length <= finish.limit.textures, type + ' texture budget')
+  if (expected.engines) mountPoints(g, expected, type)
   const vertices = inspectFlight({ gltf: g, binary })
   inspectInstruments({ gltf: g, binary }, finish.instruments)
   const joints = g.skins[0].joints.map(i => g.nodes[i].name)
@@ -40,7 +73,8 @@ export function review(bytes) {
   const names = ['root', 'gear', 'gear_doors', 'nozzle', 'airbrake', 'belt', 'canopy', 'stick', 'pedals',
     'throttle', 'needle_height', 'needle_speed', 'needle_rpm', 'needle_heading', 'head', 'jaw',
     'bottle', 'cap', 'fill', ...paired.flatMap(name => [name + '_L', name + '_R'])]
-  const racks = Array.from({ length: 24 }, (_, i) => 'rack_' + String(i + 1).padStart(2, '0'))
+  if (expected.engines?.length === 2) names.push('nozzle_R')
+  const racks = Array.from({ length: Math.max(stores, 24) }, (_, i) => 'rack_' + String(i + 1).padStart(2, '0'))
   for (const key of [...names, ...racks]) assert.ok(joints.includes(key), 'Missing control ' + key)
   assert.ok(g.animations.some(a => a.name === 'idle' && a.channels.length))
   const node = g.nodes.find(n => n.name === 'Tangent.Face')
@@ -57,7 +91,7 @@ export function review(bytes) {
   assert.equal(alpha.alphaMode, 'BLEND')
   assert.ok(alpha.doubleSided)
   assert.ok(Math.abs(alpha.pbrMetallicRoughness.baseColorFactor[3] - palette.Canopy[4]) < 1e-5)
-  for (const name of ['Porcelain', 'Tangerine', 'Flight', 'Patina', 'Ginger', 'Flyaway', ...Object.keys(finish.maps)]) {
+  for (const name of ['Porcelain', 'Tangerine', 'Flight', 'Patina', 'Ginger', 'Flyaway', ...(expected.paints ?? []), ...Object.keys(finish.maps)]) {
     const material = g.materials.find(m => m.name === name)
     const pbr = material.pbrMetallicRoughness
     assert.ok(material.normalTexture && pbr.baseColorTexture && pbr.metallicRoughnessTexture,
@@ -70,6 +104,7 @@ export function review(bytes) {
   let triangles = 0
   const xyz = [[], [], []]
   const attached = new Set()
+  const loaded = new Map()
   for (const m of g.meshes) for (const p of m.primitives) {
     triangles += g.accessors[p.indices].count / 3
     for (const [i, values] of xyz.entries()) {
@@ -87,11 +122,23 @@ export function review(bytes) {
     for (let i = 0; i < id.count; i++) for (let k = 0; k < 4; k++) {
       const jointOffset = (a.byteOffset ?? 0) + (id.byteOffset ?? 0) + i * (a.byteStride ?? 4 * size) + k * size
       const weightOffset = (b.byteOffset ?? 0) + (weight.byteOffset ?? 0) + i * (b.byteStride ?? 16) + k * 4
-      if (binary.readFloatLE(weightOffset) > 0) attached.add(joints[binary.readUIntLE(jointOffset, size)])
+      if (binary.readFloatLE(weightOffset) > 0) {
+        const key = joints[binary.readUIntLE(jointOffset, size)]
+        attached.add(key)
+        if (key.startsWith('rack_')) {
+          if (!loaded.has(key)) loaded.set(key, new Set())
+          loaded.get(key).add(g.materials[p.material].name)
+        }
+      }
     }
   }
-  // The remaining hardpoints are reserved for the two larger loadouts.
-  for (const key of [...names, ...racks.slice(0, 12)]) assert.ok(attached.has(key), 'Unweighted control ' + key)
+  for (const key of names) assert.ok(attached.has(key), 'Unweighted control ' + key)
+  for (const [i, key] of racks.entries()) {
+    assert.equal(loaded.has(key), i < stores, type + ' unexpected store at ' + key)
+    if (i >= stores) continue
+    assert.ok(loaded.get(key).has('Orange'), 'Missing store ' + key)
+    assert.equal(loaded.get(key).has('Tangerine'), i >= orange.carried[type], 'Wrong store ' + key)
+  }
   const span = axis => Math.max(...xyz[axis]) - Math.min(...xyz[axis])
   // Allow millimetres for surface stencils, formation lamps and panel lips.
   assert.ok(Math.abs(span(0) - expected.span) < .01)
@@ -248,7 +295,7 @@ function publish(name) {
     assert.equal(bytes.length, Number(pointer[2]), destination+' size')
     assert.equal(createHash('sha256').update(bytes).digest('hex'), pointer[1], destination+' differs from '+source)
   }
-  const result = name === 'tangent' ? review(bytes) :
+  const result = Object.hasOwn(planes, name) ? review(bytes, name) :
     name === 'marmalade' ? reviewOfficer(bytes) :
     fleet.hulls[name] ? reviewVessel(bytes, name) : reviewStatic(bytes, name)
   for (const suffix of ['', '.prov.yaml']) {
@@ -263,7 +310,7 @@ function publish(name) {
 }
 
 if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const name of ['tangent', ...Object.keys(fleet.hulls), 'marmalade', 'stairs']) publish(name)
+  for (const name of [...Object.keys(planes), ...Object.keys(fleet.hulls), 'marmalade', 'stairs']) publish(name)
   const names = [...Object.keys(clay.samples), ...Object.keys(clay.figures)]
   const references = json('data/art/previs.json')
   const used = [...references.cameras, ...references.movers].map(s => s.model)

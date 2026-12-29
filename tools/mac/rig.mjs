@@ -65,9 +65,16 @@ try {
     const shots=await page.evaluate(async ([count,small])=>{
       const canvas=document.querySelector('#view')
       const pixels=[]
-      // Copy on the same animation callback, before the composited frame is retired.
-      for(let i=0;i<count;i++){
+      // The display can refresh while an Auto change prepares the next
+      // view. Only copy newly submitted frames, before the image is retired.
+      const start=performance.now()
+      let last=game.frames
+      while(pixels.length<count){
         await new Promise(r=>requestAnimationFrame(r))
+        if(game.state==='failed')throw Error(game.error)
+        if(performance.now()-start>90000)throw Error('Stopped at frame '+last)
+        if(game.frames===last)continue
+        last=game.frames
         const image=document.createElement('canvas')
         image.width=small?Math.min(canvas.width,960):canvas.width
         image.height=Math.round(image.width*canvas.height/canvas.width)
@@ -83,7 +90,7 @@ try {
       writeFileSync(join(folder,name,String(n).padStart(6,'0')+'.png'),Buffer.from(png,'base64'))
     }
     console.log(name,numbers)
-    assert.equal(numbers.at(-1)-numbers[0]+1,shots.length)
+    assert.ok(numbers.every((value,i)=>value===numbers[0]+i),'A submitted frame was missed')
   }
   for(const name of ['cockpit','pilot','chase']){
     if(sweep) {

@@ -258,7 +258,6 @@ Command Menu::step(const Keys& key,engine::input::Actions& pilot,const ::game::S
         } else if(click) return result;
     }
     const int vertical=int(key.repeated(Key::down)||key.pressed(Key::scrollDown))-int(key.repeated(Key::up)||key.pressed(Key::scrollUp));
-    const int horizontal=int(key.repeated(Key::right))-int(key.repeated(Key::left));
     if(vertical) {
         for(std::size_t i=0; i<rows.size(); ++i) {
             selected=cycle(selected,vertical,int(rows.size()));
@@ -267,7 +266,13 @@ Command Menu::step(const Keys& key,engine::input::Actions& pilot,const ::game::S
         result.select=true;
     }
     const auto row=rows[std::size_t(selected)];
-    if(horizontal && row.adjustable) changeBy=horizontal;
+    // A graphics change may take longer than a key's repeat delay. Hold
+    // to scrub a range, but only advance a discrete choice once per press.
+    const bool scroll=row.action==Action::slider || row.action==Action::comfort ||
+                      row.action==Action::fov || row.action==Action::selectPoint;
+    const auto turn=[&](Key k){return scroll?key.repeated(k):key.pressed(k);};
+    const int horizontal=int(turn(Key::right))-int(turn(Key::left));
+    if(horizontal && row.adjustable)changeBy=horizontal;
     else if(key.pressed(Key::accept)||key.pressed(Key::quick))changeBy=1;
     if(changeBy && row.enabled()) {
         result.select=row.adjustable;result.confirm=!row.adjustable;

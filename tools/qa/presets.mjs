@@ -30,11 +30,19 @@ try {
     }
     throw Error('No view after switching presets')
   }
-  async function adjust(label,direction,expected,samples) {
+  async function adjust(label,direction,expected,samples,held=false) {
     const before=Date.now()
     const prior=await state()
     assert.equal(prior.selected,label)
-    await key(direction)
+    if(held) {
+      // Even when loading the next preset takes a while, one press should
+      // never skip a profile or toggle multisampling back off.
+      await page.keyboard.down(direction)
+      try {
+        const from=await page.evaluate(()=>game.frames)
+        await page.waitForFunction(begin=>game.state==='failed'||game.frames>=begin+40,from,{timeout:90000})
+      } finally {await page.keyboard.up(direction)}
+    } else await key(direction)
     const current=await readyView()
     assert.equal(current.page,prior.page)
     assert.equal(current.samples,samples)
@@ -65,7 +73,7 @@ try {
   for(const p of [1,2,3,4,0])await adjust('Preset','ArrowRight',p,p===4?4:1)
   // Preserve a manual setting across a restart. The adapter can still
   // prefer High when the stored manual selection was Performance.
-  await adjust('Preset','ArrowRight',1,1)
+  await adjust('Preset','ArrowRight',1,1,true)
   await frames(20)
   await page.reload()
   const saved=await ready()
@@ -84,7 +92,7 @@ try {
   for(const p of [4,3,2,1,0])await adjust('Preset','ArrowLeft',p,p===4?4:1)
   assert.equal((await state()).ticks,paused)
   await key('ArrowDown')
-  await adjust('4x MSAA','ArrowRight',0,4)
+  await adjust('4x MSAA','ArrowRight',0,4,true)
   await adjust('4x MSAA','ArrowLeft',0,1)
   await back()
   await select('Resume flight')

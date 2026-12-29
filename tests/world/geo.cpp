@@ -48,6 +48,13 @@ int main() {
         check(std::abs(world::loofah::radius(p.x, p.y) - 1.f) < 1e-5f, "Shoreline mismatch");
         check(std::abs(world::height(p.x, p.y)) < .001f, "Shore does not meet water");
     }
+    const glm::vec3 fore(0, 0, runway::length_m * .5f);
+    check(!world::obstacle(center + fore, center - fore, runway::width_m * .5f), "Runway hit static scenery");
+    check(world::blocked(center + fore, center - fore), "Ground contact lost");
+    const auto tower = center + airfield::tower_base + glm::vec3(0, airfield::tower_height_m * .5f, 0);
+    const glm::vec3 crossing(airfield::tower_span_m * 2, 0, 0);
+    check(world::obstacle(tower - crossing, tower + crossing), "Swept crossing missed tower");
+    check(!world::obstacle(tower - crossing, tower - crossing), "Distant point hit tower");
     const auto chart = world::chart();
     constexpr auto width = int(chart_settings::pixels);
     check(chart.size() == width * width * 4, "Chart size");

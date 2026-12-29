@@ -44,6 +44,8 @@ struct Hit {
     glm::vec3 position, normal;
 };
 std::optional<Hit> raycast(glm::vec3 start, glm::vec3 direction, float range);
+// Swept scenery only. Landing gear may touch a runway or the water without a scenery hit.
+bool obstacle(glm::vec3 start, glm::vec3 end, float radius = 0);
 bool blocked(glm::vec3 start, glm::vec3 end, float radius = 0);
 
 namespace loofah {

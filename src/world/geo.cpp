@@ -239,6 +239,12 @@ std::optional<Hit> raycast(vec3 start, vec3 direction, float range) {
     return sweepGround(start, direction / length, range, 0);
 }
 
+bool obstacle(vec3 start, vec3 end, float radius) {
+    if (!finite(start) || !finite(end) || !std::isfinite(radius) || radius < 0) return true;
+    if (std::min(start.y, end.y) - radius > ground_palette::safe_height_m) return false;
+    return obstacles(start, end, radius);
+}
+
 bool blocked(vec3 start, vec3 end, float radius) {
     if (!finite(start) || !finite(end) || !std::isfinite(radius) || radius < 0) return true;
     if (std::min(start.y, end.y) - radius > ground_palette::safe_height_m) return false;

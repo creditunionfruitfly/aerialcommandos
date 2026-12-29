@@ -181,7 +181,7 @@ inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, 
     q.sceneSamples = samples;
     if(samples==4)q.upscale.reset();
     ::world::prepareWater(q,origin);
-    q.shaders = {"sea"};
+    q.shaders = {"sea", "ground"};
     q.reversedDepth = true;
     q.diffuseGrid = bounceLight && !switchQuality;
 #ifdef ENGINE_STUDIO_BENCHMARK

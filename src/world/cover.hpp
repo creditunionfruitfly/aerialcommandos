@@ -2,6 +2,7 @@
 #include "bank.hpp"
 #include "cover_style.hpp"
 #include "ground_palette.hpp"
+#include "ground_detail.hpp"
 #include "terrain.hpp"
 
 namespace world::cover {
@@ -42,10 +43,11 @@ struct Surface {
     float height;
     vec2 uv;
     vec3 tint;
+    float developed;
 };
 
-// Resolve the four contributions into vertex color and the warp of the
-// shared grain map. This costs no extra stream, per-tile map or draw call.
+// Share the projected surface between all four families. This costs
+// no extra stream, per-tile map or draw call.
 // Work in projected metres so the same site always has the same finish.
 inline Surface paint(const Ground& site, int east, int north) {
     const vec2 at(east,north);
@@ -63,9 +65,15 @@ inline Surface paint(const Ground& site, int east, int north) {
     }
     const auto value = sand*style::shell + grass*style::shoots + wetland*style::reed + built*style::roof;
     const float speck = detail::noise(east,north)*ink::land_variation;
-    const auto uv = at/ink::ground_repeat_m + vec2(speck,-speck)
-                    + vec2(sand-grass,wetland-built)*style::warp;
+    // Orient the surface in metres, with V south. Small, smooth variations
+    // in local scale hide the repeating footprint. Neither UV nor the warp
+    // depends on the terrain grid currently available or on a render origin.
+    namespace d = ground_detail;
+    const vec2 world(at.x+d::axis*at.y,d::axis*at.x-at.y);
+    const auto offset=vec2(detail::bank::field(world/d::drift_m),
+                           detail::bank::field((world+vec2(d::offset_m,0))/d::drift_m));
+    const auto uv=(world+d::warp_m*offset)/(d::pixels*d::metres_per_pixel);
     const auto color = site.tint*(1.f+speck+value);
-    return {site.elevation,uv,glm::clamp(color,vec3(0),vec3(1))};
+    return {site.elevation,uv,glm::clamp(color,vec3(0),vec3(1)),w.w};
 }
 } // namespace world::cover

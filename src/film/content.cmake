@@ -10,7 +10,7 @@ execute_process(COMMAND "${NODE_EXECUTABLE}" tools/film/cut.mjs "${CMAKE_CURRENT
                 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" COMMAND_ERROR_IS_FATAL ANY)
 configure_file(film/out/bath-times-over.en.vtt "${player}/bath-times-over.en.vtt" COPYONLY)
 # Presence of a local work print must never enable it for players.
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS data/flags.json data/film-release.json)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS data/flags.json data/film-release.json data/art/opening.json)
 file(READ data/flags.json game_flags)
 string(JSON show_film GET "${game_flags}" defaults opening_film)
 if(show_film)

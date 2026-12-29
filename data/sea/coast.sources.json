@@ -1,0 +1,174 @@
+{
+  "_source": "tools/map/coast.py. USGS Annual NLCD 2024. Inverse NAD83 Florida GDL Albers derived from PROJ. Terms are exponents of normalized east and north followed by degrees north and west. Error checked on an independent grid. Sample positions in metres, EPSG:3086.",
+  "inputs": [
+    {
+      "file": "nlcd/state.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=-4000,-4000,823200,823200&width=4100&height=4100&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "14eb8dcbc59604451342bebf83e94f7f30438569b5638176695a068dbe649d15"
+    }
+  ],
+  "sha256": "ca9eeb27f6c10f4f3914f9608addc2adbae80aff05223899302d715ee4f5032e",
+  "terms": [
+    [
+      0,
+      0,
+      27.6920447019,
+      83.9024689634
+    ],
+    [
+      0,
+      1,
+      3.6884020901,
+      -0.0032912524
+    ],
+    [
+      0,
+      2,
+      -0.0012353161,
+      -0.0001110655
+    ],
+    [
+      0,
+      3,
+      0.0025009571,
+      -3.7379e-06
+    ],
+    [
+      0,
+      4,
+      6.2797e-05,
+      -1.259e-07
+    ],
+    [
+      1,
+      0,
+      -0.0029172102,
+      -4.1613241216
+    ],
+    [
+      1,
+      1,
+      -9.64895e-05,
+      -0.1404264678
+    ],
+    [
+      1,
+      2,
+      -9.1961e-06,
+      -0.0047367908
+    ],
+    [
+      1,
+      3,
+      -5.089e-07,
+      -0.0001597395
+    ],
+    [
+      2,
+      0,
+      -0.0622337331,
+      0.0001110655
+    ],
+    [
+      2,
+      1,
+      -0.0020617968,
+      1.12517e-05
+    ],
+    [
+      2,
+      2,
+      -0.0001963308,
+      7.589e-07
+    ],
+    [
+      3,
+      0,
+      1.6379e-06,
+      0.0015821447
+    ],
+    [
+      3,
+      1,
+      3.666e-07,
+      0.0001600849
+    ],
+    [
+      4,
+      0,
+      1.74783e-05,
+      -1.27e-07
+    ]
+  ],
+  "max_error_deg": [
+    2.4975e-06,
+    2.0047e-06
+  ],
+  "samples": {
+    "fort": [
+      717079.29,
+      331313.68
+    ],
+    "skyway": [
+      532393.76,
+      402383.86
+    ],
+    "southeast": [
+      801543.19,
+      172786.75
+    ],
+    "southwest": [
+      609703.31,
+      234631.63
+    ],
+    "keys": [
+      690247.81,
+      78723.27
+    ],
+    "midEast": [
+      740116.54,
+      498570.55
+    ],
+    "midWest": [
+      506661.31,
+      480915.7
+    ],
+    "jacksonville": [
+      656626.07,
+      714725.99
+    ],
+    "panhandle": [
+      178610.48,
+      679046.16
+    ],
+    "bend": [
+      380576.56,
+      571523.15
+    ],
+    "transition": [
+      691033.64,
+      626691.45
+    ],
+    "eastLowerBoundary": [
+      731075.14,
+      542757.36
+    ],
+    "eastUpperBoundary": [
+      678402.98,
+      711332.93
+    ],
+    "westLowerBoundary": [
+      482005.6,
+      650622.15
+    ],
+    "westUpperBoundary": [
+      283263.56,
+      650912.25
+    ],
+    "eola": [
+      656521.65,
+      506942.65
+    ]
+  }
+}

@@ -11,7 +11,7 @@ const args = process.argv.slice(2)
 const help = [
   'pnpm map                         Verify committed grids or Git LFS pointers, offline',
   'pnpm map --rebuild               Bake from the cached public sources, fetching missing inputs',
-  'pnpm map --rebuild --chart       Also regenerate the cockpit chart',
+  'pnpm map --rebuild --chart       Also regenerate the cockpit chart and coastal mask',
   'For a rebake use Python 3.12 with python -m pip install -r tools/map/requirements.txt.',
   'Activate that environment first, or set PYTHON to its interpreter. Raw rasters stay in art/map/raw/.'
 ].join('\n')
@@ -27,6 +27,12 @@ if (args.includes('--rebuild')) {
   const result = spawnSync(python, ['-B', 'tools/map/tiles.py', ...args.filter(a => a === '--chart')],
                            { stdio: 'inherit', cwd: root })
   if (result.error || result.status !== 0) throw Error('Map bake failed. ' + help)
+  if (args.includes('--chart')) {
+    const coast = spawnSync(python, ['-B', 'tools/map/coast.py'], { stdio: 'inherit', cwd: root })
+    if (coast.error || coast.status !== 0) throw Error('Coast bake failed. ' + help)
+    const tables = spawnSync(process.execPath, ['tools/sea/build.mjs'], { stdio: 'inherit', cwd: root })
+    if (tables.error || tables.status !== 0) throw Error('Sea tables failed.')
+  }
 }
 
 const waves = spawnSync(process.execPath, ['tools/sea/build.mjs', '--check'], { stdio: 'inherit', cwd: root })
@@ -35,9 +41,13 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const json = path => JSON.parse(readFileSync(path, 'utf8'))
 const manifest = json(join(here, 'manifest.json'))
 const chart = json(join(root, 'data/world/chart.sources.json'))
+const coast = json(join(root, 'data/sea/coast.sources.json'))
+const geography = json(join(root, 'data/sea/geography.json'))
+if (sha(readFileSync(join(root, 'data/sea/coast.rle'))) !== coast.sha256 ||
+    coast.max_error_deg.some(error => error > geography.map.max_error_deg)) throw Error('Coastal mask or projection changed')
 const inputs = new Set(manifest.inputs.map(item => item.file))
 if (sha(readFileSync(join(root, 'data/world/chart.rle'))) !== chart.sha256) throw Error('Chart checksum changed')
-for (const item of [...manifest.inputs, ...chart.inputs]) {
+for (const item of [...manifest.inputs, ...chart.inputs, ...coast.inputs]) {
   if (!/^[0-9a-f]{64}$/.test(item.sha256) || !item.url.startsWith('https://')) throw Error('Invalid source ' + item.file)
 }
 for (const [name, grid] of Object.entries(manifest.grids)) {

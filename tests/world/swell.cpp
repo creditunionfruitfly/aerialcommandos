@@ -1,6 +1,8 @@
 #include "world/sea.hpp"
 #include "world/waves.hpp"
 #include "sea_field.hpp"
+#include "regional_samples.hpp"
+#include "coasts.hpp"
 #include "depths.hpp"
 #include "sea_settings.hpp"
 
@@ -15,9 +17,50 @@ namespace {
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
+void colors() {
+    using namespace world::sea;
+    using namespace reference;
+    const std::array samples{fort, skyway, southwest, southeast, keys, midWest, midEast, bend, transition,
+                             eastLowerBoundary, eastUpperBoundary, westLowerBoundary, westUpperBoundary,
+                             jacksonville, panhandle, eola};
+    for (const auto& sample : samples) {
+        const auto p = palette(sample.offset);
+        check(glm::length(p.northWest - sample.degrees) < 2.f * coasts::max_error_deg, "Projection drift");
+        check(p.coast >= 0.f && p.coast <= 1.f && p.brown >= 0.f && p.brown <= 1.f, "Palette overflow");
+        check(p.water.absorption.r > p.water.absorption.g && p.water.absorption.r > p.water.absorption.b,
+              "Red must attenuate first");
+        const auto origin = glm::floor(sample.offset / sea_field::period_m) * sea_field::period_m;
+        const auto restored = palette((sample.offset - origin) + origin);
+        check(glm::distance(p.water.deep, restored.water.deep) < .00001f, "Rebase changed water color");
+        // Test both sides of the transfer curve endpoints, independently of the terrain mask.
+        for (auto step : {glm::vec2(1,0), glm::vec2(0,1)}) {
+            const auto lo = palette(sample.offset - step), hi = palette(sample.offset + step);
+            check(std::abs(hi.brown - lo.brown) < .0001f, "Palette seam at geographic boundary");
+        }
+    }
+    for (const auto& site : {skyway, southwest, southeast, keys, midWest, midEast}) {
+        const auto [nw, coast, brown, still, water] = palette(site.offset);
+        check(coast > .99f && brown < .01f && still == 0.f && water.deep.b > water.deep.g &&
+              water.shelf.g > water.shelf.r * 5.f, "Expected turquoise coastal water");
+        check(water.reflection.b > water.reflection.r, "Turquoise reflection lost");
+    }
+    for (const auto& site : {panhandle, jacksonville}) {
+        const auto [nw, coast, brown, still, water] = palette(site.offset);
+        check(coast > .99f && brown > .99f && still == 0.f && water.deep.r > water.deep.g &&
+              water.deep.g > water.deep.b && water.reflection.r > water.reflection.b, "Expected brown north");
+    }
+    check(std::abs(palette(transition.offset).brown - .5f) < .001f, "Expected halfway transition");
+    check(palette(fort.offset).coast == 0.f && palette(eola.offset).coast == 0.f, "Inland water leaked into ocean");
+    check(palette(fort.offset).water.absorption.g > .3f, "Lake lost its tannins");
+    const glm::vec2 pool(coasts::spring.x, coasts::spring.z);
+    check(palette(pool).water.absorption.g < .1f, "Spring lost its clarity");
+    check(height(pool, 3.2) == 0.f && height(eola.offset, 19.7) == 0.f, "Calm plane displaced");
+    std::cout << samples.size() << " coastal, inland and transition palette checks\n";
+}
 } // namespace
 
 int main() {
+    colors();
     using namespace world::sea;
     const float period = sea_field::period_m;
     float totalSteepness = 0;

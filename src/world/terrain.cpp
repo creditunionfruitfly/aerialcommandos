@@ -1,4 +1,5 @@
 #include "terrain.hpp"
+#include "airfield.hpp"
 #include "ground_palette.hpp"
 #include "tile_encoding.hpp"
 #include "tile_lod.hpp"
@@ -167,6 +168,19 @@ Ground Atlas::query(Projected position) const {
         if constexpr (tint) {
             result.shore = std::lerp(result.shore, next.shore, w);
             result.tint = glm::mix(result.tint, next.tint, w);
+        }
+    }
+    // Fort Loofah is fictional. Feather the shell beach into the measured
+    // lake bed rather than letting the water drop straight to full depth.
+    const auto home = fort();
+    const auto eastM = float(position.east - home.east);
+    if (std::abs(eastM) < airfield::island_east_m * 2) {
+        const auto southM = float(home.north - position.north);
+        if (std::abs(southM) < airfield::island_south_m * 2) {
+            const auto radius = loofah::radius(eastM, southM);
+            const auto w = glm::smoothstep(airfield::water, airfield::shelf_radius, radius);
+            result.elevation = std::lerp(airfield::shelf_top_m, result.elevation, w);
+            if constexpr (tint) result.tint = glm::mix(airfield::shelf_hue, result.tint, w);
         }
     }
     return result;

@@ -17,28 +17,32 @@ static const float sea_foam_gain = 0.64;
 static const float sea_ripple_speed = 1.31;
 static const float sea_ripple_frequency = 4.82;
 static const float sea_ripple_strength = 0.072;
-static const float sea_detail_cutoff = 0.19;
+static const float sea_detail_cutoff = 0.124;
 static const float sea_shore_color_m = 2.7;
-static const float sea_facet_gain = 1.45;
-static const float sea_haze_strength = 0.065;
+static const float sea_facet_gain = 1.74;
+static const float sea_shelf_grain = 0.21;
+static const float3 sea_cells = float3(17.0, 93.0, 465.0);
+static const float sea_gust_gain = 0.42;
+static const float sea_mosaic = 0.24;
+static const float3 sea_ripple_cross = float3(0.867, 1.491, 0.747);
+static const float sea_sun_glint = 0.37;
+static const float sea_breakup = 1.84;
+static const float sea_shore_dark = 0.23;
+static const float sea_reflection_gain = 0.78;
 static const float3 sea_wind = float3(0.821, -0.571, 0.332);
 static const float sea_glancing = 0.63;
 static const float sea_mottle = 0.22;
 static const float sea_crest = 0.124;
 static const float sea_crest_width = 0.081;
 static const float sea_crest_gain = 0.34;
-static const float3 sea_lake_deep = float3(0.013, 0.06, 0.048);
-static const float3 sea_lake_shelf = float3(0.079, 0.184, 0.106);
-static const float3 sea_lake_absorption = float3(0.875, 0.393, 0.53);
-static const float3 sea_gulf_deep = float3(0.007, 0.061, 0.085);
-static const float3 sea_gulf_shelf = float3(0.051, 0.284, 0.225);
-static const float3 sea_gulf_absorption = float3(0.438, 0.159, 0.124);
-static const int sea_count = 6;
-static const SeaWave sea_waves[6] = {
-    {0.82273033809, -0.56843186996, 0.20509500969, 0.13, 0.73, 0.0525, 0.16, 1.2173401047, 1.4180304891},
-    {0.60853374162, -0.79352799907, 0.3150977265, 1.9, 0.75, 0.0375, 0.11, 1.6635510386, 1.7578530183},
-    {0.95965698461, -0.28117338403, 0.50191888885, 3.45, 0.68, 0.028, 0.065, 2.196786758, 2.2185902886},
-    {-0.22715851613, -0.97385779688, 0.68204380894, 5.1, 0.65, 0.0195, 0.0445, 2.581360294, 2.5862259992},
-    {0.77977909601, -0.62605475912, 1.2373682759, 2.66, 0.58, 0.0125, 0.029, 3.4834123303, 3.4834519664},
-    {0.60532775477, -0.79597632459, 2.0678521893, 0.71, 0.46, 0.009, 0.016, 4.5031880318, 4.5031880565},
+static const int sea_count = 8;
+static const SeaWave sea_waves[8] = {
+    {0.73027141352, -0.68315712878, 0.065117439276, 0.58, 0.75, 0.0365, 0.17, 0.43099747957, 0.75481209631},
+    {-0.47409982304, -0.88047109992, 0.090595819644, 3.91, 0.72, 0.0315, 0.1275, 0.59178281351, 0.92522787187},
+    {0.83799808471, -0.54567317144, 0.15742559579, 0.13, 0.73, 0.0585, 0.1225, 0.97793725047, 1.2412860575},
+    {-0.26362433935, -0.96462542352, 0.25602778118, 1.9, 0.68, 0.0485, 0.0925, 1.4407436895, 1.5845221712},
+    {0.78055272828, -0.62508994423, 0.47362510755, 3.45, 0.57, 0.0305, 0.078, 2.1277132011, 2.1551509582},
+    {-0.97149423352, 0.23706318617, 0.66001829678, 5.1, 0.63, 0.0225, 0.0395, 2.538263869, 2.5441242953},
+    {0.56543280026, 0.82479436734, 1.2479487608, 2.66, 0.47, 0.0155, 0.0275, 3.498277297, 3.4983134101},
+    {-0.29389520826, -0.95583764655, 1.6963316926, 0.71, 0.39, 0.011, 0.016, 4.0786426225, 4.078643303},
 };

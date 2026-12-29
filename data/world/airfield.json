@@ -1,6 +1,7 @@
 {
   "_source": "Original design values for Fort Loofah. Layout in metres relative to the runway center, times in seconds, linear material colors and dimensionless fractions. Island shoreline, lighting details, placement counts and texture sizes selected by the World Artist. Runway dimensions and contact height from data/flight/runway.json.",
   "island_east_m": 900, "island_south_m": 1800, "rim_deviation": [0.048, 0.025, 0.012], "rim_harmonics": [3, 7, 13],
+  "shelf_radius": 1.29, "shelf_top_m": -0.13, "shelf_hue": [0.586, 0.487, 0.267],
   "plateau": 0.79, "sand": 0.925, "water": 1.0, "apron_drop_m": 0.055, "beach_m": 0.86, "shore_width": 0.025,
   "segments": 288, "row_count": 54, "distance_detail_m": 8000, "distance_airfield_m": 85000, "hide_offset_m": 300,
   "shoulder_m": 4, "paint_height_m": 0.021, "curb_width_m": 0.86, "edge_clearance_m": 1.5,

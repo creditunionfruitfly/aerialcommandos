@@ -10,6 +10,7 @@ namespace world {
 class Florida {
   public:
     void load(engine::stage::Stage& stage, const std::filesystem::path& content = "content");
+    void paintWater(engine::gpu::Pipeline& pipeline) { water_.paint(pipeline); }
     void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin = {},
                double matchSeconds = 0, unsigned quality = 1);
 

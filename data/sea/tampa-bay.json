@@ -1,63 +1,82 @@
 {
-  "_source": "Original clear-morning sea state. Design values, not a forecast. Wavelengths and headings align to the 4096 m phase lattice in data/sea/style.json. Heights are trough to crest. Headings run clockwise from grid north toward travel. Color and absorption coefficients follow the visual reference dossier.",
+  "_source": "Original clear-morning sea state. Design values, not a forecast. Wavelengths and headings align to the 4096 m phase lattice in data/sea/style.json. Heights are trough to crest. Headings run clockwise from grid north toward travel. Color targets follow owner direction and docs/references/tampa-bay.md. Linear RGB per data/sea/geography.json.",
   "depth_m": 22,
   "deep": [
-    0.007,
-    0.061,
-    0.085
+    0.008,
+    0.18,
+    0.245
   ],
   "shelf": [
-    0.051,
-    0.284,
-    0.225
+    0.042,
+    0.482,
+    0.448
   ],
   "absorption": [
-    0.438,
-    0.159,
-    0.124
+    0.403,
+    0.116,
+    0.085
   ],
   "waves": [
     {
-      "length_m": 30.635486044,
-      "height_m": 0.32,
-      "heading_deg": 55.359052488,
+      "length_m": 96.490055154,
+      "height_m": 0.34,
+      "heading_deg": 46.909152433,
+      "steepness": 0.75,
+      "phase_rad": 0.58
+    },
+    {
+      "length_m": 69.354031255,
+      "height_m": 0.255,
+      "heading_deg": 331.699244234,
+      "steepness": 0.72,
+      "phase_rad": 3.91
+    },
+    {
+      "length_m": 39.912094825,
+      "height_m": 0.245,
+      "heading_deg": 56.929322177,
       "steepness": 0.73,
       "phase_rad": 0.13
     },
     {
-      "length_m": 19.940433645,
-      "height_m": 0.22,
-      "heading_deg": 37.483558284,
-      "steepness": 0.75,
+      "length_m": 24.541029408,
+      "height_m": 0.185,
+      "heading_deg": 344.714773165,
+      "steepness": 0.68,
       "phase_rad": 1.9
     },
     {
-      "length_m": 12.518328054,
-      "height_m": 0.13,
-      "heading_deg": 73.669751586,
-      "steepness": 0.68,
+      "length_m": 13.266157573,
+      "height_m": 0.156,
+      "heading_deg": 51.311210575,
+      "steepness": 0.57,
       "phase_rad": 3.45
     },
     {
-      "length_m": 9.212289922,
-      "height_m": 0.089,
-      "heading_deg": 346.870160783,
-      "steepness": 0.65,
+      "length_m": 9.519713829,
+      "height_m": 0.079,
+      "heading_deg": 256.286728193,
+      "steepness": 0.63,
       "phase_rad": 5.1
     },
     {
-      "length_m": 5.077861967,
-      "height_m": 0.058,
-      "heading_deg": 51.24035409,
-      "steepness": 0.58,
+      "length_m": 5.034810326,
+      "height_m": 0.055,
+      "heading_deg": 145.56764887,
+      "steepness": 0.47,
       "phase_rad": 2.66
     },
     {
-      "length_m": 3.038507945,
+      "length_m": 3.703983917,
       "height_m": 0.032,
-      "heading_deg": 37.252430549,
-      "steepness": 0.46,
+      "heading_deg": 342.90869895,
+      "steepness": 0.39,
       "phase_rad": 0.71
     }
+  ],
+  "reflection": [
+    0.837,
+    0.977,
+    1
   ]
 }

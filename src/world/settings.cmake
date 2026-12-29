@@ -70,3 +70,8 @@ foreach(place IN ITEMS fort-loofah tampa-bay)
 endforeach()
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/depths.hpp"
     CONTENT "#pragma once\nnamespace sea_depth { inline constexpr double lake = ${lake_depth}, gulf = ${gulf_depth}; }\n")
+capy_settings(coasts data/sea/geography.json map)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS data/sea/coast.rle)
+file(READ data/sea/coast.rle words HEX)
+string(REGEX REPLACE "([0-9a-f][0-9a-f][0-9a-f][0-9a-f])" "0x\\1,\n" words "${words}")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/coast.inc" CONTENT "${words}")

@@ -45,8 +45,7 @@ for (const row of table) cpp += '    {' + row.map(v => num(v) + 'f').join(', ') 
 cpp += '};\n} // namespace world::sea::table\n'
 commit('src/world/waves.hpp', cpp)
 let shader = notice
-for (const [key, value] of Object.entries({ ...field, ...surface, lake_deep: lake.deep, lake_shelf: lake.shelf,
-    lake_absorption: lake.absorption, gulf_deep: gulf.deep, gulf_shelf: gulf.shelf, gulf_absorption: gulf.absorption })) {
+for (const [key, value] of Object.entries({ ...field, ...surface })) {
   if (Array.isArray(value)) shader += 'static const float3 sea_' + key + ' = float3(' + value.map(num).join(', ') + ');\n'
   else shader += 'static const float sea_' + key + ' = ' + num(value) + ';\n'
 }
@@ -56,3 +55,58 @@ for (const row of table) shader += '    {' + row.map(num).join(', ') + '},\n'
 shader += '};\n'
 commit('shaders/wave-table.slang', shader)
 console.log('Verified', table.length, 'wave pairs. Maximum conservative displacement', maximum.toFixed(3), 'm.')
+
+// Pair the shader lookup with a CPU twin. Both consume absolute grid metres.
+// Evaluate the projection in nested form so the shader can fuse multiply-adds.
+const geography = source('geography'), coast = source('coast.sources')
+const readData = name => JSON.parse(readFileSync(resolve(root, 'data/' + name + '.json'), 'utf8'))
+const { extent_m: extent } = readData('world/map').chart
+const { theaters, pois } = readData('pois')
+const fort = theaters.find(x => x.id === 'fort-loofah').center
+const eola = pois.find(x => x.id === 'orlando-lake-eola')
+const offset = xy => [xy[0] - fort.east_m, fort.north_m - xy[1]].map(v => +v.toFixed(3))
+const places = { chart: [fort.east_m, +(extent - fort.north_m).toFixed(3)], eola: offset([eola.east_m, eola.north_m]) }
+for (const cpu of [false, true]) {
+  const kind = size => (cpu ? 'glm::vec' : 'float') + size
+  const literal = value => num(value) + (cpu ? 'f' : '')
+  const vector = v => kind(v.length) + '(' + v.map(literal).join(', ') + ')'
+  const constant = cpu ? 'inline constexpr ' : 'static const '
+  let output = notice + (cpu ? '#pragma once\n#include "sea.hpp"\nnamespace world::sea::region {\n' :
+      'struct SeaMedium { float3 deep, shelf, absorption, reflection; };\n')
+  const emit = (type, key, value) => {
+    output += constant + type + ' sea_' + key + ' = ' + value + ';\n'
+  }
+  emit('float', 'extent_m', literal(extent))
+  for (const [key, xy] of Object.entries(places)) emit(kind(2), key, vector(xy))
+  for (const [key, medium] of Object.entries({ gulf, lake, atlantic: geography.atlantic, bath: geography.bath })) {
+    const colors = ['deep', 'shelf', 'absorption', 'reflection'].map(name => vector(medium[name]))
+    emit(cpu ? 'Medium' : 'SeaMedium', key, '{' + colors.join(', ') + '}')
+  }
+  if (!cpu) {
+    for (const [key, value] of Object.entries(geography.map)) {
+      if (Array.isArray(value)) emit(kind(value.length), key, vector(value))
+      else emit('float', key, literal(value))
+    }
+  }
+  const term = (i, j) => vector(coast.terms.find(t => t[0] === i && t[1] === j).slice(2))
+  const row = i => {
+    let order = geography.map.fit_order - i, v = term(i, order)
+    while (order > 0) v = term(i, --order) + ' + p.y * (' + v + ')'
+    return v
+  }
+  output += (cpu ? 'inline ' : '') + kind(2) + ' seaNorthWest(' + kind(2) + ' p) {\n'
+  output += '    ' + kind(2) + ' v = ' + row(geography.map.fit_order) + ';\n'
+  for (let i = geography.map.fit_order - 1; i >= 0; --i)
+    output += '    v = ' + row(i) + ' + p.x * v;\n'
+  output += '    return v;\n}\n'
+  if (cpu) output += '} // namespace world::sea::region\n'
+  commit(cpu ? 'src/world/regions.hpp' : 'shaders/regions.slang', output)
+}
+let references = notice + '#pragma once\n#include <glm/vec2.hpp>\nnamespace reference {\n'
+references += 'struct Sample { glm::vec2 offset, degrees; };\n'
+for (const [name, xy] of Object.entries(coast.samples)) {
+  const [lat, lon] = geography.samples[name]
+  const pair = values => '{' + values.map(v => num(v) + 'f').join(', ') + '}'
+  references += 'inline constexpr Sample ' + name + '{' + pair(offset(xy)) + ', ' + pair([lat, -lon]) + '};\n'
+}
+commit('tests/world/regional_samples.hpp', references + '} // namespace reference\n')

@@ -1,0 +1,14 @@
+{
+  "fps": 60,
+  "size": [960, 540],
+  "steps": [
+    {"press":"enter"},
+    {"hold":["shift","s"],"frames":885},
+    {"shot":"on-course"},
+    {"hold":"shift","frames":3850},
+    {"shot":"off-course"},
+    {"press":"enter"},
+    {"wait":true,"frames":30},
+    {"shot":"retry"}
+  ]
+}

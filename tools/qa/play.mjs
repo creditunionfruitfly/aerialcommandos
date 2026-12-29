@@ -25,12 +25,12 @@ const check=dev('check','check',windows?'--all':'--web')
 for(const target of targets) {
   console.log(target,check.players[target].screenshot)
   const flights=['tests/flights/loofah.json','tests/flights/skyway.json']
-  if(JSON.parse(readFileSync('data/flags.json')).defaults.campaign)flights.push('tests/replay/wet-feet.json')
+  if(JSON.parse(readFileSync('data/flags.json')).defaults.campaign)flights.push('tests/flights/vitamins.json','tests/flights/retry.json','tests/replay/wet-feet.json')
   for(const flight of flights) {
     const id=basename(flight,'.json')
     const run=dev(target+'-'+id,'shot','--'+target,'--input',flight,'--timeout','2400')
     // A long CLI report elides inline snapshots. Read the full per-frame sidecars.
-    const list=run.shots?.map(s=>({...s,game:s.game??JSON.parse(readFileSync(s.state)).game}))
+    const list=run.shots?.map(s=>({...s,game:s.state?JSON.parse(readFileSync(s.state)).game:s.game}))
     assert.ok(list?.length,id+' did not return screenshots')
     for(const shot of list) {
       const name=shot.name??shot.shot??basename(shot.screenshot,'.png')
@@ -42,7 +42,24 @@ for(const target of targets) {
       if(existsSync(master))dev(target+'-'+id+'-'+name,'compare',master,image,'--out',resolve(folder,target+'-'+id+'-'+name+'.png'))
       else console.log('Pending visual approval',master)
     }
-    if(id==='wet-feet')assert.equal(list.at(-1).game.result,1,'The mission did not complete')
+    const moments=Object.fromEntries(list.map(s=>[s.name,s.game]))
+    if(id==='wet-feet') {
+      assert.equal(moments.debrief.result,1,'The mission did not complete')
+      assert.equal(moments.debrief.pops,3)
+      assert.equal(moments.debrief.medals,3)
+      assert.ok(moments.carrots.fruit>0 && moments.twins.hulls===3)
+    }
+    if(id==='vitamins') {
+      assert.ok(!moments.rattle.bottle&&moments.rattle.bottleSeconds<0)
+      assert.match(moments.rattle.caption,/rattles/)
+      assert.match(moments.pour.caption,/Satsuma.*vitamins/)
+      assert.ok(moments.gulp.bottle&&!moments.stowed.bottle)
+    }
+    if(id==='retry') {
+      assert.equal(moments['off-course'].result,2)
+      assert.equal(moments.retry.result,0)
+      assert.equal(moments.retry.beat,moments['on-course'].beat)
+    }
   }
 }
 console.log('Playtest evidence',folder)

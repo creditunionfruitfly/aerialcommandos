@@ -424,6 +424,7 @@ class Commandos final : public host::Game {
         out.integer("hits",f.hits);out.integer("impacts",f.impacts);
         out.integer("missiles",f.stock.missiles);out.integer("oranges",f.stock.oranges);
         out.integer("peels",f.stock.flares);out.number("juice",jet.juice);
+        out.number("cheeks",rig->action.cheeks);
         out.number("rolling",session.current.speed);out.text("caption",intro.active()?intro.caption():deck.caption());
         out.integer("hulls",sortie.hulls());out.integer("fruit",sortie.projectiles());
         out.integer("pops",f.popped);out.integer("score",f.score);

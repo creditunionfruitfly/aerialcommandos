@@ -1,12 +1,12 @@
 {
   "_source": "docs/opening-film.md, docs/canon.md and the 24 fps timeline in data/art/opening.json. The live scene uses the Blender markers in film/briefing.blend. Times align the measured performances in data/strings.json and are editorial design values. The name cover bounds come from the Cream vertices of the Tangent and 7 mm of spine motion. Decoder timeout, title reserve, fill level and direction toward the camera in the gray sets are design values.",
   "briefing": {
-    "introduce_s": 0.4, "rattle_s": 3.0, "bottle_s": 3.5, "call_sign_s": 4.3, "reply_s": 5.86,
-    "gulp_s": 7.78, "pencil_s": 8.04, "name_s": 8.25, "salute_s": 8.25,
+    "introduce_s": 0.4, "rattle_s": 3.0, "bottle_s": 3.5, "call_sign_s": 5.34, "reply_s": 6.23,
+    "gulp_s": 7.83, "pencil_s": 8.04, "name_s": 8.25, "salute_s": 8.25,
     "head_shift_deg": 4, "mouth_min": 0.17, "jaw_speech_deg": 8, "cover": [-0.026,0.808,-2.41],
     "face_min": 0.002, "patch_size": [0.157,0.031,0.001], "patch_tint": [0.013,0.026,0.042],
-    "speech_hz": 4.3, "lid_sec": 0.094, "blink_s": 2.14, "blink_again_s": 9.86,
-    "answer_release_s": 0.21, "fill_fraction": 0.61
+    "rattle_caption_s": 1.5, "lid_sec": 0.094, "blink_s": 2.14, "blink_again_s": 9.86,
+    "answer_release_s": 0.16, "fill_fraction": 0.61
   },
   "screen": {
     "width": 1920, "height": 1080, "seconds": 90, "title_s": 87, "title_width": 768, "title_y": 48,

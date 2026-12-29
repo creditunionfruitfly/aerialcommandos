@@ -32,6 +32,12 @@ test('The briefing tape stays blank through the reply, then the salute plays',()
   const cues=json('data/cinema.json').briefing
   const voices=json('data/audio/briefing.json')
   const first=stage.briefing.shots[2].first/stage.briefing.fps
+  const lines=json('data/strings.json')
+  const g=json('data/art/gesture.json')
+  const gag=json('data/gags.json').vitamin_c
+  assert.equal(lines['m01.brief.03'].speaker,'Yuzu')
+  assert.equal(cues.bottle_s-cues.rattle_s,gag.rattle.lead_before_picture_s)
+  assert.ok(cues.call_sign_s>=cues.bottle_s+gag.beats.preflight.seconds*g.lower)
   assert.ok(cues.reply_s<cues.gulp_s&&cues.gulp_s<cues.pencil_s)
   assert.ok(cues.pencil_s<cues.name_s&&cues.name_s>=first)
   assert.ok(cues.salute_s>=cues.name_s)

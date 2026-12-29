@@ -111,6 +111,12 @@ bool Briefing::update(float seconds,host::World& world,art::Controls& pilot,audi
     const float hold=pouring<gag_data::preflight_seconds*gesture::lower?0.f:
         1-glm::smoothstep(b::gulp_s,b::gulp_s+b::answer_release_s,t);
     pilot.action=::game::gestureAt(bottle,true,hold);
+    // The preflight mouthful waits until the end of his muffled reply.
+    auto& throat=pilot.action.throat;
+    for(std::size_t i=0;i<throat.size();++i) {
+        const float progress=(t-b::gulp_s)*float(throat.size())/b::answer_release_s;
+        throat[i]=1-glm::smoothstep(0.f,1.f,std::abs(progress-float(i)));
+    }
     pilot.time=colonel->time=t;
     colonel->gape=0; colonel->speech={}; pilot.speech={};
     if(speaker>=0) {
@@ -159,7 +165,12 @@ void letterbox(ui::Canvas& c,std::string_view line,float skip) {
 }
 void Briefing::paint(ui::Canvas& c,const audio::Deck& deck,bool captionsOn) const {
     std::string_view line=deck.caption();
-    if(line.empty()&&cut.time()>=b::rattle_s&&cut.time()<b::call_sign_s)line=gag_data::rattle_caption;
+    std::string simultaneous;
+    if(cut.time()>=b::rattle_s&&cut.time()<b::rattle_s+b::rattle_caption_s) {
+        if(!line.empty())simultaneous=std::string(line)+"   ";
+        simultaneous+=gag_data::rattle_caption;
+        line=simultaneous;
+    }
     letterbox(c,captionsOn?line:std::string_view{},skip.amount);
 }
 } // namespace film

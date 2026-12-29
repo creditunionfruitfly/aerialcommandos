@@ -55,7 +55,9 @@ for(const target of targets) {
     if(id==='briefing') {
       assert.equal(moments.steps.scene,'B01_Step')
       assert.equal(moments.steps.viewReady,true)
-      assert.match(moments.answer.caption,/Commando/)
+      assert.equal(moments.answer.caption,"Yuzu: Can't, man. No.")
+      assert.equal(moments.questioned.cheeks,1)
+      assert.equal(moments.answer.cheeks,1)
       assert.equal(moments.salute.scene,'B03_Name')
       assert.equal(moments.runway.mode,'easy')
     }

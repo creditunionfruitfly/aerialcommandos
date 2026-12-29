@@ -148,7 +148,7 @@ def speech():
         edits = f'{a} to {b}s, mono, filtered, gentle saturation, level match'
         save(file, x, takes_used, edits + (', radio ticks' if radio else ''),
              quality=5, character=speaker.title(), caption_id=name)
-        lines[name] = {'speaker':'Yuzu' if name=='film.minutes' else speaker.title(),
+        lines[name] = {'speaker':'Yuzu' if name in ('film.minutes','m01.brief.03') else speaker.title(),
                        'caption':line, 'file':'vo/'+filename, 'duration_s':round(len(x)/rate, 3)}
     record.write_text(json.dumps(lines, indent=2, ensure_ascii=False)+'\n')
 

@@ -24,7 +24,7 @@ test('Tampa Bay checks work offline without loading any other theater', t => {
   stage('data/world/stream.json')
   const original = readFileSync(manifest)
   const index = JSON.parse(original)
-  const ids = ['skyway', 'lower-bay', 'tampa']
+  const ids = ['skyway', 'lower-bay', 'gulfport', 'channel', 'tampa']
   for (const id of ids) stage(dir + '/' + id + '.tile')
   const run = (...args) => spawnSync(process.execPath, [program, ...args], {
     cwd: fixture, encoding: 'utf8', env: { ...process.env, PYTHON: join(fixture, 'no-python') }
@@ -39,8 +39,8 @@ test('Tampa Bay checks work offline without loading any other theater', t => {
   const good = verify()
   assert.equal(good.status, 0, good.stderr)
   assert.match(good.stdout, /65536 riverfront cells/)
-  assert.match(good.stdout, /Verified 3 tiles/)
-  assert.match(good.stdout, /1 shared border/)
+  assert.match(good.stdout, /Verified 5 tiles/)
+  assert.match(good.stdout, /5 shared borders/)
   assert.equal(run('--theater', 'other').status, 2)
   assert.equal(run('--theater', 'tampa-bay', '--chart', '--rebuild').status, 2)
   assert.equal(run('--theater', 'tampa-bay', '--theater', 'tampa-bay').status, 2)
@@ -50,11 +50,17 @@ test('Tampa Bay checks work offline without loading any other theater', t => {
                      'size ' + tile.bytes, ''].join('\n')
     writeFileSync(join(fixture, dir, tile.id + '.tile'), pointer)
   }
-  assert.match(verify().stdout, /3 LFS pointers/)
+  assert.match(verify().stdout, /5 LFS pointers/)
   const damaged = JSON.parse(original)
   damaged.tiles.find(tile => tile.id === 'skyway').edges.east = '0'.repeat(64)
   writeFileSync(manifest, JSON.stringify(damaged))
   reject(/East border mismatch/)
+  writeFileSync(manifest, original)
+
+  const north = JSON.parse(original)
+  north.tiles.find(tile => tile.id === 'channel').edges.north = '0'.repeat(64)
+  writeFileSync(manifest, JSON.stringify(north))
+  reject(/South border mismatch/)
   writeFileSync(manifest, original)
 
   index.grids.tampa.inputs.push('unrecorded')

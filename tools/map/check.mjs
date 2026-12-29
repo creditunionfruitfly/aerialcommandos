@@ -10,8 +10,8 @@ const here = join(root, 'theaters/florida')
 const args = process.argv.slice(2)
 const help = [
   'pnpm map                                     Verify the full map or Git LFS pointers offline',
-  'pnpm map --theater tampa-bay                 Verify three 10 m tiles and the riverfront offline',
-  'pnpm map --theater tampa-bay --rebuild       Restore those four assets from the local cache only',
+  'pnpm map --theater tampa-bay                 Verify the 10 m Bay tiles and riverfront offline',
+  'pnpm map --theater tampa-bay --rebuild       Restore the Bay assets from the local cache only',
   'pnpm map --rebuild                           Bake statewide tiles and fetch missing public inputs',
   'pnpm map --rebuild --chart                   Also bake the HUD chart and the coastal mask',
   '',
@@ -88,9 +88,13 @@ if (relief.length !== harbor.grid.side ** 2 * 2 || harbor.input.colors.length !=
 
 const manifest = json('theaters/florida/manifest.json')
 const group = json('data/world/stream.json').theater
-const keys = new Set(group.tiles.map(row => row.id))
-if (keys.size !== group.tiles.length) throw Error('Duplicate Tampa Bay grid identity')
-for (const row of group.tiles) {
+const survey = group.tiles.filter(row => !focused || row.theater === 'tampa-bay')
+const keys = new Set(survey.map(row => row.id))
+if (!keys.size || keys.size !== survey.length) throw Error('Missing or duplicate theater grid identity')
+if (!focused && manifest.tiles.some(tile => tile.ring === 'theater' && !keys.has(tile.id))) {
+  throw Error('Unlisted theater survey')
+}
+for (const row of survey) {
   const tile = manifest.tiles.find(t => t.id === row.id)
   if (!tile || tile.grid !== row.id || tile.ring !== 'theater' || tile.west !== row.west || tile.north !== row.north ||
       tile.step_m !== group.step_m || !tile.aerial || tile.cols !== tile.rows ||

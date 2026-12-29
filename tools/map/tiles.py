@@ -346,14 +346,16 @@ def theater(catalog, surveys=None):
     right, top = {}, {}
     for tile in group["tiles"]:
         key = tile["id"]
+        if surveys is not None and key not in surveys:
+            continue
         grid = footprint(group, tile["west"], tile["north"])
         land, sources = cover_grid(grid, key)
         photo, imagery = aerial(tile, grid)
         survey = None if surveys is None else surveys[key]
         data, more, skipped = classify(grid, land, group, photo, survey)
         catalog.record(key, sources + more + imagery, skipped)
-        # Grids are cut in column order, from south to north. Choose one
-        # authoritative set of samples for every edge, including RGB565.
+        # Grids are cut from the southwest, west and south neighbors first.
+        # Use a single set of samples for every edge, including RGB565.
         cut = trim(data, grid)
         x, y, edge = tile["west"], tile["north"], group["edge_m"]
         for field, channel in cut.items():

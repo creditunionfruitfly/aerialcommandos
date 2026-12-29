@@ -13,15 +13,15 @@ def rebuild():
     os.environ["CAPY_MAP_CACHE_ONLY"] = "1"
     target = ROOT / "theaters/florida"
     manifest = json.loads((target / "manifest.json").read_text())
-    names = [tile["id"] for tile in tiles.STREAM["theater"]["tiles"]]
+    names = [tile["id"] for tile in tiles.STREAM["theater"]["tiles"] if tile["theater"] == "tampa-bay"]
     expected = [tile for tile in manifest["tiles"] if tile["id"] in names]
     if [row["id"] for row in expected] != names or any(Path(name).name != name for name in names):
         raise ValueError("Check Tampa Bay tile identities and order before rebuilding")
     surveys = {key: manifest["grids"][key] for key in names}
     inputs = {entry["file"]: entry for entry in manifest["inputs"]}
 
-    # Regenerate the entire group together. The second tile inherits its
-    # westernmost samples from the first, including tint and coast distance.
+    # Regenerate the entire group together. Northern and eastern tiles
+    # inherit common samples, including tint and coast distance.
     RAW.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=RAW) as temp:
         stage = Path(temp)

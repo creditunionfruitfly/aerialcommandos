@@ -111,17 +111,33 @@ Reproject into EPSG 3086. The pipeline records file identities, stations and che
 
 ### Map build and review
 
-[The tile manifest](../../theaters/florida/manifest.json) records the precise input URLs, requested byte ranges, checksums and exclusions. For the first playable map the 200 m statewide base stays resident. The 40 m coverage follows the training route and the 10 m tiles cover the Skyway, the lower bay east of it and central Tampa. Farther away the next coarser level remains visible. The land classification follows USGS Annual NLCD. NOAA soundings below the mean surface continue under roads on bridge decks. Unmeasured areas use the shallow-water profile in [the streaming settings](../../data/world/stream.json). This is a game landscape and unsuitable for navigation.
+[The tile manifest](../../theaters/florida/manifest.json) records the precise input URLs, requested byte ranges, checksums and exclusions. For the first playable map the 200 m statewide base stays resident. The 40 m coverage follows the training route and the 10 m grids join the Skyway and downtown across the Bay. Farther away the next coarser level remains visible. The land classification follows USGS Annual NLCD. NOAA soundings below the mean surface continue under roads on bridge decks. Unmeasured areas use the shallow-water profile in [the streaming settings](../../data/world/stream.json). This is a game landscape and unsuitable for navigation.
 
 Run `pnpm map` to verify files or Git LFS pointer identities. To rebake from the public sources, use Python 3.12 with [the artist dependencies](../../tools/map/requirements.txt) and run `pnpm map --rebuild --chart`. The sources and a review sheet stay under `art/map/raw/`. Adjacent tiles share the exact edge samples including RGB565 color. The CPU tests unpack every available file and compare those samples. File-level SHA-256 and edge hashes live in the manifest.
 
 The stored grids are little-endian signed decimetres. Each file starts with a 32-byte `FLA1` header, followed by length-prefixed independent [zlib streams](https://www.rfc-editor.org/rfc/rfc1950.html) using [DEFLATE](https://www.rfc-editor.org/rfc/rfc1951.html). Strips reset the height predictor at each row. This permits a bounded amount of decompression per frame.
 
+### Direct flight up the Bay
+
+The five 16 km grids line up on a common 10 m lattice in EPSG 3086. Each cell below gives the key and the northing and easting of the upper left corner. The empty corner in the northwest uses the coarser regional coverage.
+
+| Northing in metres | 524,400 m east | 540,400 m east |
+| ---: | --- | --- |
+| 442,400 | Regional | `tampa` |
+| 426,400 | `gulfport` | `channel` |
+| 410,400 | `skyway` | `lower-bay` |
+
+The previous northern window left a gap of 16.6 km between the lower Bay and Tampa. Its new position is 3 km farther west and 600 m farther south. The southern pair retains the same heights and color samples. Compare the irregular western urban shore with the opposite low wetlands using the [aerial references](#reference-photos) and review the [projected windows](../../data/world/stream.json). The middle and northern windows use four pieces each from USDA NAIP, warped into one survey. Separate buildings, bridges and trees remain limited to the areas described above.
+
+The direct flight passes through `skyway`, `gulfport`, `channel` and `tampa`. [The arrival test](../../tests/world/destinations.cpp) waits for nearby deliveries at each of 4,118 sample positions along this line. [The tile test](../../tests/world/tiles.cpp) compares the actual heights, cover, shore distances and aerial colors along all five shared borders. During a moving approach, inspect the west shore and downtown twice, first while higher detail loads and then with the fine tiles resident.
+
+At the junction of the four southern grids, begin a read for downtown and jump back before the transfer completes. The original eviction choice removed a tile under the aircraft. The [streamer](../../src/world/stream.cpp) now checks the destination again before admission. The same test kept all four meeting grids resident and registered no false arrival.
+
 ### Focus on Tampa Bay
 
-`pnpm map --theater tampa-bay` checks the downtown, lower bay and Skyway tiles, the shared 10 m border, the survey records and the 65,536 riverfront cells. It reads the working tree without downloading source material. A Git LFS pointer verifies the expected identity and size only. The report counts pointers so a reviewer knows whether local terrain was inspected. Plain `pnpm map` includes these checks and the statewide grids, chart, coastal mask, sea tables and Orlando classes.
+`pnpm map --theater tampa-bay` checks the five Bay tiles, their shared 10 m borders, the survey records and the 65,536 riverfront cells. It reads the working tree without downloading source material. A Git LFS pointer verifies the expected identity and size only. The report counts pointers so a reviewer knows whether local terrain was inspected. Plain `pnpm map` includes these checks and the statewide grids, chart, coastal mask, sea tables and Orlando classes.
 
-Run `pnpm map --theater tampa-bay --rebuild` in the Python map environment to reproduce those three tiles and the downtown field from the local cache. The rebuild needs the matching `.source` records and the cached files in `art/map/raw/`. The [manifest](../../theaters/florida/manifest.json) lists the inputs under `grids.skyway`, `grids.lower-bay` and `grids.tampa`. Keep the corresponding `cudem/headers/` files and the river’s `naip/river.tif` from the [downtown survey](../../data/world/riverfront.json) as well. A missing or changed input stops the rebuild without a network request. The pipeline stages the assets, compares every tile record and the city digest to the approved data, then replaces only missing or different files. The manifest, chart and the rest of Florida stay untouched.
+Run `pnpm map --theater tampa-bay --rebuild` in the Python map environment to reproduce those five tiles and the downtown field from the local cache. The rebuild needs the matching `.source` records and the cached files in `art/map/raw/`. The [manifest](../../theaters/florida/manifest.json) lists the inputs under `grids.skyway`, `grids.lower-bay`, `grids.gulfport`, `grids.channel` and `grids.tampa`. Keep the corresponding `cudem/headers/` files and the river’s `naip/river.tif` from the [downtown survey](../../data/world/riverfront.json) as well. A missing or changed input stops the rebuild without a network request. The pipeline stages the assets, compares every tile record and the city digest to the approved data, then replaces only missing or different files. The manifest, chart and the rest of Florida stay untouched.
 
 Use `node --test tests/world/map.test.mjs` for the isolated command, malformed pointer, coastal border and damaged grid cases. Run `python -B tests/world/map_cache.py` in the map environment to confirm that an absent or damaged input never opens a network session.
 

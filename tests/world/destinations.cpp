@@ -6,11 +6,15 @@
 #include "ground_palette.hpp"
 #include "play_data.hpp"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
 #include <iomanip>
+#include <string_view>
 #include <thread>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 
 namespace {
 using namespace world;
@@ -102,8 +106,7 @@ struct Coverage {
 
 // Inspect what the chart selection really loads, including the view from
 // the air start south of each pin. Flight timing is tested separately.
-const Spec& arrive(Stream& stream, glm::vec3 at) {
-    const auto p = projected(at,fort());
+const Spec& settle(Stream& stream, Projected p) {
     const auto deadline = std::chrono::steady_clock::now()+std::chrono::seconds(30);
     for (int ready = 0; ready < 2;) {
         stream.update(p);
@@ -120,6 +123,64 @@ const Spec& arrive(Stream& stream, glm::vec3 at) {
     }
     if (!finest) throw std::runtime_error("Chart pin is outside Florida");
     return *finest;
+}
+
+const Spec& arrive(Stream& stream, glm::vec3 at) {
+    return settle(stream,projected(at,fort()));
+}
+
+const Spec& grid(std::string_view id) {
+    const auto catalog = storage::catalog();
+    const auto entry = std::ranges::find(catalog,id,&Spec::id);
+    if (entry == catalog.end()) throw std::runtime_error("Missing survey grid");
+    return *entry;
+}
+
+glm::vec3 site(std::string_view id) {
+    for (const auto& place : places()) if (place.id == id) return place.position;
+    throw std::runtime_error("Missing chart destination");
+}
+
+// Four surveys meet at the northeast corner of the Skyway grid. Depart
+// toward downtown and jump back before the fifth transfer completes.
+void returnToJunction(Stream& stream) {
+    const auto& bridge = grid("skyway");
+    const Projected junction{double(bridge.east()),double(bridge.north)};
+    settle(stream,junction);
+    const auto& downtown = grid("tampa");
+    if (atlas().contains(downtown)) throw std::runtime_error("Expected a replacement request");
+    const auto away = projected(site("tampa"),fort());
+    const auto& status = streaming();
+    const auto deadline = std::chrono::steady_clock::now()+std::chrono::seconds(30);
+    const auto step = [&](Projected p) {
+        stream.update(p);
+        if (status.misses) throw std::runtime_error(status.lastMiss);
+        if (std::chrono::steady_clock::now() > deadline) throw std::runtime_error("Bay jump timeout");
+        std::this_thread::yield();
+    };
+    while (status.activeTile != downtown.id) step(away);
+    const auto revision = status.tileRevision;
+    while (status.pending) step(junction);
+    if (status.tileRevision != revision || atlas().contains(downtown))
+        throw std::runtime_error("Late read replaced a grid under the aircraft");
+    for (auto key : {"skyway","lower-bay","gulfport","channel"})
+        if (!atlas().contains(grid(key))) throw std::runtime_error("Uncovered junction after a chart jump");
+}
+
+void bay(Stream& stream) {
+    const auto start = site("sunshine-skyway"), end = site("tampa");
+    const std::array<std::string_view,4> expected{"skyway","gulfport","channel","tampa"};
+    std::size_t leg = 0;
+    const int steps = int(std::ceil(glm::length(end - start) / float(arrive(stream,start).spacing)));
+    for (int i = 0; i <= steps; ++i) {
+        const auto at = glm::mix(start,end,float(i)/float(steps));
+        const auto& tile = arrive(stream,at);
+        if (tile.id != expected[leg]) ++leg;
+        if (leg >= expected.size() || tile.id != expected[leg] || !tile.photo())
+            throw std::runtime_error("Missing aerial grid on the direct Skyway to Tampa flight");
+    }
+    if (leg + 1 != expected.size()) throw std::runtime_error("Incomplete Bay flight");
+    std::cout << steps+1 << " sample positions from Skyway to downtown stayed in the photographed grids\n";
 }
 
 void inspect(Stream& stream, Place place, Coverage& coverage) {
@@ -155,6 +216,8 @@ int main() {
     world::Stream stream;
     stream.load(world::test::directory());
     Coverage coverage;
+    returnToJunction(stream);
+    bay(stream);
     for (std::size_t i = 0; i < world::places().size(); ++i) inspect(stream,world::places()[i],coverage);
     if (!coverage.mixed || glm::any(glm::lessThan(coverage.maximum,glm::vec4(.5f))))
         throw std::runtime_error("Missing surface family or no mixed samples");

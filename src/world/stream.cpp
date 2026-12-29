@@ -71,6 +71,20 @@ Request select(Projected eye, std::span<const Clock::time_point> retry, Clock::t
     }
     return best;
 }
+
+// Recheck a proposed eviction after a chart jump. A pending survey can
+// still be in range at the new site while the grid marked for eviction is under
+// the aircraft. Keep the read if it still wins against a different grid.
+bool retainRequest(Request& request, Projected eye, std::span<const Clock::time_point> retry, Clock::time_point now) {
+    const auto lead = request.spec->ring == Ring::region ? lod::region_lead_m : lod::theater_lead_m;
+    const auto range = distance(*request.spec, eye);
+    if (range > lead + lod::cache_margin_m) return false;
+    if (!request.evict || distance(*request.evict, eye) >= range + lod::cache_margin_m) return true;
+    const auto next = select(eye, retry, now);
+    if (next.spec != request.spec) return false;
+    request = next;
+    return true;
+}
 } // namespace
 
 const StreamStatus& streaming() { return current; }
@@ -162,10 +176,7 @@ struct Stream::State {
             return;
         }
         if (pending()) return;
-        // A chart jump while a read was in flight must not displace the
-        // useful local grid, even if the distant response is otherwise valid.
-        const auto lead = request.spec->ring == Ring::region ? lod::region_lead_m : lod::theater_lead_m;
-        if (distance(*request.spec, eye) > lead + lod::cache_margin_m) {
+        if (!retainRequest(request, eye, retry, startTime)) {
             atlas().cancel();
             reader = {};
             close();

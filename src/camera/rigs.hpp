@@ -24,6 +24,7 @@ enum class View { chase, cockpit, portrait, free, target, carrot, film, photo };
 // Set these after placing any local camera in the aircraft's world frame.
 inline void followJet(cam::State& state,const sim::State& jet) {
     state.sight=jet.position;
+    state.jumps=jet.discontinuities;
 #ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
     state.sightVelocity=jet.velocity;
 #endif

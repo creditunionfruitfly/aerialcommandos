@@ -129,12 +129,16 @@ class Session : public Snapshot {
     }
     float interpolate(double remainder) {
         if(!current.ticks)return 0;
-        const double instant=double(previous.ticks)*sim::tick+remainder;
+        // A forced recovery changes velocity in one tick. Present the corrected
+        // pose at that tick to avoid blending through the surface, then wait
+        // until the normal interpolation clock catches up.
+        const bool jump=previous.discontinuities!=current.discontinuities;
+        const double instant=jump?double(current.ticks)*sim::tick:double(previous.ticks)*sim::tick+remainder;
         const float elapsed=float(std::max(0.,instant-shownTime));
         // The first tick after launch or a resume can leave a fraction of a millisecond.
         // Keep both poses until the view advances far enough for the director to measure a pace.
         if (elapsed<play_data::min_pose_s)return 0;
-        shown=sim::interpolate(previous,current,float(remainder/sim::tick));
+        shown=jump?current:sim::interpolate(previous,current,float(remainder/sim::tick));
         shownTime=instant;
         return elapsed;
     }

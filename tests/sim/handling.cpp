@@ -42,19 +42,19 @@ void clearance(Mode mode, Jet jet) {
             correction |= s.body.guard > 0;
             interference |= s.bailed || s.bounced || span(from + area, s.position + area, handling::obstacle_radius_m);
         }
-        expect(!interference && s.position.z < 0, "A forecast conflict needs a clear path past the span");
+        expect(!interference && !s.discontinuities && s.position.z < 0, "A forecast conflict needs a clear path past the span");
         expect(correction == (height == 50), "The guard must leave clear passes above and below alone");
     }
     auto near = airStart(mode, {0, 50, 4}, 0, easy::boost_mps, jet);
     step(near, {}, protectedArea);
-    expect(!near.bailed && !near.bounced && near.velocity.z > 0, "A restart beside scenery must turn away");
+    expect(!near.bailed && !near.bounced && near.discontinuities == 1 && near.velocity.z > 0, "A restart beside scenery must turn away");
     auto low = airStart(mode, {0, 1, 200}, 0, easy::cruise_mps, jet);
     bool silent = true;
     for (int i = 0; i < 3 * hz; ++i) {
         step(low, {.pitch = -1}, protectedArea);
         silent &= !low.bailed && !low.bounced && low.position.y >= runway::wheel_height_m;
     }
-    expect(silent, "No ejection or gag in a protected flyby");
+    expect(silent && low.discontinuities == 1, "No ejection or gag in a protected flyby");
 }
 
 void launch(Mode mode, Jet jet) {
@@ -87,7 +87,7 @@ void arrival(State s, Environment env) {
         bounced |= s.bounced;
     }
     const auto local = s.position - env.runwayCenter;
-    expect(!bounced && !s.bailed && s.grounded && s.landed && touched == 1, "Failed landing");
+    expect(!bounced && !s.bailed && !s.discontinuities && s.grounded && s.landed && touched == 1, "Failed landing");
     expect(std::abs(local.x) < runway::width_m / 2 && std::abs(local.z) < runway::length_m / 2 &&
            std::abs(local.y - runway::wheel_height_m) < .001f &&
            glm::length(s.velocity) < handling::stopped_mps, "Missed runway or unable to stop");
@@ -107,7 +107,7 @@ void envelope() {
 
     s = airStart(Mode::sim, {500, 320, 0});
     for (int i = 0; i < 10 * hz; ++i) step(s, {.pitch = -1});
-    expect(s.bailed && !s.bounced && s.speed == 0, "Sim must release the pool float");
+    expect(s.bailed && !s.bounced && s.discontinuities == 1 && s.speed == 0, "Sim must release the pool float");
     s = approach();
     step(s, {.pitch = 1});
     expect(!s.landing, "Pilot must be able to break off final");

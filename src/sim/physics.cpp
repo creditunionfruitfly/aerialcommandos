@@ -159,6 +159,7 @@ bool onStrip(const State& s, const Environment& env) {
 }
 
 void rescue(State& s) {
+    ++s.discontinuities;
     s.bailed = true;
     s.grounded = s.landing = s.stall = false;
     s.speed = s.load = s.mach = 0;
@@ -167,6 +168,7 @@ void rescue(State& s) {
 }
 
 void rebound(State& s, float surface) {
+    ++s.discontinuities;
     s.position.y = surface + easy::clearance_m;
     s.body.remainder.y = 0;
     s.bank = 0;
@@ -283,6 +285,7 @@ void turnAway(State& s, glm::vec3 previous, const Environment& env) {
     const auto offset = runway::center - env.runwayCenter;
     const auto end = s.position + offset + forward(s.heading, s.pitch) * h::obstacle_nose_m;
     if (!env.obstacle(previous + offset, end, h::obstacle_radius_m)) return;
+    ++s.discontinuities;
     s.position = previous;
     s.heading = std::remainder(s.heading + std::numbers::pi_v<float>, 2 * std::numbers::pi_v<float>);
     s.climb = static_cast<float>(h::easy_recovery_pitch_deg * rad);

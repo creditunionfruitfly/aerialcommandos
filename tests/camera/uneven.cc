@@ -1,5 +1,6 @@
 // Header-only renderer integration test. The GLM-only cpu preset stays independent.
 #include "camera/rigs.hpp"
+#include "game/session.hpp"
 #include "missile_data.hpp"
 #include "play_data.hpp"
 #include "render/morning.hpp"
@@ -82,6 +83,46 @@ bool testStations() {
     return true;
 }
 
+#ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
+// Dive from the chart arrival height over open water. Depending on cadence,
+// the recovery may be the final tick of a draw or fall between two draws.
+static bool testRecovery(flight_camera::View view,const std::array<float,12>& timing) {
+    using namespace flight_camera;
+    game::Session flight;
+    flight.previous=flight.shown=flight.current=sim::airStart(sim::Mode::easy,
+        {runway::width_m,play_data::arrival_height_m,0});
+    Rigs rigs;
+    rigs.view=view;
+    unsigned frames=0,jumps=0;
+    double remainder=0;
+    bool recovered=false;
+    while(flight.shownTime<12.) {
+        remainder+=timing[frames++%timing.size()];
+        while(remainder>=sim::tick) {
+            flight.previous=flight.current;
+            sim::step(flight.current,{.pitch=recovered?0.f:-1.f});
+            recovered|=flight.current.bounced;
+            remainder-=sim::tick;
+        }
+        const auto dt=flight.interpolate(remainder);
+        if(!dt)continue;
+        rigs.offer(flight.shown,flight.fight,dt,68,false,false);
+        rigs.step(dt);
+        if(rigs.cameras.changed()==cam::Change::jump)++jumps;
+        if(rigs.guesses||jumps>1||rigs.cameras.shown().sight!=flight.shown.position) {
+            std::cerr<<"Dive at "<<flight.shownTime<<" seconds. "<<rigs.cameras.why()<<"\n";
+            return false;
+        }
+    }
+    if(!recovered||jumps!=1)return false;
+    // An unrelated, unannounced displacement must still be diagnosed.
+    flight.shown.position.x+=runway::width_m;
+    rigs.offer(flight.shown,flight.fight,sim::tick,68,false,false);
+    rigs.step(sim::tick);
+    return rigs.guesses==1&&rigs.cameras.changed()==cam::Change::guess;
+}
+#endif
+
 int main() {
     if(!testSky())return 5;
     if(!testStations())return 10;
@@ -109,6 +150,9 @@ int main() {
     // High at native Retina during film rendering. Reproduce the long frames
     // and stick reversals that caused seven false cuts in each Easy camera.
     constexpr std::array<float,12> slow{.1f,.1f,.0834f,.1f,.05f,.0167f,.1f,.0333f,.1f,.1f,.0833f,.0167f};
+    for(auto view:{View::chase,View::cockpit,View::portrait})
+        for(const auto& timing:{intervals,slow})if(!testRecovery(view,timing))return 11;
+    std::cout<<"Six dives, each with one explicit recovery cut and an unannounced jump detected.\n";
     for(auto mode:{sim::Mode::easy,sim::Mode::sim})for(auto view:{View::chase,View::cockpit,View::portrait}) {
         Rigs rigs;
         rigs.view=view;

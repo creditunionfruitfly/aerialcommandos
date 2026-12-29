@@ -41,6 +41,7 @@ struct State {
     float heading{}, climb{}, bank{};              // Nose clockwise from north, path up, right wing down.
     float throttle = easy::cruise_throttle;
     std::uint64_t ticks{};
+    std::uint64_t discontinuities{};               // Forced pose or velocity resets, retained between ticks.
     Mode mode{Mode::easy};
     Jet jet{Jet::tangent};
     glm::vec3 velocity{0, 0, -easy::cruise_mps};   // World velocity, including wind.

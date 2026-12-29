@@ -23,6 +23,27 @@ export const events = page => {
   return errors
 }
 
+// The first callback sets both baselines. Count submissions between the
+// same display timestamps used for cadence, including any repeated frames.
+export async function sampleDisplay(count,source=globalThis) {
+  const next=()=>new Promise(resolve=>source.requestAnimationFrame(resolve))
+  const raw=[]
+  let last=await next()
+  const first=last,from=source.game.frames
+  for(let i=0;i<count;i++) {
+    const stamp=await next()
+    raw.push(stamp-last)
+    last=stamp
+  }
+  const frames=source.game.frames-from
+  const sorted=raw.toSorted((a,b)=>a-b)
+  const middle=(sorted[Math.floor((count-1)/2)]+sorted[Math.floor(count/2)])/2
+  const pct=p=>+sorted[Math.ceil(p*count)-1].toFixed(2)
+  return {resolution:source.game.resolution,frames,fps:+(count*1000/(last-first)).toFixed(2),
+    median:+middle.toFixed(2),p95:pct(.95),p99:pct(.99),max:pct(1),
+    overTwice:raw.filter(ms=>ms>2*middle).length,raw}
+}
+
 export function controls(page,folder) {
   mkdirSync(folder,{recursive:true})
   const frames=async n=>page.evaluate(async n=>{
@@ -76,24 +97,7 @@ export function controls(page,folder) {
     await key('Enter')
   }
   const time=async (n,tag)=>{
-    const data=await page.evaluate(async count=>{
-      const diffs=[]
-      let last=0,actual=0
-      const from=game.frames
-      for(let i=0;i<=count;i++) {
-        const next=await new Promise(r=>requestAnimationFrame(r))
-        if(last) {
-          const delta=next-last
-          actual+=delta
-          diffs.push(delta)
-        }
-        last=next
-      }
-      const sorted=diffs.toSorted((a,b)=>a-b)
-      const pct=p=>+sorted[Math.min(sorted.length-1,Math.floor(p*sorted.length))].toFixed(2)
-      return {resolution:game.resolution, frames:game.frames-from, fps:+(count*1000/actual).toFixed(2),
-        median:pct(.5),p95:pct(.95),p99:pct(.99),max:pct(1),overTwice:diffs.filter(ms=>ms>2*pct(.5)).length,raw:diffs}
-    },n)
+    const data=await page.evaluate(sampleDisplay,n)
     writeFileSync(resolve(folder,tag+'-frames.json'),JSON.stringify(data))
     console.log(tag,{...data,raw:undefined})
     return data

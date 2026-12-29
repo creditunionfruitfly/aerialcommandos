@@ -2,6 +2,23 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {media,interval} from '../tools/mac/range.cjs'
+import {sampleDisplay} from '../tools/qa/scenario.mjs'
+
+test('Display cadence and submitted game frames share one timing window',async()=>{
+  let index=0,t=0
+  const game={frames:10}
+  const sample=await sampleDisplay(100,{game,requestAnimationFrame(done){
+    if(index%2===0)game.frames++
+    t+=index++
+    done(t)
+  }})
+  assert.equal(sample.frames,50)
+  assert.deepEqual(sample.raw,Array.from({length:100},(_,i)=>i+1))
+  assert.equal(sample.median,50.5)
+  assert.equal(sample.p95,95)
+  assert.equal(sample.p99,99)
+  assert.equal(sample.fps,19.8)
+})
 
 test('The Mac player streams exactly the requested texture pages and film seeks', async()=>{
   const file='data/hosting.json'

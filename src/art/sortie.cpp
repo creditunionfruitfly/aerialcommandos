@@ -87,6 +87,7 @@ struct Sortie::Scene {
     std::array<Actor,3+std::size_t(pool_sizes::pilots)> squad;
     std::array<Actor,std::size_t(pool_sizes::crew)> rings, chutes;
     Actor tanker, rescue;
+    Prop boardingTanker;
     Ballistics fruit;
     unsigned visible{};
     explicit Scene(Stage& active):stage(active) {}
@@ -101,7 +102,15 @@ struct Sortie::Scene {
         squad[1].create(stage,model("peelboat"),true);
         squad[2].create(stage,model("barge"),true);
         for(std::size_t i=3;i<squad.size();++i)squad[i].create(stage,drone,true);
-        tanker.create(stage,model("juicebox"),true);
+        // Stage uploads a single span between the first and last posed vertex.
+        // Use the original Juice Box slot beside Marmalade at the stairs, then
+        // the flight slot beside the other vessels after the camera cut.
+        const auto& support=imported(world,"juicebox.pack");
+        tanker.create(stage,support.model,true);
+        boardingTanker.id=support.object;
+        if(!stage.play(boardingTanker.id,"idle",true,0)||!stage.finish(boardingTanker.id,tanker.shape))
+            throw std::runtime_error("Cannot bind the Juice Box at boarding");
+        (void)stage.show(boardingTanker.id,false);
         const auto ring=model("ring"), chute=model("umbrella");
         for(auto& seat:rings)seat.create(stage,ring);
         for(auto& seat:chutes)seat.create(stage,chute);
@@ -113,15 +122,20 @@ struct Sortie::Scene {
         for(auto& v:squad)v.hide(stage);
         for(auto& s:rings)s.hide(stage);
         for(auto& s:chutes)s.hide(stage);
-        tanker.hide(stage); rescue.hide(stage); visible=0;
+        boardingTanker.hide(stage); tanker.hide(stage); rescue.hide(stage); visible=0;
     }
-    void place(const sim::Encounter& fight, const sim::State& jet, glm::vec3 origin, float lag, float dt) {
+    void place(const sim::Encounter& fight, const sim::State& jet, glm::vec3 origin, float lag, float dt, bool boarding) {
         const float time=float(fight.ticks)*sim::tick-lag;
         visible=0;
-        if(fight.tanker) {
-            tanker.shape->time=time;
-            tanker.pose(stage,glm::translate(mat4(1),fight.juiceBox));
-        } else tanker.hide(stage);
+        // Both idle clocks advance while hidden. The boarding handoff is
+        // always a camera cut, so a first pose starts with no motion trail.
+        tanker.shape->time=time;
+        const auto placeTanker=[&](Prop& object,bool active) {
+            if(active&&fight.tanker)object.pose(stage,glm::translate(mat4(1),fight.juiceBox));
+            else object.hide(stage);
+        };
+        placeTanker(boardingTanker,boarding);
+        placeTanker(tanker,!boarding);
         const auto team=[&](auto& members) {
             for(std::size_t i=0;i<members.size();++i) {
                 members[i].place(stage,fight.vessels[i],lag,time);
@@ -159,9 +173,12 @@ void Sortie::reset() { scene->reset(); }
 void Sortie::event(const sim::Event& cue,const sim::Encounter& fight,glm::vec3 origin) {
     scene->fruit.event(cue,fight,origin);
 }
-void Sortie::place(const sim::Encounter& fight,const sim::State& jet,glm::vec3 origin,float lag,float dt) {
-    scene->place(fight,jet,origin,lag,dt);
+void Sortie::place(const sim::Encounter& fight,const sim::State& jet,glm::vec3 origin,float lag,float dt,bool boarding) {
+    scene->place(fight,jet,origin,lag,dt,boarding);
 }
 unsigned Sortie::hulls() const { return scene->visible; }
+unsigned Sortie::visibleTankers() const {
+    return unsigned(scene->stage.visible(scene->tanker.id))+unsigned(scene->stage.visible(scene->boardingTanker.id));
+}
 unsigned Sortie::projectiles() const { return scene->fruit.count(); }
 } // namespace art

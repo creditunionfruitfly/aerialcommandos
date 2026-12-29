@@ -50,6 +50,10 @@ for(const target of targets) {
       else console.log('Pending visual approval',master)
     }
     const moments=Object.fromEntries(list.map(s=>[s.name,s.game]))
+    if(id==='loofah')assert.equal(moments.level.visibleTankers,0)
+    if(['briefing','briefing-skip','wakes','retry','wet-feet'].includes(id)) {
+      for(const {game,name} of list)assert.equal(game.visibleTankers,1,'Juice Box at '+id+'/'+name)
+    }
     if(id==='photo')checkPhoto(moments,target)
     if(id==='skyway') {
       const map=JSON.parse(readFileSync('data/pois.json'))
@@ -90,6 +94,12 @@ for(const target of targets) {
       assert.equal(moments.answer.cheeks,1)
       assert.equal(moments.salute.scene,'B03_Name')
       assert.equal(moments.runway.mode,'easy')
+      // On the default aircraft the two speaking actors are closer together
+      // in the pose buffer than the aircraft and its flight support pool.
+      if(moments.runway.aircraft==='Tangent')for(const shot of ['steps','answer','salute']) {
+        const size=moments[shot].poseSpanBytes
+        assert.ok(size>0&&size<moments.runway.poseSpanBytes,'Excess boarding upload at '+shot)
+      }
     }
     if(id==='briefing-skip') {
       assert.equal(moments.short.mode,'briefing')

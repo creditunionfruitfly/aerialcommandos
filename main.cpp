@@ -92,7 +92,7 @@ class Commandos final : public host::Game {
             (void)world.stage.show(airframe,!jet.bailed);
         const auto lag=float(std::clamp(double(session.current.ticks)*sim::tick-session.shownTime,0.,double(sim::tick)));
         views.lag=lag;
-        sortie.place(session.fight,jet,session.origin,lag,elapsed);
+        sortie.place(session.fight,jet,session.origin,lag,elapsed,brief.active());
         scenery.place(world.stage,jet.position+session.origin,session.origin,session.shownTime,unsigned(host::preset));
         if(auto result=world.animate(elapsed);!result)problem=result.message();
     }
@@ -539,6 +539,12 @@ class Commandos final : public host::Game {
         out.number("cheeks",rig->action.cheeks);
         out.number("rolling",session.current.speed);out.text("caption",intro.active()?intro.caption():deck.caption());
         out.integer("hulls",sortie.hulls());out.integer("fruit",sortie.projectiles());
+        out.integer("visibleTankers",sortie.visibleTankers());
+        // Logical range from the latest CPU pose. A device may coalesce
+        // several revisions or replay a larger range after a reset.
+        const auto& poses=world.stage.scene().deform;
+        const auto vertices=poses.recorded==poses.revision?poses.history[poses.index(poses.revision)].count:0u;
+        out.number("poseSpanBytes",double(vertices)*sizeof(render::Vertex));
         out.integer("pops",f.popped);out.integer("score",f.score);
         out.number("bottleSeconds",f.bottle.seconds);out.flag("bottle",f.bottle.visible);out.integer("gulps",f.bottle.mouthfuls);
         out.integer("result",int(f.result));out.integer("medals",f.medals);

@@ -14,7 +14,7 @@ The shared rig and instrument mesh names remain `Tangent` and `Tangent.Airframe`
 
 Use `nozzle` for a single engine or the port engine of the strike jet. Apply the same throttle scale to `nozzle_R` if present. Each iris contracts around its own centre. The two rudders on the Pulp Wagon follow the port and starboard tip fins. On the Zephyr Peel the lower and upper tabs on its single fin move together. All use the same `rudder_L` and `rudder_R` signals.
 
-The loaded stations follow [the ammunition table](../../data/weapons.json). Numbered pairs start on the port side with an odd number. For a fresh load start at the lowest occupied station of its type, then advance in ascending order. Station 1 uses the joint name `rack_01`.
+The loaded stations follow [the ammunition table](../../data/weapons.json). Numbered pairs start on the port side with an odd number. Load each type from the lowest station upward. Release from the highest occupied station of that type downward. A Tangent with a full load drops its first orange from `rack_08` and fires its first carrot from `rack_12`.
 
 | Body | Oranges | Carrot missiles | Spare sockets |
 | --- | --- | --- | --- |

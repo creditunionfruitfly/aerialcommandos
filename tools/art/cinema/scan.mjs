@@ -113,7 +113,9 @@ export class Reversals {
 }
 
 export class Scan {
-  constructor () {
+  constructor (first = 1) {
+    this.first = first
+    this.highlights = []
     this.general = new Reversals(review.contrast)
     this.red = new Reversals(review.red_contrast)
     this.frames = 0
@@ -129,9 +131,13 @@ export class Scan {
     const [a, b, c] = review.luma
     let sum = 0
     let delta = 0
+    let bright = 0
+    let white = 0
     for (let i = 0; i < count; ++i) {
       const r = linear[rgb[3 * i]], g = linear[rgb[3 * i + 1]], blue = linear[rgb[3 * i + 2]]
       const y = a * r + b * g + c * blue
+      if (y >= review.highlight) bright++
+      if (y >= review.white) white++
       delta += Math.abs(y - this.luma[i])
       this.luma[i] = y
       // Measure red contrast continuously. Switching the value to zero on
@@ -146,37 +152,60 @@ export class Scan {
     this.red.push(this.redExcess, this.redUntil)
     this.deltas.push(this.frames ? delta / count : 0)
     this.means.push(sum / count)
+    this.highlights.push({ bright: bright / count, white: white / count })
     this.frames++
   }
 
   report () {
-    const ranges = Object.entries(film.markers).filter(([, [first]]) => first <= this.frames)
-    const shots = ranges.map(([name, [first, last]]) => {
-      const levels = this.means.slice(first - 1, last)
+    const through = this.first + this.frames - 1
+    const ranges = Object.entries(film.markers).filter(([, [a, b]]) => a <= through && b >= this.first)
+    const shots = ranges.map(([name, [a, b]]) => {
+      const first = Math.max(this.first, a), last = Math.min(through, b)
+      const lo = first - this.first, hi = last - this.first
+      const levels = this.means.slice(lo, hi + 1)
       const jumps = []
       const held = []
-      for (let i = first; i < Math.min(this.frames, last); ++i) {
+      const peaks = {}
+      for (let i = lo; i <= hi; ++i) {
+        const frame = i + this.first
+        const { bright, white } = this.highlights[i]
+        const step = i === lo ? 0 : bright - this.highlights[i - 1].bright
+        for (const [key, fraction] of Object.entries({ bright, white, rise: step, drop: -step })) {
+          if (fraction > (peaks[key]?.fraction ?? 0)) peaks[key] = { frame, fraction }
+        }
+        if (i === lo) continue
         const delta = this.deltas[i]
-        const previous = this.deltas.slice(Math.max(first, i - review.rolling_frames), i).sort((a, b) => a - b)
-        if (!delta) held.push(i + 1)
-        if (delta > review.jump && delta > previous[previous.length >> 1] * review.jump_ratio) jumps.push(i + 1)
+        const previous = this.deltas.slice(Math.max(lo + 1, i - review.rolling_frames), i).sort((x, y) => x - y)
+        if (!delta) held.push(frame)
+        if (delta > review.jump && delta > previous[previous.length >> 1] * review.jump_ratio) jumps.push(frame)
       }
-      return { name, first, last: first + levels.length - 1, jumps, held,
+      return { name, first, last, jumps, held, peaks,
         low: Math.min(...levels), high: Math.max(...levels), firstLevel: levels[0], lastLevel: levels.at(-1) }
     })
-    const general = this.general.result()
-    const red = this.red.result()
+    const offset = result => {
+      const at = f => this.first + f - 1
+      return { ...result, peakFrame: result.peakFrame ? at(result.peakFrame) : 0,
+        windows: result.windows.map(w => ({ ...w, end: at(w.end) })), issues: result.issues.map(at) }
+    }
+    const general = offset(this.general.result())
+    const red = offset(this.red.result())
     return { frames: this.frames, general, red, shots, ok: !general.issues.length && !red.issues.length }
   }
 }
 
 async function run () {
-  const { values } = parseArgs({ options: { video: { type: 'string' }, through: { type: 'string' } } })
-  const frames = Number(values.through ?? film.end)
-  assert.ok(Number.isInteger(frames) && frames >= 1 && frames <= film.end)
-  const file = values.video ?? 'film/frames/delivery/%05d.png'
+  const { values } = parseArgs({ options: {
+    video: { type: 'string' }, sequence: { type: 'string' },
+    from: { type: 'string' }, through: { type: 'string' }
+  } })
+  const first = Number(values.from ?? 1)
+  const last = Number(values.through ?? film.end)
+  const frames = last - first + 1
+  assert.ok(Number.isInteger(first) && Number.isInteger(last) && first >= 1 && frames > 0 && last <= film.end)
+  assert.ok(!values.video || (!values.sequence && first === 1), 'Start at frame one for video')
+  const file = values.video ?? values.sequence ?? 'film/frames/delivery/%05d.png'
   const options = ['-nostdin', '-v', 'error', '-threads', '1', '-filter_threads', '1']
-  if (!values.video) options.push('-framerate', String(film.fps), '-start_number', '1')
+  if (!values.video) options.push('-framerate', String(film.fps), '-start_number', String(first), '-start_number_range', '1')
   options.push('-i', file, '-map', '0:v:0', '-vf', 'scale=' + w + ':' + h + ':flags=area,format=rgb24',
     '-threads', '1', '-fps_mode', 'passthrough', '-an')
   if (!values.video || values.through) options.push('-frames:v', String(frames))
@@ -186,7 +215,7 @@ async function run () {
     proc.once('error', reject)
     proc.once('close', resolve)
   })
-  const scan = new Scan()
+  const scan = new Scan(first)
   const bytes = Buffer.alloc(count * 3)
   let offset = 0
   for await (const chunk of proc.stdout) {

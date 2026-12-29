@@ -94,11 +94,12 @@ for(const target of targets) {
       assert.equal(moments.answer.cheeks,1)
       assert.equal(moments.salute.scene,'B03_Name')
       assert.equal(moments.runway.mode,'easy')
-      // On the default aircraft the two speaking actors are closer together
-      // in the pose buffer than the aircraft and its flight support pool.
+      // Marmalade adds a smaller span than Tangent and the Juice Box.
+      // The distant reserve pool stays out of both poses.
       if(moments.runway.aircraft==='Tangent')for(const shot of ['steps','answer','salute']) {
-        const size=moments[shot].poseSpanBytes
-        assert.ok(size>0&&size<moments.runway.poseSpanBytes,'Excess boarding upload at '+shot)
+        const flight=moments.runway.poseSpanBytes
+        const colonel=moments[shot].poseSpanBytes-flight
+        assert.ok(colonel>0&&colonel<flight,'Unexpected pose range at '+shot)
       }
     }
     if(id==='briefing-skip') {

@@ -1,0 +1,40 @@
+{
+  "_source": "README The campaign, data/campaign.json and docs/canon.md. Fort Loofah and these airborne bath toys are invented. Timing, dialogue, geometry, safe training limits and waves are game design values. All positions are metres east, up and south of Fort Loofah.",
+  "id": "wet-feet",
+  "theater": "fort-loofah",
+  "flight": {
+    "limit_s": 1080,
+    "west_m": -7900, "east_m": 12200, "north_m": -11200, "south_m": 5950,
+    "range_air_start": [0, 145, -1420],
+    "parade_air_start": [0, 145, -3630],
+    "downwind": [2550, 235, 4050],
+    "turn_radius_m": 1230,
+    "approach_lock_m": 1150,
+    "first_gag_s": 24, "gulp_fraction": 0.74
+  },
+  "duck": {
+    "body_m": 65, "head_m": 40, "tail_m": 30,
+    "head": [0, 62, -40], "tail": [0, 32, 55],
+    "facing_deg": 180,
+    "leader": [0, 129, -3250],
+    "left": [-145, 120, -5200], "right": [145, 133, -5650],
+    "parade_period_s": 13.6, "parade_width_m": 128,
+    "bob_m": 5, "bob_period_s": 7,
+    "secret": [570, 240, -3840], "secret_scale": 0.46
+  },
+  "instructions": {
+    "departure": "Shift for power. Pull S at 156 kt / 80 m/s.",
+    "range": "Pop the giant duck. Hold Space for carrots.",
+    "parade": "Here come the twins. T switches targets.",
+    "approach": "Fly south, then turn north through the landing gate.",
+    "easy_final": "Easy landing assist. Release the controls to land and stop.",
+    "sim_final": "Lower gear and flaps. At touchdown, hold B and X until stopped."
+  },
+  "beats": [
+    {"id": "departure", "speaker": "Marmalade", "caption": "Power up, Commando. Let's see those wheels leave the ground."},
+    {"id": "range", "speaker": "Satsuma", "caption": "Carrots ready. Pop the big duck over the water."},
+    {"id": "parade", "speaker": "Satsuma", "caption": "Twins! Give both of them a squeak."},
+    {"id": "approach", "speaker": "Marmalade", "caption": "Bring it home. Turn north through the landing gate."}
+  ],
+  "finish": {"speaker": "Marmalade", "caption": "Wheels dry. Feet wet. You'll do."}
+}

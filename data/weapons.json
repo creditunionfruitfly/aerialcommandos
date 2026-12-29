@@ -29,7 +29,7 @@
     "carrot_leak_s": 0.24, "carrot_dent": 0.085, "missile_leak_s": 1.4, "missile_dent": 0.55,
     "orange_leak_s": 2.3, "orange_dent": 0.67, "flat_threshold": 0.05, "fold_s": 1.4,
     "min_scale": 0.45, "umbrella_mps": 8, "crew_flight_s": 70, "crew_drift_mps": 4,
-    "points_per_hit": 10, "points_per_pop": 100
+    "chamber_spacing": 0.8, "points_per_hit": 10, "points_per_pop": 100
   },
   "juice": {
     "glob_mps": 280, "lifetime_s": 6, "hit_radius_m": 9, "hit_juice": 0.2, "missile_juice": 0.4,

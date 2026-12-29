@@ -4,6 +4,7 @@
 #include "autopilot.hpp"
 #include "frames.hpp"
 #include "handling.hpp"
+#include "juice_data.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -253,7 +254,7 @@ void advance(State& s, const Input& input, const Environment& env, double dt) {
     const double height = s.position.y - env.ground;
     const auto flow = sample(body, jet, air, env.wind);
     const auto previous = coefficients(s, flow, jet, height);
-    const double available = aero::dryThrust(jet, air.density);
+    const double available = aero::dryThrust(jet, air.density) * (1 - s.intake * juice_data::intake_loss);
     const auto target = pilot::guide(s, input, env, previous.drag * flow.pressureArea, flow.pressureArea, available, dt);
     const double thrust = available * aero::thrustRatio(target.lever);
     if (s.grounded) {
@@ -287,6 +288,8 @@ void advance(State& s, const Input& input, const Environment& env, double dt) {
     contact(s, env);
 }
 } // namespace
+
+void release(State& s) { rescue(s); }
 
 void initialize(State& s) {
     auto& body = s.body;

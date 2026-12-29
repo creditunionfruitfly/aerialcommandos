@@ -2,6 +2,7 @@
 #include "air_data.hpp"
 #include "feel.hpp"
 #include "handling.hpp"
+#include "juice_data.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -159,7 +160,8 @@ Target guide(State& s, const Input& input, const Environment& env,
         body.power = ramp(body.power, lever, dt / h::thrust_response_s);
     }
     s.gear = static_cast<float>(ramp(s.gear, body.gearTarget, dt / h::gear_travel_s));
-    s.flaps = static_cast<float>(ramp(s.flaps, body.flapTarget, dt / h::flap_travel_s));
+    const double travel = std::lerp(1.f, juice_data::jammed_travel, s.flapJam);
+    s.flaps = static_cast<float>(ramp(s.flaps, body.flapTarget, dt * travel / h::flap_travel_s));
     s.airbrake = static_cast<float>(ramp(s.airbrake, brake, dt / h::brake_travel_s));
     return {std::clamp(load, double(h::push_g), double(h::pull_g)), rollRate, slip, body.power, brake};
 }

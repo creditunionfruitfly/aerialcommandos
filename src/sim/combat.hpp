@@ -27,6 +27,7 @@ struct Stock {
     int missiles{}, oranges{}, flares{};
     float heat{}, lock{}, rearm{}; // 0..1
     bool overheated{};
+    float heatUnits{}; // One unit per round, so the burst limit lands on an exact tick.
     int rounds{}, gunWait{}, lockTicks{}, rearmTicks{};
 };
 
@@ -39,7 +40,7 @@ struct Chamber {
 struct Vessel {
     Kind kind{};
     bool active{}, flat{}, hidden{};
-    int chambers{};
+    int chambers{}, path{}, cooldown{};
     std::array<Chamber, int(pool_sizes::chambers)> hull{};
     glm::vec3 position{}, velocity{};
     float heading{}, bank{}, pitch{}, fold{}; // fold runs 0..1 after the last marked chamber pops.
@@ -78,7 +79,7 @@ struct Event {
 struct Bottle {
     bool visible{}, floating{}, running{}, idle{};
     float seconds{}, fill{}; // Negative time during the sound lead-in.
-    int count{}, idleVariant{}, waitTicks{}, elapsed{};
+    int count{}, mouthfuls{}, idleVariant{-1}, idleTicks{}, waitTicks{}, elapsed{};
 };
 
 struct Advisory {
@@ -107,6 +108,7 @@ struct Encounter {
     int beatTicks{}, score{}, hits{}, popped{}, sinceHit{}, medals{}; // Medal bits finish, clean, secret.
     float secondsLeft{};
     int provoked{}, respawn{}, impacts{};
+    bool returning{};
     bool clean{true}, secret{}, tanker{};
     glm::vec3 juiceBox{};
 };

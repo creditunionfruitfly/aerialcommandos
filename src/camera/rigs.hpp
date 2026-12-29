@@ -118,7 +118,7 @@ class Rigs {
         if(ride && fight.hud.ride>=0) {
             const auto& m=fight.shots[std::size_t(fight.hud.ride)];
             if(m.active && glm::length(m.velocity)>distance_tolerance_m) {
-                const auto pose=art::roundAt(m,glm::mat3(jetPose(jet)),lag);
+                const auto pose=art::roundAt(m,jetPose(jet),lag);
                 // A held Z can precede launch. Stay on the aircraft until the
                 // store has cleared its sling and is following its own path.
                 if(pose.age<fruit_art::launch_s)return;

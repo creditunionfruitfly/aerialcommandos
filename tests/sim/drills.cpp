@@ -41,6 +41,29 @@ void loads() {
         for(const auto* stock:{&mission.stock,&range.stock})
             expect(stock->oranges==full.oranges&&stock->missiles==full.missiles,"Incorrect stores at launch");
         expect(player.jet==type,"Campaign changed the selected jet");
+
+        // Drain both stores independently. Keep the fruit in flight while
+        // shooting so a changing inventory cannot move earlier releases.
+        player=airStart(Mode::easy,{0,500,0},0,180,type);
+        auto stage=practice(type);
+        stage.vessels[0]=play::inflatable(Kind::duck,{0,500,-3800},65);
+        int oranges=full.oranges, missiles=full.missiles;
+        for(int n=0;n<full.missiles*(ticks(missile_data::lock_s)+1);++n) {
+            combat(stage,player,{.missile=true,.orange=true});
+            const auto check=[&](int slot, int rack) {
+                const auto& shot=play::slot(stage.shots,slot);
+                expect(shot.active&&shot.release.jet==type&&shot.release.rack==rack,"Release on the wrong socket");
+                expect(shot.position==player.position,"A visual offset leaked into simulation");
+            };
+            if(int slot=cue(stage,Cue::droppedOrange);slot>=0)check(slot,oranges--);
+            if(int slot=cue(stage,Cue::firedMissile);slot>=0)check(slot,full.oranges+missiles--);
+        }
+        expect(oranges==0&&missiles==0&&stage.stock.oranges==0&&stage.stock.missiles==0,"Incomplete rack drain");
+        auto& first=stage.shots.front();
+        expect(first.active&&first.release.rack==full.oranges,"Release followed inventory");
+        first.active=false;
+        const auto replacement=play::spawn(stage,Shot::carrot,player.position,player.velocity);
+        expect(replacement==0&&!first.release.rack,"Reused pool slot kept an old rack");
     }
 }
 

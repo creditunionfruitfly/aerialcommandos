@@ -68,6 +68,11 @@ struct Projectile {
     int target{-1};
     float age{};
     int ticks{}, decoy{-1};
+    // Source socket at the instant of release. No collision or guidance uses this marker.
+    struct Release {
+        Jet jet{};
+        int rack{}; // One-based. Zero for rounds without a socket.
+    } release{};
 };
 
 struct Event {

@@ -1,0 +1,28 @@
+{
+  "_source": "Mounted store centres, measured in metres in the Blender designs in tools/art/tangent.py stores() and tools/art/airframes.py stores(), stations() with data/art/airframes.json. Engine axes right, up, aft. One row per pair in rack order. Each row is the even right station, the odd left station mirrors X. Missile centre is 0.014 m ahead of its mounting point, halfway between the tip 0.990 m forward and rear fin 0.962 m aft. Mounted orange diameter matches data/weapons.json.",
+  "mounted": {
+    "missile_length": 1.952,
+    "missile_radius": 0.141
+  },
+  "pairs": {
+    "tangent": [
+      [1.520, -0.487, -0.430], [2.290, -0.487, 0.150],
+      [2.980, -0.487, 0.990], [3.580, -0.487, 1.180],
+      [4.260, -0.461, 2.076], [4.920, -0.461, 2.456]
+    ],
+    "pulpWagon": [
+      [1.852, -0.546, -0.213], [2.573, -0.546, -0.213],
+      [3.294, -0.546, -0.213], [4.015, -0.546, -0.213],
+      [4.736, -0.546, -0.213], [5.457, -0.546, -0.213],
+      [1.852, -0.546, 0.621], [2.573, -0.546, 0.621],
+      [3.294, -0.546, 0.621], [4.015, -0.546, 0.621],
+      [4.736, -0.546, 0.621], [5.457, -0.546, 0.621],
+      [6.103, -0.492, 0.464], [6.708, -0.492, 0.605]
+    ],
+    "zephyrPeel": [
+      [1.927, -0.578, 0.994], [2.678, -0.578, 0.994],
+      [3.431, -0.578, 0.994], [4.220, -0.825, 1.555],
+      [4.816, -0.825, 1.716]
+    ]
+  }
+}

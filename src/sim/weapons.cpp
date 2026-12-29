@@ -111,6 +111,7 @@ void trigger(Encounter& f, const State& player, const CombatInput& in) {
     if (in.missile && stock.missiles > 0 && stock.lockTicks == lockTime) {
         const int i = fire(Shot::missile, forward(player.heading, player.pitch) * msl::speed_mps, f.hud.target);
         if (i >= 0) {
+            slot(f.shots, i).release = {player.jet, loadout(player.jet).oranges + stock.missiles};
             --stock.missiles;
             stock.lockTicks = 0;
             stock.lock = 0;
@@ -121,6 +122,7 @@ void trigger(Encounter& f, const State& player, const CombatInput& in) {
     if (in.orange && stock.oranges > 0) {
         const int i = fire(Shot::orange, player.velocity);
         if (i >= 0) {
+            slot(f.shots, i).release = {player.jet, stock.oranges};
             --stock.oranges;
             emit(f, Cue::droppedOrange, player.position, i);
         }

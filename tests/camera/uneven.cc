@@ -37,8 +37,54 @@ static bool testSky() {
     return count>0;
 }
 
+// Compare each release in a bank to the mirrored centres of the mounted
+// stores. The model and the camera must agree before and after separation.
+bool testStations() {
+    int count=0;
+    for(auto plane:{sim::Jet::tangent,sim::Jet::pulpWagon,sim::Jet::zephyrPeel}) {
+        auto jet=sim::airStart(sim::Mode::easy,{37,280,-26},1,180,plane);
+        jet.pitch=.3f;
+        jet.bank=-.7f;
+        const auto body=jetPose(jet);
+        const auto full=sim::loadout(plane);
+        const auto pairs=art::stationPairs(plane);
+        const int stores=full.oranges+full.missiles;
+        if(int(pairs.size())*2!=stores)return false;
+        for(int i=0;i<stores;++i) {
+            const bool missile=i>=full.oranges;
+            sim::Projectile shot;
+            shot.release={plane,i+1};
+            shot.kind=missile?sim::Shot::missile:sim::Shot::orange;
+            shot.velocity=jet.velocity;
+            shot.position=jet.position+sim::tick*shot.velocity;
+            auto local=pairs[std::size_t(i)/2];
+            if(!(local.x>0&&local.y<0))return false;
+            if(i%2==0)local.x=-local.x;
+            const auto from=glm::vec3(body*glm::vec4(local,1));
+            const auto pose=art::roundAt(shot,body,sim::tick);
+            const auto model=art::roundModel(shot,body,pose);
+            if(glm::distance(pose.position,from)>.0001f||glm::vec3(model[3])!=pose.position)return false;
+            const auto radius=missile?mounted::missile_radius/fruit_art::missile_radius:1.f;
+            const auto length=missile?mounted::missile_length/fruit_art::missile_length:1.f;
+            const glm::vec3 scale{radius,radius,length};
+            for(int j=0;j<3;++j)
+                if(glm::distance(model[j],body[j]*scale[j])>.0001f)return false;
+            shot.age=fruit_art::launch_s+sim::tick;
+            shot.ticks=int(shot.age/sim::tick);
+            const auto clear=art::roundAt(shot,body,0);
+            const auto flying=art::roundModel(shot,body,clear);
+            if(clear.position!=shot.position||clear.released!=1||glm::vec3(flying[3])!=shot.position||
+               glm::distance(-glm::vec3(flying[2]),glm::normalize(shot.velocity))>.0001f)return false;
+            ++count;
+        }
+    }
+    std::cout<<count<<" banked rack departures with matching model and camera positions.\n";
+    return true;
+}
+
 int main() {
     if(!testSky())return 5;
+    if(!testStations())return 10;
     using namespace flight_camera;
     constexpr std::array<float,12> intervals{.0001f,.023f,.1f,.006f,.021f,.015f,.027f,.011f,.014f,.031f,.009f,.016f};
     for(float fixed:{1.f/opening::fps,sim::tick,0.f}) {
@@ -108,9 +154,8 @@ int main() {
         m.active=true;
         m.kind=sim::Shot::missile;
         m.position=jet.position;
-        const auto basis=glm::mat3(jetPose(jet));
-        const auto release=art::roundAt(m,basis,sim::tick);
-        if(release.age!=0||release.position!=m.position+basis*fruit_art::missile_sling)return 7;
+        const auto full=sim::loadout(jet.jet);
+        m.release={jet.jet,full.oranges+full.missiles};
         unsigned frames=0,draws=0,shifts=0,onSling=0;
         double remainder=0,shownTime=0;
         while(m.age<missile_data::give_up_s) {
@@ -136,7 +181,7 @@ int main() {
             rigs.lag=sim::tick-float(remainder);
             rigs.offer(jet,range,dt,68,false,false);
             rigs.step(dt);
-            const auto drawn=art::roundAt(m,basis,rigs.lag);
+            const auto drawn=art::roundAt(m,jetPose(jet),rigs.lag);
             if(drawn.age<fruit_art::launch_s) {
                 if(!rigs.cameras.live(View::chase)||rigs.guesses)return 8;
                 ++onSling;

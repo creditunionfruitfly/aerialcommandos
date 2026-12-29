@@ -53,6 +53,13 @@ void Deck::playTitle() {
     if(host::quiet)return;
     silence();
     title=sounds.play("title",{.volume=title_mix::gain,.loop=title_mix::loop,.group=g::music});
+    // Give the theme first place in the queue. Decode short cues before the
+    // first spoken line and the burst of engine voices at the runway.
+    if(!primed) {
+        primed=true;
+        for(const auto& line:radio::lines)if(!line.id.starts_with("film."))(void)sounds.load(line.file);
+        for(const auto name:radio::flight_cues)(void)sounds.load(name);
+    }
 }
 void Deck::music(int index) {
     if(musicCue==index)return;

@@ -93,11 +93,36 @@ export function review(bytes) {
   return { triangles, controls: joints.length, expressions: pilotKeys.length, maps: g.images.length }
 }
 
-if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const source = 'art/export/tangent.glb'
-  const destination = 'models/tangent.glb'
+const fleet = json('data/art/vessels.json')
+
+export function reviewVessel(bytes, name) {
+  const { gltf: g } = parse(bytes)
+  assert.ok(bytes.length <= fleet.max_bytes, name + ' exceeds the transfer budget')
+  const hulls = fleet.hulls[name]
+  const joints = g.skins[0].joints.map(i => g.nodes[i])
+  const required = ['root', ...Object.keys(hulls)]
+  if (name !== 'duck') required.push('crew', 'wave')
+  if (['pith', 'juicebox', 'rindcraft', 'peelboat'].includes(name)) required.push('propeller')
+  for (const key of required) assert.ok(joints.some(n => n.name === key), name + ' missing ' + key)
+  for (const [key, [, x, y, z]] of Object.entries(hulls)) {
+    const joint = joints.find(node => node.name === key)
+    const offset = joint.translation ?? [0, 0, 0]
+    assert.ok([x, z, -y].every((v, i) => Math.abs(v - offset[i]) < 1e-4), name + ' moved pivot ' + key)
+  }
+  assert.ok(g.animations.some(a => a.name === 'idle' && a.channels.length), name + ' missing idle')
+  const primitives = g.meshes.flatMap(m => m.primitives)
+  assert.ok(primitives.length <= fleet.max_draws, name + ' exceeds the draw budget')
+  for (const p of primitives) for (const key of ['NORMAL', 'TEXCOORD_0', 'JOINTS_0', 'WEIGHTS_0'])
+    assert.ok(p.attributes[key] !== undefined, name + ' missing ' + key)
+  assert.ok(g.images.length === 1 && g.images[0].bufferView !== undefined && !g.images[0].uri)
+  return { draws: primitives.length, bytes: bytes.length }
+}
+
+function publish(name) {
+  const source = 'art/export/' + name + '.glb'
+  const destination = 'models/' + name + '.glb'
   const bytes = readFileSync(source)
-  const result = review(bytes)
+  const result = name === 'tangent' ? review(bytes) : reviewVessel(bytes, name)
   for (const suffix of ['', '.prov.yaml']) {
     const content = suffix ? readFileSync(source + suffix) : bytes
     const out = destination + suffix
@@ -105,5 +130,9 @@ if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     assert.ok(!process.argv.includes('--check'), out + ' is stale. Run pnpm art.')
     writeFileSync(out, content)
   }
-  console.log('Tangent', result)
+  console.log(name, result)
+}
+
+if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  for (const name of ['tangent', ...Object.keys(fleet.hulls)]) publish(name)
 }

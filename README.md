@@ -783,6 +783,7 @@ pnpm --dir tools/mac install --frozen-lockfile
 ./dev package --web --pinned
 pnpm package:mac local
 node tools/mac/smoke.mjs local
+node tools/qa/chart.mjs local --coasts   # all 15 starts and six coastal frame-time samples
 open "builds/local/Capy Aerial Commandos.app"
 ```
 

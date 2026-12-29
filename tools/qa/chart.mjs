@@ -14,10 +14,11 @@ const home=theaters[0].center
 const ports=[{id:'fort-loofah',...home},...pois]
 const {approach_offset_m,arrival_height_m}=read('play').simulation
 const {tick_hz,start_height_m,cruise_mps}=read('flight/easy')
-const {route_tolerance_m,arrival_context_frames}=read('measurement')
+const {route_tolerance_m,arrival_context_frames,warmup_frames,coastal_frames,coastal_starts}=read('measurement')
+const measure=process.argv.includes('--coasts')
 const {resident_regions,resident_theaters}=read('world/stream').lod
 const limit=1+resident_regions+resident_theaters
-const target=process.argv[2]
+const target=process.argv.slice(2).find(arg=>arg!=='--coasts')
 const mac=target&&!target.startsWith('http')
 const evidence=process.env.EVIDENCE_DIR??'builds/qa/chart'
 const title='Capy Aerial Commandos'
@@ -30,14 +31,19 @@ try {
     await chromium.launch({channel:'chromium'})
   const page=mac?await testWindow(client):await client.newPage({viewport:{width:1280,height:720}})
   const errors=events(page)
-  const {ready,key,select,state,shot,frames}=controls(page,evidence)
+  const {ready,key,select,state,shot,frames,time}=controls(page,evidence)
   const requests=new Set()
   page.on('response',r=>{
     const file=new URL(r.url()).pathname.split('/').at(-1)
     if(file.endsWith('.tile')&&r.ok())requests.add(file)
   })
   if(!mac)await page.goto(target??local.url)
-  await ready()
+  const start=await ready()
+  const engine=mac?await client.evaluate(async({app})=>{
+    const gpu=await app.getGPUInfo('complete')
+    return {renderer:gpu.auxAttributes?.glRenderer,webgpu:app.getGPUFeatureStatus().webgpu,
+      device:gpu.gpuDevice.find(item=>item.active)?.deviceString,electron:process.versions.electron}
+  }):start.support?.adapter
   const wait=async (what,ok)=>{
     const until=Date.now()+90000
     while(Date.now()<until) {
@@ -65,7 +71,7 @@ try {
       return clear>=arrival_context_frames
     })
   }
-  const visits=[]
+  const visits=[],coasts=[]
   for(let step=1;step<=ports.length;step++) {
     const i=step%ports.length
     const p=ports[i]
@@ -118,15 +124,30 @@ try {
     }
     await key('p')
     await wait('unfreeze '+p.id,s=>s.mode==='easy'&&s.ticks>still.ticks)
+    if(measure&&coastal_starts.includes(p.id)) {
+      await frames(warmup_frames)
+      const from=await wait('ready over '+p.id,s=>s.viewReady&&s.mode==='easy')
+      // No snapshots or screen copies during the timing window. This is
+      // presentation cadence. Use ./dev measure for GPU timestamps.
+      const {raw,...sample}=await time(coastal_frames,p.id)
+      const to=await state()
+      assert.equal(to.guesses,0)
+      assert.equal(to.misses,0,to.lastMiss)
+      assert.ok(to.ticks>from.ticks)
+      const ms=raw.reduce((sum,dt)=>sum+dt,0)
+      coasts.push({id:p.id,from:from.position,to:to.position,fromTier:from.tier,toTier:to.tier,
+        submitted_fps:sample.frames*1000/ms,...sample})
+    }
   }
   await key('m')
   await key('ArrowLeft')
   assert.equal((await state()).destination,ports.length-1)
   await key('Escape')
-  const result={visits,requests:[...requests].sort(),errors}
+  const result={commit:(await state()).commit,engine,visits,requests:[...requests].sort(),errors,coasts}
   writeFileSync(join(evidence,'summary.json'),JSON.stringify(result,null,2)+'\n')
   for(const tile of ['skyway','lake-eola','tampa'])
     assert.ok(requests.has(tile+'.tile'),'Missing survey '+tile)
+  if(measure)assert.deepEqual(coasts.map(c=>c.id).sort(),coastal_starts.toSorted())
   assert.deepEqual(errors,[])
   console.log(visits.length,'starts, max error',Math.max(...visits.map(v=>v.error_m)).toFixed(2),
     'm,',requests.size,'tile files, peak residency',Math.max(...visits.map(v=>v.resident)))

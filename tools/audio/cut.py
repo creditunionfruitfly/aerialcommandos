@@ -128,14 +128,16 @@ def bottle():
 def speech():
     record = data/'strings.json'
     lines = json.loads(record.read_text())
-    lines['_source'] = 'docs/opening-film.md, docs/sound-bible.md and docs/canon.md for exact lines. HUD and button labels are design values.'
+    lines['_source'] = 'docs/opening-film.md, docs/sound-bible.md, data/missions/wet-feet.json and docs/canon.md for exact lines. HUD and button labels are design values.'
     for name, speaker, a, b, line in cfg['voice']:
-        x = cut(speaker, a, b)
-        radio = name.startswith('call.') or name == 'm01.takeoff.01'
+        reel = speaker
+        x = cut(reel, a, b)
+        speaker = reel.removesuffix("_radio")
+        radio = name.startswith('call.') or name == 'm01.takeoff.01' or reel.endswith('_radio')
         filtered = dsp.butter(3, [300,3400] if radio else [72,15300], btype='bandpass', fs=rate, output='sos')
         x = scaled(dsp.sosfilt(filtered, x, axis=0), cfg['speech_rms_db'], -2)
         x = fade(np.tanh(x*1.38))
-        takes_used = [speaker]
+        takes_used = [reel]
         if radio:
             tick = scaled(cut('pilot', 26.37, 26.49), -32)
             x = np.concatenate([fade(tick), x, fade(tick)*.6])

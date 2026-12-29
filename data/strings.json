@@ -1,5 +1,5 @@
 {
-  "_source": "docs/opening-film.md, docs/sound-bible.md and docs/canon.md for exact lines. HUD and button labels are design values.",
+  "_source": "docs/opening-film.md, docs/sound-bible.md, data/missions/wet-feet.json and docs/canon.md for exact lines. HUD and button labels are design values.",
   "language": "en",
   "captions_default": true,
   "call.vitamins.01": {
@@ -95,5 +95,35 @@
     "caption": "Locked. Politely.",
     "file": "vo/vo_satsuma_call_lock",
     "duration_s": 2.39
+  },
+  "m01.departure": {
+    "speaker": "Marmalade",
+    "caption": "Power up, Commando. Let's see those wheels leave the ground.",
+    "file": "vo/vo_marmalade_m01_departure",
+    "duration_s": 3.85
+  },
+  "m01.range": {
+    "speaker": "Satsuma",
+    "caption": "Carrots ready. Pop the big duck over the water.",
+    "file": "vo/vo_satsuma_m01_range",
+    "duration_s": 3.51
+  },
+  "m01.parade": {
+    "speaker": "Satsuma",
+    "caption": "Twins! Give both of them a squeak.",
+    "file": "vo/vo_satsuma_m01_parade",
+    "duration_s": 3.3
+  },
+  "m01.approach": {
+    "speaker": "Marmalade",
+    "caption": "Bring it home. Turn north through the landing gate.",
+    "file": "vo/vo_marmalade_m01_approach",
+    "duration_s": 3.35
+  },
+  "m01.finish": {
+    "speaker": "Marmalade",
+    "caption": "Wheels dry. Feet wet. You'll do.",
+    "file": "vo/vo_marmalade_m01_finish",
+    "duration_s": 3.29
   }
 }

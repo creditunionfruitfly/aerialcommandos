@@ -114,6 +114,41 @@
       4.11,
       6.26,
       "Locked. Politely."
+    ],
+    [
+      "m01.departure",
+      "marmalade_radio",
+      11.98,
+      15.59,
+      "Power up, Commando. Let's see those wheels leave the ground."
+    ],
+    [
+      "m01.range",
+      "satsuma_radio",
+      8.11,
+      11.38,
+      "Carrots ready. Pop the big duck over the water."
+    ],
+    [
+      "m01.parade",
+      "satsuma_radio",
+      19.73,
+      22.79,
+      "Twins! Give both of them a squeak."
+    ],
+    [
+      "m01.approach",
+      "marmalade_radio",
+      4.32,
+      7.43,
+      "Bring it home. Turn north through the landing gate."
+    ],
+    [
+      "m01.finish",
+      "marmalade_radio",
+      19.82,
+      22.87,
+      "Wheels dry. Feet wet. You'll do."
     ]
   ],
   "loops": {

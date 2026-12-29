@@ -342,7 +342,21 @@ std::optional<Hit> raycast(vec3 start, vec3 direction, float range) {
         !std::isfinite(range) || range < 0) return std::nullopt;
     direction /= length;
     const auto landmark = scenery(start, direction, range, 0);
-    const auto ground = sweepGround(start, direction, landmark ? landmark->distance : range, 0);
+    const auto limit = landmark ? landmark->distance : range;
+#if CAPY_WORLD_PAGES
+    // Keep the analytic runway and island query where it can be reached.
+    // Elsewhere the engine walks the exact cells of all resident levels.
+    const vec3 half(airfield::island_east_m * 2, ground_palette::safe_height_m, airfield::island_south_m * 2);
+    if (atlas().size() && !segmentBox(start, start + direction * limit, -half, half) &&
+        start.y > height(start.x, start.z)) {
+        const auto crosses = direction.y < 0 && -direction.y * limit >= start.y;
+        const float dryRange = crosses ? -start.y / direction.y : limit;
+        if (const auto terrain = atlas().raycast(start, direction, dryRange)) return terrain;
+        if (crosses) return Hit{dryRange, start + dryRange * direction, {0, 1, 0}};
+        return landmark;
+    }
+#endif
+    const auto ground = sweepGround(start, direction, limit, 0);
     return ground ? ground : landmark;
 }
 

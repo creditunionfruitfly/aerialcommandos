@@ -7,10 +7,12 @@
 #include "tile_lod.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
+#include <thread>
 #include <glm/geometric.hpp>
 
 namespace {
@@ -47,6 +49,21 @@ void queries() {
     require(!world::blocked({0, 8, -1000}, {0, 8, 1000}, 1), "Runway obstructed");
 }
 
+// Simulate a pilot changing the chart destination before the native read
+// returns. A late response is neither a cache admission nor a network miss.
+void lateResponse(world::Stream& stream, world::Projected away) {
+    const auto revision = world::atlas().revision();
+    stream.update(away);
+    require(world::streaming().pending, "Away read never started");
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (world::streaming().pending && std::chrono::steady_clock::now() < deadline) {
+        stream.update(world::fort());
+        std::this_thread::yield();
+    }
+    require(!world::streaming().pending && !world::streaming().misses &&
+            world::atlas().revision() == revision, "Late read displaced local terrain");
+}
+
 void dynamicDetail() {
     const auto initial = world::atlas().revision();
     for (const auto& item : world::storage::catalog()) {
@@ -70,6 +87,58 @@ void dynamicDetail() {
     }
     require(world::atlas().revision() > initial, "No theater loaded");
 }
+#if CAPY_WORLD_PAGES
+void delivery() {
+    using namespace world::storage;
+    const auto tiles = catalog();
+    const auto load = [&](const Spec& spec) {
+        const auto data = read(world::test::directory() / spec.filename(), spec);
+        Reader decoder;
+        require(decoder.begin(spec, data), "Missing P2 fixture");
+        while (decoder.step() == Progress::more) {}
+        require(decoder.step() == Progress::complete, "Invalid tile fixture");
+        return decoder.release();
+    };
+    const auto find = [&](std::string_view name) -> const Spec& {
+        for (const auto& t : tiles) if (t.id == name) return t;
+        throw std::runtime_error("Missing theater neighbor");
+    };
+    const auto& west = find("skyway");
+    const auto& east = find("lower-bay");
+    auto& atlas = world::atlas();
+    atlas.insert(load(west));
+    const auto revision = atlas.revision();
+    require(atlas.request(east), "Failed to queue neighbor");
+    atlas.cancel();
+    require(atlas.size() == 2 && atlas.revision() == revision, "Canceled read retired parent");
+
+    auto damaged = load(east);
+    // Preserve every height but change a photo texel on the common west edge.
+    damaged.photo.front() ^= 1;
+    auto result = Progress::invalid;
+    require(atlas.request(east), "Rejected replacement after cancellation");
+    result = atlas.stage(std::move(damaged));
+    require(result == Progress::more, "Admission should be incremental");
+    while (result == Progress::more) result = atlas.advance();
+    require(result == Progress::invalid && !atlas.contains(east) && atlas.contains(west) &&
+            atlas.revision() == revision, "Mismatched picture edge was admitted");
+
+    require(atlas.request(east), "Retry refused");
+    result = atlas.stage(load(east));
+    while (result == Progress::more) {
+        require(!atlas.contains(east), "Partially checked tile is visible");
+        result = atlas.advance();
+    }
+    require(result == Progress::complete && atlas.size() == 3 && atlas.contains(east),
+            "Matched neighbor missing after retry");
+    const world::Projected edge{double(east.west), .5 * double(east.north + east.south())};
+    require(std::abs(atlas.sample(edge).elevation - atlas.floor(edge)) < .0001f,
+            "Render/collision disagreement at theater edge");
+    atlas.evict(east);
+    atlas.evict(west);
+    std::cout << "P2 cancellation, packed edge rejection, retry and publication passed\n";
+}
+#endif
 } // namespace
 
 int main() {
@@ -78,11 +147,15 @@ int main() {
     world::Stream stream;
     stream.load(world::test::directory());
     dynamicDetail();
+#if CAPY_WORLD_PAGES
+    delivery();
+#endif
     world::Rings rings;
     rings.reset(world::fort(), 0);
     glm::vec3 gateway{};
     for (const auto& p : world::places()) if (p.id == "sunshine-skyway") gateway = p.position;
     require(glm::length(gateway) > 0, "Skyway absent");
+    lateResponse(stream, world::projected(gateway, world::fort()));
     // The README acceptance run is 200 km at 300 m/s. Overfly the crossing,
     // continue a little farther over open water, then return on the same line.
     constexpr float altitude = 320, speed = 300, hz = 60;
@@ -101,6 +174,11 @@ int main() {
         require(rings.patches().size() == capacity, "Pool resized during flight");
         const float height = world::height(position.x, position.z);
         require(std::isfinite(height) && height >= 0 && height < altitude, "Invalid terrain under the aircraft");
+        if (i % 1200 == 0 && !world::obstacle(position, {position.x, 0, position.z})) {
+            const auto hit = world::raycast(position, {0,-1,0}, altitude + 1);
+            require(hit && std::abs(hit->position.y - height) < .01f && hit->normal.y > 0,
+                    "Vertical ray missed terrain or crossed the water plane");
+        }
         maximum = std::max(maximum, height);
     }
     require(maximum > runway::center.y && changes > 0, "Detail transition missing");

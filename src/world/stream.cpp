@@ -75,7 +75,7 @@ struct Stream::State {
     Report report;
     std::vector<Clock::time_point> retry;
     Request request;
-    bool decoding = false;
+    bool decoding = false, checking = false;
 
 #ifdef __EMSCRIPTEN__
     emscripten_fetch_t* transfer = nullptr;
@@ -124,6 +124,7 @@ struct Stream::State {
 #endif
 
     void fail(std::string_view reason) {
+        atlas().cancel();
         ++current.misses;
         current.lastMiss = request.spec->filename() + " " + std::string(reason);
         const auto index = std::size_t(request.spec - storage::catalog().data());
@@ -136,34 +137,64 @@ struct Stream::State {
         if (!request.spec) {
             request = select(eye, retry, startTime);
             if (request.spec) {
-                current.pending = 1;
-                start(*request.spec);
+                if (atlas().request(*request.spec)) {
+                    current.pending = 1;
+                    start(*request.spec);
+                } else {
+                    fail("terrain pool refused request");
+                    request = {};
+                }
             }
             return;
         }
         if (pending()) return;
-        if (!decoding) decoding = begin(*request.spec);
-        if (!decoding) {
-            fail("read or header check failed");
-        } else {
-            const auto deadline = startTime + std::chrono::microseconds(int(lod::decode_budget_us));
+        // A chart jump while a read was in flight must not displace the
+        // useful local grid, even if the distant response is otherwise valid.
+        const auto lead = request.spec->ring == Ring::region ? lod::region_lead_m : lod::theater_lead_m;
+        if (distance(*request.spec, eye) > lead + lod::cache_margin_m) {
+            atlas().cancel();
+            reader = {};
+            close();
+            request = {};
+            decoding = checking = false;
+            current.pending = 0;
+            return;
+        }
+        const auto deadline = startTime + std::chrono::microseconds(int(lod::decode_budget_us));
+        if (!checking) {
+            if (!decoding) decoding = begin(*request.spec);
+            if (!decoding) {
+                fail("read or header check failed");
+            } else {
+                Progress result;
+                do {
+                    result = reader.step();
+                } while (result == Progress::more && Clock::now() < deadline);
+                if (result == Progress::more) return;
+                if (result == Progress::invalid) {
+                    fail("decompression or checksum failed");
+                } else {
+                    result = atlas().stage(reader.release());
+                    checking = result == Progress::more;
+                    if (result == Progress::invalid) fail("terrain pool rejected payload");
+                }
+            }
+            close();
+        }
+        if (checking) {
             Progress result;
             do {
-                result = reader.step();
+                result = atlas().advance();
             } while (result == Progress::more && Clock::now() < deadline);
             if (result == Progress::more) return;
-            if (result == Progress::complete) {
-                auto next = reader.release();
-                if (request.evict) atlas().evict(*request.evict);
-                atlas().insert(std::move(next));
-                current.resident = unsigned(atlas().size());
-            } else {
-                fail("decompression or checksum failed");
-            }
+            if (result == Progress::invalid) fail("terrain sample or shared border invalid");
         }
-        close();
+        if (atlas().contains(*request.spec)) {
+            if (request.evict) atlas().evict(*request.evict);
+            current.resident = unsigned(atlas().size());
+        }
         request = {};
-        decoding = false;
+        decoding = checking = false;
         current.pending = 0;
     }
 };

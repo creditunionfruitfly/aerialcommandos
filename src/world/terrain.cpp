@@ -16,6 +16,7 @@ namespace code = tile_encoding;
 using storage::Ring, storage::Tile, storage::Spec;
 using glm::vec3;
 
+#if !CAPY_WORLD_PAGES
 constexpr unsigned west = 1, east = 2, north = 4, south = 8;
 constexpr unsigned nw = 16, ne = 32, sw = 64, se = 128;
 
@@ -56,6 +57,8 @@ float weight(float x, float z, const Spec& spec, unsigned links) {
     return glm::smoothstep(0.f, radius, nearest);
 }
 
+#endif
+
 vec3 cover(std::uint8_t kind, float depth) {
     // USGS Annual NLCD class numbers. Keep the crop and forest signatures
     // inside the grass layer so fields remain readable from flight altitude.
@@ -80,13 +83,9 @@ vec3 cover(std::uint8_t kind, float depth) {
 }
 
 template<bool color>
-Ground lookup(const Tile& tile, float x, float z) {
+Ground lookup(const Tile& tile, std::size_t i, float u, float v) {
     const auto& spec = *tile.spec;
-    const float col = x / float(spec.spacing), row = z / float(spec.spacing);
-    const auto left = std::min(int(col), spec.cols - 2), top = std::min(int(row), spec.rows - 2);
-    const auto i = std::size_t(top) * std::size_t(spec.cols) + std::size_t(left);
     const auto j = i + std::size_t(spec.cols);
-    const float u = col - float(left), v = row - float(top);
     const auto fetch = [&](std::size_t at) {
         auto value = tile.grid[at];
         Ground point{float(value.height) / code::height_scale, 0, {}};
@@ -115,6 +114,136 @@ Ground lookup(const Tile& tile, float x, float z) {
     return blend(blend(fetch(i), fetch(i+1), u), blend(fetch(j), fetch(j+1), u), v);
 }
 } // namespace
+
+#if CAPY_WORLD_PAGES
+namespace {
+namespace lod = tile_lod;
+using storage::Progress;
+// The catalog is immutable for the session. IDs start at one in Residency.
+std::uint64_t id(const Spec& spec) {
+    const auto entries = storage::catalog();
+    for (std::size_t i = 0; i < entries.size(); ++i)
+        if (&entries[i] == &spec) return i + 1;
+    throw std::invalid_argument("Unknown terrain catalog entry");
+}
+} // namespace
+
+std::size_t Atlas::Values::size(const Tile& tile) const {
+    if (!tile.spec || tile.photo.size() != (tile.spec->photo() ? tile.grid.size() : 0)) return 0;
+    return tile.grid.size();
+}
+
+double Atlas::Values::operator()(const Tile& tile, std::size_t i) const {
+    return double(tile.grid[i].height) / double(code::height_scale);
+}
+
+bool Atlas::Values::equal(const Tile& a, std::size_t i, const Tile& b, std::size_t j) const {
+    return a.grid[i] == b.grid[j] && a.photo.empty() == b.photo.empty() &&
+           (a.photo.empty() || a.photo[i] == b.photo[j]);
+}
+
+Atlas::Atlas()
+    : pool_(std::uint32_t(lod::resident_regions + lod::resident_theaters) + 2, 1,
+            std::uint64_t(lod::pool_mib) << 20) {}
+
+std::size_t Atlas::size() const { return pool_.ready(); }
+bool Atlas::contains(const Spec& spec) const { return pool_.find(id(spec)) != nullptr; }
+
+void Atlas::forget(std::uint64_t key) {
+    if (std::erase_if(wanted_, [=](const auto& item) { return item.page.id == key; }))
+        pool_.select(wanted_);
+}
+
+void Atlas::cancel() {
+    if (!ticket_) return;
+    const auto ticket = *ticket_;
+    if (pool_.current(ticket)) pool_.fail(ticket);
+    forget(ticket.id);
+    ticket_.reset();
+}
+
+bool Atlas::request(const Spec& spec) {
+    if (ticket_ || contains(spec) || wanted_.size() == pool_.slots()) return false;
+    const auto key = id(spec);
+    const double feather = spec.ring == Ring::base ? 0 :
+                           spec.ring == Ring::region ? lod::region_blend_m : lod::theater_blend_m;
+    const auto bytes = std::uint64_t(spec.cols) * std::uint64_t(spec.rows) *
+                       (sizeof(storage::Sample) + (spec.photo() ? sizeof(std::uint16_t) : 0u));
+    // The new candidate ranks last. A refused request can never evict the
+    // front grid or a previous neighbor before the replacement is ready.
+    wanted_.push_back({{key, bytes, double(revision_)},
+                       {{double(spec.west), -double(spec.north)}, double(spec.spacing),
+                        std::uint32_t(spec.cols), std::uint32_t(spec.rows), feather}});
+    pool_.select(wanted_);
+    ticket_ = pool_.issue();
+    if (ticket_ && ticket_->id == key) return true;
+    cancel();
+    forget(key);
+    return false;
+}
+
+Progress Atlas::stage(Tile&& tile) {
+    if (!ticket_ || !tile.spec || ticket_->id != id(*tile.spec) || !pool_.stage(*ticket_, std::move(tile))) {
+        cancel();
+        return Progress::invalid;
+    }
+    return Progress::more;
+}
+
+Progress Atlas::advance() {
+    if (!ticket_) return Progress::invalid;
+    if (pool_.advance(std::size_t(lod::verify_samples))) {
+        ticket_.reset();
+        ++revision_;
+        return Progress::complete;
+    }
+    if (pool_.current(*ticket_)) return Progress::more;
+    cancel();
+    return Progress::invalid;
+}
+
+void Atlas::insert(Tile&& tile) {
+    if (tile.spec && contains(*tile.spec)) return;
+    if (!tile.spec || !request(*tile.spec) || !pool_.complete(*ticket_, std::move(tile))) {
+        cancel();
+        throw std::invalid_argument("Florida grid admission failed");
+    }
+    ticket_.reset();
+    ++revision_;
+}
+
+void Atlas::evict(const Spec& spec) {
+    if (spec.ring != Ring::base && contains(spec)) {
+        forget(id(spec));
+        ++revision_;
+    }
+}
+
+void Atlas::clear() {
+    cancel();
+    wanted_.clear();
+    pool_.select(wanted_);
+    ++revision_;
+}
+
+std::optional<Hit> Atlas::raycast(vec3 start, vec3 direction, float range) const {
+    const auto origin = fort();
+    const glm::dvec3 p{origin.east + start.x, start.y, start.z - origin.north};
+    const auto hit = pool_.raycast(p, glm::dvec3(direction), range);
+    if (!hit) return std::nullopt;
+    const auto d = float(hit->distance);
+    return Hit{d, start + d * direction, vec3(hit->normal)};
+}
+#else
+Atlas::Atlas() = default;
+std::size_t Atlas::size() const { return entries_.size(); }
+bool Atlas::request(const Spec& spec) { return !contains(spec); }
+void Atlas::cancel() {}
+storage::Progress Atlas::advance() { return storage::Progress::invalid; }
+storage::Progress Atlas::stage(Tile&& tile) {
+    insert(std::move(tile));
+    return storage::Progress::complete;
+}
 
 void Atlas::link() {
     for (auto& slot : entries_) {
@@ -150,9 +279,29 @@ void Atlas::clear() {
     ++revision_;
 }
 
+#endif
+
 template<bool tint>
 Ground Atlas::query(Projected position) const {
     Ground result{-ink::deep_m, ink::deep_m, ink::channel};
+    const auto blend = [&](const Ground& next, float w) {
+        result.elevation = std::lerp(result.elevation, next.elevation, w);
+        if constexpr (tint) {
+            result.shore = std::lerp(result.shore, next.shore, w);
+            result.tint = glm::mix(result.tint, next.tint, w);
+        }
+    };
+#if CAPY_WORLD_PAGES
+    const glm::dvec2 p{position.east, -position.north};
+    if constexpr (!tint) {
+        result.elevation = float(pool_.height(p).value_or(-ink::deep_m));
+    } else {
+        pool_.sample(p, [&](const auto& level) {
+            if (level.weight > 0)
+                blend(lookup<tint>(level.tile, level.index(), float(level.uv.x), float(level.uv.y)), float(level.weight));
+        });
+    }
+#else
     const Spec* previous = nullptr;
     for (const auto& entry : entries_) {
         const auto& spec = *entry.tile.spec;
@@ -163,13 +312,12 @@ Ground Atlas::query(Projected position) const {
         const float w = weight(x, z, spec, entry.neighbors);
         if (w == 0.f) continue;
         previous = &spec;
-        const auto next = lookup<tint>(entry.tile, x, z);
-        result.elevation = std::lerp(result.elevation, next.elevation, w);
-        if constexpr (tint) {
-            result.shore = std::lerp(result.shore, next.shore, w);
-            result.tint = glm::mix(result.tint, next.tint, w);
-        }
+        const float col = x / float(spec.spacing), row = z / float(spec.spacing);
+        const auto left = std::min(int(col), spec.cols - 2), top = std::min(int(row), spec.rows - 2);
+        const auto i = std::size_t(top) * std::size_t(spec.cols) + std::size_t(left);
+        blend(lookup<tint>(entry.tile, i, col - float(left), row - float(top)), w);
     }
+#endif
     // Fort Loofah is fictional. Feather the shell beach into the measured
     // lake bed rather than letting the water drop straight to full depth.
     const auto home = fort();

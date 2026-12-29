@@ -57,7 +57,7 @@ public:
     }
 
     std::span<const std::size_t> updates(std::span<const Patch> shown, std::span<const Patch> next,
-                                         bool moving) {
+                                         bool moving, Projected eye) {
         if (shown.size()!=waiting_.size() || next.size()!=waiting_.size())
             throw std::logic_error("Terrain pool changed size");
         selected_.clear();
@@ -73,18 +73,30 @@ public:
                 if (next[i].step && left) --left;
             }
         }
-        if (pending_ && left) {
-            pending_=false;
+        // Slot numbers depend on the previous flight. On a jump the ground
+        // directly below the aircraft could otherwise wait for every distant
+        // patch to update first. Choose only the closest available patches,
+        // without allocating a sorted queue or increasing the upload budget.
+        while (pending_ && left) {
+            std::size_t nearest=next.size();
+            double best=0;
             for (std::size_t i=0;i<waiting_.size();++i) {
                 if (!waiting_[i]) continue;
-                if (!left) {
-                    pending_=true;
-                    break;
+                const auto center=next[i].point(int(tile_lod::patch_cells)/2,int(tile_lod::patch_cells)/2);
+                const auto x=center.east-eye.east, z=center.north-eye.north;
+                const auto distance=x*x+z*z;
+                if (nearest==next.size() || distance<best) {
+                    nearest=i;
+                    best=distance;
                 }
-                selected_.push_back(i);
-                waiting_[i]=0;
-                --left;
             }
+            if (nearest==next.size()) {
+                pending_=false;
+                break;
+            }
+            selected_.push_back(nearest);
+            waiting_[nearest]=0;
+            --left;
         }
         return selected_;
     }

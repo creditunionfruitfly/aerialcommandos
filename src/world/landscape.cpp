@@ -173,7 +173,7 @@ void TerrainSurface::place(engine::stage::Stage& stage, vec3 position, vec3 orig
     }
     const bool moving = rings.advance(eye, position.y);
     const auto patches = rings.patches();
-    for (auto i : publication.updates(displayed, patches, moving)) {
+    for (auto i : publication.updates(displayed, patches, moving, eye)) {
         const auto& next = patches[i];
         if (next.step) {
             fill(scratch, next);

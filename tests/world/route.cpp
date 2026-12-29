@@ -180,20 +180,27 @@ void dynamicDetail() {
         };
         world::Publication edits;
         edits.reset(region.size());
+        const int half=int(tile_lod::patch_cells)/2;
+        const auto eye=region[3].point(half,half);
         const auto inspect=[&] {
             std::array<bool,4> expected{};
+            double previous=-1;
             for (;;) {
-                const auto batch=edits.updates(region,region,false);
+                const auto batch=edits.updates(region,region,false,eye);
                 if (batch.empty()) break;
                 require(batch.size()<=std::size_t(tile_lod::uploads_per_frame), "Over-budget static updates");
                 for (auto slot : batch) {
                     require(slot<expected.size() && !expected[slot], "Repeated or unrelated terrain update");
+                    const auto at=region[slot].point(half,half);
+                    const double distance=std::hypot(eye.east-at.east,eye.north-at.north);
+                    require(distance>=previous, "Distant patches refreshed before the flight corridor");
+                    previous=distance;
                     expected[slot]=true;
                 }
             }
             require(std::ranges::all_of(expected,[](bool done){ return done; }), "Missing grid or edge refresh");
         };
-        require(edits.updates(region,region,false).empty(), "Idle terrain refreshed");
+        require(edits.updates(region,region,false,eye).empty(), "Idle terrain refreshed");
 
         world::atlas().insert(std::move(grid));
         inspect();
@@ -320,7 +327,7 @@ int main() {
         const auto next=rings.patches();
         disjoint(next,shown);
         unsigned uploads=0, required=0;
-        for (const auto slot : publication.updates(shown,next,moving)) {
+        for (const auto slot : publication.updates(shown,next,moving,point)) {
             if (next[slot].step) {
                 ++uploads;
                 if (shown[slot]!=next[slot]) ++required;

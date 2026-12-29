@@ -246,12 +246,17 @@ inline engine::gpu::Lighting lighting(const host::World& world) {
 }
 
 inline engine::gpu::Effects frame(glm::vec3 player, bool motionFilter, host::OutputSwitch& output,
-                                  engine::gpu::Pipeline& pipeline) {
+                                  engine::gpu::Pipeline& pipeline, bool closeUp = false) {
     auto fx = effects();
     if(cascades()) {
-        const auto t=std::clamp(player.y/sun_data::ceiling_m,0.f,1.f);
-        pipeline.setSunCascades(level().cascades,std::lerp(sun_data::start_m,sun_data::end_m,t),
-                               std::lerp(sun_data::ground_reach_m,sun_data::reach_m,t));
+        // At altitude the wide default first split can cover the entire jaw
+        // in a texel. Keep the near pages fine and stable as the pilot climbs.
+        const auto t=closeUp?1.f:std::clamp(player.y/sun_data::ceiling_m,0.f,1.f);
+        auto sun=engine::render::shadows::Options::sun(level().cascades,
+                      std::lerp(sun_data::start_m,sun_data::end_m,t),
+                      std::lerp(sun_data::ground_reach_m,sun_data::reach_m,t));
+        if(closeUp)sun.sunSplit=sun_data::inboard_split;
+        pipeline.setShadowPages(sun);
     }
     fx.center = player;
     fx.extent = 12;

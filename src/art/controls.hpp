@@ -96,19 +96,28 @@ class Controls final : public engine::animation::Finish {
     }
 };
 
+// The baked jaw, neck and muzzle are closed volumes. Fibre transmission
+// amplified changes in sun-map coverage into one-frame flashes here.
+// Preserve the baked coat and give it a directional, opaque highlight.
+inline void solidFur(host::World& world, const host::Model& actor) {
+    using namespace rig_settings;
+    for (std::string_view name : {"Flyaway","Scruff","Rush","Ginger","Biscuit","Tanned","Commando.Hide","Marmalade.Hide"}) {
+        if (auto* fur = world.stage.material(actor.model, name)) {
+            const bool face=name.ends_with(".Hide");
+            fur->metallic = 0;
+            if(!face) fur->roughness = fur_roughness;
+            fur->doubleSided = false;
+            fur->lobes = {.ior = hair_ior, .sheenColour = fur_sheen*(face?muzzle_sheen:1.f),
+                          .sheenRoughness = fur_sheen_roughness, .specular = fur_specular, .anisotropy = fur_across};
+        }
+    }
+}
+
 inline std::shared_ptr<Controls> bind(host::World& world) {
     const auto& actor = world.models.front();
     const auto* rig = world.stage.rig(actor.model);
     if (!rig) throw std::runtime_error("Missing Tangent control rig");
-    using namespace rig_settings;
-    for (const auto* name : {"Flyaway","Scruff","Rush","Ginger","Biscuit","Tanned"}) {
-        if (auto* fur = world.stage.material(actor.model, name)) {
-            fur->metallic = 0;
-            fur->roughness = fur_roughness;
-            fur->doubleSided = true;
-            fur->lobes = {.ior = hair_ior, .hair = fibre_width, .hairAcross = across};
-        }
-    }
+    solidFur(world,actor);
     // The outward-wound canopy is a single transparent shell. Drawing its reverse
     // as a second glass surface intersects the near plane during a head turn.
     auto* canopy=world.stage.material(actor.model,"Canopy");

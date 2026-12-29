@@ -53,6 +53,7 @@ void Briefing::load(host::World& world) {
     cover=stage.spawn(stage.load(builder.finish(),"Blank name tape"));
     stairs=art::imported(world,"stairs.pack").object;
     const auto& officer=art::imported(world,"marmalade.pack");
+    art::solidFur(world,officer);
     actor=officer.object;
     const auto* skeleton=stage.rig(officer.model);
     if(!skeleton)throw std::runtime_error("Missing Marmalade rig");

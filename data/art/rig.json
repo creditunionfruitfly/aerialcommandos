@@ -1,6 +1,7 @@
 {
-  "_source": "Tangent glTF named bones, tools/art/tangent.py axes and control travel. Engine hair recipe for fibre parameters. Visible travel, clock hands, idle frequencies and blink timings are design values.",
-  "hair_ior": 1.55, "fibre_width": 0.004, "across": 0.3, "fur_roughness": 0.35, "hide": 0.01,
+  "_source": "Tangent glTF named bones, tools/art/tangent.py axes and control travel. The engine hair recipe gives the IOR. The groomed solid surface uses design values for sheen, anisotropy, roughness and specular weight against the scored frames in docs/perf/S2-wet-feet.md. Visible travel, clock hands, idle frequencies and blink timings are design values.",
+  "hair_ior": 1.55, "fur_roughness": 0.67, "fur_sheen": [0.17,0.119,0.076], "fur_specular": 0.32,
+  "fur_across": 0.38, "fur_sheen_roughness": 0.53, "muzzle_sheen": 0.28, "hide": 0.01,
   "flap_deg": 38, "brake_deg": 48, "doors_deg": 60, "stick_deg": 20,
   "lever_deg": 35, "pedals_deg": 16, "nozzle_min": 0.77, "needle_span_deg": 265,
   "airspeed_max": 380, "altitude_lap_m": 1000, "blink_interval": 4.4, "blink_time": 0.085,

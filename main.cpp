@@ -366,7 +366,8 @@ class Commandos final : public host::Game {
             pipeline->present(canvas.hud);
             return;
         }
-        auto effects=raster::frame(jet.position,false,controls.output,*pipeline);
+        const bool closeUp=views.inside()||views.photo||brief.active()||portrait;
+        auto effects=raster::frame(jet.position,false,controls.output,*pipeline,closeUp);
         morning.tier=host::preset==host::Preset::low?render::SkyTier::low:
                      host::preset==host::Preset::medium?render::SkyTier::medium:render::SkyTier::high;
         morning.time=float(session.shownTime);

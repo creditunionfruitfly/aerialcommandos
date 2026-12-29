@@ -1,5 +1,5 @@
 #include "assets.hpp"
-#include "world/rings.hpp"
+#include "world/publication.hpp"
 #include "world/skyline.hpp"
 #include "world/tampa.hpp"
 #include "world/stream.hpp"
@@ -17,6 +17,7 @@
 #include <numbers>
 #include <stdexcept>
 #include <thread>
+#include <vector>
 #include <glm/geometric.hpp>
 
 namespace {
@@ -122,7 +123,34 @@ void dynamicDetail() {
         while (reader.step() == world::storage::Progress::more) {}
         auto grid = reader.release();
         require(grid.photo.size() == std::size_t(item.cols * item.rows), "Aerial color missing");
+        // The third test patch is just beyond the blend margin. A hanging
+        // vertex on the coarser edge still samples the changed area.
+        const int z=int(chart_settings::extent_m)-item.north;
+        const int edge=item.east()+int(tile_lod::theater_blend_m);
+        const int s=item.spacing;
+        std::vector<world::Patch> region{
+            {item.west,z,s}, {edge-s,z,s}, {edge+s,z,s,{4*s,4*s,4*s,4*s}},
+            {item.west,z+int(tile_lod::patch_cells)*s,s}, {edge+8*s,z,s}, {}
+        };
+        world::Publication edits;
+        edits.reset(region.size());
+        const auto inspect=[&] {
+            std::array<bool,4> expected{};
+            for (;;) {
+                const auto batch=edits.updates(region,region,false);
+                if (batch.empty()) break;
+                require(batch.size()<=std::size_t(tile_lod::uploads_per_frame), "Over-budget static updates");
+                for (auto slot : batch) {
+                    require(slot<expected.size() && !expected[slot], "Repeated or unrelated terrain update");
+                    expected[slot]=true;
+                }
+            }
+            require(std::ranges::all_of(expected,[](bool done){ return done; }), "Missing grid or edge refresh");
+        };
+        require(edits.updates(region,region,false).empty(), "Idle terrain refreshed");
+
         world::atlas().insert(std::move(grid));
+        inspect();
         if (item.id == "tampa") {
             for (const auto& building : world::urban::downtown()) {
                 world::urban::tiers(building, [&](const auto& tier) {
@@ -134,6 +162,7 @@ void dynamicDetail() {
                 });
             }
             world::atlas().evict(item);
+            inspect();
             continue;
         }
         const world::Anchor* bridge = nullptr;
@@ -142,6 +171,7 @@ void dynamicDetail() {
         const world::Projected border{double(item.west), double(item.north - item.rows * item.spacing / 2)};
         const auto x = world::atlas().sample(border);
         world::atlas().evict(item);
+        inspect();
         const auto y = world::atlas().sample(border);
         require(std::abs(x.elevation - y.elevation) < .001f && glm::length(x.tint - y.tint) < .001f &&
                 glm::length(x.layers-y.layers) < .001f, "Parent and child levels do not meet at the outside edge");
@@ -226,13 +256,29 @@ int main() {
     const auto direction = glm::normalize(glm::vec3(gateway.x, 0, gateway.z));
     const auto capacity = rings.patches().size();
     float maximum = 0;
-    unsigned changes = 0;
+    unsigned changes = 0, peak = 0;
+    std::vector<world::Patch> shown(rings.patches().begin(),rings.patches().end());
+    world::Publication publication;
+    publication.reset(capacity);
     for (int i = 0; i <= frames*2; ++i) {
         const float distance = float(i <= frames ? i : frames * 2 - i) * speed / hz;
         const auto position = direction * distance + glm::vec3(0, altitude, 0);
         const auto point = world::projected(position, world::fort());
         stream.update(point);
-        if (rings.advance(point, altitude)) ++changes;
+        const bool moving=rings.advance(point,altitude);
+        if (moving) ++changes;
+        const auto next=rings.patches();
+        unsigned uploads=0, required=0;
+        for (const auto slot : publication.updates(shown,next,moving)) {
+            if (next[slot].step) {
+                ++uploads;
+                if (shown[slot]!=next[slot]) ++required;
+            }
+            shown[slot]=next[slot];
+        }
+        require(std::ranges::equal(next,shown), "Quadtree transition split across frames");
+        require(uploads<=std::max(required,unsigned(tile_lod::uploads_per_frame)), "Unbudgeted background refresh");
+        peak=std::max(peak,uploads);
         coverage(rings, point);
         require(rings.patches().size() == capacity, "Pool resized during flight");
         const float height = world::height(position.x, position.z);
@@ -249,5 +295,5 @@ int main() {
             world::streaming().resident <= unsigned(tile_lod::resident_regions + tile_lod::resident_theaters) + 1,
             "Streaming failure or cache over budget");
     std::cout << frames*2 << " ticks at 300 m/s, " << changes << " transitions, " << capacity
-              << " slots, tallest ground " << maximum << " m, " << world::streaming().misses << " misses\n";
+              << " slots, peak " << peak << " uploads, tallest ground " << maximum << " m, " << world::streaming().misses << " misses\n";
 }

@@ -156,7 +156,7 @@ void TerrainSurface::load(engine::stage::Stage& stage, const std::filesystem::pa
     model = stage.load(build(patches), "Florida terrain");
     object = stage.spawn(model);
     displayed.assign(patches.begin(), patches.end());
-    revisions.assign(patches.size(), atlas().revision());
+    publication.reset(patches.size());
     ++displayedRevision;
     scratch.resize(count);
     for (std::size_t i = 0; i < patches.size(); ++i)
@@ -173,18 +173,13 @@ void TerrainSurface::place(engine::stage::Stage& stage, vec3 position, vec3 orig
     }
     const bool moving = rings.advance(eye, position.y);
     const auto patches = rings.patches();
-    unsigned left = unsigned(lod::uploads_per_frame);
-    for (std::size_t i = 0; i < patches.size(); ++i) {
+    for (auto i : publication.updates(displayed, patches, moving)) {
         const auto& next = patches[i];
-        const bool changed = moving && displayed[i] != next;
-        if (!changed && (!left || revisions[i] == atlas().revision() || !next.step)) continue;
         if (next.step) {
             fill(scratch, next);
             if (!stage.reshape(model, std::uint32_t(i * count), scratch))
                 throw std::runtime_error("Terrain pool is no longer on stage");
-            revisions[i] = atlas().revision();
             dirty = true;
-            if (left) --left;
         }
         if (bool(displayed[i].step) != bool(next.step)) {
             (void)stage.show(object, unsigned(i), bool(next.step));

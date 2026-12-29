@@ -1,0 +1,30 @@
+{
+  "fps": 20,
+  "size": [960, 540],
+  "quality": "medium",
+  "steps": [
+    { "hold": "shift", "frames": 242 },
+    { "shot": "lake" },
+    { "hold": ["shift", "a"], "frames": 251 },
+    { "shot": "northwest" },
+    { "hold": "shift", "frames": 1420 },
+    { "shot": "west-shore" },
+    { "hold": "shift", "frames": 5800 },
+    { "shot": "inland" },
+    { "hold": "shift", "frames": 6200 },
+    { "shot": "lower-bay" },
+    { "hold": "shift", "frames": 620 },
+    { "shot": "approach" },
+    { "hold": "shift", "frames": 100 },
+    { "shot": "skyway" },
+    { "hold": "shift", "frames": 298 },
+    { "hold": ["shift", "d"], "frames": 656 },
+    { "shot": "return-heading" },
+    { "hold": "shift", "frames": 6600 },
+    { "shot": "eastbound" },
+    { "hold": "shift", "frames": 7900 },
+    { "shot": "runway-ahead" },
+    { "hold": "shift", "frames": 215 },
+    { "shot": "loofah" }
+  ]
+}

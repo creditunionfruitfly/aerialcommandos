@@ -28,6 +28,8 @@ Free Flight starts at Fort Loofah 320 m above the map datum. The other starts ar
 
 ## Review priorities
 
+Use the [approach comparisons and Blender workflow](approaches.md) for paired wide and close views.
+
 1. On the Loofah to Skyway route, compare the two wetland margins, shoreline resolution and continuity of the channel against the [Tampa reference views](tampa-bay.md#reference-photos). Review the gateway from both directions. The two [fishing piers](tampa-bay.md#low-approaches) outside the main crossing mark the low approaches. Check where they meet the shore, particularly during a change in terrain detail.
 2. At downtown Tampa, check how the towers meet the water from the south. Follow the [covered walk](tampa-bay.md#hillsborough-waterfront) past the round tower. The west shore has trees and paths. The farther blocks and the offshore lots still rely on color and grade.
 3. Before calling another pin a finished theater, establish its dossier. Miami needs a measured skyline, and Seven Mile Bridge its characteristic two spans. None of the real facilities or crossings is a target.

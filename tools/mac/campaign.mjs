@@ -1,6 +1,6 @@
 // Drive the installed game with ordinary keys, in a separate empty pilot profile.
 import {strict as assert} from 'node:assert'
-import {existsSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {_electron} from 'playwright'
@@ -8,6 +8,10 @@ import {controls,events,testWindow} from '../qa/scenario.mjs'
 
 const milestone=process.argv[2]??'M2'
 const title='Capy Aerial Commandos'
+const drill=JSON.parse(readFileSync('tests/flights/wakes.json')).steps
+const bow=drill.find(step=>step.wait).frames
+const dive=drill.find(step=>step.hold?.includes('w')).frames
+const wakeSide=JSON.parse(readFileSync('data/sea/geography.json')).map.wake_pixels
 const contents=resolve('builds',milestone,title+'.app/Contents')
 const executablePath=join(contents,'MacOS',title)
 const film=existsSync(join(contents,'Resources/app/web/bath-times-over.mp4'))
@@ -164,6 +168,21 @@ try {
     const reloaded=await wait('practice reset',s=>s.range&&s.missiles===fresh.missiles)
     assert.equal(reloaded.campaign,false)
   }finally{await page.keyboard.up('r')}
+  // Start with a cool barrel. Shooting during the pitch change leaves
+  // a line of splashes that crosses several patches in the foam texture.
+  const pass=await wait('reach the boats',s=>s.ticks>=bow)
+  await page.keyboard.down('Space')
+  try {
+    await page.keyboard.down('w')
+    let low
+    try {low=await wait('aim at the water',s=>s.ticks>=pass.ticks+dive)}
+    finally {await page.keyboard.up('w')}
+    console.log('Water pass',pass.ticks,low.ticks,low.position)
+    const wash=await wait('cross workboat wakes',s=>(s.wakeRows-1)*4>=wakeSide||s.result!==0,75000)
+    console.log('Wake rows',wash.wakeRows,'at tick',wash.ticks)
+    assert.equal(wash.result,0)
+    await shot('wakes')
+  }finally{await page.keyboard.up('Space')}
   await home()
   await select('Free Flight')
   await select('Florida chart')

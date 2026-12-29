@@ -30,7 +30,7 @@ try {
   assert.equal(title.game.mode,'title')
   const version=await page.evaluate(async()=>(await fetch('./version.json')).json())
   assert.equal(version.commit,title.game.commit,'The app and HUD must agree on the build')
-  assert.equal(version.milestone,milestone)
+  assert.equal(version.milestone,process.env.EXPECTED_MILESTONE??milestone)
   console.log('Title playback',title.game.sound)
   if(process.env.EVIDENCE_DIR) await page.screenshot({path:resolve(process.env.EVIDENCE_DIR,'app-title.png')})
   await page.keyboard.press('Space')

@@ -76,8 +76,11 @@ for(const target of targets) {
     }
     if(id==='wakes') {
       assert.equal(moments.range.range,true)
-      const block=JSON.parse(readFileSync('data/sea/effects.json')).foam.patch_px
-      assert.ok(moments.clear.wakeRows>block,'The flight did not cross a merged wake update')
+      const side=JSON.parse(readFileSync('data/sea/geography.json')).map.wake_pixels
+      // Passing bytes as texels would put the final row beyond the whole RGBA8 map.
+      assert.ok((moments.clear.wakeRows-1)*4>=side,'The flight did not stress the wake row stride')
+      assert.equal(moments.clear.result,0)
+      assert.ok(moments.clear.ticks>moments.across.ticks)
     }
     if(id==='wet-feet') {
       assert.equal(moments.debrief.result,1,'The mission did not complete')

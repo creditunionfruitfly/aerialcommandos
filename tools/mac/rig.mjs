@@ -28,8 +28,22 @@ try {
     await select('Options')
     await select('Graphics')
     assert.equal((await state()).selected,'Preset')
-    if(preset==='cinematic')await key('ArrowLeft')
-    else for(let i=0;i<index;i++)await key('ArrowRight')
+    // A pipeline rebuild can outlast the key press. Wait for the chosen
+    // view to draw before sending another change to the same row.
+    const turn=async (button,i)=>{
+      await key(button)
+      const end=Date.now()+90000
+      let s
+      do {
+        s=await state()
+        if(s.viewReady&&s.tier===Math.min(i-1,2)&&s.samples===(i===4?4:1))break
+      } while(Date.now()<end)
+      console.log('Preset',profiles[i],s.tier,s.samples,s.viewReady)
+      assert.ok(s.viewReady&&s.tier===Math.min(i-1,2)&&s.samples===(i===4?4:1))
+      await frames(3)
+    }
+    if(preset==='cinematic')await turn('ArrowLeft',index)
+    else for(let i=1;i<=index;i++)await turn('ArrowRight',i)
     await frames(15)
     const profile=await shot('graphics')
     assert.equal(profile.tier,Math.min(index-1,2))

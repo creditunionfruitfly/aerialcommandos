@@ -51,3 +51,14 @@ Local test build `2e7e571` used the C++ and shaders from `66a957b`, RaySynapse `
 | WebKit 27.2 | 10.70 | 188 | 34.08 | 42.13 | 41.92 | 48.23 | 43 | 90 |
 
 Firefox started three more scene programs after frame 11. All were complete within 36 ms of submission. In WebKit all pipeline creation calls had started by frame 11. WebKit still ran the steps shot slower than flight while the GPU was shared. The shot-by-shot numbers keep that gap visible.
+
+## Matching the first daylight shot
+
+On the same 1280 × 720 display, the Performance preset originally left the Colonel's uniform and Commando's cockpit in deep shadow. The first view on the steps measured 0.107 in linear light. Cinematic, which meters the view, measured 0.176. The [fixed gain](../../data/presets.json) of 1.5 brought Performance to 0.160 and left the metered presets unchanged. Auto uses Performance lighting.
+
+| Original setting | Revised setting |
+| --- | --- |
+| ![Marmalade on the steps at the original exposure](../images/M3-normal-first.png) | ![Marmalade on the steps at the revised exposure](../images/M3-lift-first.png) |
+| ![Original exposure above Tampa Bay](../images/M3-normal-sunshine-skyway.png) | ![Revised exposure above Tampa Bay](../images/M3-lift-sunshine-skyway.png) |
+
+Fourteen pairs from the briefing, runway, chase and cockpit cameras, pilot view and chart approaches were compared on the same Mac. Motion during input and capture means the pairs can differ by a few frames. The analysis linearized each sRGB channel and applied the [screening weights](../../data/art/screening.json). At the revised gain the brightest 99.5th percentile across these views was 0.566. The portion at or above 0.98 luminance rounded to 0.000% in every view. The clouds still show their shaded undersides, the dial markings are visible and the patches of deeper blue stand out from the sunlit shallows. The [film handoff](../art/cinema.md) compares the final graded apron with Cinematic. The change to the revised Auto levels was −0.126 stops across the three opening captures.

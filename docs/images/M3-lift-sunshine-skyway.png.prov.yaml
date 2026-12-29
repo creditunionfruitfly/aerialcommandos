@@ -1,0 +1,5 @@
+source: "Original in-game sunshine-skyway view in the local Auto exposure comparison at revision f1241e6f7812507b7af3ba6804c6394ab4967f69"
+tool: "RaySynapse WebGPU on Apple M5, browser screenshot from Playwright"
+date: "2026-12-29"
+license: original
+role: rendering

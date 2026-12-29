@@ -51,11 +51,11 @@ try {
     const samples=[],images=[]
     for(let i=0;i<r.frames;i++) {
       await step(0,0,true)
-      const {camera,ticks,tier,guesses}= (await game.snapshot()).game
+      const {camera,ticks,tier,guesses,shifts,continuousProbes}=(await game.snapshot()).game
       const pixels=ctx.getImageData(left,top,right-left,bottom-top).data
       let light=0
       for(let j=0;j<pixels.length;j+=4)light+=pixels[j]+2*pixels[j+1]+pixels[j+2]
-      samples.push({camera,ticks,tier,guesses,mean:light/pixels.length})
+      samples.push({camera,ticks,tier,guesses,shifts,continuousProbes,mean:light/pixels.length})
       images.push(thumb.toDataURL('image/png').split(',')[1])
     }
     return {samples,images}
@@ -77,9 +77,11 @@ try {
     assert.match(s.camera,/^Pilot/)
     assert.equal(s.tier,expected)
     assert.equal(s.guesses,0)
+    if(s.continuousProbes!==undefined)assert.equal(s.continuousProbes,expected>0,'Flight light profile at frame '+i)
     assert.ok(s.mean>0 && s.mean<255,'Empty or saturated image')
     if(i)assert.ok(s.ticks>samples[i-1].ticks,'Simulation stalled')
   }
+  assert.ok(samples.at(-1).shifts>samples[0].shifts,'No change of origin during the pilot view')
   assert.ok(peak<=limit,'Pilot illumination jumped at frame '+index)
 } finally {
   await browser.close()

@@ -18,8 +18,8 @@ inline glm::vec3 origin{};
 inline constexpr bool switchQuality = false;
 inline constexpr engine::gpu::RasterProfile performance{1, 512}, fine{4, 2048};
 // Keep the same diffuse grid reservation for Balanced through Cinematic.
-// Surface bounce follows the airframe without resetting a world probe field
-// on the alpha.13 camera's long frames. See docs/perf/S2-wet-feet.md.
+// Default to shared light. The outdoor flight camera can opt into the
+// moving probe grid when the renderer supports it. See decision 0008.
 inline constexpr bool bounceLight = true;
 inline bool bounces() { return bounceLight && !switchQuality && host::preset != host::Preset::low; }
 

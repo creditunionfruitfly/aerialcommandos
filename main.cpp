@@ -63,6 +63,9 @@ class Commandos final : public host::Game {
 #endif
     double behind{};
     bool flying=false,reading=false,viewReady=false;
+#ifdef RAYSYNAPSE_CONTINUOUS_PROBES
+    bool continuousProbes=false;
+#endif
     bool playing() const {return flying&&!menu.active()&&!views.photo&&!brief.active()&&!intro.active();}
 
     void selectAircraft() {
@@ -419,6 +422,9 @@ class Commandos final : public host::Game {
         canvas.feedback(problem);
         // Request the first flight camera while the opaque menu still covers
         // the scene. A real-time briefing waits for the first completed view.
+#ifdef RAYSYNAPSE_CONTINUOUS_PROBES
+        continuousProbes=false;
+#endif
         if(intro.decoded()||(!flying&&!intro.active()&&viewReady)) {
             pipeline->present(canvas.hud);
             if(viewReady)platform::submitted(menu.page==Page::video);
@@ -426,6 +432,16 @@ class Commandos final : public host::Game {
         }
         const bool closeUp=views.inside()||views.photo||brief.active()||portrait;
         auto effects=raster::frame(jet.position,false,controls.output,*pipeline,closeUp);
+#ifdef RAYSYNAPSE_CONTINUOUS_PROBES
+        // The same flight can pause or blend while its probe grid settles.
+        // A new shot or chart jump still needs the full lighting reset.
+        if(flying&&!intro.active()&&!brief.active()&&!views.photo&&raster::bounces()) {
+            const auto change=views.cameras.changed();
+            continuousProbes=change==camera::Change::none||change==camera::Change::blend;
+            effects.diffuseLight=gpu::DiffuseLight::probes;
+            effects.continuousProbes=continuousProbes;
+        }
+#endif
         if(!intro.active()) {
             const auto tier=host::preset==host::Preset::low?render::SkyTier::low:
                             host::preset==host::Preset::medium?render::SkyTier::medium:render::SkyTier::high;
@@ -488,6 +504,9 @@ class Commandos final : public host::Game {
         photography::report(out,menu.photo,menu.options.photos);
         if(views.photo)out.vec3("photoEye",views.cameras.shown().eye+session.origin);
         out.flag("viewReady",viewReady);
+#ifdef RAYSYNAPSE_CONTINUOUS_PROBES
+        out.flag("continuousProbes",continuousProbes);
+#endif
         out.flag("movie",intro.decoded());
         out.flag("filmReady",features::opening_film);
         out.text("scene",intro.active()?intro.shot():brief.active()?brief.shot():std::string_view{});

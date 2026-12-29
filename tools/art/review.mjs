@@ -1,5 +1,6 @@
 // Read the very same bytes that will be copied to models/. No Blender install needed.
 import { strict as assert } from 'node:assert'
+import { createHash } from 'node:crypto'
 import { inspectFlight, inspectInstruments } from './geometry.mjs'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -237,7 +238,16 @@ export function reviewStatic (bytes, name) {
 function publish(name) {
   const source = 'art/export/' + name + '.glb'
   const destination = 'models/' + name + '.glb'
-  const bytes = readFileSync(source)
+  let bytes = readFileSync(source)
+  // CI fetches only the model paths the starter imports. Validate their actual
+  // bytes against the original artist export even in a pointer-only checkout.
+  if (process.argv.includes('--check') && bytes.toString('ascii',0,4)!=='glTF') {
+    const pointer = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\noid sha256:([a-f0-9]{64})\nsize (\d+)\n?$/.exec(bytes.toString())
+    assert.ok(pointer,'Missing or malformed LFS export '+source)
+    bytes = readFileSync(destination)
+    assert.equal(bytes.length, Number(pointer[2]), destination+' size')
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), pointer[1], destination+' differs from '+source)
+  }
   const result = name === 'tangent' ? review(bytes) :
     name === 'marmalade' ? reviewOfficer(bytes) :
     fleet.hulls[name] ? reviewVessel(bytes, name) : reviewStatic(bytes, name)

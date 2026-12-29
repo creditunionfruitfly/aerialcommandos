@@ -34,6 +34,7 @@ jobs:
         with:
           player: web
       - run: pnpm sound:check
+      - run: pnpm art --check
       - run: ./dev package --web --pinned
       - name: Fly all three camera rigs across the origin shifts
         run: |

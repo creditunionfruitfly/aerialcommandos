@@ -11,6 +11,7 @@ static const float3 sea_front_south = float3(-0.0236, 0.0111, -0.061);
 static const float3 sea_front_wide = float3(0.0032, -0.0047, 0.017);
 static const float3 sea_bend_m = float3(13.5, 10.0, 31.0);
 static const float3 sea_envelope = float3(0.82, 0.21, 0.19);
+static const float sea_anchor_step_m = 24.0;
 static const float sea_index = 1.333;
 static const float sea_refraction_m = 13.5;
 static const float sea_roughness = 0.097;

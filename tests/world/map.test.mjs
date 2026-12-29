@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
+import { spectrum } from '../../tools/sea/spectrum.mjs'
 
 test('Tampa Bay checks work offline without loading any other theater', t => {
   const root = resolve(import.meta.dirname, '../..')
@@ -75,4 +76,41 @@ test('Tampa Bay checks work offline without loading any other theater', t => {
   pixels[10] ^= 1
   writeFileSync(grid, pixels)
   reject(/Tampa relief/)
+})
+
+test('wave inputs are checked before emitting either physics or shader tables', () => {
+  const source = name => JSON.parse(readFileSync(join(import.meta.dirname, '../../data/sea', name + '.json')))
+  const inputs = ['fort-loofah', 'tampa-bay', 'style'].map(source)
+  const { table, maximum, lakeRms, gulfRms } = spectrum(...inputs)
+  assert.equal(table.length, inputs[0].waves.length)
+  assert.ok(maximum <= inputs[2].mesh.max_displacement_m)
+  assert.equal(+lakeRms.toFixed(5), inputs[2].review.lake_rms_m)
+  assert.equal(+gulfRms.toFixed(5), inputs[2].review.gulf_rms_m)
+  const reject = (change, pattern) => {
+    const copy = structuredClone(inputs)
+    change(...copy)
+    assert.throws(() => spectrum(...copy), pattern)
+  }
+  reject(l => { l.depth_m = 0 }, /depth_m/)
+  reject(l => { l.waves = [] }, /Missing sea waves/)
+  reject(l => { l.waves.pop() }, /share a lattice/)
+  reject((l, g) => { delete g.waves[0].height_m }, /height_m/)
+  reject(l => { l.waves[0].height_m = -1 }, /height_m/)
+  reject(l => { l.waves[0].steepness = Infinity }, /Invalid carrier/)
+  reject((l, g) => { g.waves[0].phase_rad += 1 }, /unaligned/)
+  reject((l, g) => { l.waves.reverse(); g.waves.reverse() }, /descending/)
+  reject((l, g) => {
+    // Does not change the nearest integer carrier or its length.
+    for (const state of [l, g]) state.waves[0].heading_deg += .0001
+  }, /heading or length/)
+  reject((l, g, s) => { s.field.front_south[2] = 0 }, /drift/)
+  reject((l, g, s) => { s.field.bend_m[1] = -2 }, /bend_m/)
+  reject((l, g, s) => { s.field.envelope.pop() }, /envelope/)
+  reject((l, g, s) => { s.surface.grain[2] += .5 }, /grain/)
+  reject((l, g, s) => { s.surface.broad = [0, 0, 16] }, /wrap/)
+  reject((l, g, s) => { s.surface.footprint_scale[0] = NaN }, /footprint_scale/)
+  reject((l, g, s) => { s.surface.patch_fade = 1 }, /filter transition/)
+  reject((l, g, s) => { s.field.bend_m[2] *= 100 }, /Folded/)
+  reject((l, g, s) => { s.mesh.max_displacement_m *= .75 }, /bounds/)
+  reject((l, g) => { for (const wave of g.waves) wave.height_m *= .5 }, /RMS/)
 })

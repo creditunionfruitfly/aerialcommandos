@@ -59,6 +59,28 @@ class Measurement(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.analyze(rows)
 
+    def test_async_gpu_readback(self):
+        for web, platform in [(True, "web"), (False, "windows")]:
+            rows = copy.deepcopy(self.rows)
+            cap = self.limits["pending_gpu_slots"][platform]
+            for row in rows[-cap:]:
+                row["gpu_ms"] = ""
+            report = analyze(rows, self.limits, self.keys, web)
+            self.assertTrue(report["ok"])
+            self.assertEqual(report["gpu_ms"]["pending_at_end"], cap)
+            self.assertEqual(report["gpu_ms"]["samples"], 100 - cap)
+            self.assertEqual(report["wall_ms"]["samples"], 100)
+            rows[-1]["Tile misses"] = "1"
+            self.assertFalse(analyze(rows, self.limits, self.keys, web)["ok"])
+            del rows[-1]["Tile misses"]
+            rows[-cap-2]["gpu_ms"] = ""
+            self.assertFalse(analyze(rows, self.limits, self.keys, web)["ok"])
+            rows[-cap-1]["gpu_ms"] = ""
+            self.assertFalse(analyze(rows, self.limits, self.keys, web)["ok"])
+            for row in rows:
+                row["gpu_ms"] = ""
+            self.assertFalse(analyze(rows, self.limits, self.keys, web)["ok"])
+
     def test_native(self):
         for row in self.rows:
             del row["Wasm bytes"]

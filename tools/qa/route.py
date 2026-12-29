@@ -37,7 +37,12 @@ def analyze(rows, limits, keys, web=True):
     typical = median(wall)
     if not typical:
         raise ValueError("Missing frame duration")
-    if gpu["samples"] != len(counted):
+    # Readbacks finish on a later draw. An internal hole or a longer tail
+    # than the timer ring can hold is missing evidence, even with a good p95.
+    pending = next((i for i, row in enumerate(reversed(counted)) if row["gpu_ms"]), len(counted))
+    gpu["pending_at_end"] = pending
+    slots = limits["pending_gpu_slots"]["web" if web else "windows"]
+    if not gpu["samples"] or pending > slots or gpu["samples"] + pending != len(counted):
         issues.append("Incomplete GPU timing")
     if gpu["samples"] and (gpu["p95"] > limits["gpu_p95_ms"] or gpu["p99"] > limits["gpu_p99_ms"]):
         issues.append("GPU frame budget exceeded")

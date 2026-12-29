@@ -1,5 +1,5 @@
 {
-  "_source": "README Rendering on RaySynapse. Mac Auto in-flight pixel budgets are design values from the M5 Electron tests at 2524 × 1460 and 1262 × 730. Exposure compensation is a clear-morning design value in EV. Inboard shadow pages use the fully logarithmic split from RaySynapse lights, tested on the seated pilot at 320 m over Loofah. The Photo seed, denoising default and 512-sample progress mark are design values. The meter marks the sample count used for the Blender comparison.",
+  "_source": "README Rendering on RaySynapse. WebGPU Auto budgets are design values from the M5 browser briefing test at 1440 × 900 at 2x density and Electron flight at 2524 × 1460 and 1262 × 730. RaySynapse host/web/support.js supplies the late-frame rule. Exposure compensation is a clear-morning design value in EV. Inboard shadow pages use the fully logarithmic split from RaySynapse lights, tested on the seated pilot at 320 m over Loofah. The Photo seed, denoising default and 512-sample progress mark are design values. The meter marks the sample count used for the Blender comparison.",
   "default": "auto",
   "profiles": [
     {
@@ -74,9 +74,14 @@
     "volumes": 16,
     "exposure_ev": 0.97
   },
-  "metal_auto_pixels": {
-    "high": 921600,
-    "medium": 831744,
-    "low": 746496
+  "web_auto": {
+    "renderer": "low",
+    "reason": "Performance lighting for steady flight. Auto adjusts the scene size when frames run late.",
+    "menu": "medium",
+    "pixels": {
+      "high": 921600,
+      "medium": 746496,
+      "low": 518400
+    }
   }
 }

@@ -1,20 +1,15 @@
-import { TIERS } from './support.js'
+import { TIERS, tuner } from './support.js'
+import { flightSize } from './flight-size.js'
 import { FilmScreen } from './video.js'
 window.flightFilm = new FilmScreen(document)
-const budget = @METAL_BUDGET@
+const size = flightSize(@WEB_AUTO@, tuner)
 const standard = Object.fromEntries(Object.entries(TIERS).map(([k,{pixels,ratio}])=>[k,{pixels,ratio}]))
-const metal = navigator.platform?.startsWith('Mac')
-// The host calls fit twice on an automatic change. The first call precedes
-// shader preparation, the second runs just before drawing. Keep the first
-// call at the current size. hold() sees the new tier and sets the cap for
-// the next draw. Resizing the canvas sooner would clear the last picture.
+// Set the budget before the host's next fit. Never resize the canvas here,
+// as that clears the previously presented picture.
 function resolution(airborne,setting=window.game?.resolution) {
-  const auto=setting?.mode==='auto' && standard[setting.tier]
-  for (const [key,entry] of Object.entries(TIERS)) {
-    const name=auto?setting.tier:key
-    entry.ratio=standard[name].ratio
-    entry.pixels=metal && airborne && auto?budget[name]:standard[name].pixels
-  }
+  const auto=setting?.mode==='auto' && size.profile(airborne,standard)
+  for (const [key,entry] of Object.entries(TIERS))
+    Object.assign(entry,auto||standard[key])
 }
 // A manual MSAA change can replace the whole pipeline. Keep a copy of
 // the menu while Graphics is open so no flight frame needs a copy.
@@ -28,12 +23,16 @@ let valid = false
 
 // The C++ menu controls the starter's existing resolution selector.
 const deck = window.flightDeck = {
+  automatic: size.automatic,
   phase: 'menu', locked: false, mission: false, asked: false,
   hold() {
     resolution(this.airborne)
     if (valid) held.hidden = false
   },
   submitted(options) {
+    const moving=this.airborne && !options && !document.hidden && !window.flightFilm.movie &&
+      window.game?.resolution?.mode==='auto'
+    if(size.sample(moving?performance.now():undefined))resolution(this.airborne)
     if (!held.hidden) held.hidden = true
     if (!picture || !options) {
       if (valid) held.width = held.height = 0
@@ -50,6 +49,7 @@ const deck = window.flightDeck = {
     // The engine has to finish processing this input step before it can resize.
     if (!tier?.options.length) return
     queueMicrotask(() => {
+      if(value===0)size.reset()
       resolution(this.airborne,null)
       tier.value = ['auto','low','medium','high','high'][value] ?? 'auto'
       tier.dispatchEvent(new Event('change'))

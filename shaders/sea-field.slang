@@ -109,10 +109,9 @@ struct SeaFacet {
     float broad, crest, lace, still;
 };
 
-// Only angular filtering depends on the camera. Wave phase and the coast
-// remain in absolute coordinates, even when the grid jumps to a new center.
-SeaFacet seaFacet(float2 rest, float4 params, float footprint) {
-    float radius = length(rest);
+// The grid moves in steps. Filter it by the horizontal range from the eye,
+// keeping wave phase, wake lookups and the coast in their original frames.
+SeaFacet seaFacet(float2 rest, float4 params, float footprint, float radius) {
     float angular = params.w < 1 ? sea_footprint_scale.x :
                     (params.w < 2 ? sea_footprint_scale.y : sea_footprint_scale.z);
     footprint = max(footprint, radius * angular);

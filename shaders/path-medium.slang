@@ -17,8 +17,8 @@ float3 pathDisplacement(uint shader, float4 parameters, float3 absolutePosition,
     if (shader != sea_material_slot || parameters.w < 0) return float3(0);
     float2 rest = absolutePosition.xz - parameters.yz;
     float3 offset = seaOffset(rest, parameters);
-    SeaFacet f = seaFacet(rest, parameters, footprint);
     float3 delta = absolutePosition - eye + offset;
+    SeaFacet f = seaFacet(rest, parameters, footprint, length(delta.xz));
     float3 incoming = dot(delta, delta) > 0 ? normalize(delta) : float3(0, -1, 0);
     normal = seaNormal(f.slope, incoming);
     return offset;

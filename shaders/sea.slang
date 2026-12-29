@@ -45,13 +45,19 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
         s.alpha = step(i.parameters.z, i.position.y);
         return;
     }
+#ifdef BEHIND
+    // The camera pass supplies both points in the same rebased world space.
+    float radius = length(i.position.xz - frame.eyeTime.xz);
+#else
+    // Depth-only passes have no scene camera and use only the coverage.
     float radius = length(i.uv);
+#endif
     float traceWeight = 0;
     if (i.parameters.w >= 1 && radius < sea_trace_end_m) {
         traceWeight = (1 - smoothstep(sea_trace_start_m, sea_trace_end_m, radius))
                     * (1 - smoothstep(sea_trace_wide_m, sea_trace_fade_m, footprint));
     }
-    SeaFacet f = seaFacet(i.uv, i.parameters, footprint);
+    SeaFacet f = seaFacet(i.uv, i.parameters, footprint, radius);
     float2 absolute = i.parameters.yz + i.uv;
     float2 turbulence = f.turbulence;
     float4 marks = f.marks;

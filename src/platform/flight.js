@@ -2,18 +2,22 @@ import { TIERS } from './support.js'
 import { FilmScreen } from './video.js'
 window.flightFilm = new FilmScreen(document)
 const budget = @METAL_BUDGET@
-const standard = Object.fromEntries(Object.entries(TIERS).map(([k,v])=>[k,v.pixels]))
+const standard = Object.fromEntries(Object.entries(TIERS).map(([k,{pixels,ratio}])=>[k,{pixels,ratio}]))
 const metal = navigator.platform?.startsWith('Mac')
-// Keep Retina artwork in the menu and the engine's tuner and manual tiers intact.
-// Reuse its canvas resize at the start of a frame, including window and screen changes.
-function resolution(airborne,auto) {
-  if (!metal) return
-  const pixels = airborne && auto ? budget : standard
-  for (const [name,cap] of Object.entries(pixels)) TIERS[name].pixels=cap
+// The host calls fit twice on an automatic change. The first call precedes
+// shader preparation, the second runs just before drawing. Keep the first
+// call at the current size. hold() sees the new tier and sets the cap for
+// the next draw. Resizing the canvas sooner would clear the last picture.
+function resolution(airborne,setting=window.game?.resolution) {
+  const auto=setting?.mode==='auto' && standard[setting.tier]
+  for (const [key,entry] of Object.entries(TIERS)) {
+    const name=auto?setting.tier:key
+    entry.ratio=standard[name].ratio
+    entry.pixels=metal && airborne && auto?budget[name]:standard[name].pixels
+  }
 }
-// A WebGPU context can clear its canvas before the replacement view has
-// finished compiling. Retain the last ready picture on the GPU only while
-// Auto can step down or the pilot can choose another preset.
+// A manual MSAA change can replace the whole pipeline. Keep a copy of
+// the menu while Graphics is open so no flight frame needs a copy.
 const view = document.getElementById('view')
 const held = document.createElement('canvas')
 held.id = 'held-view'
@@ -26,12 +30,12 @@ let valid = false
 const deck = window.flightDeck = {
   phase: 'menu', locked: false, mission: false, asked: false,
   hold() {
+    resolution(this.airborne)
     if (valid) held.hidden = false
   },
   submitted(options) {
     if (!held.hidden) held.hidden = true
-    const resolution = window.game?.resolution
-    if (!picture || (!options && (resolution?.mode!=='auto' || resolution.tier==='low'))) {
+    if (!picture || !options) {
       if (valid) held.width = held.height = 0
       valid = false
       return
@@ -46,14 +50,15 @@ const deck = window.flightDeck = {
     // The engine has to finish processing this input step before it can resize.
     if (!tier?.options.length) return
     queueMicrotask(() => {
-      resolution(this.airborne, value===0)
+      resolution(this.airborne,null)
       tier.value = ['auto','low','medium','high','high'][value] ?? 'auto'
       tier.dispatchEvent(new Event('change'))
+      resolution(this.airborne)
     })
   },
   show(phase, mission, airborne) {
     this.airborne=airborne
-    resolution(airborne, window.game?.resolution?.mode==='auto')
+    resolution(airborne)
     this.phase = document.body.dataset.phase = phase
     this.mission = mission
     if (phase === 'menu' && document.pointerLockElement) document.exitPointerLock()

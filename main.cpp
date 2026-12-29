@@ -318,11 +318,6 @@ class Commandos final : public host::Game {
     bool escape() override {return true;}
     void choose() override {
         platform::holdView();
-#ifdef __EMSCRIPTEN__
-        // The alpha.13 WebGPU scene-copy binding can outlive a replaced
-        // reflection texture. Recreate the view for manual and Auto changes.
-        if(controls.active!=host::preset)controls.reload(pipeline,world,config,sky);
-#endif
         controls.choose(*pipeline,problem);
         photography::read(menu.photo,*pipeline);
         inset.setup(*pipeline,host::preset==host::Preset::low);

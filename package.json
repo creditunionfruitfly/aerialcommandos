@@ -9,7 +9,7 @@
   "scripts": {
     "check": "node --test tests/data.test.mjs tests/guards.test.mjs && node tools/check.mjs",
     "art": "node tools/art/review.mjs",
-    "map": "node tools/stub.mjs",
+    "map": "node tools/map/check.mjs",
     "sound:check": "node tools/audio/check.mjs",
     "sound:audition": "node tools/audio/check.mjs --audition",
     "rooms": "node tools/stub.mjs",

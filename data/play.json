@@ -1,0 +1,87 @@
+{
+  "_source": "README Controls, Cameras and dollies, Rendering on RaySynapse, Fort Loofah approach in data/flight/runway.json. Action timings, presentation size, default sliders, air starts and save limits are design values in SI units. Twelve medal slots follow data/campaign.json.",
+  "simulation": {
+    "camera_hold_s": 0.35,
+    "retry_hold_s": 1,
+    "skip_hold_s": 1,
+    "step_m": 4096,
+    "recover_s": 5,
+    "auto_save_s": 120,
+    "notice_s": 3.5,
+    "mission_count": 12,
+    "max_east_south_m": 2000000,
+    "max_height_m": 40000,
+    "max_save_speed": 550,
+    "arrival_height_m": 780,
+    "approach_offset_m": 2700,
+    "arrival_range_m": 400,
+    "near_limit_m": 2400,
+    "chart_jump_m": 3200
+  },
+  "options": {
+    "fov_deg": 68,
+    "volume": 0.83,
+    "music": 0.85,
+    "effects": 0.77,
+    "speech": 1,
+    "menus": 0.76,
+    "shake": 0.35,
+    "blur": 0.33,
+    "focus": 0.45,
+    "zoom_step": 2,
+    "volume_step": 0.05,
+    "look_rate": 1.75
+  },
+  "camera": {
+    "chase_back_m": 15.5,
+    "chase_up_m": 4.35,
+    "chase_up_speed_m": 1.75,
+    "chase_extra_m": 4.6,
+    "chase_aim_m": 1.32,
+    "chase_bank": 0.2,
+    "chase_response": 5.1,
+    "high_speed": 300,
+    "fov_swell_deg": 5,
+    "shoulder": [
+      0.395,
+      1.175,
+      -2.25
+    ],
+    "shoulder_aim": [
+      0,
+      0.96,
+      -6.6
+    ],
+    "lean_m": 0.018,
+    "pilot": [
+      0.35,
+      1.148,
+      -3.24
+    ],
+    "pilot_aim": [
+      0,
+      1.059,
+      -2.31
+    ],
+    "pilot_fov": 45.76,
+    "hero": [
+      -9,
+      3.2,
+      -9
+    ],
+    "hero_aim": [
+      -2,
+      1.1,
+      1
+    ],
+    "look_max_deg": 84,
+    "orbit_min": 4,
+    "orbit_max": 120,
+    "photo_distance": 14,
+    "photo_height": 2.2,
+    "photo_turn_rate": 1.15,
+    "photo_speed": 8,
+    "shutter": 180,
+    "aperture": 4
+  }
+}

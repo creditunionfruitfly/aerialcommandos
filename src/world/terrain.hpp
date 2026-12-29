@@ -65,4 +65,7 @@ class Atlas {
     template<bool tint> Ground query(Projected position) const;
 };
 Atlas& atlas();
+namespace eola {
+bool inlandWater(Projected point);
+}
 } // namespace world

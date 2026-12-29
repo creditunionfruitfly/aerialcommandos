@@ -1,10 +1,12 @@
 #include "assets.hpp"
 #include "world/inflate.hpp"
 #include "world/storage.hpp"
+#include "orlando_grade.hpp"
 
 #include <algorithm>
 #include <array>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -53,6 +55,26 @@ struct Edges {
     const Spec* spec;
 };
 
+void district(const Tile& tile) {
+    namespace grade = orlando_grade;
+    const auto& t = *tile.spec;
+    const auto path = world::test::directory().parent_path().parent_path() / "data/world/orlando.relief";
+    std::ifstream file(path,std::ios::binary);
+    require(file.is_open() && t.spacing == int(grade::step_m), "Missing or misaligned city heights");
+    const int x = int(grade::west_m) - t.west, z = t.north - int(grade::north_m);
+    require(x >= 0 && z >= 0 && x % t.spacing == 0 && z % t.spacing == 0, "City origin off grid");
+    for (int row = 0; row < int(grade::side); ++row) {
+        for (int col = 0; col < int(grade::side); ++col) {
+            const auto index = (row + z/t.spacing)*t.cols + col + x/t.spacing;
+            const auto sample = tile.grid.at(std::size_t(index));
+            const int high = file.get(), low = file.get();
+            require(high >= 0 && low >= 0 && (high & 127)*256 + low == sample.height &&
+                    (high >= 128) == (sample.land == 11), "City relief disagrees with the flight survey");
+        }
+    }
+    require(file.peek() == std::char_traits<char>::eof(), "Unexpected city samples");
+}
+
 Edges checkTile(const Spec& descriptor, const std::filesystem::path& path) {
     auto source = read(path, descriptor);
     Reader reader;
@@ -80,6 +102,15 @@ Edges checkTile(const Spec& descriptor, const std::filesystem::path& path) {
     const auto width = std::size_t(descriptor.cols), height = std::size_t(descriptor.rows);
     require(tile.grid.size() == width * height, "Wrong sample count");
     require(tile.photo.size() == (descriptor.photo() ? width * height : 0), "Wrong image size");
+    if (descriptor.id == "lake-eola") {
+        district(tile);
+        bool surface = false;
+        for (std::size_t i = 0; i < tile.grid.size(); ++i) {
+            require(tile.grid[i].height > 0, "Elevated Orlando lake cut down to sea level");
+            if (tile.grid[i].land == 11 && tile.photo.at(i)) surface = true;
+        }
+        require(surface, "Missing inland lake color");
+    }
     const auto get = [&](std::size_t i) {
         return Pixel{tile.grid[i], tile.photo.empty() ? std::uint16_t(0) : tile.photo[i]};
     };

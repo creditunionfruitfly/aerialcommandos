@@ -67,7 +67,11 @@ if (!focused) {
   const geography = json('data/sea/geography.json')
   if (sha(readFileSync(join(root, 'data/sea/coast.rle'))) !== coast.sha256 ||
       coast.max_error_deg.some(error => error > geography.map.max_error_deg)) throw Error('Coastal mask or projection changed')
-  const town = json('data/world/lakefront.json').cover
+  const { cover: town, relief: district } = json('data/world/lakefront.json')
+  const grade = readFileSync(join(root, 'data/world/orlando.relief'))
+  if (grade.length !== district.side ** 2 * 2 || sha(grade) !== district.digest) {
+    throw Error('Orlando relief changed. Recheck the city survey.')
+  }
   const urban = readFileSync(join(root, 'data/world/orlando.tint'))
   if (urban.length * 2 !== town.side ** 2 || town.palette.rgb.length !== 16 || sha(urban) !== town.digest) {
     throw Error('Orlando tint classes changed. Recheck the lake sources.')

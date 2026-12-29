@@ -181,6 +181,13 @@ file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/orlando_surface.inc"
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/orlando_roads.inc" CONTENT
     "inline constexpr Road traces[] = ${lanes};\n")
 
+# Orlando street and tree bases load before the surrounding flight survey.
+capy_settings(orlando_grade data/world/lakefront.json relief)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS data/world/orlando.relief)
+file(READ data/world/orlando.relief local_grade HEX)
+string(REGEX REPLACE "(........)" "0x\\1u,\n" local_grade "${local_grade}")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/orlando_grade.inc" CONTENT "${local_grade}")
+
 # The permanent downtown field packs two elevation and color pairs per word.
 # Byte order is decoded explicitly in terrain.cpp on both players.
 capy_settings(river_grid data/world/riverfront.json grid)

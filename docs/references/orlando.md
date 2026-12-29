@@ -41,15 +41,39 @@ The mission brief calls for dusk. Check the warm bank against the cooler reflect
 | [City of Orlando photo history](https://www.orlando.gov/Parks-the-Environment/Directory/Lake-Eola-Park/Lake-Eola-History) | Lakeside setting and features to omit | City and credited photographers. Reference only |
 | [USGS 3DEP](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services) | USGS_1_n29w082, 1 arc second | U.S. public data. XML reports NAVD88 and publication 3 November 2022 |
 
-The [lake measurements and design](../../data/world/eola.json) define 72 shore stations in projected metres from the original pin. The game uses the same curve for the bed, edge, walk and planting. The mirror and water material sit at the measured surface, including after a shift of the flight origin. For a fresh check, run `python tools/map/eola.py` with the [artist dependencies](../../tools/map/requirements.txt). The check uses the source checksums and independently resamples the trace and median. Keep aerial files and review images local. No photos enter the game or the repository.
+The [lake measurements and design](../../data/world/eola.json) define 72 shore stations in projected metres from the original pin. The game uses the same curve for the bed, edge, walk and planting. The mirror and water material sit at the measured surface, including after a shift of the flight origin. For a fresh check, run `python tools/map/eola.py` with the [artist dependencies](../../tools/map/requirements.txt). The check uses the source checksums and independently resamples the trace and median. Keep the original aerial files and review images local. The game uses processed color and elevation samples.
 
 ## Downtown approach
 
-The [commercial district](../../data/world/lakefront.json) uses a second USDA public window extending to the divided roads west and south. The classifier averages each 10 m square before assigning one of sixteen tints. It retains 32 KiB of classes in a [local map](../../data/world/orlando.tint). These are baked into the player. No new imagery is fetched in flight. The road lines are illustrative ground markings. Interchanges have no raised lanes or traffic.
+The [commercial district](../../data/world/lakefront.json) uses a second USDA public window extending to the divided roads west and south. The classifier averages each 10 m square before assigning one of sixteen tints. It retains 32 KiB of classes in a [local map](../../data/world/orlando.tint). These are baked into the player independently of the streamed survey. The road lines are illustrative ground markings. Interchanges have no raised lanes or traffic.
 
 For the skyline, inspect the [Florida Peninsular survey](https://www.fisheries.noaa.gov/inport/item/64526) and the [USGS Orange County point index](https://usgs-lidar-public.s3.amazonaws.com/FL_Peninsular_FDEM_Orange_2018/ept.json). The 2018 project is U.S. public data. The survey uses NAVD88. The point index gives horizontal Web Mercator coordinates. A local comparison of water returns near 26.7 m and the USGS lake surface at 26.6 m checked vertical scale. Project returns into EPSG 3086 before measuring the footprints.
 
-The study used 26 EPT nodes at levels 3 through 7 and filtered to a window from 1,120 m west to 440 m east and 575 m north to 700 m south of the pin. The selection contained 511,140 returns. Nearby ground medians, upper roof percentiles and oriented extents informed 28 simplified high rises. The tallest takes the owner’s figure. The rest of the blocks are anonymous designs. The [roof and swept-volume checks](../../tests/world/geo.cpp) use the same stepped profiles as the renderer. Only the commercial silhouette visible from flight is modeled. The outer neighborhoods, roads and minor lakes are represented by ground tint.
+The study used 26 EPT nodes at levels 3 through 7 and filtered to a window from 1,120 m west to 440 m east and 575 m north to 700 m south of the pin. The selection contained 511,140 returns. Nearby ground medians, upper roof percentiles and oriented extents informed 28 simplified high rises. The tallest takes the owner’s figure. The rest of the blocks are anonymous designs. The [roof and swept-volume checks](../../tests/world/geo.cpp) use the same stepped profiles as the renderer. Only the commercial silhouette visible from flight is modeled. The outer neighborhoods, roads and minor lakes use the terrain survey below.
+
+## Free Flight survey
+
+The [survey grid](../../data/world/stream.json) covers 16 km on a side. Its northwest corner is at 648,500 m east and 515,000 m north in EPSG 3086. The open-world approach starts south of the park on this same grid. No campaign encounter is part of this review.
+
+| Survey | Reference | Treatment |
+| --- | --- | --- |
+| Height | [USGS 3DEP, one third arc second](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n29w082/USGS_13_n29w082.xml) | Published 3 November 2022, NAVD88 metres. Retain lake elevations throughout the inland grid. |
+| Aerial color | [USDA NAIP via The National Map](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-81.460,28.458,-81.286,28.632&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image) | Reproject the delivered GeoTIFF into 10 m samples. Keep the dark lake colors above sea level. |
+| Cover | [Annual NLCD 2024](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-land-cover-annual-nlcd-conus-and-hawaii-impervious) | Nearest class at each sample. The distance field follows the mapped shore. |
+
+These are U.S. public data. The [map manifest](../../theaters/florida/manifest.json) records the checksums and sources under `grids.lake-eola`. The surrounding lakes use their mapped surface elevations and aerial color. Only Lake Eola has a separately modeled bed and moving, reflective water. The coast does not supply a depth or a sea-level surface for those inland lakes.
+
+[The tile test](../../tests/world/tiles.cpp) checks that this entire inland grid remains above sea level. [The flight test](../../tests/world/destinations.cpp) requests Orlando, jumps to the Bay while the first read is pending, then returns to inspect the park and measured waterline. Compare the oval from high above, the urban approach and the low bank in motion.
+
+### Keeping the streets and plantings on the ground
+
+The wider 10 m window confirms the earlier water level. Its median within 95 m of the pin is 26.6 m over 283 samples. These are ground and surface measurements. The game’s 4.6 m bed depth remains an artistic choice.
+
+The street mesh and planting positions are set at startup. In a comparison against the original 200 m base, admission of the new survey moved the ground by more than 1 m at 12,756 of 55,782 sample positions inside the city mesh. It also moved the ground under 115 of 870 plantings by more than 1 m. The worst difference under a planting was 9.75 m.
+
+A [permanent relief field](../../data/world/orlando.relief) keeps 280 by 280 samples of the same 10 m survey available before takeoff. Each 16-bit word holds a measured height in decimetres and one water flag from Annual NLCD. Street trees avoid mapped lakes. The central park still follows its finer measured outline. The [64 m outer blend](../../data/world/lakefront.json) lies beyond the modeled streets. This adds 156,800 bytes before compression.
+
+The same comparisons now show zero change. The permanent regression checks 70,756 fixed interior positions and 870 planting positions before and after the Orlando arrival. A second check compares all 78,400 heights and water flags against the unpacked flight tile. Run `ctest --preset cpu -R 'destinations|tiles' -V` with the LFS payloads present.
 
 ## Exclusions
 

@@ -683,6 +683,28 @@
         "north": "b4d33f747cfbb54b5b051829659362455d813089a84825566fe66dba572eb459",
         "south": "e4ed97865ca98a8f82a7c511ae513201374fd7e1804634fa1f52685b21c312ca"
       }
+    },
+    {
+      "id": "lake-eola",
+      "ring": "theater",
+      "grid": "lake-eola",
+      "west": 648500,
+      "north": 515000,
+      "cols": 1601,
+      "rows": 1601,
+      "step_m": 10,
+      "bytes": 5270770,
+      "sha256": "2dd23f1cf7cf55ed6a8ced7bca0b066e054b30e006a550d918b540da0806282a",
+      "crc32": 4274390381,
+      "aerial": true,
+      "waterSamples": 0,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "14738a2da5c31d745d4544e070e93d496a3b4297489b42911936d2d70262888d",
+        "east": "9c4e8efff73d28378247d6d5d72f680eced485cf4f96d0a3c5b9860ceb5040c6",
+        "north": "1c1dae72dc43e0c6f2c66e629fe765d67aa2bea0841ba9174ff7f3089eacc2a6",
+        "south": "6620c5dcf5bc3966c82e9d0767bb9ea1193ba40a4ecec2d48e51da9d83b09cb6"
+      }
     }
   ],
   "grids": {
@@ -1025,6 +1047,15 @@
         "naip/tampa-1-0.tif",
         "naip/tampa-0-1.tif",
         "naip/tampa-1-1.tif"
+      ],
+      "excludedNoDatum": []
+    },
+    "lake-eola": {
+      "inputs": [
+        "nlcd/lake-eola.tif",
+        "3dep/13/1x/USGS_13_n29w082.tif",
+        "3dep/13/USGS_13_n29w082.xml",
+        "naip/lake-eola.tif"
       ],
       "excludedNoDatum": []
     }
@@ -1499,10 +1530,22 @@
       "sha256": "41c125802586c9d8a8f5133765c21907d762655f6f5a2ca3741d68c0c295b05d"
     },
     {
+      "file": "3dep/13/1x/USGS_13_n29w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n29w082/USGS_13_n29w082.tif",
+      "prefix_bytes": null,
+      "sha256": "ead6e2dccfd9cd2d453bcf71385253a87cb727966e557a5696a90f26183c874b"
+    },
+    {
       "file": "3dep/13/USGS_13_n28w083.xml",
       "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n28w083/USGS_13_n28w083.xml",
       "prefix_bytes": null,
       "sha256": "f747c112badd9eba3fa1c467a47256e0dfce918fcf43159943b35869c469eca7"
+    },
+    {
+      "file": "3dep/13/USGS_13_n29w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n29w082/USGS_13_n29w082.xml",
+      "prefix_bytes": null,
+      "sha256": "220ad9bf8c4d93e4aa5c657954987674b98c446be41986919bb375e06d8f077a"
     },
     {
       "file": "cudem/16x/ncei19_n24x75_w081x00_2022v2.tif",
@@ -2195,6 +2238,12 @@
       "sha256": "03f189e9ff0bdd5d097a0ade608225a3708697d6fb0d6c7453ab981996d3967c"
     },
     {
+      "file": "naip/lake-eola.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-81.460,28.458,-81.286,28.632&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image",
+      "prefix_bytes": null,
+      "sha256": "a33825f85e62b68a3aeb7b770d217df487b372bc55d161f16462b088a1ea2fa2"
+    },
+    {
       "file": "naip/lower-bay.tif",
       "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.579,27.533,-82.407,27.705&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image",
       "prefix_bytes": null,
@@ -2241,6 +2290,12 @@
       "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=524295.0,410295.0,540505.0,426505.0&width=1621&height=1621&format=GeoTIFF",
       "prefix_bytes": null,
       "sha256": "c06d4a524cd3cce13e6a4817bfc609c406f4491c1076aab19d895e8f946222fb"
+    },
+    {
+      "file": "nlcd/lake-eola.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=648395.0,498895.0,664605.0,515105.0&width=1621&height=1621&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "fa5531e9dcc969cf2ec97b4e021003980c3f2829e16b74200ecc667e9c6dca5e"
     },
     {
       "file": "nlcd/lower-bay.tif",

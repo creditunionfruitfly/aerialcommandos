@@ -5,6 +5,7 @@
 #include "easy.hpp"
 #include "ground_palette.hpp"
 #include "play_data.hpp"
+#include "orlando_grade.hpp"
 
 #include <algorithm>
 #include <array>
@@ -38,6 +39,41 @@ void materials() {
     const auto mixed = cover::paint(point,197,311);
     if (glm::length(tint-mixed.tint) > .0001f || glm::length(uv-mixed.uv) > .0001f)
         throw std::runtime_error("Material weights lost during shading");
+}
+
+std::vector<float> streetHeights() {
+    namespace district = orlando_grade;
+    std::vector<float> samples;
+    for (int j=0; j<int(district::side); ++j) {
+        for (int i=0; i<int(district::side); ++i) {
+            const float x = float(i)*district::step_m, y = float(j)*district::step_m;
+            constexpr auto last = (district::side-1)*district::step_m;
+            if (std::min({x,y,last-x,last-y}) < district::feather_m) continue;
+            samples.push_back(atlas().floor({district::west_m+x,district::north_m-y}));
+        }
+    }
+    // Roads are straight individual strips. Check all four corners of each
+    // strip against the permanent area, including the divided avenues.
+    for (const auto& road : urban::traces) {
+        const auto axis = glm::normalize(road.to()-road.from());
+        const auto side = glm::vec2(-axis.y,axis.x)*(road.width*.5f);
+        for (auto end : {road.from(),road.to()}) for (auto at : {end-side,end+side}) {
+            const auto p = projected(eola::reference+detail::horizontal(at),fort());
+            constexpr double last = (district::side-1)*district::step_m;
+            const double x = p.east-district::west_m, y = district::north_m-p.north;
+            if (std::min({x,y,last-x,last-y}) < district::feather_m)
+                throw std::runtime_error("Road crosses the city relief blend");
+        }
+    }
+    const auto street = samples.size();
+    for (const auto& tree : eola::trees().trees) {
+        const auto p = projected(eola::center+tree.base,fort());
+        if (eola::inlandWater(p) && eola::offset({tree.base.x,tree.base.z}) > eola_garden::limit_m)
+            throw std::runtime_error("Street tree planted in a lake");
+        samples.push_back(atlas().floor(p));
+    }
+    std::cout << street << " commercial grades and " << samples.size()-street << " tree bases checked\n";
+    return samples;
 }
 
 void lake(Place place) {
@@ -193,8 +229,8 @@ void inspect(Stream& stream, Place place, Coverage& coverage) {
     for (const auto* tile : {&approach,&destination}) {
         if (fortStart && tile->ring == Ring::base)
             throw std::runtime_error("Training island lacks a regional grid");
-        if (place.theater == "tampa-bay" && tile->ring != Ring::theater)
-            throw std::runtime_error("Tampa flight leaves the photographed theater");
+        if ((place.theater == "tampa-bay" || place.theater == "orlando") && !tile->photo())
+            throw std::runtime_error("Flight leaves the photographed theater");
     }
     coverage.inspect(projected(place.position,fort()),destination.spacing);
     const auto above = glm::vec3(place.position.x,from.y,place.position.z);
@@ -216,9 +252,22 @@ int main() {
     world::Stream stream;
     stream.load(world::test::directory());
     Coverage coverage;
+    const auto permanent = streetHeights();
+    // Jump to the Bay while a distant read is still queued. A later visit
+    // to Lake Eola must be eligible for a fresh request.
+    stream.update(projected(site("orlando-lake-eola"),fort()));
+    if (streaming().activeTile != "lake-eola")
+        throw std::runtime_error("Expected an Orlando survey request");
     returnToJunction(stream);
     bay(stream);
-    for (std::size_t i = 0; i < world::places().size(); ++i) inspect(stream,world::places()[i],coverage);
+    if (streaming().misses || atlas().contains(grid("lake-eola")))
+        throw std::runtime_error("A late Orlando read displaced the Bay");
+    for (std::size_t i = 0; i < world::places().size(); ++i) {
+        const auto place = world::places()[i];
+        inspect(stream,place,coverage);
+        if (place.id == "orlando-lake-eola" && permanent != streetHeights())
+            throw std::runtime_error("District moved during Orlando survey admission");
+    }
     if (!coverage.mixed || glm::any(glm::lessThan(coverage.maximum,glm::vec4(.5f))))
         throw std::runtime_error("Missing surface family or no mixed samples");
     std::cout << "All four terrain families and blended boundaries verified\n";

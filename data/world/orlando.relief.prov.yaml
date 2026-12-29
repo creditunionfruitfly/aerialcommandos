@@ -1,0 +1,5 @@
+source: USGS 3DEP 1/3 arc second NAVD88 heights and USGS Annual NLCD 2024 water mask. Grid lake-eola in theaters/florida/manifest.json
+tool: tools/map/tiles.py using GDAL, PROJ and zlib
+date: "2026-12-29"
+license: US-public-data
+role: world

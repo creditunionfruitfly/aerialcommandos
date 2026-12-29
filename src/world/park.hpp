@@ -9,7 +9,6 @@
 namespace world::eola {
 namespace g = eola_garden;
 
-// This site uses only the always-resident statewide elevation grid.
 // Keep plantings off the street beds, commercial footprints and wet ground.
 inline void avenues(std::vector<woodland::Tree>& group) {
     namespace b = boulevards;
@@ -25,7 +24,9 @@ inline void avenues(std::vector<woodland::Tree>& group) {
             const auto d=glm::abs(vec2(glm::dot(v,site.right),glm::dot(v,site.along)));
             if (glm::all(glm::lessThan(d,site.lot.size*.5f+r))) return;
         }
-        const auto surface=atlas().floor(projected(reference+horizontal(pt),fort()));
+        const auto place=projected(reference+horizontal(pt),fort());
+        if (inlandWater(place)) return;
+        const auto surface=atlas().floor(place);
         if (surface<b::dry_m) return;
         const auto base=horizontal(pt,surface-s::level_m);
         group.push_back({base,r,r*b::height,rng.unit()*turn});
@@ -67,14 +68,9 @@ inline const woodland::Forest& trees() {
                 group.push_back({p,size,size*g::height_factor,rng.unit()*turn});
             }
         }
+        avenues(group);
         return woodland::Forest(std::move(group));
     }();
-    if (!atlas().size()) return vegetation;
-    static const auto full = [] {
-        auto town=vegetation;
-        avenues(town.trees);
-        return town;
-    }();
-    return full;
+    return vegetation;
 }
 } // namespace world::eola

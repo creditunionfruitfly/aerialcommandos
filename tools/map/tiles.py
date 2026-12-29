@@ -1,4 +1,4 @@
-"""Build the permanent Florida grid, the flying corridor and the Tampa Bay detail.
+"""Build the permanent Florida grid, the flying corridor and local surveys.
 
 Python 3.12, tools/map/requirements.txt. All projection, resampling, classification
 and packaging happen here, never on a player's machine. Unknown datums are skipped.
@@ -135,13 +135,7 @@ def distance_field(wet):
     return field
 
 
-def classify(grid, land, group, imagery=None, survey=None):
-    terrain, dem = elevations(grid, land, group["dem_resolution"], group["dem_factor"])
-    # Open water has a flat mean surface at zero. The (usually quite different)
-    # floor receives measured depths only where a matching vertical datum exists.
-    wet = np.isin(land, CONFIG["cover"]["classes"]["water"])
-    if np.any((terrain == MISSING) & ~wet):
-        raise ValueError("Missing dry-land elevation")
+def coastal_floor(grid, group, land, terrain, wet, survey):
     water, bathy, skipped = cudem(grid, group["depth_factor"], survey)
     # Land cover can follow the road across a bridge. Its deck belongs to the
     # landmark model, never to a raised wall of dirt across the ship channel.
@@ -164,12 +158,33 @@ def classify(grid, land, group, imagery=None, survey=None):
     bed[measured] += weight[measured] * (water[measured] - bed[measured])
     terrain[~wet] = np.maximum(ENC["min_height_m"], terrain[~wet])
     terrain[wet] = bed[wet]
+    return distance, measured, bathy, skipped
+
+
+def classify(grid, land, group, imagery=None, survey=None, raised_lakes=False):
+    terrain, dem = elevations(grid, land, group["dem_resolution"], group["dem_factor"])
+    # Open water has a flat mean surface at zero. The (usually quite different)
+    # floor receives measured depths only where a matching vertical datum exists.
+    wet = np.isin(land, CONFIG["cover"]["classes"]["water"])
+    if np.any((terrain == MISSING) & ~wet):
+        raise ValueError("Missing dry-land elevation")
+    if raised_lakes:
+        # Landlocked lakes retain 3DEP's surface elevations and NAIP color.
+        # Cutting those cells down to the sea would open cliffs in the city.
+        if np.any(terrain <= 0):
+            raise ValueError("Inland theater needs above-sea elevations at every sample")
+        distance = distance_field(wet)
+        measured = np.zeros_like(wet)
+        bathy, skipped = [], []
+    else:
+        distance, measured, bathy, skipped = coastal_floor(grid, group, land, terrain, wet, survey)
+        if imagery is not None:
+            imagery[wet] = 0
     quantized = np.rint(terrain * ENC["height_scale"])
     if not np.isfinite(quantized).all() or np.max(np.abs(quantized)) > 32767:
         raise ValueError("Height outside signed decimetres")
     tiles = dict(height=quantized.astype("<i2"), cover=land.copy(), distance=distance, measured=measured)
     if imagery is not None:
-        imagery[wet] = 0
         tiles["aerial"] = imagery
     return tiles, dem + bathy, skipped
 
@@ -222,6 +237,29 @@ def sidecar(file, source, license_name):
         f'date: "{DATE}"\nlicense: {license_name}\nrole: world\n')
 
 
+def urban_relief(grid, data, target):
+    """Keep street and tree grades stable while the wider Orlando survey loads."""
+    district = json.loads((ROOT / "data/world/lakefront.json").read_text())["relief"]
+    spacing = district["step_m"]
+    col, dx = divmod(district["west_m"] - grid["west"], spacing)
+    row, dz = divmod(grid["north"] - district["north_m"], spacing)
+    if spacing != grid["step_m"] or dx or dz or min(col, row) < 0:
+        raise ValueError("The permanent relief must align with the survey")
+    n = district["side"]
+    cut = np.s_[row:row+n, col:col+n]
+    height = data["height"][cut]
+    if height.shape != (n, n) or np.any(height <= 0):
+        raise ValueError("Invalid inland relief window")
+    wet = np.isin(data["cover"][cut], CONFIG["cover"]["classes"]["water"])
+    words = height.astype(np.uint16) | (wet.astype(np.uint16) << 15)
+    payload = words.astype(">u2").tobytes()
+    if digest(payload) != district["digest"]:
+        raise ValueError("Orlando heights changed. Review the park and commercial ground first.")
+    target.write_bytes(payload)
+    sidecar(target, "USGS 3DEP 1/3 arc second NAVD88 heights and USGS Annual NLCD 2024 water mask. "
+                    "Grid lake-eola in theaters/florida/manifest.json", "US-public-data")
+
+
 def quicklook(data):
     cover_data = data["cover"]
     height = data["height"].astype(np.float32) / ENC["height_scale"]
@@ -261,12 +299,12 @@ class Catalog:
             names.append(record["file"])
         self.grids[key] = dict(inputs=names, excludedNoDatum=rejected)
 
-    def write(self, name, kind, group, grid, data):
+    def write(self, name, kind, group, grid, data, raised_lakes=False):
         rows, cols = data["height"].shape
         file = self.target / (name+".tile")
         blob = pack(data, grid)
         file.write_bytes(blob)
-        sidecar(file, "USGS 3DEP, USGS Annual NLCD 2024, NOAA CUDEM" +
+        sidecar(file, "USGS 3DEP, USGS Annual NLCD 2024" + ("" if raised_lakes else ", NOAA CUDEM") +
                 (", USDA NAIP" if "aerial" in data else "") +
                 f" and original waterline design. Grid {group} in theaters/florida/manifest.json", "US-public-data")
         record = dict(id=name, ring=kind, grid=group, west=grid["west"], north=grid["north"],
@@ -348,11 +386,12 @@ def theater(catalog, surveys=None):
         key = tile["id"]
         if surveys is not None and key not in surveys:
             continue
+        raised_lakes = tile.get("raised_lakes", False)
         grid = footprint(group, tile["west"], tile["north"])
         land, sources = cover_grid(grid, key)
         photo, imagery = aerial(tile, grid)
         survey = None if surveys is None else surveys[key]
-        data, more, skipped = classify(grid, land, group, photo, survey)
+        data, more, skipped = classify(grid, land, group, photo, survey, raised_lakes)
         catalog.record(key, sources + more + imagery, skipped)
         # Grids are cut from the southwest, west and south neighbors first.
         # Use a single set of samples for every edge, including RGB565.
@@ -365,7 +404,9 @@ def theater(catalog, surveys=None):
                 channel[-1,:] = top[x, y, field]
             right[x+edge, y, field] = channel[:,-1].copy()
             top[x, y+edge, field] = channel[0,:].copy()
-        catalog.write(key, "theater", key, grid, cut)
+        if key == "lake-eola":
+            urban_relief(grid, cut, ROOT / "data/world/orlando.relief")
+        catalog.write(key, "theater", key, grid, cut, raised_lakes)
 
 
 def main():

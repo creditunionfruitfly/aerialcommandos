@@ -6,14 +6,15 @@
     "tiles": [[16, 11], [16, 12], [16, 13], [17, 11], [17, 12], [17, 13], [18, 13], [18, 10], [18, 11], [18, 12], [19, 10], [19, 11], [19, 12], [19, 13], [20, 10], [20, 11], [20, 12], [21, 10], [21, 11], [21, 12], [22, 10], [22, 11], [22, 12], [23, 10], [23, 11]]
   },
   "theater": {
-    "_source": "Design footprints around data/pois.json. The Tampa grids share complete north and east edges, with NAIP windows covering the 10 m survey and guard.",
+    "_source": "Design footprints around data/pois.json. The Tampa grids share complete north and east edges, with NAIP windows covering the 10 m survey and guard. The Orlando grid keeps inland lakes at USGS 3DEP elevations. A separate surface follows the measured Lake Eola shoreline in data/world/eola.json.",
     "step_m": 10, "edge_m": 16000, "guard": 10, "dem_resolution": 13, "dem_factor": 1, "depth_factor": 4,
     "tiles": [
       {"id": "skyway", "theater": "tampa-bay", "west": 524400, "north": 410400, "imagery": [-82.742, 27.536, -82.57, 27.708]},
       {"id": "lower-bay", "theater": "tampa-bay", "west": 540400, "north": 410400, "imagery": [-82.579, 27.533, -82.407, 27.705]},
       {"id": "gulfport", "theater": "tampa-bay", "west": 524400, "north": 426400, "imagery": [-82.740, 27.679, -82.568, 27.851], "sections": 2},
       {"id": "channel", "theater": "tampa-bay", "west": 540400, "north": 426400, "imagery": [-82.577, 27.677, -82.405, 27.849], "sections": 2},
-      {"id": "tampa", "theater": "tampa-bay", "west": 540400, "north": 442400, "imagery": [-82.575, 27.821, -82.403, 27.993], "sections": 2}
+      {"id": "tampa", "theater": "tampa-bay", "west": 540400, "north": 442400, "imagery": [-82.575, 27.821, -82.403, 27.993], "sections": 2},
+      {"id": "lake-eola", "theater": "orlando", "west": 648500, "north": 515000, "imagery": [-81.460, 28.458, -81.286, 28.632], "raised_lakes": true}
     ]
   },
   "encoding": {

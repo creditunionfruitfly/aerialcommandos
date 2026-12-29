@@ -5,6 +5,7 @@
 #include "eola.hpp"
 #include "spring.hpp"
 #include "ground_palette.hpp"
+#include "orlando_grade.hpp"
 #include "tile_encoding.hpp"
 #include "tile_lod.hpp"
 
@@ -23,6 +24,48 @@ tampa::river::Sample tampa::river::cell(unsigned column,unsigned row) {
     const auto bits=field[index/2] >> ((index&1u) ? 0 : 16);
     return {static_cast<std::uint16_t>(bits&0xffffu)};
 }
+
+namespace eola {
+namespace grade = orlando_grade;
+constexpr unsigned side = unsigned(grade::side);
+constexpr unsigned waterBit = 0x8000;
+
+static unsigned cell(unsigned column, unsigned row) {
+    static constexpr std::uint32_t field[] = {
+#include "orlando_grade.inc"
+    };
+    static_assert(std::size(field)*2 == side*side);
+    const auto index = column+side*row;
+    return (field[index/2] >> ((index&1u) ? 0 : 16)) & 0xffffu;
+}
+
+bool inlandWater(Projected point) {
+    const double x = (point.east-grade::west_m)/grade::step_m;
+    const double y = (grade::north_m-point.north)/grade::step_m;
+    return x >= 0 && x <= side-1 && y >= 0 && y <= side-1 &&
+           (cell(unsigned(x+.5),unsigned(y+.5)) & waterBit) != 0;
+}
+
+// A tree planted at startup must still meet the ground when the 16 km tile
+// arrives. Use the same surveyed decimetres here, with a narrow outer blend.
+static float foundation(Projected point, float fallback) {
+    constexpr float last = (side-1)*grade::step_m;
+    const float x = float(point.east-grade::west_m);
+    if (!(x >= 0 && x <= last)) return fallback;
+    const float y = float(grade::north_m-point.north);
+    if (!(y >= 0 && y <= last)) return fallback;
+    const float u = x/grade::step_m, v = y/grade::step_m;
+    const auto col = std::min(unsigned(u),side-2), row = std::min(unsigned(v),side-2);
+    const auto sample = [&](unsigned j) {
+        const auto a = float(cell(col,j)&(waterBit-1));
+        const auto b = float(cell(col+1,j)&(waterBit-1));
+        return std::lerp(a,b,u-float(col));
+    };
+    const float surface = std::lerp(sample(row),sample(row+1),v-float(row))/tile_encoding::height_scale;
+    const auto margin = std::min({x,y,last-x,last-y});
+    return std::lerp(fallback,surface,glm::smoothstep(0.f,grade::feather_m,margin));
+}
+} // namespace eola
 
 namespace {
 namespace ink = ground_palette;
@@ -318,10 +361,9 @@ Ground Atlas::query(Projected position) const {
         blend(lookup<tint>(entry.tile, i, col - float(left), row - float(top)), w);
     }
 #endif
-    // Fort Loofah is fictional. Shell banks reach farther into the lake
-    // than the sheltered peat margins. Outside this shelf use the tile bed.
     const auto home = fort();
     const auto eastM = float(position.east - home.east);
+    result.elevation = eola::foundation(position,result.elevation);
     if (std::abs(eastM-eola::pin.x) < eola_site::extent_m) {
         const auto at = glm::vec2(eastM,float(home.north-position.north))-eola::pin;
         if (eola::within(at)) {
@@ -332,6 +374,7 @@ Ground Atlas::query(Projected position) const {
             blend({site::level_m+eola::profile(d),-d,layer.tint,layer.layers},amount);
         }
     }
+    // The fictional island and its shell banks take priority over the lake bed.
     if (std::abs(eastM) < airfield::island_east_m * 2) {
         const auto southM = float(home.north - position.north);
         if (std::abs(southM) < airfield::island_south_m * 2) {

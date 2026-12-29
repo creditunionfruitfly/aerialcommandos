@@ -14,7 +14,7 @@ Free Flight starts at Fort Loofah 320 m above the map datum. The other starts ar
 | Britton Hill | 200 m | 101.9 m | Rolling terrain only. The relief softens the summit. |
 | Miami and Brickell | 200 m | 1.2 m | Coast and developed ground. The skyline remains to be built. |
 | [Sunshine Skyway](tampa-bay.md) | 10 m | 60.8 m | Stay fans, pylons, curved low approaches and both fishing piers. The channel below the pin is 16.8 m deep. |
-| [Downtown Orlando and Lake Eola](orlando.md) | 200 m | 26.6 m | The statewide base is corrected at the pin with elevated water, a measured shore, timber landing, promenade and canopy. The western skyline and road markings follow local references. |
+| [Downtown Orlando and Lake Eola](orlando.md) | 10 m | 26.6 m | Aerial color and inland lake elevations around the raised water, measured shore, timber landing, promenade and canopy. The western skyline and road markings follow local references. |
 | Green Banana Hole | 200 m | 0.0 m | Open water, as intended from the air. The game floor at the pin is 17.9 m below the surface and does not resolve the deeper rim. |
 | Vehicle Assembly Building | 200 m | 2.3 m | Ground and surrounding wetlands only. No building or lettering. |
 | Cape Canaveral | 200 m | 2.6 m | Land and water only. No facility models. |

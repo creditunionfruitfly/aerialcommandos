@@ -2,11 +2,16 @@
   "_source": "World Artist study of the western and southern Lake Eola skyline. USGS FL_Peninsular_FDEM_Orange_2018 lidar and the reference photos in docs/references/orlando.md. Rounded positions, footprint measurements, nearby median ground and high roof returns in EPSG 3086 metres with NAVD88 levels. The owner supplies the tallest height. Structural shapes, finishes, low commercial blocks and roads are anonymous design choices. Streets exclude named destinations and sensitive sites.",
   "layout": {
     "seed": 41127, "street_degrees": -2, "west_m": -1060, "north_m": -589, "base_m": 30,
-    "visible_m": 62000, "detail_m": 7400, "reserve_m": 1530, "hysteresis_m": 1400,
+    "visible_m": 62000, "detail_m": 7400, "reserve_m": 1660, "hysteresis_m": 1400,
     "park_clear_m": 38, "street_m": 14.6, "road_surface_m": 0.28, "edge_depth_m": 1.24,
     "extent_east_m": 1255, "extent_south_m": 1220, "extent_soft_m": 440,
     "edge_noise_m": 154, "cloud_m": 308, "feather_m": 24,
     "artery_repeat_m": 28, "artery_pitch_m": 19, "substrate_m": 3.5, "artery_foot_m": 0.22, "artery_rise_m": 0.21
+  },
+  "relief": {
+    "_source": "10 m crop of the public USGS 3DEP and 2024 Annual NLCD lake-eola grid in theaters/florida/manifest.json. Design guard and blend margin around the street meshes, EPSG 3086 metres. Unsigned decimetres with a high water-class bit, big endian.",
+    "west_m": 654880, "north_m": 508270, "step_m": 10, "side": 280, "feather_m": 64,
+    "digest": "4c500c7848e61ec4bb3226de1db8d365391a9f44e8c8e447a5ffa5012eaac247"
   },
   "planting": {
     "_source": "Original design. Public imagery shows lines of trees down most secondary streets with heavier shade in the eastern neighborhoods. The small canopy is shared with the lake park. Heights and bounds in metres.",

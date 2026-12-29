@@ -504,16 +504,7 @@ std::optional<Hit> scenery(vec3 start, vec3 direction, float range, float radius
     const vec3 box(central::reserve_m+radius);
     const auto districtStart = start-eola::center;
     if (segmentBox(districtStart,districtStart+direction*range,-box,box)) {
-        // Queries made before the base loads see only the authored park.
-        // Keep those from fixing a reduced collision set for a later flight.
-        const auto& parkGrid=[]() -> const woodland::Grid& {
-            if (atlas().size()) {
-                static const woodland::Grid full(eola::trees());
-                return full;
-            }
-            static const woodland::Grid park(eola::trees());
-            return park;
-        }();
+        static const woodland::Grid parkGrid(eola::trees());
         if (auto hit = parkGrid.trace(districtStart,direction,range,radius)) {
             hit->position += eola::center;
             range = hit->distance;
@@ -579,7 +570,7 @@ std::optional<Hit> raycast(vec3 start, vec3 direction, float range) {
     const vec3 half(airfield::island_east_m * 2, ground_palette::safe_height_m, airfield::island_south_m * 2);
     const auto end = start+direction*limit;
     if (atlas().size() && !segmentBox(start,end,-half,half) &&
-        !segmentBox(start,end,eola::center-eola_site::extent_m,eola::center+eola_site::extent_m) &&
+        !segmentBox(start,end,eola::center-central::reserve_m,eola::center+central::reserve_m) &&
         !segmentBox(start,end,tampa::bridge()-bridge_layout::reserve_m,tampa::bridge()+bridge_layout::reserve_m) &&
         !segmentBox(start,end,tampa::city()-river_grid::reserve_m,tampa::city()+river_grid::reserve_m) &&
         start.y > height(start.x, start.z)) {

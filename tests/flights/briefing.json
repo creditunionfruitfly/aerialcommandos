@@ -16,9 +16,9 @@
     {"shot":"questioned"},
     {"wait":true,"frames":70},
     {"shot":"answer"},
-    {"wait":true,"frames":41},
+    {"wait":true,"frames":62},
     {"shot":"swallow"},
-    {"wait":true,"frames":87},
+    {"wait":true,"frames":66},
     {"shot":"salute"},
     {"wait":true,"frames":148},
     {"shot":"runway"}

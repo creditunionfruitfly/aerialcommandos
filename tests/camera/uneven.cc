@@ -1,6 +1,7 @@
 // Header-only renderer integration test. The GLM-only cpu preset stays independent.
 #include "camera/rigs.hpp"
 #include "play_data.hpp"
+#include "film/reel.hpp"
 #include <engine/render/origin.hpp>
 #include <array>
 #include <iostream>
@@ -8,6 +9,23 @@
 int main() {
     using namespace flight_camera;
     constexpr std::array<float,12> intervals{.0001f,.023f,.1f,.006f,.021f,.015f,.027f,.011f,.014f,.031f,.009f,.016f};
+    for(float fixed:{1.f/opening::fps,sim::tick,0.f}) {
+        Rigs rigs;
+        film::Reel reel;
+        reel.play();
+        unsigned frames=0,cuts=0;
+        std::uint64_t shot{};
+        while(reel.step(rigs,fixed>0?fixed:intervals[frames%intervals.size()],false)) {
+            const auto number=rigs.cameras.frame(1280,720).number;
+            if(number!=shot){++cuts;shot=number;}
+            if(++frames>20000||rigs.guesses||!std::isfinite(glm::length(rigs.cameras.shown().eye))) {
+                std::cerr<<frames<<" "<<reel.time()<<" "<<rigs.cameras.why()<<"\n";
+                return 3;
+            }
+        }
+        if(cuts!=std::size(opening::shots)||(fixed>0&&frames!=unsigned(std::lround(opening::seconds/fixed))))return 4;
+        std::cout<<cuts<<" declared opening shots in "<<frames<<" frames, zero guessed cuts.\n";
+    }
     const sim::Encounter fight{};
     for (auto mode:{View::chase,View::cockpit,View::portrait}) {
         Rigs rigs;

@@ -13,7 +13,6 @@ static_assert(std::size(opening::shots)==std::size(opening::sets));
 
 void Opening::load(host::World& world) {
     auto& stage=world.stage;
-    cut=engine::camera::Film(opening::shots);
     objects.clear();
     visible.assign(std::size(opening::models),false);
     for(const auto* name:opening::models) {
@@ -51,7 +50,7 @@ engine::gpu::Lighting Opening::light() const {
 
 void Opening::sets(host::World& world) {
     auto& stage=world.stage;
-    const float frame=1+cut.time()*opening::fps;
+    const float frame=cut.frame();
     std::array<bool,std::size(opening::models)> show{};
     const auto set=opening::sets[cut.shot()].model;
     // A previous free flight rebases hidden models as well. The director's
@@ -61,13 +60,8 @@ void Opening::sets(host::World& world) {
     for(const auto& m:opening::movers) {
         const auto& track=m.keys;
         if(frame<track.front().frame||frame>=track.back().frame+1)continue;
-        const auto it=std::upper_bound(track.begin(),track.end(),frame,
-            [](float f,const auto& key){return f<key.frame;});
-        const auto& a=*(it-1);
-        const auto& b=it==track.end()?a:*it;
-        const float t=a.frame==b.frame?0.f:(frame-a.frame)/(b.frame-a.frame);
-        const float yaw=a.yaw+std::remainder(b.yaw-a.yaw,2*std::numbers::pi_v<float>)*t;
-        const auto pose=glm::rotate(glm::translate(glm::mat4(1),glm::mix(a.at,b.at,t)),yaw,up);
+        const auto point=sample(m,frame);
+        const auto pose=glm::rotate(glm::translate(glm::mat4(1),point.at),point.yaw,up);
         show[m.model]=true;
         using engine::stage::Motion;
         (void)stage.move(objects[m.model],pose,visible[m.model]?Motion::continuous:Motion::teleport);
@@ -106,14 +100,8 @@ bool Opening::update(float seconds,host::World& world,audio::Deck& deck,flight_c
                                         .group=engine::sound::groups::all});
         started=true;
     }
-    cut.update(seconds);
-    if(!cut.playing()){end(world,deck);return false;}
+    if(!cut.step(views,seconds,options.steady)){end(world,deck);return false;}
     sets(world);
-    auto pose=cut.state();
-    pose.lens.frame=d::width/d::height;
-    if(options.steady)pose.lens.stop=pose.lens.shutter=pose.handheld=0;
-    views.cameras.offer(flight_camera::View::film,pose,{int(cam_film::priority),0,0,"Bath Time's Over"});
-    views.step(seconds);
     return true;
 }
 

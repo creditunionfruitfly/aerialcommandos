@@ -1,5 +1,7 @@
 {
-  "_source": "docs/opening-film.md, docs/canon.md and the 24 fps timeline in data/art/opening.json. The live scene uses the Blender markers in film/briefing.blend. Times align the measured performances in data/strings.json and are editorial design values. The name cover bounds come from the Cream vertices of the Tangent and 7 mm of spine motion. Decoder timeout, title reserve, fill level and direction toward the camera in the gray sets are design values.",
+  "_source": "docs/opening-film.md, docs/canon.md and the 24 fps timeline in data/art/opening.json. The live scene uses the Blender markers in film/briefing.blend. Times align the measured performances in data/strings.json and are editorial design values. The name cover bounds come from the Cream vertices of the Tangent and 7 mm of spine motion. Follow the bus convoy along the causeway using data/art/previs.json. Insert cuts on 940 and 988 follow tools/art/cinema/spring.py. Decoder timeout, title reserve, fill level and direction toward the camera in the gray sets are design values.",
+  "follow": {"F06_Causeway": "causeway-convoy"},
+  "inserts": {"F04_Two": [940,988]},
   "briefing": {
     "introduce_s": 0.4, "rattle_s": 3.0, "bottle_s": 3.5, "call_sign_s": 5.34, "reply_s": 6.23,
     "gulp_s": 7.83, "pencil_s": 8.04, "name_s": 8.25, "salute_s": 8.25,

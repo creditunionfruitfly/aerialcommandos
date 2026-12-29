@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {FilmScreen} from '../src/film/video.mjs'
-import {sets,tracks,captions,speech} from '../tools/film/cut.mjs'
+import {sets,tracks,captions,speech,edit} from '../tools/film/cut.mjs'
 
 const read=path=>readFileSync(path,'utf8')
 const json=path=>JSON.parse(read(path))
@@ -16,6 +16,11 @@ test('Ten camera moves and all visible sets occupy one 24 fps cut',()=>{
   assert.equal(timeline.end,screen.seconds*timeline.fps)
   assert.equal(json('film/record.json').steps.find(step=>step.record).steps.at(-1).frames+1,timeline.end)
   assert.ok(tracks('opening',timeline))
+  const cut=edit(stage,timeline)
+  assert.equal(cut.timeline.shots.length,12)
+  assert.ok(tracks('opening',cut.timeline))
+  assert.ok(sets(cut.previs,cut.timeline))
+  assert.throws(()=>edit(stage,timeline,{F04_Two:[941]}))
   assert.ok(sets(stage,timeline))
   for (const model of new Set([...stage.cameras,...stage.movers].map(row=>row.model))) {
     // On CPU CI only the LFS pointer is present.

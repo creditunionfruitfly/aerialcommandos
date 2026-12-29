@@ -1,6 +1,7 @@
 #pragma once
 #include "film/briefing.hpp"
 #include "film/player.hpp"
+#include "film/reel.hpp"
 #include "cinema_data.hpp"
 
 namespace film {
@@ -16,7 +17,7 @@ struct Screening : engine::stage::Policy {
 
 class Opening {
     Player video;
-    engine::camera::Film cut;
+    Reel cut;
     engine::sound::Voice soundtrack;
     std::vector<engine::stage::Object> objects;
     std::vector<bool> visible;

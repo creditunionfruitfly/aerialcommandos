@@ -16,6 +16,27 @@ const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0)
 const unit=v=>v.map(x=>x/Math.hypot(...v))
 const screen=json('data/cinema.json').screen
 
+// Hard insert cuts share a camera object in Blender. Keep the interval
+// boundaries separate so the spline never travels through the set between them.
+export function edit(previs,timeline,inserts=json('data/cinema.json').inserts) {
+  const shots=[],cameras=[]
+  for(const [i,shot] of timeline.shots.entries()) {
+    const camera=previs.cameras[i]
+    assert.equal(camera.name,shot.name)
+    assert.equal(camera.first,shot.first)
+    assert.equal(camera.last,shot.last)
+    const frames=[shot.first,...(inserts[shot.name]??[]),shot.last+1]
+    for(let j=1;j<frames.length;j++) {
+      const first=frames[j-1],last=frames[j]-1
+      const keys=shot.keys.filter(k=>k[0]>=first&&k[0]<=last)
+      assert.ok(keys.length>=2&&keys[0][0]===first&&keys.at(-1)[0]===last,shot.name+' insert at frame '+first)
+      shots.push({...shot,first,last,keys})
+      cameras.push({...camera,first,last})
+    }
+  }
+  return {previs:{...previs,cameras},timeline:{...timeline,shots}}
+}
+
 export function tracks(name,source) {
   const {shots,fps,end,sensorMm=36}=source
   const groups=[]
@@ -55,12 +76,15 @@ export function sets({cameras,movers},{shots,end}) {
   const assets=[...new Set([...cameras,...movers].map(row=>row.model))]
   for(const file of assets)assert.match(file,/^film-[a-z-]+\.glb$/)
   assert.equal(cameras.length,shots.length)
+  const follow=json('data/cinema.json').follow
   const backgrounds=cameras.map(({name,first,last,model,background},i)=>{
     assert.equal(name,shots[i].name)
     assert.equal(first,shots[i].first)
     assert.equal(last,shots[i].last)
     assert.equal(background.length,3)
-    return '{'+assets.indexOf(model)+','+vector(background)+'}'
+    const subject=movers.findIndex(m=>m.name===follow[name])
+    if(follow[name])assert.ok(subject>=0 && movers[subject].first<=first && movers[subject].last>=last)
+    return '{'+assets.indexOf(model)+','+vector(background)+','+subject+'}'
   })
   const samples=[]
   const routes=movers.map(({first,last,model,keys},i)=>{
@@ -75,7 +99,7 @@ export function sets({cameras,movers},{shots,end}) {
     return '{'+assets.indexOf(model)+',mover'+i+'}'
   })
   return ['namespace opening {',
-    'struct Set { unsigned model; glm::vec3 background; };',
+    'struct Set { unsigned model; glm::vec3 background; int subject; };',
     'struct Key { float frame; glm::vec3 at; float yaw; };',
     'struct Mover { unsigned model; std::span<const Key> keys; };',
     'inline constexpr const char* models[]{'+assets.map(name=>JSON.stringify(name.replace('.glb','.pack'))).join(',')+'};',
@@ -109,9 +133,8 @@ export function speech(data) {
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const output=process.argv[2]
-  const previs=json('data/art/previs.json')
+  const {previs,timeline}=edit(json('data/art/previs.json'),json('data/art/opening-tracks.json'))
   const brief=previs.briefing
-  const timeline=json('data/art/opening-tracks.json')
   const text=['#pragma once','#include <engine/render/camera-shots.hpp>','#include <string_view>','#include <span>',
     tracks('briefing',brief),tracks('opening',timeline),sets(previs,timeline),
     speech(json('data/audio/briefing.json')),captions(read('film/out/bath-times-over.en.vtt')),''].join('\n')

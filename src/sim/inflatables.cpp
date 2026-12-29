@@ -131,7 +131,21 @@ void inflatables(Encounter& f, const Environment& world, const Terrain& terrain)
             v.fold = std::min(1.f, v.fold + tick / p::fold_s);
             if (v.fold == 1) v.active = false;
         } else {
+            const auto y = v.position.y;
             animate(v, v.kind == Kind::duck ? static_cast<float>(f.beatTicks) * tick : elapsed);
+            if (terrain.wave && (v.kind == Kind::barge || v.kind == Kind::peelboat)) {
+                // The same absolute wave function drives the hull, hit chambers and rendered surface.
+                const auto absolute = v.position + runway::center - world.runwayCenter;
+                const glm::vec2 at(absolute.x, absolute.z);
+                const auto wave = [&](glm::vec2 point) { return terrain.wave(point, double(f.ticks) * tick); };
+                const float span = v.hull[0].radius;
+                const float c = std::cos(v.heading), s = std::sin(v.heading);
+                const glm::vec2 bow = glm::vec2(s, -c) * span, right = glm::vec2(c, s) * span;
+                v.position.y = v.anchor.y + wave(at);
+                v.pitch = std::atan2(wave(at + bow) - wave(at - bow), span * 2);
+                v.bank = std::atan2(wave(at - right) - wave(at + right), span * 2);
+                v.velocity.y = (v.position.y - y) / tick;
+            }
             pressure(f, v, i);
         }
     }

@@ -74,6 +74,7 @@ struct Event {
     Cue cue{};
     glm::vec3 position{};
     int subject{-1};
+    float speed{}; // Normal speed at the moment fruit hits the surface.
 };
 
 struct Bottle {
@@ -117,6 +118,7 @@ struct Terrain {
     // Optional absolute east/south height and swept clearance queries for AI.
     float (*height)(float east, float south){};
     bool (*blocked)(glm::vec3 start, glm::vec3 end, float radius){};
+    float (*wave)(glm::vec2 absolute, double seconds){};
 };
 
 // All positions other than terrain queries are local. wetFeet starts a checkpoint at

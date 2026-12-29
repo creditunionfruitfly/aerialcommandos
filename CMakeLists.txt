@@ -20,7 +20,7 @@ endfunction()
 
 file(GLOB_RECURSE core_sources CONFIGURE_DEPENDS src/sim/*.cpp src/net/protocol/*.cpp src/world/geo.cpp
     src/world/inflate.cpp src/world/storage.cpp src/world/terrain.cpp
-    src/world/rings.cpp src/world/stream.cpp src/world/sea.cpp)
+    src/world/rings.cpp src/world/stream.cpp src/world/sea.cpp src/world/foam.cpp)
 include(tools/engine/settings.cmake)
 capy_settings(easy data/flight/easy.json)
 capy_settings(feel data/input.json feel)

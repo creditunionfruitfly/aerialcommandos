@@ -5,8 +5,8 @@ namespace sim::play {
 constexpr int ticks(float seconds) { return static_cast<int>(seconds * easy::tick_hz + .5f); }
 constexpr auto& slot(auto& pool, int i) { return pool[static_cast<std::size_t>(i)]; }
 constexpr int count(auto& pool) { return static_cast<int>(pool.size()); }
-inline void emit(Encounter& f, Cue cue, glm::vec3 at, int subject = -1) {
-    if (f.eventCount < count(f.events)) slot(f.events, f.eventCount++) = {cue, at, subject};
+inline void emit(Encounter& f, Cue cue, glm::vec3 at, int subject = -1, float speed = 0) {
+    if (f.eventCount < count(f.events)) slot(f.events, f.eventCount++) = {cue, at, subject, speed};
 }
 
 void supply(Encounter& f, Jet jet);

@@ -95,6 +95,7 @@ class Commandos final : public host::Game {
         const auto old=session.origin;
         session.start(what,menu,saves);
         setOrigin(old);
+        scenery.resetWater(session.shownTime);
         views.photo=false;
         views.reset();
         if(what!=Command::checkpoint)views.view=flight_camera::View::chase;
@@ -163,6 +164,18 @@ class Commandos final : public host::Game {
         const auto in=session.read(k,menu.options.invert);
         const auto buttons=session.triggers(k,deck.order());
         session.simulate(in,buttons,saves,menu.destination);
+        scenery.waterStep(sim::tick);
+        for(const auto& splash:scenery.splashes())deck.splash(splash.at-session.origin);
+        for(int i=0;i<f.eventCount;++i) {
+            const auto& event=f.events[std::size_t(i)];
+            if(event.cue!=sim::Cue::splash)continue;
+            const auto position=event.position+session.origin;
+            if(::world::height(position.x,position.z)<=0)
+                scenery.impact(position,event.speed,event.subject==int(sim::Shot::orange));
+        }
+        for(const auto& v:f.vessels)
+            if(v.active&&!v.flat&&(v.kind==sim::Kind::barge||v.kind==sim::Kind::peelboat))
+                scenery.wake(v.position+session.origin,v.velocity,2*v.hull[0].radius);
         deck.step(session.current,session.previous,in,f);
         if(!f.campaign&&!f.sparring&&(buttons.guns||buttons.missile||buttons.orange))
             hud.message("Free Flight    /    Weapons safe");

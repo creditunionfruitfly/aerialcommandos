@@ -32,6 +32,7 @@ class Deck {
     void step(const sim::State& jet,const sim::State& previous,const sim::Input& command,const sim::Encounter& f);
     void render(const sim::State& jet,const sim::Encounter& f,bool cockpit,bool stopped);
     void vitamin(std::string_view name){effect(name,vitamins);}
+    void splash(glm::vec3 point);
     void camera() {effect("camera");}
     void pencil() {effect("pencil");}
     bool order() const {return important&&captionLeft>0;}

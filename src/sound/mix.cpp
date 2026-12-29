@@ -81,6 +81,10 @@ void Deck::say(std::string_view cue,bool order) {
         return;
     }
 }
+void Deck::splash(glm::vec3 point) {
+    if(!host::quiet)(void)sounds.play("fx/fx_orange_splash_01",{.group=weapons,.at=point,
+        .space={.close=m::far_hit_m,.reach=m::far_reach_m}});
+}
 void Deck::step(const sim::State& jet,const sim::State& previous,const sim::Input& command,const sim::Encounter& f) {
     time(sim::tick);
     gunTail=std::max(0.f,gunTail-sim::tick);
@@ -118,7 +122,7 @@ void Deck::step(const sim::State& jet,const sim::State& previous,const sim::Inpu
             case C::puncture:at("carrot_hit_0"+std::to_string(1+variant++%3));break;
             case C::pop:at("pop_big_01");break;
             case C::crew:at("umbrella_01");break;
-            case C::splash:at("orange_splash_01");break;
+
             case C::leak:at("rip_01");break;
             case C::hit:effect("orange_burst",weapons);break;
             case C::idle:vitamin("vitamins_rattle_empty");break;

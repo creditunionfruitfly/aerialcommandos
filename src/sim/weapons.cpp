@@ -216,7 +216,7 @@ void advance(Encounter& f, Projectile& shot, State& player, const Environment& w
     }
     if (shot.active && shot.position.y <= fruit::surface(shot.position, world, terrain)) {
         shot.active = false;
-        emit(f, Cue::splash, shot.position, static_cast<int>(shot.kind));
+        emit(f, Cue::splash, shot.position, static_cast<int>(shot.kind), std::abs(shot.velocity.y));
     }
     if (shot.ticks >= ticks(life)) shot.active = false;
 }

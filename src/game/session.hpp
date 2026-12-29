@@ -1,5 +1,6 @@
 #pragma once
 #include "game/saves.hpp"
+#include "world/sea.hpp"
 #include "sim/combat.hpp"
 #include "ui/menu.hpp"
 #include <cmath>
@@ -89,7 +90,7 @@ class Session : public Snapshot {
         sim::step(current,in,env);
         const auto beat=fight.beat;
         if(fight.campaign||fight.sparring) {
-            sim::combat(fight,current,buttons,env,{.height=::world::height,.blocked=::world::blocked});
+            sim::combat(fight,current,buttons,env,{.height=::world::height,.blocked=::world::blocked,.wave=::world::sea::height});
         } else {
             // Free Flight is unarmed. Keep rescue and the ramp idle without predicting fruit.
             fight.stock.oranges=0;

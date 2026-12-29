@@ -49,7 +49,7 @@ void projection() {
 }
 
 // Sample one complete projected wrap from every anchor. UV = (x+a*y,
-// a*x-y) before warping. The inverse gives both exact repeat directions.
+// a*x-y) before warping. Check both axes and their diagonals.
 double repetition(const std::vector<double>& field,unsigned side,double mean) {
     const auto scale=d::pixels*d::metres_per_pixel/(1+d::axis*d::axis);
     const auto read=[&](glm::vec2 position) {
@@ -57,7 +57,8 @@ double repetition(const std::vector<double>& field,unsigned side,double mean) {
         return field[unsigned(uv.y)*side+unsigned(uv.x)]-mean;
     };
     double worst=0;
-    for (const auto axis : {glm::vec2(1,d::axis),glm::vec2(d::axis,-1)}) {
+    const glm::vec2 east(1,d::axis), south(d::axis,-1);
+    for (const auto axis : {east,south,east+south,east-south}) {
         double ab=0,aa=0,bb=0;
         for (const auto& place:places()) {
             const auto at=projected(place.position,fort());

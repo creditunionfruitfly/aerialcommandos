@@ -8,12 +8,12 @@
     "reed": [0.54, 0.46, 0.31], "roof": [0.37, 0.35, 0.31]
   },
   "detail": {
-    "_source": "Original design for a 2 m material, based on the eight 384 m public NAIP windows in docs/references/free-flight.md. The street, lot, crown and roof dimensions are art direction in pixels. The morning sun gives a westward shadow with a small southward component. Surface triples from pavement through concrete, van and diverter give light level and red and blue offsets around the neutral grain. Age and wear vary brightness. Balance preserves the M3 reference RGB and alpha means within one byte. The relative brightness bounds at 2, 16 and 32 m enclose the measured NAIP range. Artwork is restricted to the developed Annual NLCD cover weights and fades out at the waterline. The established checks retain at least 0.05 standard deviation on 16 m cells, less than 1.25 times the ordinary contrast at seams and projected wrap correlation below 0.45 for natural cover and 0.20 for developed cover. District and river fades preserve the mapped grades and channel depth.",
+    "_source": "Original design for a 2 m material, based on the eight 384 m public NAIP windows in docs/references/free-flight.md. The street, lot, crown and roof dimensions are art direction in pixels. The morning sun gives a westward shadow with a small southward component. Surface triples from pavement through concrete, van and diverter give light level and red and blue offsets around the neutral grain. Age and wear vary brightness. The projection varies by up to half the warp distance along each axis. Warp and drift were selected from six designs using the 14-pin repeat study in docs/references/free-flight.md. Balance preserves the M3 reference RGB and alpha means within one byte. The relative brightness bounds at 2, 16 and 32 m enclose the measured NAIP range. Artwork is restricted to the developed Annual NLCD cover weights and fades out at the waterline. The established checks retain at least 0.05 standard deviation on 16 m cells, less than 1.25 times the ordinary contrast at seams and projected wrap correlation below 0.45 for natural cover and 0.20 for developed cover. District and river fades preserve the mapped grades and channel depth.",
     "reference_rgb": [0.850303,0.852491,0.854263],
     "relative_low": [0.27,0.18,0.12], "relative_high": [0.43,0.35,0.29],
     "pixels": 1024, "metres_per_pixel": 2, "pitch_px": [64, 16, 4], "mean": 0.858,
     "variation": [0.158, 0.307, 0.224], "grain": 0.195, "warmth": 0.078,
-    "axis": 0.037, "warp_m": 124, "drift_m": 665, "offset_m": 937,
+    "axis": 0.037, "warp_m": 262, "drift_m": 1450, "offset_m": 937,
     "seed": 59417, "block_px": 64, "jitter_px": 16, "lane_px": [3,4,8],
     "arterial": 0.182, "commercial": 0.224, "lot_px": [9,15,17],
     "open_space": 0.113, "inset_min": 0.14, "inset_max": 0.27, "yard": 0.068,

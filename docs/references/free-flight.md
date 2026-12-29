@@ -53,6 +53,23 @@ To repeat the contrast check, use the 1,640 by 1,640 USDA NAIP exports [over Tam
 
 The [CPU test](../../tests/world/cover.cpp) uses the square root of the green-channel light factor as a brightness estimate. The measurements exclude direct sunlight, cloud shadows and color already carried by the terrain. The projected texture keeps one 1,024 by 1,024 RGBA image with the same normal and roughness maps. The raster material reads natural grain from green and adds chroma and shadow on developed land. The tracing fallback sees subtle tint through the standard RGB path. In the player, look for repeated bright commercial strips on the Miami approach and compare the same ground at the western edge of each district.
 
+### Projected texture repeats
+
+Use all 14 [point coordinates](../../data/pois.json) as centers of 384 by 384 samples spaced 16 m apart. A uniform developed material across each 6.144 km square makes visual repeats easier to spot. This deliberately ignores water and land classes for the test. The actual cover weights and measured elevations stay in place.
+
+Box-average the signed alpha channel over each 8 by 8 texel group before sampling it bilinearly at the [warped UV](../../src/world/cover.hpp). Subtract the square’s mean. At each integer displacement, divide the sum of overlapping pair products by the overlap count and the square’s variance. Search within 24 samples of the nominal axial and diagonal repeat radii of 128 and 181 samples respectively. Record each site’s highest correlation. Lower values indicate less repeated detail.
+
+| Warp and drift in metres | Median of 14 peaks | Highest peak |
+| --- | ---: | ---: |
+| 124 and 665 | 0.287 | 0.333 |
+| 190 and 1,170 | 0.199 | 0.239 |
+| 228 and 1,227 | 0.183 | 0.232 |
+| 262 and 1,450 | 0.155 | 0.198 |
+| 305 and 1,745 | 0.149 | 0.223 |
+| 349 and 1,906 | 0.185 | 0.286 |
+
+The 262 m warp with 1,450 m drift gave the smallest worst-case peak with identical texels. On the same 16 m grid, the maximum local stretch fell from 28% to 26%. The portable test samples the two exact repeat vectors and their diagonals for both natural and developed cover. It pools the chart anchors and uses nearest samples to keep the test inexpensive.
+
 ### Commercial edges
 
 The low outer blocks use the same public point clouds as the [Hillsborough skyline](tampa-bay.md#downtown) and the [Lake Eola approach](orlando.md#downtown-approach). Transform levels 3 to 7 from EPSG 3857 into 3086, measure east and south from the chart pin, then compare with the 10 m 3DEP, Annual NLCD and USDA NAIP samples for that city. The following thresholds are art direction choices for selecting anonymous masses and groups of trees. They give no information about a building’s use or occupants.

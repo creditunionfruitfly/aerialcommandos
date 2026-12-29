@@ -4,6 +4,7 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <span>
+#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -36,6 +37,14 @@ std::vector<std::uint8_t> chart(); // 1024 x 1024 RGBA8 (sRGB)
 
 bool onRunway(float east, float south);
 float height(float east, float south);
+glm::vec3 normal(float east, float south);
+
+struct Hit {
+    float distance;
+    glm::vec3 position, normal;
+};
+std::optional<Hit> raycast(glm::vec3 start, glm::vec3 direction, float range);
+bool blocked(glm::vec3 start, glm::vec3 end, float radius = 0);
 
 namespace loofah {
 // Elliptical coordinates shared by the collision profile and the shoreline mesh.

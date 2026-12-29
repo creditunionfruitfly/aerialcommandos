@@ -9,6 +9,7 @@ const milestone=process.argv[2]??'M1'
 const appName='Capy Aerial Commandos'
 const executablePath=resolve('builds',milestone,appName+'.app/Contents/MacOS',appName)
 const preset=process.argv[3]??'auto'
+const sweep=process.argv.includes("--transitions")
 const folder=process.env.EVIDENCE_DIR??resolve('builds',milestone,'rig-'+preset)
 const profile=mkdtempSync(join(tmpdir(),'capy-rig-'))
 const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile],timeout:90000})
@@ -26,25 +27,25 @@ try {
   },preset)
   await key('Space')
   await frames(65)
-  await time(180,'depart')
+  if(!sweep)await time(180,'depart')
   await shot('depart')
   const series=async (name,n,control)=>{
     mkdirSync(join(folder,name),{recursive:true})
     if(control)await page.keyboard.down(control)
-    const shots=await page.evaluate(async count=>{
+    const shots=await page.evaluate(async ([count,small])=>{
       const canvas=document.querySelector('#view')
       const pixels=[]
       // Copy on the same animation callback, before the composited frame is retired.
       for(let i=0;i<count;i++){
         await new Promise(r=>requestAnimationFrame(r))
         const image=document.createElement('canvas')
-        image.width=canvas.width
-        image.height=canvas.height
-        image.getContext('2d').drawImage(canvas,0,0)
+        image.width=small?Math.min(canvas.width,960):canvas.width
+        image.height=Math.round(image.width*canvas.height/canvas.width)
+        image.getContext('2d').drawImage(canvas,0,0,image.width,image.height)
         pixels.push([game.frames,image])
       }
       return pixels.map(([tick,c])=>[tick,c.toDataURL('image/png').split(',')[1]])
-    },n)
+    },[n,sweep])
     if(control)await page.keyboard.up(control)
     const numbers=[]
     for(const [n,png] of shots){
@@ -55,6 +56,11 @@ try {
     assert.equal(numbers.at(-1)-numbers[0]+1,shots.length)
   }
   for(const name of ['cockpit','pilot','chase']){
+    if(sweep) {
+      await series('to-'+name,32,'z')
+      await shot(name)
+      continue
+    }
     await key('z')
     await frames(35)
     await shot(name)

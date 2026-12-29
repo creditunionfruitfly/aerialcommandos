@@ -24,7 +24,7 @@ function dev(name,...args) {
 const check=dev('check','check',windows?'--all':'--web')
 for(const target of targets) {
   console.log(target,check.players[target].screenshot)
-  const flights=['tests/flights/loofah.json','tests/flights/skyway.json']
+  const flights=['tests/flights/loofah.json','tests/flights/shoulder.json','tests/flights/skyway.json']
   if(JSON.parse(readFileSync('data/flags.json')).defaults.campaign)flights.push(
     'tests/flights/opening.json','tests/flights/briefing.json','tests/flights/briefing-skip.json',
     'tests/flights/vitamins.json','tests/flights/retry.json','tests/replay/wet-feet.json')
@@ -45,6 +45,15 @@ for(const target of targets) {
       else console.log('Pending visual approval',master)
     }
     const moments=Object.fromEntries(list.map(s=>[s.name,s.game]))
+    if(id==='shoulder') {
+      for(const name of ['shoulder','return','jaw','clear','bank']) assert.match(moments[name].camera,/Cockpit/)
+      for(const name of ['before','chin','after','portrait']) assert.match(moments[name].camera,/Pilot/)
+      assert.match(moments.chase.camera,/Chase/)
+      for(const [a,b,c] of [['before','chin','after'],['return','jaw','clear']]) {
+        assert.equal(moments[a].ticks+1,moments[b].ticks)
+        assert.equal(moments[b].ticks+1,moments[c].ticks)
+      }
+    }
     if(id==='opening') {
       const names=JSON.parse(readFileSync('data/art/opening-tracks.json')).shots.map(s=>s.name)
       assert.deepEqual([...new Set(list.filter(s=>s.game.mode==='opening').map(s=>s.game.scene))],names)

@@ -8,7 +8,7 @@
 
 namespace ui {
 enum class Key { up, down, left, right, accept, back, quick, pick, scrollUp, scrollDown,
-                 look, chart, photo, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR, near, far, open, shut, faster, slower, fullscreen, reel };
+                 look, chart, photo, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR, near, far, open, shut, faster, slower, fullscreen, reel, testView };
 inline std::vector<engine::input::Action> navigation() {
     using namespace engine::input;
     using K=engine::input::Key;
@@ -22,6 +22,7 @@ inline std::vector<engine::input::Action> navigation() {
         {Key::right,"right",Type::button,{K::right,K::d,Pad::right,Pad::leftStickRight}},
         {Key::accept,"accept",Type::button,{K::enter,Pad::south}},
         {Key::back,"back",Type::button,{K::escape,K::backspace,Pad::east}},
+        {Key::testView,"testView",Type::button,{K::digit5}},
         {Key::reel,"opening",Type::button,{K::digit6}},
         {Key::quick,"quick",Type::button,{K::space}},
         {Key::pick,"pick",Type::button,{Mouse::left,Touch::tap}},

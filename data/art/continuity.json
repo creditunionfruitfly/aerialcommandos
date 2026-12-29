@@ -1,0 +1,17 @@
+{
+  "_source": "Design thresholds for consecutive Electron captures at native resolution. The body boxes are normalized estimates from the M1 seated and panel cameras in docs/perf/S2-flight.md, with a margin for banking. Eight-connected outliers are measured at the 720-row reference resolution.",
+  "height": 720,
+  "motion_pixels": 2,
+  "contrast": 40,
+  "search_pixels": 96,
+  "context_pixels": 35,
+  "fit_iterations": 24,
+  "fit_epsilon": 0.0001,
+  "correlation": 0.79,
+  "largest_patch_px": 90,
+  "regions": {
+    "cockpit": [0.0,0.211,0.466,0.839],
+    "pilot": [0.270,0.118,0.676,0.785],
+    "chase": [0.374,0.359,0.630,0.634]
+  }
+}

@@ -197,6 +197,8 @@ class Commandos final : public host::Game {
 #endif
         auto& f=session.fight;
         if(intro.active()||brief.active()||(!viewReady&&flying&&!host::quiet))return;
+        // The starter records digit keys but not Z. Exercise the identical cycle.
+        if(host::quiet&&nav.pressed(ui::Key::testView))views.cycle();
         if(host::quiet&&nav.pressed(ui::Key::reel)) {screening(true);return;}
         if(menu.active()) {
             menuInput(nav);

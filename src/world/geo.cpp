@@ -5,6 +5,7 @@
 #include "runway.hpp"
 #include "terrain.hpp"
 #include "crossing.hpp"
+#include "skyline.hpp"
 #include "bridge_details.hpp"
 #include "skyway.hpp"
 #include "ground_palette.hpp"
@@ -281,22 +282,78 @@ const std::vector<Solid>& bridgeParts() {
     return parts;
 }
 
+// A bevel, drum or pitched roof needs a convex sweep. Each side is a plane
+// clipped in city coordinates so the same geometry survives an origin shift.
+struct CityPart {
+    struct Face { vec3 outward; float offset; };
+    std::vector<Face> faces;
+    vec3 low, high;
+
+    explicit CityPart(const tampa::Tier& tier) {
+        const auto center = tier.building.at({}, tier.high);
+        const auto r = glm::length(tier.foot);
+        low = {center.x - r, tier.low, center.z - r};
+        high = {center.x + r, tier.high, center.z + r};
+        faces.reserve(std::size_t(tier.sides())+2);
+        faces.push_back({{0, 1, 0}, tier.high});
+        faces.push_back({{0,-1, 0}, -tier.low});
+        for (int i = 0; i < tier.sides(); ++i) {
+            const auto p = tier.corner(i, false);
+            const auto n = glm::normalize(glm::cross(tier.corner(i, true)-p, tier.corner(i+1, false)-p));
+            faces.push_back({n, glm::dot(n, p)});
+        }
+    }
+
+    std::optional<Hit> intersect(vec3 start, vec3 direction, float range, float radius) const {
+        if (!segmentBox(start, start + direction*range, low-radius, high+radius)) return std::nullopt;
+        float enter = 0, leave = range;
+        vec3 normal(0,1,0);
+        for (const auto& face : faces) {
+            const float outside = glm::dot(face.outward, start) - face.offset - radius;
+            const float speed = glm::dot(face.outward, direction);
+            if (outside > 0) {
+                if (speed >= 0) return std::nullopt;
+                const float t = -outside / speed;
+                if (t > enter) {
+                    enter = t;
+                    normal = face.outward;
+                }
+            } else if (speed > 0) leave = std::min(leave, -outside/speed);
+            if (enter > leave) return std::nullopt;
+        }
+        return Hit{enter, start + direction*enter, normal};
+    }
+};
+
+const std::vector<CityPart>& cityParts() {
+    static const auto parts = [] {
+        std::vector<CityPart> result;
+        for (const auto& building : tampa::downtown()) {
+            tampa::tiers(building, [&](const auto& tier) { result.emplace_back(tier); });
+        }
+        return result;
+    }();
+    return parts;
+}
+
 std::optional<Hit> scenery(vec3 start, vec3 direction, float range, float radius) {
     if (std::min(start.y, start.y + range * direction.y) - radius > ground_palette::safe_height_m)
         return std::nullopt;
     std::optional<Hit> closest;
-    const auto origin = tampa::bridge();
-    const auto p = start - origin;
-    const auto box = vec3(bridge_layout::reserve_m + radius);
-    if (segmentBox(p, p + direction * range, -box, box)) {
-        for (const auto& solid : bridgeParts()) {
+    const auto trace = [&](vec3 origin, float reserve, auto parts) {
+        const auto p = start - origin;
+        const auto box = vec3(reserve + radius);
+        if (!segmentBox(p, p + direction*range, -box, box)) return;
+        for (const auto& solid : parts()) {
             if (auto hit = solid.intersect(p, direction, range, radius)) {
                 hit->position += origin;
                 range = hit->distance;
                 closest = hit;
             }
         }
-    }
+    };
+    trace(tampa::bridge(), bridge_layout::reserve_m, bridgeParts);
+    trace(tampa::city(), district::reserve_m, cityParts);
     return closest;
 }
 

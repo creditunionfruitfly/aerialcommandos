@@ -1,5 +1,7 @@
 #include "assets.hpp"
 #include "world/rings.hpp"
+#include "world/skyline.hpp"
+#include "world/tampa.hpp"
 #include "world/stream.hpp"
 #include "airfield.hpp"
 #include "chart_settings.hpp"
@@ -67,14 +69,27 @@ void lateResponse(world::Stream& stream, world::Projected away) {
 void dynamicDetail() {
     const auto initial = world::atlas().revision();
     for (const auto& item : world::storage::catalog()) {
-        if (item.id != "skyway") continue;
+        if (item.id != "skyway" && item.id != "tampa") continue;
         const auto bytes = read(world::test::directory() / item.filename(), item);
         world::storage::Reader reader;
-        require(reader.begin(item, bytes), "Skyway header");
+        require(reader.begin(item, bytes), "Theater header");
         while (reader.step() == world::storage::Progress::more) {}
         auto grid = reader.release();
         require(grid.photo.size() == std::size_t(item.cols * item.rows), "Aerial color missing");
         world::atlas().insert(std::move(grid));
+        if (item.id == "tampa") {
+            for (const auto& building : world::tampa::downtown()) {
+                world::tampa::tiers(building, [&](const auto& tier) {
+                    if (tier.low != district::foundation_m) return;
+                    for (int i = 0; i < tier.sides(); ++i) {
+                        const auto p = world::tampa::city() + tier.corner(i, false);
+                        require(world::height(p.x, p.z) > 0, "Building intersects channel");
+                    }
+                });
+            }
+            world::atlas().evict(item);
+            continue;
+        }
         const world::Anchor* bridge = nullptr;
         for (const auto& poi : world::points()) if (poi.id == "sunshine-skyway") bridge = &poi;
         require(bridge && world::atlas().floor(bridge->point) < -1, "Missing channel beneath Skyway");

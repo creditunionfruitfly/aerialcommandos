@@ -1,5 +1,6 @@
 #pragma once
 // Build each static material as a single indexed draw. All colours are linear.
+#include "scatter.hpp"
 #include <engine/render/mesh.hpp>
 #include <algorithm>
 #include <cmath>
@@ -15,21 +16,6 @@ constexpr vec3 up{0, 1, 0};
 inline vec2 circle(float t) { return {std::cos(t), std::sin(t)}; }
 inline vec3 horizontal(vec2 v, float y = 0) { return {v.x, y, v.y}; }
 inline vec2 xz(vec3 v) { return {v.x, v.z}; }
-
-// Integer-only mixing, identical on the two targets, for repeatable prop placement.
-inline std::uint32_t mixBits(std::uint32_t value) {
-    value ^= value >> 16;
-    value *= 0x7feb352du;
-    value ^= value >> 15;
-    value *= 0x846ca68bu;
-    return value ^ (value >> 16);
-}
-
-struct Random {
-    std::uint32_t index;
-    float unit() { return float(mixBits(++index) >> 8) / float(1 << 24); }
-    float range(float low, float high) { return std::lerp(low, high, unit()); }
-};
 
 struct Batch {
     Geometry mesh;
@@ -128,4 +114,6 @@ Scene vegetation();
 Scene spray();
 Scene bridge();
 Scene bridgeFinish();
+Scene downtown();
+Scene rooftops();
 } // namespace world::detail

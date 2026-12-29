@@ -4,6 +4,7 @@
 #include "runway.hpp"
 #include "tampa.hpp"
 #include "bridge_layout.hpp"
+#include "district.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace world {
@@ -16,9 +17,11 @@ void Florida::load(engine::stage::Stage& stage, const std::filesystem::path& con
     const auto center = glm::translate(glm::mat4(1), tampa::bridge());
     bridge_ = stage.spawn(stage.load(detail::bridge(), "Skyway"), center);
     fittings_ = stage.spawn(stage.load(detail::bridgeFinish(), "Road furniture"), center);
-    (void)stage.show(bridge_, false);
-    (void)stage.show(fittings_, false);
-    spanVisible_ = fittingsVisible_ = false;
+    const auto urban = glm::translate(glm::mat4(1), tampa::city());
+    towers_ = stage.spawn(stage.load(detail::downtown(), "Downtown Tampa"), urban);
+    roofs_ = stage.spawn(stage.load(detail::rooftops(), "Roof fittings"), urban);
+    for (const auto object : {bridge_, fittings_, towers_, roofs_}) (void)stage.show(object, false);
+    spanVisible_ = fittingsVisible_ = towersVisible_ = roofsVisible_ = false;
     origin_ = {};
     baseVisible_ = nearVisible_ = true;
 }
@@ -27,16 +30,17 @@ void Florida::place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 o
                     double matchSeconds, unsigned quality) {
     ground_.place(stage, position, origin);
     water_.place(stage, position, origin, matchSeconds, quality);
-    const float range = glm::distance(position, tampa::bridge());
-    const auto show = [&](auto object, bool& visible, float radius) {
-        const auto next = range < radius + (visible ? bridge_layout::hysteresis_m : 0.f);
+    const auto show = [&](glm::vec3 at, float margin, auto object, bool& visible, float radius) {
+        const auto next = glm::distance(position, at) < radius + (visible ? margin : 0.f);
         if (next && (!visible || origin != origin_))
-            (void)stage.move(object, glm::translate(glm::mat4(1), tampa::bridge() - origin), engine::stage::Motion::teleport);
+            (void)stage.move(object, glm::translate(glm::mat4(1), at - origin), engine::stage::Motion::teleport);
         if (next != visible) (void)stage.show(object, next);
         visible = next;
     };
-    show(bridge_, spanVisible_, bridge_layout::distance_m);
-    show(fittings_, fittingsVisible_, bridge_layout::detail_m);
+    show(tampa::bridge(), bridge_layout::hysteresis_m, bridge_, spanVisible_, bridge_layout::distance_m);
+    show(tampa::bridge(), bridge_layout::hysteresis_m, fittings_, fittingsVisible_, bridge_layout::detail_m);
+    show(tampa::city(), district::hysteresis_m, towers_, towersVisible_, district::distance_m);
+    show(tampa::city(), district::hysteresis_m, roofs_, roofsVisible_, district::detail_m);
     if (origin != origin_) {
         const auto shift = glm::translate(glm::mat4(1), -origin);
         for (const auto object : {island_, buildings_, vegetation_})

@@ -5,6 +5,7 @@
 #include "runway.hpp"
 #include "skyway.hpp"
 #include "world/crossing.hpp"
+#include "world/skyline.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -77,6 +78,26 @@ int main() {
         check(world::protectedFlight(p.x, p.z), "Unprotected approach");
         check(std::abs(glm::dot(field.right, field.along)) < 1e-5f, "Invalid deck frame");
     }
+    const auto city = world::tampa::city();
+    const auto& lots = world::tampa::downtown();
+    float top = 0;
+    for (const auto& building : lots) {
+        const auto roof = city + building.at({}, building.roof());
+        const auto hit = world::raycast(roof + glm::vec3(0,1,0), {0,-1,0}, 2);
+        check(hit && hit->normal.y > .99f && std::abs(hit->distance - 1) < .003f, "Roof ray missed");
+        const auto a = city + building.at({-building.lot.size.x,0},building.roof() - 1);
+        const auto b = city + building.at({building.lot.size.x,0},building.roof() - 1);
+        check(world::obstacle(a,b), "Swept crossing missed building");
+        check(!world::obstacle(roof + glm::vec3(0,1,0), roof + glm::vec3(0,5,0)), "Air over roof obstructed");
+        check(glm::length(building.lot.center) + glm::length(building.lot.size) < district::reserve_m,
+              "Building outside collision reserve");
+        top = std::max(top, building.lot.height);
+    }
+    check(std::abs(top - tampa_facts::tallest_ft*district::foot_m)<.001f, "Skyline reference height");
+    const auto& ridge = lots.front();
+    const auto away = glm::vec2(.35f * ridge.lot.size.x, 0);
+    const auto above = city + ridge.at(away, ridge.roof() - 1);
+    check(!world::obstacle(above,above), "Peaked roof treated as a rectangular prism");
     const auto center = runway::center;
     const float edge = center.x + .5f * runway::width_m;
     check(world::onRunway(edge, center.z) && !world::onRunway(edge + .01f, center.z), "Incorrect runway width");

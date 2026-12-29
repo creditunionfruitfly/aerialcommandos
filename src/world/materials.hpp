@@ -24,6 +24,30 @@ inline std::uint8_t channel(float value) {
     return std::uint8_t(.5f + 255.f * std::clamp(value, 0.f, 1.f));
 }
 
+inline MeshBuilder::Maps finishMaps(MeshBuilder& builder, engine::render::Texture& color,
+                                    engine::render::Texture& normals, engine::render::Texture& orm) {
+    const auto extent = color.width;
+    // Area-average complete mip chains. A normal is normalized after sampling.
+    for (auto* t : {&color, &normals, &orm}) {
+        auto& bytes = t->bytes;
+        for (unsigned size = extent; size > 1; size /= 2) {
+            const auto first = bytes.size() - size * size * 4;
+            for (unsigned y = 0; y < size; y += 2) {
+                for (unsigned x = 0; x < size; x += 2) {
+                    for (unsigned k = 0; k < 4; ++k) {
+                        const auto i = first + 4 * (y * size + x) + k;
+                        const auto j = i + 4 * size;
+                        const auto mean = (bytes[i] + bytes[j] + bytes[i + 4] + bytes[j + 4] + 2) / 4;
+                        bytes.push_back(std::uint8_t(mean));
+                    }
+                }
+            }
+        }
+    }
+    return {.albedo = builder.texture(std::move(color)), .normal = builder.texture(std::move(normals)),
+            .orm = builder.texture(std::move(orm))};
+}
+
 // PBR detail generated once at load. Coarse variation belongs to the geometry,
 // while these periodic near-field textures add aggregate, joints and relief.
 inline MeshBuilder::Maps aggregate(MeshBuilder& builder, unsigned extent, bool pavement) {
@@ -66,24 +90,6 @@ inline MeshBuilder::Maps aggregate(MeshBuilder& builder, unsigned extent, bool p
             normals.bytes.insert(normals.bytes.end(), {channel(n.x), channel(n.y), channel(n.z), 255});
         }
     }
-    // Area-average complete mip chains. A normal is normalized after sampling.
-    for (auto* t : {&color, &normals, &orm}) {
-        auto& bytes = t->bytes;
-        for (unsigned size = extent; size > 1; size /= 2) {
-            const auto first = bytes.size() - size * size * 4;
-            for (unsigned y = 0; y < size; y += 2) {
-                for (unsigned x = 0; x < size; x += 2) {
-                    for (unsigned k = 0; k < 4; ++k) {
-                        const auto i = first + 4 * (y * size + x) + k;
-                        const auto j = i + 4 * size;
-                        const auto mean = (bytes[i] + bytes[j] + bytes[i + 4] + bytes[j + 4] + 2) / 4;
-                        bytes.push_back(std::uint8_t(mean));
-                    }
-                }
-            }
-        }
-    }
-    return {.albedo = builder.texture(std::move(color)), .normal = builder.texture(std::move(normals)),
-            .orm = builder.texture(std::move(orm))};
+    return finishMaps(builder, color, normals, orm);
 }
 } // namespace world::detail

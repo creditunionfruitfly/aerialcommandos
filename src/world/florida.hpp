@@ -24,9 +24,10 @@ class Florida {
     TerrainSurface ground_;
     WaterSurface water_;
     engine::stage::Object island_, buildings_, vegetation_;
-    engine::stage::Object bridge_, fittings_;
+    engine::stage::Object bridge_, fittings_, towers_, roofs_;
     glm::vec3 origin_{};
     bool spanVisible_ = false, fittingsVisible_ = false;
+    bool towersVisible_ = false, roofsVisible_ = false;
     bool baseVisible_ = true, nearVisible_ = true;
 };
 } // namespace world

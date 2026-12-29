@@ -1,0 +1,74 @@
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, commit or tag to publish at the root
+        type: string
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.build.outputs.commit }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          player: web
+      - id: build
+        run: |
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          ./dev package --web --pinned
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm site:test
+        env:
+          EXPECT_COMMIT: ${{ steps.build.outputs.commit }}
+      - name: Restore milestones and index all builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/site/versions.mjs --pages
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: dist/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+      - name: Check the live game and its revision
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors "${URL%/}/" -o index.html
+          grep -q 'host.js' index.html
+          for attempt in {1..12}; do
+            if curl -fsSL "${URL%/}/version.json?rev=$COMMIT&try=$attempt" | jq -e --arg sha "$COMMIT" '.commit == $sha'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

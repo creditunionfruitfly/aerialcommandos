@@ -1,0 +1,54 @@
+name: Set up the game
+description: Install the locked tools and fetch only the selected player's inputs
+inputs:
+  player:
+    description: cpu, web or windows
+    default: cpu
+  channel:
+    description: Save namespace for a packaged build
+    default: latest
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      with:
+        node-version: 24
+    - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288
+      with:
+        version: 12.29.0
+    - shell: bash
+      run: pnpm install --frozen-lockfile
+    - if: inputs.player != 'cpu'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: |
+          .raysynapse/
+          out/tools/basis-1.50.0.2
+        key: engine-${{ runner.os }}-${{ hashFiles('raysynapse.json', '.github/actions/setup/action.yml') }}
+    - if: inputs.player != 'cpu'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: .git/lfs/objects
+        key: imports-${{ hashFiles('models/**', 'levels/*.glb', 'sounds/**') }}
+    - if: inputs.player != 'cpu'
+      shell: bash
+      env:
+        CHANNEL: ${{ inputs.channel }}
+        PROJECT: ${{ github.workspace }}
+      run: |
+        git lfs pull --include="models/**,levels/*.glb,sounds/*.wav,sounds/*.ogg,sounds/*.mp3,sounds/**/*.wav,sounds/**/*.ogg,sounds/**/*.mp3" --exclude=""
+        echo "RAYSYNAPSE_BASIS_DIR=$PROJECT/out/tools/basis-1.50.0.2" >> "$GITHUB_ENV"
+        node tools/site/channel.mjs "$CHANNEL"
+    - if: inputs.player == 'web'
+      name: Install Emscripten 7.0.5
+      shell: bash
+      run: |
+        git clone --depth 1 --branch 7.0.5 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+        cd "$RUNNER_TEMP/emsdk"
+        test "$(git rev-parse HEAD)" = 5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd
+        ./emsdk install 7.0.5
+        ./emsdk activate 7.0.5
+        source ./emsdk_env.sh
+        echo "EMSDK=$EMSDK" >> "$GITHUB_ENV"
+        echo "$EMSDK" >> "$GITHUB_PATH"
+        echo "$EMSDK/upstream/emscripten" >> "$GITHUB_PATH"

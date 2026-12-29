@@ -4,6 +4,16 @@ import { blocked } from '../tools/check.mjs'
 import { checkRecord } from '../tools/provenance/assets.mjs'
 import { validateLog } from '../tools/engine/patches.mjs'
 import { ownersOf } from '../tools/roles.mjs'
+import { newest } from '../tools/site/versions.mjs'
+
+test('Pages restores the newest numbered patch of each milestone', () => {
+  assert.deepEqual(newest([]), [])
+  const releases = ['v0.0.2', 'v0.0.10', 'v0.0.9', 'v0.1.0', 'v0.1.1-rc', 'v1.0.0']
+  assert.deepEqual(newest(releases), [
+    { path: 'm0/', tag: 'v0.0.10', patch: 10 },
+    { path: 'm1/', tag: 'v0.1.0', patch: 0 }
+  ])
+})
 
 const base = { source: 'owner provided', tool: 'Suno', date: '2026-12-29', role: 'sound', license: 'generated-sound' }
 test('owner-provided audio and Sound by OpenAI have different prompt requirements', () => {

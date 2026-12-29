@@ -54,6 +54,17 @@ try {
   await wait('load logbook',s=>s.logbook)
   await key('Space')
   await wait('departure',s=>s.mode==='easy'&&s.viewReady)
+  // File decoding and mesh presentation finish on different frames. A
+  // stationary camera should reach both a quiet queue and a stable mesh.
+  const settled=async (p,still)=>{
+    let clear=0,previous=-1
+    return wait('terrain at '+p.id,s=>{
+      assert.equal(s.ticks,still.ticks)
+      clear=s.pending||s.activeTile||s.groundRevision!==previous?0:clear+1
+      previous=s.groundRevision
+      return clear>=arrival_context_frames
+    })
+  }
   const visits=[]
   for(let step=1;step<=ports.length;step++) {
     const i=step%ports.length
@@ -81,20 +92,30 @@ try {
     await key('p')
     const still=await wait('photo at '+p.id,s=>s.mode==='photo')
     await key('h')
-    // An acceptance ends one request. The next one starts a frame later.
-    let clear=0
-    await wait('terrain at '+p.id,s=>{
-      assert.equal(s.ticks,still.ticks)
-      clear=s.pending||s.activeTile?0:clear+1
-      return clear>=arrival_context_frames
-    })
+    const stable=await settled(p,still)
     const f=await shot(p.id)
+    assert.equal(f.groundRevision,stable.groundRevision)
     assert.equal(f.mode,'photo')
     assert.deepEqual(f.position,still.position)
     assert.equal(f.misses,0,f.lastMiss)
     assert.equal(f.guesses,0,p.id)
     visits.push({id:p.id,position:f.position,elevation_m:marker.chartElevation_m,error_m:error,resident:f.resident,
       accepted:f.acceptedTile,revision:f.tileRevision,ground:f.groundRevision})
+    if(['fort-loofah','sunshine-skyway','orlando-lake-eola','tampa'].includes(p.id)) {
+      // Move sideways by the chase distance so the aircraft no longer
+      // covers the landmark. Keep the same lens, location and heading.
+      const distance=Math.abs(f.photoEye[2]-f.position[2])
+      await page.keyboard.down('d')
+      try {
+        await wait('clear view of '+p.id,s=>Math.abs(s.photoEye[0]-f.photoEye[0])>=distance)
+      } finally {
+        await page.keyboard.up('d')
+      }
+      await settled(p,still)
+      const view=await shot(p.id+'-approach')
+      assert.deepEqual(view.position,still.position)
+      assert.equal(view.guesses,0)
+    }
     await key('p')
     await wait('unfreeze '+p.id,s=>s.mode==='easy'&&s.ticks>still.ticks)
   }

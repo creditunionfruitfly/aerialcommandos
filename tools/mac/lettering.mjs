@@ -43,7 +43,7 @@ const art = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width
  <use href="#big" fill="url(#face)" stroke="#fef5d8" stroke-width="5"/>
  <path fill="#49606b" d="M3 172L38 205H159L186 178V181L160 209H39L3 174ZM418 205H478L482 201V209H418ZM697 205H757L763 201V209H697Z"/>
  <path fill="#fffbe1" d="M2 42L40 1H159L167 9H42ZM252 1H349L351 8H258L242 44ZM415 1H574L581 8H426L415 24Z"/>
- <path fill="#0d2d43" d="M8 98L204 93L8 102ZM434 30L436 166L431 176Z" opacity=".51"/>
+ <path fill="#0d2d43" d="M8 98L60 96L8 102ZM434 30L436 166L431 176Z" opacity=".51"/>
 </g>
 <g transform="translate(51 293) skewX(-10) scale(${849/(x-6)} 1.79)" stroke-linejoin="round">
  <use href="#name" transform="translate(0 3)" stroke="#041425" fill="#041425" stroke-width="8"/>

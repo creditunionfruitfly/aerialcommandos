@@ -125,4 +125,5 @@ struct Batch {
 Scene island();
 Scene buildings();
 Scene vegetation();
+Scene spray();
 } // namespace world::detail

@@ -1,0 +1,27 @@
+{
+  "_source": "Orange diameter, mass and ten-second foam fade from README Weapons and Water, sky and effects. The impact pool uses the training encounter's event budget. The crown, droplets, disturbance, wake and color values are World Artist design values in metres, seconds, linear light and dimensionless fractions. The proxy for smaller hits approximates the carrot's displacement. Ejecta use the same gravity as data/sea/style.json. Horizontal wake aperture is a visual design parameter.",
+  "impact": {
+    "bodies": 64, "orange_radius_m": 0.3, "orange_kg": 102,
+    "small_radius_m": 0.16, "small_kg": 1.5, "max_speed_mps": 800,
+    "min_speed_mps": 0.2, "group": 1, "bottom_m": -1000, "entry_fraction": 0.22
+  },
+  "foam": {
+    "max_hits": 96, "max_trails": 16, "orange_life_s": 10, "white_life_s": 2.8,
+    "orange_m": 3.5, "white_m": 1.8, "spread": 2.1, "center_gain": 0.56, "stripe_m": 2.1,
+    "speed_mps": 112, "impulse_min": 0.56, "impulse_max": 1.34,
+    "wake_min_mps": 0.62, "wake_max_mps": 16, "wake_min_beam_m": 3, "wake_max_beam_m": 64,
+    "wake_life_s": 3.5, "wake_match_s": 0.38, "wake_match_factor": 0.43,
+    "bow": 0.38, "flare": 0.31, "wake_length": 4.2, "feather": 0.087,
+    "froth": 0.79, "churn": 0.27, "spacing_texels": 0.78, "min_stamp_px": 1.15,
+    "patch_px": 64
+  },
+  "spray": {
+    "capacity": 28, "spokes": 43, "drops": 57, "seed": 7831,
+    "sheet_base_m": 0.86, "sheet_top_m": 1.11, "sheet_foot_m": -0.36,
+    "rim_lift_mps": 8.1, "rim_flare_mps": 4.7, "jet_mps": 11.4, "jet_radius_m": 0.118,
+    "min_fraction": 0.33, "max_fraction": 0.98, "lower": 0.53, "small": 0.46,
+    "drop_axis": 2.6, "life_s": 2.45, "max_displacement_m": 48, "distance_m": 6600,
+    "white": [0.668, 0.779, 0.742], "orange": [1, 0.285, 0.027], "vivid": [1, 0.523, 0.062],
+    "roughness": 0.31, "foam_gain": 0.82, "slope_gain": 0.49, "wake_lace": 0.47
+  }
+}

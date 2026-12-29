@@ -45,7 +45,9 @@ for (const row of table) cpp += '    {' + row.map(v => num(v) + 'f').join(', ') 
 cpp += '};\n} // namespace world::sea::table\n'
 commit('src/world/waves.hpp', cpp)
 let shader = notice
-for (const [key, value] of Object.entries({ ...field, ...surface })) {
+const spray = source('effects').spray
+const spraySurface = Object.fromEntries(Object.entries(spray).map(([key, value]) => ['spray_' + key, value]))
+for (const [key, value] of Object.entries({ ...field, ...surface, ...spraySurface })) {
   if (Array.isArray(value)) shader += 'static const float3 sea_' + key + ' = float3(' + value.map(num).join(', ') + ');\n'
   else shader += 'static const float sea_' + key + ' = ' + num(value) + ';\n'
 }

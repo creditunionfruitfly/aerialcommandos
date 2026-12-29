@@ -6,10 +6,9 @@
     "north_start_deg": 28.85, "north_end_deg": 30.38,
     "west_start_deg": 83.15, "west_end_deg": 85.21,
     "bend_start_deg": 28.5, "bend_end_deg": 29.91,
-    "falloff_m": 0.92, "clamped_m": 36, "still_m": 320,
     "spring": [-632, 0, 1380], "spring_m": 19, "spring_edge_m": 28,
     "lake_eola_m": 245, "lake_edge_m": 435, "still_roughness": 0.076,
-    "river_roughness": 0.39, "wake_pixels": 512, "wake_width_m": 640
+    "river_roughness": 0.39, "wake_pixels": 1024, "wake_width_m": 2048
   },
   "atlantic": {
     "deep": [0.113, 0.064, 0.029], "shelf": [0.31, 0.169, 0.067],

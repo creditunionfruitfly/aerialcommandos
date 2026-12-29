@@ -1,4 +1,5 @@
 #include "world/sea.hpp"
+#include "world/foam.hpp"
 #include "world/waves.hpp"
 #include "sea_field.hpp"
 #include "regional_samples.hpp"
@@ -6,6 +7,7 @@
 #include "depths.hpp"
 #include "sea_settings.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <glm/geometric.hpp>
@@ -57,10 +59,71 @@ void colors() {
     check(height(pool, 3.2) == 0.f && height(eola.offset, 19.7) == 0.f, "Calm plane displaced");
     std::cout << samples.size() << " coastal, inland and transition palette checks\n";
 }
+void foam() {
+    using world::sea::Foam;
+    Foam field;
+    const auto side = unsigned(coasts::wake_pixels);
+    const auto stride = side * 4;
+    const auto pixel = coasts::wake_width_m / float(side);
+    const glm::vec2 origin(-184680, -71040);
+    const glm::vec3 center(origin.x + pixel * .5f, 0, origin.y + pixel * .5f);
+    std::vector<std::uint8_t> gpu(std::size_t(side) * stride);
+    const auto draw = [&](glm::vec2 anchor) {
+        const auto updates = field.draw(anchor);
+        for (const auto& [x, y, width, height] : updates) {
+            check(x + width <= side && y + height <= side && width && height, "Wake upload exceeded bounds");
+            for (unsigned row = 0; row < height; ++row) {
+                const auto index = (y + row) * stride + x * 4;
+                std::copy_n(field.pixels().begin() + index, width * 4, gpu.begin() + index);
+            }
+        }
+        check(field.pixels().empty() || std::ranges::equal(field.pixels(), gpu), "Wake upload missed changed texels");
+        return updates.size();
+    };
+    const auto intensity = [&](unsigned channel) {
+        unsigned maximum = 0;
+        for (std::size_t i = channel; i < gpu.size(); i += 4)
+            maximum = std::max(maximum, unsigned(gpu[i]));
+        return maximum;
+    };
+    check(draw(origin) == 0, "Empty sea uploaded pixels");
+    field.impact({center, 112, true});
+    check(draw(origin) && intensity(2) == 255 && !intensity(1), "Orange did not leave pulp");
+    const auto first = gpu;
+    const auto shift = unsigned(sea_settings::anchor_step_m / pixel) * 4;
+    draw(origin + glm::vec2(sea_settings::anchor_step_m, 0));
+    check(std::equal(gpu.begin(), gpu.end() - shift, first.begin() + shift), "Camera snap moved foam in world space");
+    field.step(5);
+    draw(origin);
+    check(intensity(2) > 100 && intensity(2) < 130, "Pulp fade midpoint");
+    field.step(9.9);
+    draw(origin);
+    check(intensity(2) > 0, "Pulp disappeared before ten seconds");
+    field.step(10);
+    check(draw(origin) && !intensity(2) && !field.active(), "Pulp survived ten seconds");
+    check(!draw(origin), "Static water has recurring transfer cost");
+
+    field.impact({center, 45, false});
+    field.wake(center, {0, 0, -16}, 28);
+    draw(origin);
+    check(intensity(0) && intensity(1) && !intensity(2), "White spray or bow wake missing");
+    const auto farSide = origin + glm::vec2(coasts::wake_width_m, 0);
+    check(draw(farSide) && !intensity(0) && !intensity(1), "Trails wrapped across the field");
+    for (int i = 1; i < 181; ++i) {
+        field.step(10. + double(i) / 60.);
+        field.wake(center + glm::vec3(0, 0, -16.f * float(i) / 60.f), {0, 0, -16}, 28);
+    }
+    check(field.active() == 1, "One vessel consumed multiple wake slots");
+    check(draw(origin) && intensity(0) && !intensity(1), "Wake should remain after thinning spray");
+    field.step(0);
+    check(draw(origin) && !field.active() && !intensity(0), "Checkpoint retained old wake");
+    std::cout << "Splash lifetime, wake upload bounds, camera shifts and resets verified\n";
+}
 } // namespace
 
 int main() {
     colors();
+    foam();
     using namespace world::sea;
     const float period = sea_field::period_m;
     float totalSteepness = 0;

@@ -10,6 +10,11 @@ namespace world {
 class Florida {
   public:
     void load(engine::stage::Stage& stage, const std::filesystem::path& content = "content");
+    void resetWater(double matchSeconds = 0) { water_.reset(matchSeconds); }
+    void waterStep(float elapsed) { water_.step(elapsed); }
+    void impact(glm::vec3 at, float speed, bool orange) { water_.impact({at, speed, orange}); }
+    void wake(glm::vec3 at, glm::vec3 velocity, float beam) { water_.wake(at, velocity, beam); }
+    std::span<const Splash> splashes() const { return water_.splashes(); }
     void paintWater(engine::gpu::Pipeline& pipeline) { water_.paint(pipeline); }
     void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin = {},
                double matchSeconds = 0, unsigned quality = 1);

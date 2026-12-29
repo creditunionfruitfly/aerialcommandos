@@ -75,3 +75,6 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS data/sea/coast.rl
 file(READ data/sea/coast.rle words HEX)
 string(REGEX REPLACE "([0-9a-f][0-9a-f][0-9a-f][0-9a-f])" "0x\\1,\n" words "${words}")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/coast.inc" CONTENT "${words}")
+capy_settings(impact_settings data/sea/effects.json impact)
+capy_settings(foam_settings data/sea/effects.json foam)
+capy_settings(spray_settings data/sea/effects.json spray)

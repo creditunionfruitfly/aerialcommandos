@@ -2,6 +2,8 @@
 
 On 29 December 2026 the M1 preview at `bfe1aa24dab6` passed the subfolder test and the packaged Apple silicon app test. The machine was an Apple M5 running WebGPU over Metal. The Mac build uses Electron 45.8.2. It has a local ad hoc signature.
 
+A later [close-up test and playthrough](S2-wet-feet.md) covers a shadow artifact that escaped this first check.
+
 ## What changed after cockpit review
 
 Against the [pilot framing reference](../reference/commando-vitamin-c.png), the first flight export had an open helmet and flickering fur triangles. The closed liner, baked coat, tighter jaw and new instrument panel are visible below. All 69,149 triangles pass the joint, area, winding and overlap checks. The closest pilot camera previously sat about 31 mm from a glass face. Its 100 mm near plane cut into the second, inward face of the glass. Both eyes now clear the plane through the full shoulder lean and the single transparent outer surface remains visible from outside.

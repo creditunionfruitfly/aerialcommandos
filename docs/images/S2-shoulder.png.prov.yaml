@@ -1,0 +1,5 @@
+source: Consecutive original WebGPU frames 261 to 263 above Fort Loofah. Upper strip uses the earlier shadow settings. Lower strip shows the seated lighting correction in 76efa88.
+tool: RaySynapse WebGPU on Apple M5 and FFmpeg, matching 258 by 178 pixel crops at 165 by 367
+date: "2026-12-29"
+license: original
+role: master

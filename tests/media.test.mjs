@@ -34,6 +34,8 @@ test('Display cadence and submitted game frames share one timing window',async()
   assert.equal(sample.p95,95)
   assert.equal(sample.p99,99)
   assert.equal(sample.fps,19.8)
+  assert.equal(sample.elapsedMs,5050)
+  assert.equal(sample.submitted_fps,9.9)
 })
 
 test('The Mac player streams exactly the requested texture pages and film seeks', async()=>{

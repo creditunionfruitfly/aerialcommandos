@@ -40,7 +40,11 @@ export async function sampleDisplay(count,source=globalThis) {
   const sorted=raw.toSorted((a,b)=>a-b)
   const middle=(sorted[Math.floor((count-1)/2)]+sorted[Math.floor(count/2)])/2
   const pct=p=>+sorted[Math.ceil(p*count)-1].toFixed(2)
-  return {resolution:source.game.resolution,frames,fps:+(count*1000/(last-first)).toFixed(2),
+  const elapsedMs=last-first
+  // fps tracks the display callback. A repeated picture counts there once,
+  // and never counts as another game submission.
+  return {resolution:source.game.resolution,frames,elapsedMs,fps:+(count*1000/elapsedMs).toFixed(2),
+    submitted_fps:+(frames*1000/elapsedMs).toFixed(2),
     median:+middle.toFixed(2),p95:pct(.95),p99:pct(.99),max:pct(1),
     overTwice:raw.filter(ms=>ms>2*middle).length,raw}
 }

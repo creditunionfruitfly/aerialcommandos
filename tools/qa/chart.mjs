@@ -159,9 +159,8 @@ try {
       assert.equal(to.guesses,0)
       assert.equal(to.misses,0,to.lastMiss)
       assert.ok(to.ticks>from.ticks)
-      const ms=raw.reduce((sum,dt)=>sum+dt,0)
       coasts.push({id:p.id,from:from.position,to:to.position,fromTier:from.tier,toTier:to.tier,
-        submitted_fps:sample.frames*1000/ms,...sample})
+        ...sample})
     }
   }
   await key('m')

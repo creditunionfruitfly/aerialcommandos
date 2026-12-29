@@ -1,0 +1,63 @@
+{
+  "_source": "Original clear-morning sea state. Design values, not a forecast. Wavelengths and headings align to the 4096 m phase lattice in data/sea/style.json. Heights are trough to crest. Headings run clockwise from grid north toward travel. Color and absorption coefficients follow the visual reference dossier.",
+  "depth_m": 4.6,
+  "deep": [
+    0.013,
+    0.06,
+    0.048
+  ],
+  "shelf": [
+    0.079,
+    0.184,
+    0.106
+  ],
+  "absorption": [
+    0.875,
+    0.393,
+    0.53
+  ],
+  "waves": [
+    {
+      "length_m": 30.635486044,
+      "height_m": 0.105,
+      "heading_deg": 55.359052488,
+      "steepness": 0.73,
+      "phase_rad": 0.13
+    },
+    {
+      "length_m": 19.940433645,
+      "height_m": 0.075,
+      "heading_deg": 37.483558284,
+      "steepness": 0.75,
+      "phase_rad": 1.9
+    },
+    {
+      "length_m": 12.518328054,
+      "height_m": 0.056,
+      "heading_deg": 73.669751586,
+      "steepness": 0.68,
+      "phase_rad": 3.45
+    },
+    {
+      "length_m": 9.212289922,
+      "height_m": 0.039,
+      "heading_deg": 346.870160783,
+      "steepness": 0.65,
+      "phase_rad": 5.1
+    },
+    {
+      "length_m": 5.077861967,
+      "height_m": 0.025,
+      "heading_deg": 51.24035409,
+      "steepness": 0.58,
+      "phase_rad": 2.66
+    },
+    {
+      "length_m": 3.038507945,
+      "height_m": 0.018,
+      "heading_deg": 37.252430549,
+      "steepness": 0.46,
+      "phase_rad": 0.71
+    }
+  ]
+}

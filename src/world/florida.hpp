@@ -2,6 +2,7 @@
 #include <engine/stage/stage.hpp>
 #include <glm/vec3.hpp>
 #include "landscape.hpp"
+#include "water.hpp"
 
 namespace world {
 // The simulation speaks absolute Fort Loofah coordinates. The stage gets only
@@ -9,10 +10,12 @@ namespace world {
 class Florida {
   public:
     void load(engine::stage::Stage& stage, const std::filesystem::path& content = "content");
-    void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin = {});
+    void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin = {},
+               double matchSeconds = 0, unsigned quality = 1);
 
   private:
     TerrainSurface ground_;
+    WaterSurface water_;
     engine::stage::Object island_, buildings_, vegetation_;
     glm::vec3 origin_{};
     bool baseVisible_ = true, nearVisible_ = true;

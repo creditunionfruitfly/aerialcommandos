@@ -29,6 +29,8 @@ if (args.includes('--rebuild')) {
   if (result.error || result.status !== 0) throw Error('Map bake failed. ' + help)
 }
 
+const waves = spawnSync(process.execPath, ['tools/sea/build.mjs', '--check'], { stdio: 'inherit', cwd: root })
+if (waves.error || waves.status !== 0) throw Error('Sea wave tables need to be regenerated')
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const json = path => JSON.parse(readFileSync(path, 'utf8'))
 const manifest = json(join(here, 'manifest.json'))

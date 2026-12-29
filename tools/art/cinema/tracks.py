@@ -1,10 +1,12 @@
 """Bake the approved camera moves and the principal marks for engine playback."""
 from pathlib import Path
+import re
 import sys
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from stage import *
+import rails
 
 
 def number(x):
@@ -35,7 +37,8 @@ def shot(cam):
         ahead=rotation.to_matrix()@-Z
         up=rotation.to_matrix()@Y
         focus=value('dof.focus_distance',0,f,cam.data.dof.focus_distance)
-        samples.append([f,*engine(eye),*engine(eye+ahead),*engine(up),number(focus)])
+        target=[a+b for a,b in zip(eye,ahead)]
+        samples.append([f,*engine(eye),*engine(target),*engine(up),number(focus)])
     return dict(name=name,first=first,last=last,lensMm=lens,fStop=stop,keys=samples)
 
 
@@ -67,6 +70,49 @@ def spring():
     ])
 
 
+def grove():
+    g=rails.GROVE
+    crew=[anchor("Yuzu",g['cadet'],"cadet-biped",yaw=number(g["cadet_yaw"]*180/pi),
+                 keys=[[f,*engine(rails.yuzu(f))] for f in (1009,1392)])]
+    for i,p in enumerate(g["buses"]):
+        crew.append(anchor(f"Bus {i+1}",p,"bus"))
+    crew.append(anchor("Boarding",g["door"],"door"))
+    return dict(first=1009,last=1392,anchors=crew)
+
+
+def road():
+    r=rails.ROAD
+    marks=[anchor('Bay',(0,0,r['water']),'water'),anchor('Causeway',(0,0,0),'road')]
+    for i,p in enumerate(r['buses']):
+        marks.append(anchor(f"Bus {i+1}",p,"bus",keys=[[f,*engine(rails.lead(f)+V(p))] for f in (1393,1680)]))
+    return dict(first=1393,last=1680,anchors=marks)
+
+
+def camp():
+    c=rails.CAMP
+    marks=[anchor('Yuzu',c['cadet'],'cadet-biped',yaw=180),
+           anchor('Marmalade',c['officer'],'colonel-biped',yaw=180)]
+    for side in (-1,1):
+        for i in range(c['bunk_count']):
+            p=(side*c['bunk_x'],c['bunk_start']+i*c['bunk_pitch'],0)
+            marks.append(anchor(f"Bunk {side:+d} {i+1}",p,"bunk"))
+    return dict(first=1681,last=1920,anchors=marks)
+
+
+def hangar():
+    a=rails.APRON
+    marks=[anchor('Sliding doors',a['doors'],'door',span=a['span'],open=a['open_frame'])]
+    for i,p in enumerate(a["jets"]):
+        marks.append(anchor(f"Tangent {i+1}",p[:3],"tangent",yaw=p[3]))
+    return dict(first=1921,last=2160,anchors=marks)
+
+
+def write_tracks(doc,path):
+    text=json.dumps(doc,indent=2,allow_nan=False)
+    text=re.sub(r'\[\s+[-\d.,\s]+\]',lambda m:json.dumps(json.loads(m[0]),separators=(",",":")),text)
+    path.write_text(text+"\n")
+
+
 def export(scene,path):
     markers=sorted(scene.timeline_markers,key=lambda m:m.frame)
     shots=[shot(m.camera) for m in markers]
@@ -78,11 +124,23 @@ def export(scene,path):
              fps=RATE,end=FILM["end"],sensorMm=36,
              keyFields=["frame","eyeX","eyeY","eyeZ","targetX","targetY","targetZ","upX","upY","upZ","focusM"],
              shots=shots,sets={})
-    if 'F01_Steam' in scene.objects:
-        doc['sets']['spring']=spring()
-    path.write_text(json.dumps(doc,separators=(",",":"),allow_nan=False)+"\n")
+    for cam,name,fn in (("F01_Steam","spring",spring),("F05_Grove","grove",grove),
+                        ("F06_Causeway","causeway",road),("F07_Barracks","barracks",camp),
+                        ("F08_Hangar","hangar",hangar)):
+        if cam in scene.objects:
+            doc['sets'][name]=fn()
+    doc["bus"]=dict(width=rails.BUS["width"],length=rails.BUS["length"],height=rails.BUS["roof"],
+                    orange=engine(rails.BUS["dashboard"]))
+    doc["hardCuts"]=[940,988]
+    write_tracks(doc,path)
     print("Camera tracks",len(shots),"written to",path,flush=True)
 
 
 if __name__=="__main__":
+    if "--scout" in sys.argv:
+        collection("05-08 camera scouting")
+        rails.grove()
+        rails.causeway()
+        rails.barracks()
+        rails.hangar()
     export(bpy.context.scene,ROOT/sys.argv[sys.argv.index("--")+1])

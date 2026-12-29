@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { strict as assert } from 'node:assert'
 import { fileURLToPath } from 'node:url'
 
@@ -8,7 +8,8 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 process.chdir(root)
 const windows=process.platform==='win32'
 const targets=windows?['windows','web']:['web']
-const folder=resolve('builds','play',new Date().toISOString().replace(/[.:]/g,'-'))
+// Explicit output directories keep the early frames after the engine prunes auto-runs.
+const folder=join('builds','play',new Date().toISOString().replace(/[.:]/g,'-'))
 mkdirSync(folder,{recursive:true})
 function dev(name,...args) {
   const exe=windows?'./dev.cmd':'./dev'
@@ -21,7 +22,7 @@ function dev(name,...args) {
   return data
 }
 
-const check=dev('check','check',windows?'--all':'--web')
+const check=dev('check','check',windows?'--all':'--web','--out',join(folder,'check'))
 for(const target of targets) {
   console.log(target,check.players[target].screenshot)
   const flights=['tests/flights/loofah.json','tests/flights/shoulder.json','tests/flights/skyway.json']
@@ -30,7 +31,7 @@ for(const target of targets) {
     'tests/flights/vitamins.json','tests/flights/retry.json','tests/flights/wakes.json','tests/replay/wet-feet.json')
   for(const flight of flights) {
     const id=basename(flight,'.json')
-    const run=dev(target+'-'+id,'shot','--'+target,'--input',flight,'--timeout','2400')
+    const run=dev(target+'-'+id,'shot','--'+target,'--input',flight,'--out',join(folder,target+'-'+id),'--timeout','2400')
     // A long CLI report elides inline snapshots. Read the full per-frame sidecars.
     const list=run.shots?.map(s=>({...s,game:s.state?JSON.parse(readFileSync(s.state)).game:s.game}))
     assert.ok(list?.length,id+' did not return screenshots')
@@ -101,4 +102,4 @@ for(const target of targets) {
     }
   }
 }
-console.log('Playtest evidence',folder)
+console.log('Playtest evidence',resolve(folder))

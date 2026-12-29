@@ -320,6 +320,7 @@ struct Controls {
         });
         output.configured = nullptr;
         select(*pipeline);
+        active = host::preset;
     }
     std::string status(const engine::gpu::Pipeline& pipeline) const { return output.status(pipeline, level().autoExposure); }
 };

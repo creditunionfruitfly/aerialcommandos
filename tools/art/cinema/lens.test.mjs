@@ -31,15 +31,30 @@ test('A tracked window keeps its original texture while the lens travels with it
   assert.deepEqual(run(8),sample(8,print(0),print(0)))
 })
 
+test('Final exposure moves in linear stops and holds the last level',()=>{
+  const zone={...lens,light:[4,8,10,10],stops:[-2,-1,0]}
+  const white=print(255)
+  const value=f=>[...expose(print(0),white,print(5),f,[zone])]
+  assert.deepEqual(value(4),[255,255,255])
+  assert.deepEqual(value(6),[188,219,255])
+  assert.deepEqual(value(8),[137,188,255])
+  assert.deepEqual(value(10),value(8))
+  assert.deepEqual([...expose(white,print(0),white,10,[zone])],[0,0,0])
+})
+
 test('Only approved camera frames and valid contact-print masks are graded',()=>{
   const [width,height]=source('screening').frame
   for(const [name,{zones,sigma}] of Object.entries(cuts)){
     const [first,last]=markers[name]
     assert.ok(sigma.length===2&&sigma.every(n=>n>0))
-    for(const {light,feather,limit,bounds,focus,temporal,slope,saturation,pull} of zones){
+    for(const {light,feather,limit,bounds,focus,temporal,slope,saturation,pull,stops} of zones){
       const [left,top,right,bottom]=bounds
       assert.ok(0<=left&&left<right&&right<=width&&0<=top&&top<bottom&&bottom<=height)
       assert.ok(feather>=0&&limit>=0)
+      if(stops){
+        assert.ok(stops.length===3&&stops.every(Number.isFinite))
+        assert.deepEqual([focus,temporal,limit,slope,saturation],[0,0,0,1,1])
+      }
       if(pull) {
         assert.ok(pull.light[0]>=light[0]&&pull.light[3]<=light[3])
         assert.ok(pull.amount>=0&&pull.amount<=1&&pull.feather>=0)

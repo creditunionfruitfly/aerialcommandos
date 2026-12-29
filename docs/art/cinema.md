@@ -142,4 +142,6 @@ node tools/art/cinema/handoff.mjs --film film/frames/delivery/02160.png --game b
 
 The stop changes are signed from the film toward the game. A negative reading means the live scene is darker. Check the upper light, red cast and colour of shadow detail by eye in the encoded version too. The title changes the centre reading.
 
+On the original apron, the near-white left sky and sunlit concrete filled most of the image. The last three frames averaged 0.417 in linear light. The first three live captures at 1280 × 720 in Cinematic averaged 0.176 by the same measure, a drop of 1.25 stops. From frame 2115, the grade eases the daylight down under the logo, protecting the upper-right blue sky. Each channel uses an exposure curve in linear light. The last three graded frames averaged 0.174. The change to the steps is now 0.012 stops before encoding. The optical correction leaves the original image detail, title timing and dialogue marks in place.
+
 After validating the complete frame manifest, use `python3 tools/art/cinema/stills.py` to copy one unmodified PNG per camera with its provenance record. On a checkout without the local EXR or PNG cache, `python3 tools/art/cinema/stills.py --check` compares the ten board images and Blender scene against the published manifest.

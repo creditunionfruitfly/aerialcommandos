@@ -12,7 +12,7 @@ import {Scan} from './scan.mjs'
 
 const json=file=>JSON.parse(readFileSync('data/art/'+file+'.json'))
 const {markers,fps,delivery}=json('opening')
-const {luma,frame:contact}=json('screening')
+const {luma,frame:contact,curve}=json('screening')
 const {cuts}=json('lenses')
 const file=frame=>String(frame).padStart(5,'0')+'.png'
 const root='film/frames'
@@ -81,17 +81,39 @@ function readMask(name,cut,first,last,w,h) {
   }
 }
 
+// A stop is a factor of two in linear light. Build the three short tables
+// once per frame so the move through daylight keeps its original texture.
+function exposure(stops,gain) {
+  const [toe,slope,offset,exponent]=curve
+  return stops.map(stop=>{
+    const scale=2**(stop*gain)
+    return Float32Array.from({length:256},(_,index)=>{
+      const u=index/255
+      const y=scale*(u<=toe?u/slope:((u+offset)/(1+offset))**exponent)
+      return 255*(y<=toe/slope?y*slope:(1+offset)*y**(1/exponent)-offset)
+    })
+  })
+}
+
 export function expose(before,current,after,frame,lenses,foreground) {
   const size=current.length/2
   const out=Buffer.from(current.subarray(0,size))
-  for(const {light,mask,focus,temporal,limit,knee,slope,saturation,pull} of lenses) {
+  for(const {light,mask,focus,temporal,limit,knee,slope,saturation,pull,stops} of lenses) {
     const gain=strength(light,frame)
     if(!gain)continue
-    // The tracking lens catches up to the passenger windows in the middle of the fly-by.
+    const balance=stops?exposure(stops,gain):null
+    // Allow one region to keep more of its light or detail through the move.
     const follow=pull?strength(pull.light,frame)*pull.amount:0
     for(let i=0,j=0;i<size;i+=3,j++) {
-      const amount=gain*mask[j]*(foreground?foreground[j]:1)*(follow?1-follow*pull.mask[j]:1)
+      const amount=(balance?1:gain)*mask[j]*(foreground?foreground[j]:1)*(follow?1-follow*pull.mask[j]:1)
       if(!amount)continue
+      if(balance) {
+        for(let channel=0;channel<3;channel++) {
+          const v=out[i+channel]
+          out[i+channel]=Math.min(255,Math.round(v+amount*(balance[channel][v]-v)))
+        }
+        continue
+      }
       const y=luma[0]*out[i]+luma[1]*out[i+1]+luma[2]*out[i+2]
       for(let p=i;p<i+3;p++) {
         const center=out[p]

@@ -52,7 +52,7 @@
     "groom_seed": 407,
     "groom": {
       "cards": 1780,
-      "face_strands": 43000, "body_strands": 54000, "limb_strands": 11500,
+      "face_strands": 43000, "body_strands": 54000, "limb_strands": 11500, "neck_strands": 7100,
       "fibre_radius": 0.00039, "card_width": 0.0025,
       "pigment": {"Commando": [0.32,0.83], "Marmalade": [0.47,0.55], "throat": [0.21,0.92], "wet": [0.46,0.68]}
     },

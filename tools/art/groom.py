@@ -211,6 +211,8 @@ def plant(rig,mask,offset,scale=1,character="Commando",wet=False,region="face",d
     strands,across,width,shade,anchor,bind=guides(mask,count,offset,scale,wet,region)
     if region=="face":
         bones={"head":~shade, "jaw":shade}
+    elif region=="neck":
+        bones={"neck":np.ones(len(strands),dtype=bool)}
     elif region=="body":
         bones={"spine":np.ones(len(strands),dtype=bool)}
     else:

@@ -22,11 +22,11 @@ Scene tangent() {
     for (float side : {-1.f, 1.f}) {
         const auto at = [side](vec3 p) { return glm::translate(mat4(1), p * vec3(side, 1, 1)); };
         // Sweep the chord of a box and narrow it at the tip. Keep outward winding on both sides.
-        const auto foil = [&](vec3 origin, float span, float root, float tip, float sweep, float cant) {
+        const auto foil = [&](vec3 origin, float span, float root, float tip, float sweepDistance, float cant) {
             auto shape = box(span, wing_thickness, 1);
             for (auto& vertex : shape.vertices) {
                 const float x = side * vertex.position.x / span;
-                vertex.position.z = x * sweep + vertex.position.z * std::lerp(root, tip, x + .5f);
+                vertex.position.z = x * sweepDistance + vertex.position.z * std::lerp(root, tip, x + .5f);
             }
             recomputeFrames(shape);
             builder.mesh(std::move(shape), panel, glm::rotate(at(origin), side * glm::radians(cant), vec3(0, 0, 1)));

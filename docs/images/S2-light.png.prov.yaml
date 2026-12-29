@@ -1,0 +1,5 @@
+source: Matched pilot frames 15 to 17 from tools/qa/lighting.mjs on Apple M5 WebGPU at Balanced. The upper row uses 7bea12e and the lower row uses 20080e6.
+tool: RaySynapse WebGPU, canvas readback at 256 by 144, FFmpeg tile and vstack
+date: "2026-12-29"
+license: original
+role: master

@@ -17,6 +17,16 @@ The closed jaw uses opaque hair shading. The close cameras use a logarithmic spl
 
 These are connected areas at 1280 × 720. The focused rerun covered 768 frames at Balanced and High, including banks. The largest remaining patch measured 42 pixels at the edge of the HUD. The local check uses both neighbors and accounts for moving objects before flagging an isolated brightness change. Its limits and regions are in [continuity.json](../../data/art/continuity.json). Passing the test only covers the recorded views.
 
+## Lighting during a bank
+
+The five-preset review found a second problem. On slow frames at cruising speed the jet could travel farther than the renderer’s 12 m threshold for a teleport. The indirect light would settle again after its 30-frame cooldown. In a controlled replay at the web host’s maximum 100 ms step, the pilot lit up at samples 16, 47 and 78. The director registered zero cuts. Selecting surface bounce in place of probes in build `20080e6` kept indirect light enabled and removed all three pulses.
+
+![In the upper strip Commando lights up between frames one and two. The same three instants below stay evenly lit.](../images/S2-light.png)
+
+The [lighting test](../../tools/qa/lighting.mjs) compares 100 consecutive frames of the same pilot view after a right bank. Its largest step in mean brightness at Balanced fell from 25.79 to 0.45 or less on a 0–255 scale. High measured 0.49. The limit is 7. The test uses the host’s scripted clock to provoke the issue. It does not measure speed on the display.
+
+One press now advances graphics settings once, including when a slow switch to 4× MSAA holds up the release of the key. The preset test holds the key for 40 frames and checks the selected setting and the finished view.
+
 ## Mac playthrough
 
 Build `7bea12e95624` entered New Campaign, played the boarding sequence, took the runway, saved, reloaded and continued the mission. Cancelling the quit prompt left the campaign active. On the range I checked lock, missile, orange, peel, target selection, sustained fire and a reset. A chart jump away from Fort Loofah changed the origin. Coming back through Extras restored the menu and title music.
@@ -55,6 +65,9 @@ Run these commands at the project root on a Mac with the app dependencies descri
 
 ```sh
 ./dev package --web --pinned
+node tools/qa/lighting.mjs
+TIER=high node tools/qa/lighting.mjs
+node tools/qa/presets.mjs
 pnpm package:mac M2-wakes
 node tools/mac/smoke.mjs M2-wakes
 node tools/mac/campaign.mjs M2-wakes

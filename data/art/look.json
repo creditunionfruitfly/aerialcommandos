@@ -1,0 +1,19 @@
+{
+  "_source": "Art direction design values. One warm key, cool shadow fill and a separation light based on RaySynapse docs/look.md golden. Camera stations in Blender metres, lens in mm.",
+  "stage": {
+    "key": [[-8, 9, 13], 3600, "ffddb4", 8.0],
+    "fill": [[7, 6, 6], 1260, "adcaff", 7.5],
+    "rim": [[-3, -9, 8], 3100, "fff5db", 3.2]
+  },
+  "views": {
+    "pursuit": [[-3.6, -17.2, 7.7], [0,-0.56,0.19], 48],
+    "intercept": [[11.7, 17.3, 7.75], [0,0.65,0], 56],
+    "plan": [[0, -0.1, 22], [0,0,0], 32],
+    "below": [[-2.1, 15.7, -6.2], [0,0,0], 41],
+    "profile": [[16.2, 2.9, 2], [0,0.3,0], 41],
+    "pilot": [[0.35, 3.24, 1.148], [0,2.31,1.059], 24],
+    "seat": [[0.395, 2.25, 1.175], [0,6.6,0.96], 16],
+    "visor": [[2.46, 5.12, 1.99], [0, 2.29, 1.065], 64],
+    "bust": [[0.54, 3.46, 1.287], [0, 2.31, 1.03], 41]
+  }
+}

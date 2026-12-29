@@ -439,7 +439,7 @@ After every draw the overlay reads `rayShadows()`, `reflectionState()`, `tempora
 
 ### Fork patches
 
-Each patch lives on the fork's `aerialcommandos` branch, takes caller data and no game content, has tests on both players, follows RaySynapse's [contributor rules](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/AGENTS.md) (an enhanced technique lands with its fallback) and is offered upstream. `docs/engine/patches.md` logs purpose, tests and upstream status.
+Each patch lives on the fork's `aerialcommandos` branch, takes caller data and no game content, has tests on both players, follows RaySynapse's [contributor rules](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/AGENTS.md) (an enhanced technique lands with its fallback) and is offered upstream. The [patch log](docs/engine/patches.md) records purpose, tests and upstream status. Review the decisions and log each commit before advancing the fork. The build takes its exact revision from [raysynapse.json](raysynapse.json).
 
 | # | Patch | What it adds | Accepted when | Milestone |
 | --- | --- | --- | --- | --- |
@@ -447,12 +447,15 @@ Each patch lives on the fork's `aerialcommandos` branch, takes caller data and n
 | 2 | Terrain tiles from disk | A tile set that shares one pool of chunk slots, loads in the background through `Residency`, joins borders, swaps layer textures without waiting for the graphics card, and answers `height`, `normal` and `raycast` across tiles | A 300 m/s flight over 200 km shows no seam, no hole and no frame longer than twice the usual one | 3 |
 | 3 | Effects behind clouds | Glass, particles, trails and live volumes fade by the cloud between them and the eye | A burning blimp behind a cumulus disappears on both players and at every sky level | 5 |
 | 4 | Path tracer | `Quality::pathTracing` and `Effects::pathTracing`, described below | The tests below pass and photo mode ships | 5, play in 8 |
+| 5 | Reflection bindings | Release the bindings that refer to a reflection image when its view changes | Manual and automatic tier changes work with 1× and 4× sampling without using a destroyed texture | 3 |
+| 6 | Camera velocity | Let each shot supply the velocity of its subject to the director | Uneven frames, banks and missile rides preserve the shot while jumps still cut | 3 |
+| 7 | Moving light probes | Update overlapping cells during continuous flight and blend in fresh light as samples arrive | The pilot stays evenly lit at short and long frame intervals across a change of origin. A jump still resets the lighting | 3 |
 
 Patch 1 exists because the engine's [physics guide](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/physics.md) asks for a cut on every shift, and cuts reset the picture's history. Physics is exact to a millimeter within 8 km of the origin, so the world shifts by whole meters whenever the jet passes 4,096 m, about every 16 seconds at 250 m/s.
 
 ### Path tracing
 
-RaySynapse has no path tracer at this version. Its DXR mode, `Quality::tracing`, stops after [one bounce](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/engine/device/README.md) and [refuses](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/game-api.md#raster-option-reference) the open sky, weather, live volumes, glass and fur, so the game leaves it off and the patch borrows only its ray queries (`engine/device/shaders/queries.slang`). Browsers offer no ray queries: the W3C group's [proposals](https://www.w3.org/groups/wg/gpu/activity/2026/) of October 2026 are still under discussion. The patch therefore targets Direct3D 12 with DXR 1.1 and leaves the raster presets untouched.
+Upstream RaySynapse 0.1.0-alpha.13 has no path tracer. Its DXR mode, `Quality::tracing`, stops after [one bounce](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/engine/device/README.md) and [refuses](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/game-api.md#raster-option-reference) the open sky, weather, live volumes, glass and fur, so the game leaves it off. The still renderer shares the engine’s acceleration structures and issues its own ray queries (`engine/device/shaders/path-surfaces.slang`). Browsers offer no ray queries: the W3C group's [proposals](https://www.w3.org/groups/wg/gpu/activity/2026/) of October 2026 are still under discussion. The patch therefore targets Direct3D 12 with DXR 1.1 and leaves the raster presets untouched.
 
 1. **Raster first.** The normal pass writes depth, normals, materials and motion at one sample.
 2. **One set of trees.** The engine's [ray-traced shadows](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/ray-traced-shadows.md) already keep a tree per mesh, share it between copies and refit animated bodies. The patch reuses them and adds terrain tiles, the sea surface and alpha-tested leaves.

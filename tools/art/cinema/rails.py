@@ -9,6 +9,31 @@ CAMP=ROUTES['barracks']
 APRON=ROUTES['hangar']
 
 
+def library():
+    for name,props in ROUTES['colors'].items():
+        if name not in bpy.data.materials:
+            materials.studio_material(name,*props)
+    for m in ("Vanilla","Bay enamel","Lime enamel","Coral enamel","Day steel","Bunk metal"):
+        shader=skin(m,.178,.295,.00145,71).node_tree.nodes["Principled BSDF"]
+        shader.inputs["Coat Weight"].default_value=.54
+        shader.inputs["Coat Roughness"].default_value=.218
+    for m in ("Vinyl","Sidewall","Textile","Pool stripe","Sun towel","Pale towel",
+              "Rose towel","Cotton blue","Cotton red","Cotton green","Warm hide","Cool hide"):
+        skin(m,.316,.616,.00519,177)
+    for m in ("Tarmac","Wet road","Tiles","Wall"):
+        rough=ROUTES["colors"][m][1]
+        skin(m,.449,rough,.0118,66)
+    for m in ("Wet foliage","Citron foliage","Lime foliage"):
+        shader=skin(m,.249,.281,.0034,99).node_tree.nodes["Principled BSDF"]
+        shader.inputs["Coat Weight"].default_value=.671
+        shader.inputs["Coat Roughness"].default_value=.153
+    glass=bpy.data.materials["Glossy glass"].node_tree.nodes["Principled BSDF"]
+    glass.inputs["Transmission Weight"].default_value=.611
+    glass.inputs["Alpha"].default_value=.143
+    glass.inputs["Coat Weight"].default_value=.923
+    glass.inputs["Coat Roughness"].default_value=.013
+
+
 def yuzu(f):
     return V(GROVE["cadet"])+Y*GROVE["pace"]*(f-1009)/RATE
 

@@ -1,0 +1,24 @@
+{
+  "fps": 60,
+  "size": [1280, 720],
+  "steps": [
+    {"press": "enter"},
+    {"hold": ["shift","s"],"frames": 885},
+    {"wait": true,"frames": 548},
+    {"shot": "steady"},
+    {"wait": true,"frames": 22},
+    {"shot": "rattle"},
+    {"wait": true,"frames": 32},
+    {"shot": "inset"},
+    {"wait": true,"frames": 24},
+    {"shot": "raise"},
+    {"wait": true,"frames": 23},
+    {"shot": "pour"},
+    {"wait": true,"frames": 36},
+    {"shot": "cheeks"},
+    {"wait": true,"frames": 19},
+    {"shot": "gulp"},
+    {"wait": true,"frames": 47},
+    {"shot": "stowed"}
+  ]
+}

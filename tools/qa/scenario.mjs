@@ -2,6 +2,18 @@ import { strict as assert } from 'node:assert'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+// Keep automation in its own profile and off the pilot's desktop. A visible
+// timing run can opt in with VISIBLE_QA=1. The game itself has no test switches.
+export async function testWindow(instance) {
+  const page=await instance.firstWindow()
+  if(process.env.VISIBLE_QA!=='1')await instance.evaluate(({app,BrowserWindow})=>{
+    const win=BrowserWindow.getAllWindows()[0]
+    win.webContents.setBackgroundThrottling(false)
+    app.hide()
+  })
+  return page
+}
+
 export const events = page => {
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))

@@ -15,7 +15,7 @@ class Deck {
     std::string spoken;
     float captionLeft{},gunTail{},lastPower{};
     int musicCue=-1;
-    bool airborne{},inSeat{},paused{},underwater{},important{};
+    bool primed{},airborne{},inSeat{},paused{},underwater{},important{};
     unsigned variant{};
     void music(int index);
     s::Voice loop(std::string_view cue,s::Group group);

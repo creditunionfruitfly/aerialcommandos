@@ -1,0 +1,208 @@
+"""Read the paired camera plates without Blender. A partial audit never publishes a manifest."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+import statistics
+import struct
+import zlib
+
+
+ROOT=Path(__file__).resolve().parents[3]
+FILM=ROOT/"film"
+STORE=FILM/"frames"
+PLAN=json.loads((ROOT/"data/art/opening.json").read_text())
+PASSES={"Beauty":("ABGR",1),"Albedo":("ABGR",1),"Normal":("XYZ",2),"Motion":("WXYZ",2)}
+PRECISION={1:"half",2:"float"}
+CODECS={3:"ZIP",8:"DWAA"}
+
+
+def require(ok,message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(path):
+    result=hashlib.sha256()
+    with path.open("rb") as f:
+        while data:=f.read(1<<20):
+            result.update(data)
+    return result.hexdigest()
+
+
+def read_label(stream):
+    label=bytearray()
+    while True:
+        c=stream.read(1)
+        if c==b"\0":
+            return label.decode("ascii")
+        require(c and len(label)<255,"Invalid EXR attribute name")
+        label.extend(c)
+
+
+def unpack(stream,pattern):
+    length=struct.calcsize(pattern)
+    buf=stream.read(length)
+    require(len(buf)==length,"Truncated image")
+    return struct.unpack(pattern,buf)
+
+
+def attributes(stream):
+    attrs={}
+    while key:=read_label(stream):
+        kind=read_label(stream)
+        size,=unpack(stream,"<I")
+        require(size<1<<20,"Unexpectedly large "+kind+" attribute")
+        attrs[key]=stream.read(size)
+    return attrs
+
+
+def exr(path):
+    """Validate the scanline parts and all chunk offsets, including the last scanline."""
+    parts={}
+    offsets=[]
+    dimensions=set()
+    sizes=[]
+    with path.open("rb") as f:
+        magic,flags=unpack(f,"<II")
+        require(magic==20000630 and flags&4096,"Expected multipart OpenEXR")
+        while a:=attributes(f):
+            name=a["name"].decode("ascii")
+            require(a["type"]==b"scanlineimage","Unexpected EXR storage")
+            require(name in PASSES and name not in parts,"Unexpected render pass "+name)
+            chars,precision=PASSES[name]
+            fields=io.BytesIO(a["channels"])
+            channels=[]
+            while channel:=read_label(fields):
+                kind,sx,sy=unpack(fields,"<I4xII")
+                require((kind,sx,sy)==(precision,1,1),"Incorrect channel type or sampling")
+                require(channel.startswith(name+"."),"Missing channel prefix on "+channel)
+                channels.append(channel.split(".")[-1])
+            require("".join(sorted(channels))=="".join(sorted(chars)),"Channel mismatch in "+name)
+            codec=CODECS[a["compression"][0]]
+            parts[name]={"channels":"".join(channels),"precision":PRECISION[precision],"codec":codec}
+            x0,y0,x1,y1=struct.unpack("<iiii",a["dataWindow"])
+            require((x0,y0)==(0,0) and a["dataWindow"]==a["displayWindow"],"Crop or overscan found")
+            dimensions.add((x1+1,y1+1))
+            count,=struct.unpack("<I",a["chunkCount"])
+            lines=32 if codec=="DWAA" else 16
+            require(count==(y1+lines)//lines,"Incorrect number of EXR chunks")
+            sizes.append((count,lines))
+        require(set(parts)==set(PASSES),"Incomplete render passes")
+        require(len(dimensions)==1,"Pass dimensions differ")
+        for index,(count,lines) in enumerate(sizes):
+            for chunk in range(count):
+                offset,=unpack(f,"<Q")
+                offsets.append((offset,index,chunk*lines))
+        current=f.tell()
+        for start,index,y in sorted(offsets):
+            require(start==current,"EXR payload contains a gap")
+            f.seek(start)
+            part,row,length=unpack(f,"<III")
+            require((index,y)==(part,row) and length>0,"Invalid scanline payload")
+            current=f.tell()+length
+        require(current==path.stat().st_size,"Truncated EXR payload")
+    return list(dimensions.pop()),parts
+
+
+def png(path):
+    with path.open("rb") as f:
+        require(f.read(8)==b"\x89PNG\r\n\x1a\n","Incorrect PNG signature")
+        payloads=0
+        while True:
+            length,kind=unpack(f,">I4s")
+            require(length<1<<26,"Unexpected PNG chunk size")
+            data=f.read(length)
+            checksum,=unpack(f,">I")
+            require(zlib.crc32(data,zlib.crc32(kind))==checksum,"Invalid PNG chunk checksum")
+            if kind==b"IHDR":
+                w,h,bits,color,_,_,_=struct.unpack(">IIBBBBB",data)
+                require([w,h]==PLAN["delivery"] and bits==8 and color==2,"Delivery must be 1080p RGB8")
+            elif kind==b"IDAT":
+                payloads+=1
+            elif kind==b"IEND":
+                require(payloads and not f.read(1),"Incomplete PNG or trailing bytes")
+                break
+
+
+def plate(f):
+    name=f"{f:05d}"
+    return STORE/"master"/(name+".exr"),STORE/"delivery"/(name+".png")
+
+
+def shot(f):
+    return next(name for name,(a,b,*_) in PLAN["markers"].items() if a<=f<=b)
+
+
+def collect(last,write=False):
+    total=PLAN["end"]
+    require(1<=last<=total,"Invalid last frame")
+    records={}
+    for line in (STORE/"delivery.ndjson").read_text().splitlines():
+        record=json.loads(line)
+        records[record["frame"]]=record
+    settings=set()
+    frames=[]
+    storage=0
+    size=render_passes=None
+    for i in range(1,last+1):
+        try:
+            entry=records[i]
+            require(entry["shot"]==shot(i),"Wrong camera")
+            settings.add(tuple(entry[k] for k in ("version","renderer","device","samples","width")))
+            linear,picture=plate(i)
+            resolution,channels=exr(linear)
+            if i==1:
+                size,render_passes=resolution,channels
+                require(size in (PLAN["delivery"],PLAN["master"]),"Unexpected master dimensions")
+            require(resolution==size and channels==render_passes,"Frame profile changed")
+            png(picture)
+            storage+=linear.stat().st_size+picture.stat().st_size
+            if write:
+                frames.append([i,digest(linear),digest(picture)])
+                if i%120==0:
+                    print("Hashed through",i,flush=True)
+        except Exception as error:
+            raise ValueError(f"Frame {i}: {error}") from error
+    require(len(settings)==1,"Mixed renderer settings")
+    version,renderer,device,samples,width=settings.pop()
+    require(width==size[0],"Resolution differs from render log")
+    durations=[records[i]["seconds"] for i in range(1,last+1)]
+    rate=statistics.mean(durations)
+    print(f"{last} pairs, {storage/last/2**20:.2f} MiB/pair, {rate:.2f} s/frame, "
+          f"projected {total*storage/last/2**30:.2f} GiB and {(total-last)*rate/3600:.2f} h remaining")
+    if not write:
+        return
+    require(last==total,"Incomplete film cannot be published")
+    filename="bath-times-over.blend"
+    document=dict(_source="Camera plates from the original Blender opening film. "
+                  "Source-relative storage paths are local and excluded from Git. "
+                  "One-based frames in cut order. Integrity checks produced by tools/art/cinema/manifest.py.",
+                  scene=filename,sceneSha256=digest(FILM/filename),blender=version,
+                  fps=PLAN["fps"],frameCount=total,
+                  render={**PLAN["render"],"engine":renderer,"device":device,
+                          "samples":samples,"denoise":True},
+                  master=dict(path="frames/master/%05d.exr",size=size,passes=render_passes,
+                              target=PLAN["master"],preliminary=size!=PLAN["master"]),
+                  delivery=dict(path="frames/delivery/%05d.png",size=PLAN["delivery"],format="RGB8"),
+                  shots=PLAN["markers"],plateBytes=storage,
+                  columns=["frame","masterSha256","deliverySha256"])
+    head=json.dumps(document,indent=2,allow_nan=False)[:-2]
+    body=",\n".join("    "+json.dumps(f,separators=(",",":")) for f in frames)
+    output=FILM/"manifest.json"
+    temp=output.with_suffix(".json.tmp")
+    temp.write_text(head+',\n  "frames": [\n'+body+"\n  ]\n}\n")
+    require(len(json.loads(temp.read_text())["frames"])==total,"Manifest is incomplete")
+    temp.replace(output)
+    print("Published",output.relative_to(ROOT))
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--through",type=int,default=PLAN["end"])
+    parser.add_argument("--write",action="store_true")
+    args=parser.parse_args()
+    collect(args.through,args.write)

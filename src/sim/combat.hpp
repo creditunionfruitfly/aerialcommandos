@@ -124,6 +124,8 @@ struct Terrain {
 // All positions other than terrain queries are local. wetFeet starts a checkpoint at
 // origin zero, preserving the selected jet and control mode. A full in-memory checkpoint
 // copies State, Encounter and the host's origin offset without a separate serializer.
+// Signed distance in metres to the nearest side of the training box. Negative outside.
+float rangeMargin(glm::vec3 absolute);
 Encounter wetFeet(State& player, Beat from = Beat::departure);
 Encounter practice(Jet jet = Jet::tangent, bool sparring = false);
 void combat(Encounter& fight, State& player, const CombatInput& input,

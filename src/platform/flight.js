@@ -1,4 +1,6 @@
 import { TIERS } from './support.js'
+import { FilmScreen } from './video.js'
+window.flightFilm = new FilmScreen(document)
 const budget = @METAL_BUDGET@
 const standard = Object.fromEntries(Object.entries(TIERS).map(([k,v])=>[k,v.pixels]))
 const metal = navigator.platform?.startsWith('Mac')
@@ -9,9 +11,36 @@ function resolution(airborne,auto) {
   const pixels = airborne && auto ? budget : standard
   for (const [name,cap] of Object.entries(pixels)) TIERS[name].pixels=cap
 }
+// A WebGPU context can clear its canvas before the replacement view has
+// finished compiling. Retain the last ready picture on the GPU only while
+// Auto can step down or the pilot can choose another preset.
+const view = document.getElementById('view')
+const held = document.createElement('canvas')
+held.id = 'held-view'
+held.hidden = true
+view.after(held)
+const picture = held.getContext('2d', {alpha:false})
+let valid = false
+
 // The C++ menu controls the starter's existing resolution selector.
 const deck = window.flightDeck = {
   phase: 'menu', locked: false, mission: false, asked: false,
+  hold() {
+    if (valid) held.hidden = false
+  },
+  submitted(options) {
+    if (!held.hidden) held.hidden = true
+    const resolution = window.game?.resolution
+    if (!picture || (!options && (resolution?.mode!=='auto' || resolution.tier==='low'))) {
+      if (valid) held.width = held.height = 0
+      valid = false
+      return
+    }
+    if (held.width!==view.width) held.width=view.width
+    if (held.height!==view.height) held.height=view.height
+    picture.drawImage(view,0,0)
+    valid = true
+  },
   quality(value) {
     const tier = document.getElementById('tier')
     // The engine has to finish processing this input step before it can resize.

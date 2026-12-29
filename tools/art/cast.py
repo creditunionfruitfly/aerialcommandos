@@ -239,8 +239,8 @@ def ribbons(g):
         g.tube("Butter",c+Y*.008,c+Y*.01,.005,10)
 
 
-def uniform(rig,character):
-    g=Mesh(rig.name+".Uniform","hips")
+def uniform(rig,character,mesh_type=Mesh):
+    g=mesh_type(rig.name+".Uniform","hips")
     pilotwear=character=="Commando"
     mat="Uniform" if pilotwear else "Camo"
     rows=[]
@@ -319,7 +319,7 @@ def uniform(rig,character):
         g.bone=c
         boots(g,r,side)
     g.build(rig)
-    neck=Mesh(rig.name+".Neck","neck")
+    neck=mesh_type(rig.name+".Neck","neck")
     neck.oval("Ginger" if pilotwear else "Tanned",(0,.001,1.144),(.153,.145,.145),30,20)
     return neck.build(rig)
 
@@ -378,7 +378,7 @@ def plant_step(rig,bones,when,u,front=False):
         world=desired
 
 
-def motion(rig,name,body):
+def motion(rig,name,body,raise_paw=salute):
     if rig.animation_data:
         rig.animation_data.action=None
     for bone in rig.pose.bones:
@@ -411,7 +411,7 @@ def motion(rig,name,body):
         elif name=="salute":
             rise=min(1,max(0,(i-1)/4),max(0,(15-i)/3))
             rise=rise*rise*(3-2*rise)
-            salute(rig,frame,rise)
+            raise_paw(rig,frame,rise)
             pose(rig,"head",frame,(.054*rise+.012*breath,-.024*rise,0))
             pose(rig,"spine",frame,(.036*rise,0,0),(0,.018*rise,0))
         else:

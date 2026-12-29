@@ -9,6 +9,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "src/platform/fli
 string(REPLACE "<link rel=\"icon\" href=\"data:,\">" "<link rel=\"icon\" href=\"./pilot.png\">" page "${page}")
 string(REPLACE "</head>" "<style>${skin}</style>\n  <script type=\"module\" src=\"./flight.js\"></script>\n</head>" page "${page}")
 file(WRITE "${player}/index.html" "${page}")
+configure_file(src/film/video.mjs "${player}/video.js" COPYONLY)
 configure_file(src/platform/flight.js "${player}/flight.js" @ONLY)
 configure_file(art/ui/command.png "${player}/command.png" COPYONLY)
 configure_file(art/ui/app-icon.png "${player}/pilot.png" COPYONLY)

@@ -537,13 +537,13 @@ Two films are rendered in Blender Cycles with the game's own characters. Everyth
 
 | Film | Plays | Length | Shots, lines and cues |
 | --- | --- | --- | --- |
-| *Bath Time's Over* | At the first start | 90 s, eight shots, 2,160 frames | [docs/opening-film.md](docs/opening-film.md) |
+| *Bath Time's Over* | At the start of every New Campaign | 90 s, eight shots, 2,160 frames | [docs/opening-film.md](docs/opening-film.md) |
 | *Meanwhile, in the Florida Keys…* | Between missions 6 and 7 | 44 s, seven shots, 1,056 frames | [docs/meanwhile-in-the-keys.md](docs/meanwhile-in-the-keys.md) |
 
 - **They are previsualized in the engine.** The same Blender cameras play as a RaySynapse film with gray models, so timing, framing and sound are locked before the long render starts.
 - **Each ships as one MP4,** H.264 video with AAC sound, 1920 × 1080. RaySynapse plays no video, so each host does: a `<video>` element above the canvas in the browser, [Media Foundation](https://learn.microsoft.com/en-us/windows/win32/medfound/supported-media-formats-in-media-foundation) on Windows. `src/film/player.hpp` is the shared interface.
-- **They are polite.** Captions are on, any key held for one second skips, and the game loads behind them. Each plays once by itself and then waits under Extras.
-- **They can fail.** If a system cannot play the file, the engine shows the previsualization with final sound instead.
+- **Playback.** Captions start on. Hold any key for one second to skip. The game loads during the film. New Campaign plays the opening, Continue resumes the saved flight and Extras lets you watch the film again. The Keys film plays once at the midpoint and then joins Extras.
+- **Only finished films play.** The developer camera edit stays in scripted captures. Until the completed Cycles lighting, animation, grading, stereo mix and captions pass review, New Campaign starts at the live briefing. On a decoder failure the campaign proceeds to the briefing and a screening returns to Extras.
 
 H.264 is a patented format that [may carry royalties](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API/Codec_selection); the owner checks this before any sale.
 
@@ -707,7 +707,7 @@ aerialcommandos/
 │   ├── render/             # presets, sun, water, effects, photo mode
 │   ├── art/                # jet rigs, capybara bodies and faces, inflatables
 │   ├── camera/             # rigs, rails, replays
-│   ├── film/               # the MP4 player and its fallback
+│   ├── film/               # the MP4 player, briefing and developer camera edit
 │   ├── sound/              # engines, radio, score, events to sounds
 │   ├── ui/                 # HUD, menus, lobby, captions
 │   ├── net/                # protocol/, transport/, authority/, sync/, lobby/, telemetry/
@@ -739,7 +739,7 @@ aerialcommandos/
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/creditunionfruitfly/aerialcommandos.git
 cd aerialcommandos
-git lfs pull --include "models/**,levels/**,sounds/**"   # add theaters/<id>/** for the place you work on
+git lfs pull --include "models/**,levels/*.glb,sounds/**,art/ui/*.png,art/review/title.png,theaters/florida/*.tile,film/out/bath-times-over.mp4" --exclude ""
 pnpm install --frozen-lockfile
 
 ./dev doctor                 # what is installed and what is missing
@@ -752,25 +752,40 @@ pnpm install --frozen-lockfile
 
 cmake --preset cpu && cmake --build --preset cpu && ctest --preset cpu   # simulation and protocol, no graphics card
 pnpm check                   # data, provenance, patches, links, content rules, PR template
-pnpm art                     # exports from Blender into models/ and theaters/
-pnpm map --theater tampa-bay # tiles from downloaded public data; needs GDAL
+pnpm art --check             # compare the Blender exports and imported models
+pnpm art                     # publish the exports to models/
+pnpm map                     # verify the baked Florida tiles and shared borders
+pnpm map --help              # instructions for rebuilding from public data
 pnpm sound:check             # formats, loudness, loops, names, logs
-pnpm sound:audition fx_orange_burst   # a local page that plays the takes of one cue side by side
-pnpm rooms                   # the room directory on this computer
-pnpm rooms:test              # its tests
+pnpm sound:audition          # listen to each cue and check its loop locally
+pnpm rooms                   # reserved for local emulation after the network gate
+pnpm rooms:test              # directory tests are deferred. Protocol tests run in ctest
 pnpm play                    # on a machine with a graphics card: the scripted flight of every finished theater
 pnpm site                    # the web build under /aerialcommandos/, as Pages serves it
 ```
 
 **Tools.** Windows: Node.js 24, Git with LFS, and Visual Studio 2022 or newer with the C++ desktop workload. Browser build on any system: Node.js 24, CMake 3.28, Ninja and Emscripten 7.0.5 with `EMSDK` set. `./dev` downloads its pinned Slang compiler by itself. Artists add Blender 5.1; the map pipeline adds Python 3.12, GDAL and PROJ; film and sound work add FFmpeg.
 
+**Mac playtest.** The Electron app carries the packaged WebGPU player and serves it locally, including range requests for terrain and the film. On a Mac with the browser tools installed, run these commands from the project root. Keep the checkout at the same commit through both packaging steps. The ad hoc signature is for a local playtest.
+
+```bash
+git lfs pull --include "art/review/commando-icon.png" --exclude ""
+pnpm --dir tools/mac install --frozen-lockfile
+./dev package --web --pinned
+pnpm package:mac local
+node tools/mac/smoke.mjs local
+open "builds/local/Capy Aerial Commandos.app"
+```
+
+Give each milestone its own folder by substituting `M2` or `M3` for `local`. The packager preserves previous bundles. Space starts a quick flight. Z cycles chase, cockpit and pilot views. Options contains Sound, Graphics and Controls. Your pilot and flight settings persist on this device.
+
 **Owner set-up (once).**
 
 - [x] `creditunionfruitfly/aerialcommandos` exists, public and empty.
 - [x] `creditunionfruitfly/raysynapse` exists, a fork of `georgevibing/raysynapse`. Day 1 adds the branch `aerialcommandos`; the `holdmyhand` branch stays untouched.
-- [ ] Give Codex access to both. In the game's Settings → Pages, choose GitHub Actions as the source.
+- [x] Codex has repository access. GitHub Actions publishes the playtest to Pages.
 - [ ] Name the reference machines in `docs/perf/machines.md`: one Windows PC with a DXR 1.1 card, and the Mac or PC whose browser counts.
-- [ ] Check that your ChatGPT plan includes the sound generator in Codex, before the Sound Director starts.
+- [x] Sound generation in Codex is available for this project.
 - [ ] Before Milestone 7, open a Cloudflare account and approve the room directory's deployment. TURN and R2 are separate, later decisions.
 - [ ] Before Milestone 7, answer the [two questions](docs/meanwhile-in-the-keys.md#two-questions-for-the-owner) about the Keys film: the lit cigarettes and the name "Central Command".
 
@@ -810,6 +825,8 @@ Actions are pinned to full commit hashes. Emscripten is pinned at 7.0.5 the way 
 
 Work moves in daily sprints; a milestone closes when its exit check passes on both builds, not on a date. The Master writes `docs/sprints/S<n>.md` each morning and records the review each evening.
 
+**Current playtest order.** The owner brought M5’s visual work into M1–M3, including the cast, cockpits, water, presets, photography and opening film. Stop after the preliminary M3 build reaches Pages for the first official playtest. The next approved single-player goal is M6, the five missions of Act 1. Keep Squadron Ops and Versus disabled until the owner approves network play after protocol and readiness tests. The milestone numbers and exit checks below stay available for release tracking.
+
 | # | Milestone | What exists at the end | Exit check |
 | --- | --- | --- | --- |
 | M0 | Foundation (Day 1) | The repository, the pinned fork, both players, CI, Pages; a gray jet over a blue plane with every key wired; the room directory running locally | A clean clone builds both players; tests pass; the live page flies in Easy; `v0.0.0` |
@@ -824,7 +841,7 @@ Work moves in daily sprints; a milestone closes when its exit check passes on bo
 
 **M0 in detail** is the Day 1 bootstrap in [AGENTS.md](AGENTS.md) and [docs/kickstart-day1.md](docs/kickstart-day1.md).
 
-**What runs side by side.** Artists start with Commando, the Tangent and the Tampa Bay dossier in M1. The Cinematics Director previsualizes the opening film in M1 and locks its cut in M2, so the long render starts before M5. The Sound Director delivers the bottle's rattle, engine loops and weapon foley in M2, voices for Act 1 in M5. The Network Engineer writes the protocol and its tests in M1.
+**What runs side by side.** Artists start with Commando, the Tangent and the Tampa Bay dossier in M1. The Cinematics Director previsualizes the opening film in M1 and locks its cut in M2 for the M3 playtest. The Sound Director delivers the bottle's rattle, engine loops and weapon foley in M2, voices for Act 1 in M5. The Network Engineer writes the protocol and its tests in M1.
 
 **After 1.0:** ranked play on an independent server (stage P4 of the specification), more operations, phones and tablets, and path tracing in the browser once WebGPU has ray queries.
 

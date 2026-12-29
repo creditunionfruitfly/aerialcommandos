@@ -1,6 +1,7 @@
 // Read the very same bytes that will be copied to models/. No Blender install needed.
 import { strict as assert } from 'node:assert'
-import { inspectFlight } from './geometry.mjs'
+import { createHash } from 'node:crypto'
+import { inspectFlight, inspectInstruments } from './geometry.mjs'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
 const { Tangent: expected, palette } = json('data/art/design.json')
 const head = json('data/art/head.json')
+const finish = json('data/art/finish.json')
 const pilotKeys = [...head.face, ...Object.keys(head.visemes).map(v => 'viseme_' + v), ...head.special]
 
 function parse(bytes) {
@@ -29,7 +31,10 @@ function parse(bytes) {
 
 export function review(bytes) {
   const { gltf: g, binary } = parse(bytes)
+  assert.ok(bytes.length <= finish.limit.bytes, 'Tangent transfer budget')
+  assert.ok(g.images.length <= finish.limit.textures, 'Tangent texture budget')
   const vertices = inspectFlight({ gltf: g, binary })
+  inspectInstruments({ gltf: g, binary }, finish.instruments)
   const joints = g.skins[0].joints.map(i => g.nodes[i].name)
   const paired = ['elevon', 'rudder', 'flap', 'eye', 'cheek', 'upperarm', 'forearm', 'hand', 'thigh', 'shin', 'foot']
   const names = ['root', 'gear', 'gear_doors', 'nozzle', 'airbrake', 'belt', 'canopy', 'stick', 'pedals',
@@ -52,7 +57,7 @@ export function review(bytes) {
   assert.equal(alpha.alphaMode, 'BLEND')
   assert.ok(alpha.doubleSided)
   assert.ok(Math.abs(alpha.pbrMetallicRoughness.baseColorFactor[3] - palette.Canopy[4]) < 1e-5)
-  for (const name of ['Porcelain', 'Tangerine', 'Flight', 'Patina', 'Ginger', 'Flyaway']) {
+  for (const name of ['Porcelain', 'Tangerine', 'Flight', 'Patina', 'Ginger', 'Flyaway', ...Object.keys(finish.maps)]) {
     const material = g.materials.find(m => m.name === name)
     const pbr = material.pbrMetallicRoughness
     assert.ok(material.normalTexture && pbr.baseColorTexture && pbr.metallicRoughnessTexture,
@@ -120,11 +125,132 @@ export function reviewVessel(bytes, name) {
   return { draws: primitives.length, bytes: bytes.length }
 }
 
+const briefing = json('data/art/briefing.json')
+const clay = json('data/art/clay.json')
+const durations = json('data/art/cast.json').motion
+
+export function reviewOfficer (bytes) {
+  const { gltf: g, binary } = parse(bytes)
+  inspectFlight({ gltf: g, binary }, true)
+  assert.ok(bytes.length <= briefing.marmalade.transfer_bytes, 'Colonel transfer budget')
+  assert.equal(g.skins.length, 1)
+  const bones = g.skins[0].joints.map(i => g.nodes[i].name)
+  for (const name of ['root', 'hips', 'spine', 'neck', 'head', 'jaw', 'eye_L', 'eye_R',
+    'ear_L', 'ear_R', 'hand_L', 'hand_R', 'foot_L', 'foot_R']) {
+    assert.ok(bones.includes(name), 'Colonel missing control ' + name)
+  }
+  const face = g.nodes.find(n => n.name === 'Marmalade.Face')
+  assert.equal(face.skin, 0)
+  assert.deepEqual(new Set(g.meshes[face.mesh].extras.targetNames), new Set(pilotKeys))
+  assert.ok(g.meshes[face.mesh].weights.every(w => w === 0), 'Colonel face must start neutral')
+  for (const name of ['idle', 'walk', 'salute']) {
+    const clip = g.animations.find(c => c.name === name)
+    assert.ok(clip?.channels.length, 'Colonel missing ' + name)
+    const seconds = Math.max(...clip.samplers.map(s => g.accessors[s.input].max[0]))
+    assert.ok(Math.abs(seconds - durations[name] / briefing.fps) < 1e-5, name + ' duration')
+  }
+  let vertices = 0
+  for (const part of g.meshes.flatMap(m => m.primitives)) {
+    const { JOINTS_0, WEIGHTS_0, POSITION, TEXCOORD_0 } = part.attributes
+    const ids = g.accessors[JOINTS_0], weights = g.accessors[WEIGHTS_0]
+    const a = g.bufferViews[ids.bufferView], b = g.bufferViews[weights.bufferView]
+    assert.equal(ids.count, g.accessors[POSITION].count)
+    assert.equal(weights.count, ids.count)
+    assert.equal(g.accessors[TEXCOORD_0].count, ids.count)
+    assert.ok([5121, 5123].includes(ids.componentType))
+    assert.equal(weights.componentType, 5126)
+    const size = ids.componentType === 5121 ? 1 : 2
+    for (let j = 0; j < ids.count; j++) {
+      let total = 0
+      for (let k = 0; k < 4; k++) {
+        const id = (a.byteOffset ?? 0) + (ids.byteOffset ?? 0) + j * (a.byteStride ?? 4 * size) + k * size
+        const w = (b.byteOffset ?? 0) + (weights.byteOffset ?? 0) + j * (b.byteStride ?? 16) + k * 4
+        assert.ok(binary.readUIntLE(id, size) < bones.length)
+        const value = binary.readFloatLE(w)
+        assert.ok(value >= 0 && value <= 1)
+        total += value
+      }
+      assert.ok(Math.abs(total - 1) < 1e-5, 'Colonel skin weight')
+    }
+    vertices += ids.count
+  }
+  assert.ok(g.materials.find(m => m.name === 'Camo')?.normalTexture)
+  const neck = g.meshes.find(m => m.name === 'Marmalade.Neck')
+  for (const p of neck.primitives) {
+    const coat = g.materials[p.material]
+    assert.ok(coat.normalTexture && coat.pbrMetallicRoughness.baseColorTexture, 'Plain neck material')
+  }
+  return { vertices, controls: bones.length, expressions: pilotKeys.length, bytes: bytes.length }
+}
+
+export function reviewStatic (bytes, name) {
+  const { gltf: g, binary } = parse(bytes)
+  assert.ok(!g.skins?.length && !g.animations?.length)
+  const parts = g.meshes.flatMap(m => m.primitives)
+  assert.ok(parts.length)
+  for (const p of parts) {
+    const position = g.accessors[p.attributes.POSITION]
+    assert.ok(position.count >= 3 && g.accessors[p.indices].count % 3 === 0)
+    assert.equal(g.accessors[p.attributes.NORMAL].count, position.count)
+    assert.ok([...position.min, ...position.max].every(Number.isFinite))
+  }
+  if (name.startsWith('film-')) {
+    assert.equal(g.nodes.length, 1)
+    assert.deepEqual(g.nodes[0], { name: name.slice(5), mesh: 0 }, 'Raw metre-space root required')
+    assert.ok(!g.images?.length && parts.length <= clay.palette.length)
+    const values = (index, type, components) => {
+      const entry = g.accessors[index]
+      const view = g.bufferViews[entry.bufferView]
+      assert.equal(entry.componentType, type)
+      assert.equal(entry.type, components === 1 ? 'SCALAR' : 'VEC3')
+      assert.ok(!view.byteStride && !entry.byteOffset)
+      const offset = view.byteOffset + binary.byteOffset
+      const ArrayType = type === 5126 ? Float32Array : type === 5123 ? Uint16Array : Uint32Array
+      const count = entry.count * components
+      assert.equal(view.byteLength, count * ArrayType.BYTES_PER_ELEMENT)
+      return new ArrayType(binary.buffer, offset, count)
+    }
+    for (const p of parts) {
+      const xyz = values(p.attributes.POSITION, 5126, 3)
+      const normal = values(p.attributes.NORMAL, 5126, 3)
+      const type = g.accessors[p.indices].componentType
+      assert.ok(type === 5123 || type === 5125)
+      assert.ok(values(p.indices, type, 1).every(i => i * 3 < xyz.length))
+      assert.ok(xyz.every(Number.isFinite))
+      for (let i = 0; i < normal.length; i += 3) {
+        const length = Math.hypot(normal[i], normal[i + 1], normal[i + 2])
+        assert.ok(Math.abs(length - 1) < 1e-5, 'Proxy normals must be finite unit vectors')
+      }
+      const [r, g0, b] = g.materials[p.material].pbrMetallicRoughness.baseColorFactor
+      assert.ok(r === g0 && b === r && clay.palette.includes(r))
+    }
+  }
+  if (name === 'stairs') {
+    const top = Math.max(...parts.map(p => g.accessors[p.attributes.POSITION].max[1]))
+    const floor = Math.min(...parts.map(p => g.accessors[p.attributes.POSITION].min[1]))
+    const deck = briefing.actor.position[1] - briefing.stairs.position[1]
+    assert.ok(Math.abs(floor) < .005 && top > deck)
+    assert.ok(Math.abs(deck - briefing.equipment.platform[2]) < 1e-6)
+  }
+  return { draws: parts.length, bytes: bytes.length }
+}
+
 function publish(name) {
   const source = 'art/export/' + name + '.glb'
   const destination = 'models/' + name + '.glb'
-  const bytes = readFileSync(source)
-  const result = name === 'tangent' ? review(bytes) : reviewVessel(bytes, name)
+  let bytes = readFileSync(source)
+  // CI fetches only the model paths the starter imports. Validate their actual
+  // bytes against the original artist export even in a pointer-only checkout.
+  if (process.argv.includes('--check') && bytes.toString('ascii',0,4)!=='glTF') {
+    const pointer = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\noid sha256:([a-f0-9]{64})\nsize (\d+)\n?$/.exec(bytes.toString())
+    assert.ok(pointer,'Missing or malformed LFS export '+source)
+    bytes = readFileSync(destination)
+    assert.equal(bytes.length, Number(pointer[2]), destination+' size')
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), pointer[1], destination+' differs from '+source)
+  }
+  const result = name === 'tangent' ? review(bytes) :
+    name === 'marmalade' ? reviewOfficer(bytes) :
+    fleet.hulls[name] ? reviewVessel(bytes, name) : reviewStatic(bytes, name)
   for (const suffix of ['', '.prov.yaml']) {
     const content = suffix ? readFileSync(source + suffix) : bytes
     const out = destination + suffix
@@ -133,8 +259,16 @@ function publish(name) {
     writeFileSync(out, content)
   }
   console.log(name, result)
+  return bytes.length
 }
 
 if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const name of ['tangent', ...Object.keys(fleet.hulls)]) publish(name)
+  for (const name of ['tangent', ...Object.keys(fleet.hulls), 'marmalade', 'stairs']) publish(name)
+  const names = [...Object.keys(clay.samples), ...Object.keys(clay.figures)]
+  const references = json('data/art/previs.json')
+  const used = [...references.cameras, ...references.movers].map(s => s.model)
+  assert.deepEqual(new Set(used), new Set(names.map(name => 'film-' + name + '.glb')))
+  const bytes = names.reduce((sum, name) => sum + publish('film-' + name), 0)
+  assert.ok(bytes <= briefing.proxy_bytes, 'Fallback model transfer budget')
+  console.log('Previsualization bytes', bytes)
 }

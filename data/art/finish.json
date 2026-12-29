@@ -1,0 +1,35 @@
+{
+  "_source":"Design values for Tangent's flight-only materials, painted panels, service hatches, cockpit furniture and gauge engravings. Aircraft dimensions in data/art/design.json. Needle sweep, airspeed and altitude correspond to rig_settings and src/art/controls.hpp. KTS uses the international nautical mile of 1852 metres. Colours are original sRGB.",
+  "maps":{
+    "Graphite":"powder","Cabin":"powder","Rubber":"hide","Shadow":"hide",
+    "Chrome":"forged","Amber":"hide","Cream":"hide","Visor":"polished"
+  },
+  "powder":{"size":256,"seed":249,"paint_repeat_m":0.16},
+  "panels":{
+    "seed":74718,"rivet_gap":24,"rivet_margin":6.5,"rivet_radius":1.53,
+    "rows":4, "columns":3,
+    "hatches":[[0.151,0.123,0.078,0.066],[0.49,0.879,0.092,0.052],[0.839,0.632,0.094,0.078]],
+    "stencil":[0.631,0.369,0.044,0.032], "stripes":7
+  },
+  "instruments":{
+    "size":256,"columns":3,"rows":2,"padding":6,"seed":306,"emission":0.64,
+    "needle_span_deg":265, "airspeed_max_mps":380, "nautical_mile":1852, "altitude_lap_m":1000,
+    "card_radius_m":0.055, "radar_m":[0.181,0.157], "repeater_radius_m":0.041,
+    "scan_center_m":[0,0.812], "repeater_center_m":[0,3.013], "projection_tolerance_m":0.00001,
+    "face":"132533", "shade":"07141c", "type":"bfdcd8", "priority":"fbaf55",
+    "green":"8fe9c0","scan":"3da78d","blue":"134454"
+  },
+  "canopy":{"segments":44, "stud_angles":[0.12,0.34,0.56,0.78,1.00,1.221,1.439]},
+  "helmet":{
+    "segments":44,"rings":16,"visor_columns":36,"visor_rows":12,
+    "joint_segments":22,"cup_segments":32,"hub":[0.246,-0.078,0.011],
+    "foam":[0.171,-0.064,0.006],"foam_radius":[0.055,0.119,0.142],
+    "cup":[0.189,-0.077,0.013],"cup_radius":[0.047,0.110,0.126],
+    "screws":[[0.021,0.059],[0.021,-0.047],[-0.133,0.077],[-0.133,-0.049]],
+    "hinge":[0.226,0.084,0.112],"filter":[0.243,0.255,-0.206],
+    "bolt_pitch_deg":54,"badge_radius":0.033,"cup_radius_m":0.068
+  },
+  "exhaust":{"petals":20,"supports":10,"throat":0.536,"burner":0.397,"baffles":28},
+  "skin_offset_m":0.0029,
+  "limit":{"bytes":12582912,"textures":27}
+}

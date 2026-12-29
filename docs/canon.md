@@ -9,6 +9,12 @@ What the owner has declared true. This file wins over every other document. Only
 
 The owner set this direction on 29 December 2026. The sea is clear, bright turquoise-blue off Southwest Florida and along the Southeast coast through mid Florida. It gradually turns Atlantic brown toward the Panhandle and Jacksonville. A pilot can follow either coast without seeing a boundary between colors. Reflections belong on both the shaded and path-traced water. On macOS the target remains 60 Hz using Metal.
 
+## Addendum C: Scenery at flight altitude
+
+On 29 December 2026 the owner called for a higher level of detail across all scenery, especially from M6 onward. Trees, buildings and other scenery need detailed meshes and texture maps that hold up at high altitude, at middle distance and near the ground. Review all three views in motion, including the transitions during a climb or descent.
+
+For cloud and mist effects, the World Artist and Rendering Engineer should study the skydive and the space station drop in *HoldMyHand*. The owner says the only place to view *HoldMyHand* is the [creditunionfruitfly/holdmyhand Git repository](https://github.com/creditunionfruitfly/holdmyhand). Use those sequences as visual references. Build original assets for this game.
+
 | # | Canon | Declared | Detail |
 | --- | --- | --- | --- |
 | 1 | [Commando's vitamin C habit](#1-commandos-vitamin-c-habit) | 29 December 2026 | Below |

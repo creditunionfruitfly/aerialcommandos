@@ -1,0 +1,33 @@
+{
+  "_source": "Design thresholds for consecutive Electron captures at native resolution. The body boxes are normalized estimates from the M1 seated and panel cameras in docs/perf/S2-flight.md, with a margin for banking. Eight-connected outliers are measured at the 720-row reference resolution.",
+  "pilot_run": {
+    "_source": "M2 lighting regression on an Apple M5. Use the host/web/host.js 100 ms frame clamp. host/game.hpp indices for D and digit5 select a right bank and scripted camera advance. Design crop in a 256 by 144 preview of the pilot. 100 samples cover three observed 31-frame cycles.",
+    "viewport": [960, 540],
+    "preview": [256, 144],
+    "crop": [50, 15, 202, 124],
+    "step_s": 0.1,
+    "bank_key": 3,
+    "camera_key": 18,
+    "straight": 105,
+    "cockpit": 6,
+    "bank": 7,
+    "settle": 15,
+    "pilot": 9,
+    "reference_step": 16,
+    "frames": 100
+  },
+  "height": 720,
+  "motion_pixels": 2,
+  "contrast": 40,
+  "search_pixels": 96,
+  "context_pixels": 35,
+  "fit_iterations": 24,
+  "fit_epsilon": 0.0001,
+  "correlation": 0.79,
+  "largest_patch_px": 90,
+  "regions": {
+    "cockpit": [0.0,0.211,0.466,0.839],
+    "pilot": [0.270,0.118,0.676,0.785],
+    "chase": [0.374,0.359,0.630,0.634]
+  }
+}

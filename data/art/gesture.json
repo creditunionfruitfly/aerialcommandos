@@ -1,0 +1,22 @@
+{
+  "_source": "Flight rig in data/art/fit.json. docs/canon.md and data/gags.json set the beat lengths, bottle height and pellet diameter. All paths, flex angles, hand contacts, normalized timing, lens crop and animation curves below are original animation design values in metres, seconds and degrees.",
+  "jaw_open_deg": 23, "lift_head_deg": 21, "look_bottle_deg": 6, "ear_fold_deg": 39,
+  "throttle_grip": [-0.025,0.019,0.066], "elbow_pole": [-0.85,-0.65,0.12],
+  "hold": [-0.273,0.988,-2.542], "pour": [-0.153,1.238,-2.574],
+  "at_ear": [-0.303,1.16,-2.296], "peek": [-0.156,1.064,-2.629],
+  "lip": [-0.034,-0.112,-0.295], "bottle_spout": [0,0.087,0], "angle_deg": -128,
+  "lift": 0.24, "inspect": 0.30, "tip": 0.414, "lower": 0.61, "straighten": 0.8,
+  "open": 0.295, "close": 0.57, "closed": 0.68, "flush": 0.48,
+  "gulp_span": 0.14, "gulp_width": 0.066, "stow": 0.947, "grab": 0.087,
+  "look_in": 0.35, "look_out": 0.6, "empty_fold": 0.83,
+  "aim_variation": 0.017, "ear_arc_deg": 12, "peek_roll_deg": -53, "peek_pitch_deg": -13,
+  "rattle_hz": 5.3, "rattle_m": 0.022, "hinge_m": [0,-0.008,0.034], "hinge_deg": 170,
+  "pellets": 12, "pellet_diameter": 0.015, "cocoa": [0.27,0.084,0.029],
+  "fly_from": 0.403, "fly_spread": 0.119, "fly_span": 0.091,
+  "pellet_arch": [0.002,0.01,-0.009], "zero_g_arch": [-0.009,0.058,-0.041],
+  "stream_width_m": 0.009, "drift": 0.023, "snap_deg": 8, "min_scale": 0.01, "flex_tolerance": 0.0001,
+  "screen_width": 272, "screen_padding": 24, "screen_border": 3, "screen_label": 26,
+  "screen_above": 196, "screen_min_width": 188, "screen_fraction": 0.237,
+  "label_degrees": -37, "idle_frown": 0.65, "eye_squint": 0.47, "sip_slack_m": 0.001,
+  "caption_plate": [0.004,0.016,0.032]
+}

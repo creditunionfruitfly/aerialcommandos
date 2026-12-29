@@ -19,6 +19,13 @@ float duration(const Splash& s) { return s.orange ? cfg::orange_life_s : cfg::wh
 glm::vec2 xz(glm::vec3 p) { return {p.x, p.z}; }
 } // namespace
 
+Foam::Source Foam::source(Update rect) const {
+    // RaySynapse takes the starting address in bytes, but the distance to
+    // the next row in texels. The host picture format here is RGBA8.
+    const auto first = (std::size_t(rect.y) * side + rect.x) * 4;
+    return {pixels().subspan(first), unsigned(side)};
+}
+
 void Foam::step(double clock) {
     if (clock < clock_) clear();
     clock_ = clock;

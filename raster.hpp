@@ -16,11 +16,9 @@ inline glm::vec3 origin{};
 // Set true to reserve both profiles at startup and switch with Enter.
 inline constexpr bool switchQuality = false;
 inline constexpr engine::gpu::RasterProfile performance{1, 512}, fine{4, 2048};
-// Light that bounces off the scene, and less sky under cover, at Medium and High. It takes about 85 MB of
-// graphics memory at Medium. To save that and part of the download, set false here and remove
-// engine_stage_diffuse_grid from CMakeLists.txt. switchQuality turns it off too.
-// Read rendering.bounceLight after a scene draw. See docs/indirect-light.md.
-// The open sky fills the parts of the airframe beyond probe coverage.
+// Keep the same diffuse grid reservation for Balanced through Cinematic.
+// Surface bounce follows the airframe without resetting a world probe field
+// on the alpha.13 camera's long frames. See docs/perf/S2-wet-feet.md.
 inline constexpr bool bounceLight = true;
 inline bool bounces() { return bounceLight && !switchQuality && host::preset != host::Preset::low; }
 
@@ -246,12 +244,17 @@ inline engine::gpu::Lighting lighting(const host::World& world) {
 }
 
 inline engine::gpu::Effects frame(glm::vec3 player, bool motionFilter, host::OutputSwitch& output,
-                                  engine::gpu::Pipeline& pipeline) {
+                                  engine::gpu::Pipeline& pipeline, bool closeUp = false) {
     auto fx = effects();
     if(cascades()) {
-        const auto t=std::clamp(player.y/sun_data::ceiling_m,0.f,1.f);
-        pipeline.setSunCascades(level().cascades,std::lerp(sun_data::start_m,sun_data::end_m,t),
-                               std::lerp(sun_data::ground_reach_m,sun_data::reach_m,t));
+        // At altitude the wide default first split can cover the entire jaw
+        // in a texel. Keep the near pages fine and stable as the pilot climbs.
+        const auto t=closeUp?1.f:std::clamp(player.y/sun_data::ceiling_m,0.f,1.f);
+        auto sun=engine::render::shadows::Options::sun(level().cascades,
+                      std::lerp(sun_data::start_m,sun_data::end_m,t),
+                      std::lerp(sun_data::ground_reach_m,sun_data::reach_m,t));
+        if(closeUp)sun.sunSplit=sun_data::inboard_split;
+        pipeline.setShadowPages(sun);
     }
     fx.center = player;
     fx.extent = 12;
@@ -263,7 +266,7 @@ inline engine::gpu::Effects frame(glm::vec3 player, bool motionFilter, host::Out
     fx.indirect = fx.bounceRadius = 0;
     if (bounces()) {
         fx.indirect = 1;
-        fx.diffuseLight = engine::gpu::DiffuseLight::probes;
+        fx.diffuseLight = engine::gpu::DiffuseLight::shared;
     }
     fx.samples = 1;
     fx.environmentScale = loofah::environment_scale;
@@ -315,6 +318,7 @@ struct Controls {
         });
         output.configured = nullptr;
         select(*pipeline);
+        active = host::preset;
     }
     std::string status(const engine::gpu::Pipeline& pipeline) const { return output.status(pipeline, level().autoExposure); }
 };

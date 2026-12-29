@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { packager } from '@electron/packager'
@@ -11,6 +11,10 @@ if (!/^(?:local|M[0-9]+(?:-[a-z0-9-]+)?)$/.test(milestone)) throw Error('Use a m
 if (!existsSync('dist/web/game.wasm')) throw Error('Package the pinned web player first')
 const name = 'Capy Aerial Commandos'
 const commit = execFileSync('git', ['rev-parse','HEAD'], { encoding: 'utf8' }).trim()
+// version.json and the pilot's HUD identify the same binary even when
+// another commit lands during a long package run.
+if (!readFileSync('dist/web/game.wasm').includes(commit))
+  throw Error('The web package predates this commit. Run ./dev package --web --pinned before packaging the app.')
 const work = mkdtempSync(join(tmpdir(), 'capy-mac-'))
 const dir = join(work, 'player')
 mkdirSync(dir)

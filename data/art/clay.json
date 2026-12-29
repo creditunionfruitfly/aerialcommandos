@@ -1,0 +1,36 @@
+{
+  "_source": "Design values for the engine previsualization. Original metre-scale gestures, blocking and light are sampled directly from film/bath-times-over.blend. Cell sizes trade off stream size and silhouette detail for the gray fallback. The 12 MiB production transfer allowance is in data/art/briefing.json.",
+  "palette": [0.027,0.084,0.193,0.327,0.561,0.834],
+  "roughness": 0.764,
+  "samples": {
+    "spring": {"frame": 248, "movers": {"bath": [1,1008], "colonel": [481,1008], "orange": [1,1008]}},
+    "grove": {"frame": 1251, "movers": {"yuzu": [1009,1392]}},
+    "causeway": {"frame": 1393, "movers": {"convoy": [1393,1680]}},
+    "barracks": {"frame": 1889, "movers": {"yuzu": [1681,1920], "colonel": [1681,1920]}},
+    "hangar": {"frame": 2033, "movers": {"port": [1921,2160], "starboard": [1921,2160]}}
+  },
+  "figures": {"bath": 248, "orange": 248, "colonel": 693, "yuzu": 1919, "convoy": 1393, "port": 1921, "starboard": 1921},
+  "pitchM": {
+    "spring": 0.082, "Hewn spring": 0.046, "Travelling rings": 0.081,
+    "Paper light": 0.023, "Receding light": 0.151,
+    "bath": 0.008, "Commando.Quad.Face": 0, "colonel": 0.014,
+    "Marmalade.Biped.Face": 0, "orange": 0.005,
+    "yuzu": 0.009, "Commando.Biped.Face": 0, "Yuzu.Overalls": 0,
+    "grove": 0.127, "Rain-wet turnout": 0, "Citrus": 0.573, "Last row": 1.274,
+    "convoy": 0.139, "Orchard shuttle": 0.094, "Dashboard citrus": 0.027,
+    "Concertina door": 0.095, "Rubber and hub": 0.094, "Sleepy profile": 0.075,
+    "Camp shirts": 0.123, "Knee": 0.127, "Boot": 0.093,
+    "causeway": 0.337, "Bay": 0, "Orchard causeway": 0.045, "Islands in silhouette": 16.35,
+    "barracks": 0.085, "Spring cot": 0.135,
+    "hangar": 0.271, "Tangent.Airframe": 0.097, "Loofah skyline": 2.027,
+    "port": 0.052, "starboard": 0.052
+  },
+  "ink": ["Ink","Ink black","Iris","Obsidian","Nose","Pupil","Shadow","Sidewall","Tyre","Leather"],
+  "light": ["Pillow","Glint","Paper","Fruit","Coach lamp","Dawn strip","Window glow","Glass brick","Bright trim","Pale towel"],
+  "omit": ["Drizzle","Plume","Fall of light","Cut through the steam","Torch","Dew on the long whiskers",
+           "Commando.Quad.Steam","Receding light 4","Receding light 5","Glossy glass","By the lens",
+           "Standing water","Raindrop rings","Window droplets","Headlight mist","Wiper arm",
+           "Bay gull","Sculling","Dawn","Whistle","Braided cord","Outside the hall","Tangent.Face",
+           "Tangent.Commando","Over the Keys","Hangar sky","Air in the shed","Exhaust cone"],
+  "mutedMaterials": ["Glossy glass","Canopy","Glass","Safety glass","Glazing","Canopy glass"]
+}

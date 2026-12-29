@@ -7,6 +7,7 @@
 #include "missile_data.hpp"
 #include "orange_stock.hpp"
 #include "pressure_data.hpp"
+#include "wet_flight.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -200,6 +201,28 @@ void flyby() {
                !player.bailed && player.juice == 0, "A protected flyby must stay quiet");
 }
 
+void edgeOfRange() {
+    const glm::vec3 origin{0,0,-8192};
+    const Environment local{.runwayCenter=runway::center-origin};
+    const glm::vec3 end{0,300,wet_flight::north_m};
+    auto jet=airStart(Mode::easy,end-origin);
+    auto range=practice(Jet::tangent,true);
+    shift(range,origin);
+    expect(rangeMargin(end)==0,"Exact edge must stay on the range");
+    const auto fruit=play::spawn(range,Shot::carrot,jet.position,{0,0,-600});
+    combat(range,jet,{},local);
+    expect(range.result==Result::flying && fruit>=0 && !play::slot(range.shots,fruit).active,
+           "A carrot crossed the edge of the range");
+    const int oranges=range.stock.oranges;
+    jet.position.z-=1;
+    combat(range,jet,{.guns=true,.orange=true},local);
+    expect(range.result==Result::lost && range.reason==Reason::leftCourse && range.stock.oranges==oranges,
+           "Practice continued outside the relocated training box");
+    auto free=practice();
+    combat(free,jet,{},local);
+    expect(free.result==Result::flying,"Range rule restricted Free Flight");
+}
+
 void gags() {
     auto player = airStart(Mode::easy, {0, 320, 0});
     const auto saved = player;
@@ -236,6 +259,7 @@ int main() {
     service();
     pilots();
     flyby();
+    edgeOfRange();
     gags();
     return ok ? 0 : 1;
 }

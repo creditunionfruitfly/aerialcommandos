@@ -85,7 +85,7 @@ ffmpeg -framerate 24 -i master/%05d.png -i mix/bath-times-over.wav \
 ## Done when
 
 - [ ] The film plays from a cold start in both builds, with captions, sound and a skip after one held second
-- [ ] A system that cannot decode it shows the engine's previsualization with the final sound
+- [ ] If decoding fails, New Campaign goes to the live briefing and a screening returns to Extras. Only developer recordings show the gray cut.
 - [ ] No frame breaks a content rule, checked by two roles other than the Cinematics Director
 - [ ] The first game frame after the film matches its last frame in color and brightness
 - [ ] A flash check of the finished file finds no more than three flashes in any second

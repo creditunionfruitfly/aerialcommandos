@@ -6,10 +6,22 @@ const { limits, aircraft, local } = JSON.parse(readFileSync('data/art/fit.json',
 
 const { camera } = JSON.parse(readFileSync('data/play.json'))
 const { range } = JSON.parse(readFileSync('data/cameras.json'))
-const eyes = [camera.pilot, ...[-1, 1].map(side => {
-  const [x,y,z]=camera.shoulder
-  return [x,y+side*camera.lean_m,z]
-})]
+const tests = JSON.parse(readFileSync('data/art/looks.json'))
+const rig = JSON.parse(readFileSync('data/art/rig.json'))
+// Keep the Blender frustum sweep in sync with the cameras the player uses.
+assert.deepEqual(tests.shoulder, [camera.shoulder, camera.shoulder_aim, range.fov_min_deg])
+assert.deepEqual(tests.pilot, [camera.pilot, camera.pilot_aim, camera.pilot_fov])
+assert.equal(tests.coverage.widest_deg, range.fov_max_deg)
+assert.equal(tests.coverage.look_bank, rig.look_bank)
+assert.equal(tests.coverage.lean_m, camera.lean_m)
+assert.equal(tests.coverage.canopy_margin_m, camera.canopy_margin_m)
+const eyes = [
+  { point: camera.pilot, guard: range.near_m + camera.canopy_margin_m },
+  ...[-1, 0, 1].map(side => {
+    const [x, y, z] = camera.shoulder
+    return { point: [x, y + side * camera.lean_m, z], guard: camera.canopy_margin_m }
+  })
+]
 
 function decode (g, bytes, index) {
   const a = g.accessors[index]
@@ -62,7 +74,7 @@ function dot (a, b) {
 
 // Every component of the flight model follows a single joint per face.
 // Reject detached cards and nearly collapsed wedges even when indices differ.
-export function inspectFlight ({ gltf: g, binary }) {
+export function inspectFlight ({ gltf: g, binary }, officer = false) {
   const read = i => decode(g, binary, i)
   const seen = new Set()
   let count = 0
@@ -70,6 +82,7 @@ export function inspectFlight ({ gltf: g, binary }) {
     const bind = read(skin.inverseBindMatrices)
     assert.equal(bind.length, skin.joints.length)
     assert.ok(skin.joints.every(index => g.nodes[index]))
+    if (officer) continue
     for (const [name, pivot] of Object.entries(aircraft)) {
       const id = skin.joints.findIndex(index => g.nodes[index].name === name)
       assert.ok(id >= 0, 'Missing joint ' + name)
@@ -87,6 +100,7 @@ export function inspectFlight ({ gltf: g, binary }) {
       const p = read(POSITION), n = read(NORMAL), uv = read(TEXCOORD_0)
       const joints = read(JOINTS_0), weights = read(WEIGHTS_0)
       const info = mesh.name + ' / ' + g.materials[primitive.material].name
+      const rigid = !officer || mesh.name !== 'Marmalade.Uniform'
       assert.equal(primitive.mode ?? 4, 4, info)
       assert.ok([n, uv, joints, weights].every(a => a.length === p.length), info)
       count += p.length
@@ -96,7 +110,7 @@ export function inspectFlight ({ gltf: g, binary }) {
         assert.ok(joints[i].every(j => Number.isInteger(j) && j >= 0 && j < bones), info + ' joint ' + i)
         assert.ok(weights[i].every(w => w >= 0 && w <= 1), info + ' weight ' + i)
         assert.ok(Math.abs(weights[i].reduce((a, b) => a + b) - 1) < limits.weight_sum, info + ' weight sum ' + i)
-        assert.equal(weights[i][0], 1, info + ' rigid binding ' + i)
+        if (rigid) assert.equal(weights[i][0], 1, info + ' rigid binding ' + i)
         key.push(p[i].map(v => Math.round(v / limits.duplicate_quantization_m)).join(':'))
       }
       for (const target of primitive.targets ?? []) {
@@ -116,17 +130,20 @@ export function inspectFlight ({ gltf: g, binary }) {
         assert.ok(doubleArea > limits.minimum_double_area_m2 && doubleArea >= limits.minimum_altitude_to_side * longestSquared, message + ' sliver')
         if (g.materials[primitive.material].name === 'Canopy') {
           assert.equal(g.materials[primitive.material].alphaMode,'BLEND',message)
-          for(const eye of eyes) {
-            const ray=minus(a,eye)
-            // The rear lip turns inward. Check planes under a near eye, not their
-            // infinite mathematical extension across the length of the jet.
-            if (Math.hypot(...ray) > limits.camera_check_m) continue
-            const clearance=dot(ray,face)/doubleArea
-            assert.ok(clearance>range.near_m+camera.canopy_margin_m, message+' camera margin '+clearance)
+          for (const { point, guard } of eyes) {
+            // The shoulder sits inside outward glass. Only its exterior can
+            // draw (art::bind). A positive signed gap across the entire lean
+            // keeps these faces culled. Opaque parts must also clear the near
+            // plane in check_views.py. The pilot camera keeps both margins.
+            const ray = minus(a, point)
+            if (Math.min(Math.hypot(...ray), Math.hypot(...minus(b, point)),
+                         Math.hypot(...minus(c, point))) > limits.camera_check_m) continue
+            const clearance = dot(ray, face) / doubleArea
+            assert.ok(clearance > guard, message + ' camera margin ' + clearance)
           }
         }
         assert.ok(ids.every(v => dot(face, n[v]) >= 0), message + ' winding')
-        assert.ok(ids.every(v => joints[v][0] === joints[ids[0]][0]), message + ' split binding')
+        if (rigid) assert.ok(ids.every(v => joints[v][0] === joints[ids[0]][0]), message + ' split binding')
         const outline = ids.map(v => key[v]).sort().join('|')
         assert.ok(!seen.has(outline), message + ' duplicate surface')
         seen.add(outline)
@@ -134,4 +151,44 @@ export function inspectFlight ({ gltf: g, binary }) {
     }
   }
   return count
+}
+
+// Project the atlas back into metres on the exported instrument faces.
+// This detects a vertical flip, a swapped tile, and a detached moving pivot.
+export function inspectInstruments ({ gltf: g, binary }, dials) {
+  const index = g.materials.findIndex(m => m.name === 'Card')
+  assert.ok(index >= 0, 'Missing instrument inserts')
+  const card = g.materials[index]
+  const ink = g.textures[card.pbrMetallicRoughness.baseColorTexture.index].source
+  assert.equal(g.images[ink].name, 'Instruments')
+  assert.equal(g.textures[card.emissiveTexture.index].source, ink)
+  assert.ok(card.emissiveFactor.every(v => Math.abs(v - dials.emission) < limits.normal_squared))
+  const mesh = g.meshes.find(m => m.name === 'Tangent.Airframe')
+  const faces = mesh.primitives.filter(p => p.material === index)
+  assert.equal(faces.length, 1)
+  const { POSITION, NORMAL, TEXCOORD_0 } = faces[0].attributes
+  const positions = decode(g, binary, POSITION)
+  const normals = decode(g, binary, NORMAL)
+  const coordinates = decode(g, binary, TEXCOORD_0)
+  const axes = ['speed', 'height', 'heading', 'rpm'].map(name =>
+    g.nodes.find(n => n.name === 'needle_' + name).translation.slice(0, 2))
+  axes.push(dials.scan_center_m, dials.repeater_center_m)
+  const seen = new Set()
+  const fraction = 1 - 2 * dials.padding / dials.size
+  for (const [i, [u, v]] of coordinates.entries()) {
+    const x = u * dials.columns, y = (1 - v) * dials.rows
+    const id = Math.floor(x) + dials.columns * Math.floor(y)
+    const face = id === 5 ? 1 : 2
+    assert.ok(normals[i][face] > 1 - limits.normal_squared, 'Instrument facing ' + id)
+    const r = id === 5 ? dials.repeater_radius_m : dials.card_radius_m
+    const [w, h] = id === 4 ? dials.radar_m : [2 * r, 2 * r]
+    const [a, b] = axes[id]
+    const [right, up, rear] = positions[i]
+    const dx = x % 1 - 0.5, dy = y % 1 - 0.5
+    assert.ok(Math.max(Math.abs(dx), Math.abs(dy)) <= 0.5 * fraction + limits.normal_squared, 'Atlas bleed')
+    assert.ok(Math.abs(a + w * dx / fraction - right) < dials.projection_tolerance_m, 'Instrument X ' + id)
+    assert.ok(Math.abs(b + h * dy / fraction - (id === 5 ? -rear : up)) < dials.projection_tolerance_m, 'Instrument Y ' + id)
+    seen.add(id)
+  }
+  assert.deepEqual(seen, new Set([0, 1, 2, 3, 4, 5]))
 }

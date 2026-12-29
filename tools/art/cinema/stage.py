@@ -156,9 +156,14 @@ def vis(ob,start,end):
 
 
 def set_interval(c,start,end):
-    for ob in c.all_objects:
-        if ob.type!="CAMERA":
-            vis(ob,start,end)
+    # Inserting a visibility key invalidates Blender's live collection iterator.
+    # Snapshot first, then verify that no linked costume or prop was skipped.
+    members=[ob for ob in c.all_objects if ob.type!="CAMERA"]
+    for ob in members:
+        vis(ob,start,end)
+    for ob in members:
+        if ob["from_frame"]<start or ob["through_frame"]>end:
+            raise RuntimeError("Unbounded set member: "+ob.name)
 
 
 def sky(color,energy,start,end):
@@ -267,7 +272,7 @@ def lamp(name,point,power,color,r,aim=None,kind='AREA'):
     return o
 
 
-def orange(name,p,r,hero=True):
+def orange(name,p,r,hero=True,close=False):
     g=Mesh(name)
     def rind(x,y,z):
         pinch=.087*(1-x*x-y*y)**17
@@ -282,9 +287,12 @@ def orange(name,p,r,hero=True):
             g.tube("Leaf green",Z*.917*r,Z*.943*r+d*.241*r,(.044*r,.007*r),6)
         rows=[]
         trace=[]
-        for i in range(17):
-            t=i/16
+        count=64 if close else 16
+        for i in range(count+1):
+            t=i/count
             c=V((.03+.821*t,.012-.29*t,1.023+.204*sin(t*pi)-.119*t))*r
+            if close:
+                c+=V((-.117*t**4,.072*sin(t*pi),.214*t**7-.167*t**3))*r
             w=.206*r*sin(t*pi)**.75+.0013*r
             a=V((.361,.82,.421-.322*t))*w
             trace.append(c+Z*r*.012)

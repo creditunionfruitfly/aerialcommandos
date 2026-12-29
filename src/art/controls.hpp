@@ -1,5 +1,8 @@
 #pragma once
 #include "host/world.hpp"
+#include "game/gags.hpp"
+#include "bind_pose.hpp"
+#include <engine/animation/face.hpp>
 #include "sim/flight.hpp"
 #include "rig_settings.hpp"
 #include <cmath>
@@ -13,6 +16,8 @@ class Controls final : public engine::animation::Finish {
   public:
     sim::State jet;
     float time{};
+    ::game::Gesture action;
+    std::array<float,15> speech{};
     explicit Controls(const engine::animation::Rig& rigData) : rig(rigData) {}
 
     void apply(engine::animation::Player& player, const Frame&) override {
@@ -42,12 +47,48 @@ class Controls final : public engine::animation::Finish {
             change("needle_height", z, -std::numbers::pi_v<float>*2*jet.position.y/altitude_lap_m);
             change("needle_rpm", z, -glm::radians(needle_span_deg)*jet.throttle);
             change("needle_heading", z, -jet.heading);
-            change("head", x, glm::radians(nod_deg)*std::sin(time*breaths_rad_s));
-            change("head", y, glm::radians(scan_deg)*std::sin(time*scan_rad_s));
-            change("head", z, jet.bank * look_bank);
+            const float free=1-action.strength;
+            const auto bone=[&](std::string_view name)->auto& {
+                const int id=rig.bone(name);
+                if(id<0)throw std::runtime_error("Missing pilot control "+std::string(name));
+                return locals[std::size_t(id)];
+            };
+            auto& bottle=bone("bottle");
+            bottle.translation=action.bottle-bind_pose::spine;
+            bottle.rotation=action.twist;
+            auto& cap=bone("cap");
+            cap.translation+=action.lidOffset;
+            cap.rotation=action.lid;
+            auto& fill=bone("fill");
+            fill.scale.y=std::max(gesture::min_scale,action.fill);
+            if(action.fill<=0)fill.scale*=gesture::min_scale;
+            bone("upperarm_L").rotation=action.shoulder;
+            bone("forearm_L").rotation=action.elbow;
+            bone("hand_L").rotation=action.wrist;
+            auto& head=bone("head");
+            head.rotation=glm::normalize(head.rotation*action.head);
+            change("jaw",x,-action.jaw);
+            change("ear_L",z,glm::radians(gesture::ear_fold_deg)*action.fold);
+            change("ear_R",z,-glm::radians(gesture::ear_fold_deg)*action.fold);
+            change("head", x, glm::radians(nod_deg)*std::sin(time*breaths_rad_s)*free);
+            change("head", y, glm::radians(scan_deg)*std::sin(time*scan_rad_s)*free);
+            change("head", z, jet.bank * look_bank*free);
         });
+        if(action.cheeks>0)(void)player.morph("cheeks_full",action.cheeks);
+        for(std::size_t i=0;i<action.throat.size();++i)if(action.throat[i]>0)
+            (void)player.morph("gulp_0"+std::to_string(i+1),action.throat[i]);
+        for(std::size_t i=1;i<speech.size();++i)if(speech[i]>0)
+            (void)player.morph("viseme_"+std::string(engine::animation::MOUTH_SHAPES[i]),speech[i]);
+        if(action.smile!=0) {
+            const std::string root=action.smile>0?"mouthSmile":"mouthFrown";
+            for(const auto* suffix:{"Left","Right"})(void)player.morph(root+suffix,std::abs(action.smile));
+        }
+        if(action.wink>0) {
+            (void)player.morph("eyeBlinkRight",action.wink);
+            (void)player.morph("eyeSquintLeft",gesture::eye_squint*action.wink);
+        }
         const float t = std::fmod(time, blink_interval);
-        if (t < 2*blink_time) {
+        if (t < 2*blink_time && action.wink==0) {
             const float close = 1.f-std::abs(t/blink_time-1.f);
             (void)player.morph("eyeBlinkLeft", close);
             (void)player.morph("eyeBlinkRight", close);
@@ -55,19 +96,28 @@ class Controls final : public engine::animation::Finish {
     }
 };
 
+// The baked jaw, neck and muzzle are closed volumes. Fibre transmission
+// amplified changes in sun-map coverage into one-frame flashes here.
+// Preserve the baked coat and give it a directional, opaque highlight.
+inline void solidFur(host::World& world, const host::Model& actor) {
+    using namespace rig_settings;
+    for (std::string_view name : {"Flyaway","Scruff","Rush","Ginger","Biscuit","Tanned","Commando.Hide","Marmalade.Hide"}) {
+        if (auto* fur = world.stage.material(actor.model, name)) {
+            const bool face=name.ends_with(".Hide");
+            fur->metallic = 0;
+            if(!face) fur->roughness = fur_roughness;
+            fur->doubleSided = false;
+            fur->lobes = {.ior = hair_ior, .sheenColour = fur_sheen*(face?muzzle_sheen:1.f),
+                          .sheenRoughness = fur_sheen_roughness, .specular = fur_specular, .anisotropy = fur_across};
+        }
+    }
+}
+
 inline std::shared_ptr<Controls> bind(host::World& world) {
     const auto& actor = world.models.front();
     const auto* rig = world.stage.rig(actor.model);
     if (!rig) throw std::runtime_error("Missing Tangent control rig");
-    using namespace rig_settings;
-    for (const auto* name : {"Flyaway","Scruff","Rush","Ginger","Biscuit","Tanned"}) {
-        if (auto* fur = world.stage.material(actor.model, name)) {
-            fur->metallic = 0;
-            fur->roughness = fur_roughness;
-            fur->doubleSided = true;
-            fur->lobes = {.ior = hair_ior, .hair = fibre_width, .hairAcross = across};
-        }
-    }
+    solidFur(world,actor);
     // The outward-wound canopy is a single transparent shell. Drawing its reverse
     // as a second glass surface intersects the near plane during a head turn.
     auto* canopy=world.stage.material(actor.model,"Canopy");

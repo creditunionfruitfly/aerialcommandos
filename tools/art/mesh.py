@@ -289,8 +289,8 @@ def pose(rig, key, when, angles=None, offset=None, scale=None):
         bone.keyframe_insert(data_path="scale", frame=when)
 
 
-def export_glb(path):
-    bpy.context.scene.frame_set(1)
+def export_glb(path,start=1):
+    bpy.context.scene.frame_set(start)
     bpy.context.view_layer.update()
     bpy.ops.export_scene.gltf(filepath=str(path), check_existing=False, export_format="GLB",
                               export_yup=True, export_apply=False, export_normals=True,

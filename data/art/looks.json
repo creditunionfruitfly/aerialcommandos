@@ -1,0 +1,24 @@
+{
+  "_source": "Fort Loofah. The flight look is sampled from the WebGPU sun at 2026-06-21 13:30 UTC in a 1280 by 720 briefing. Other lights and backdrop are design values. The five marks come from tests/flights/briefing.json and the director's comparison times. The live reach samples are game::gestureAt with preflight true at those times minus 3.5 s, with quiet voice levels from data/audio/briefing.json. Units are engine metres, WXYZ quaternions in glTF joint space and radians for the jaw. The lens fields, pilot eye, shoulder aim, motion, spine travel and tape cover are from rig_view, rig_settings, gesture and cinema data at 51a0baf. The revised shoulder eye is a design measurement from the M2 263-pose clip test with the recessed headset. The flip hinge and lettering audit are design measurements agreed with the Master after that cut. Camera tests sweep the full roll with the bank contribution from data/art/rig.json, load shift and canopy margin from data/play.json and the widest user field of view from data/cameras.json. Pose grid spacing and guard-band widths are design values.",
+  "size":[1280,720], "samples":8, "sensor":36, "near":0.1,
+  "shoulder":[[0.505,1.166,-2.017],[-0.04,0.75,-6.5],60],
+  "pilot":[[0.246,1.163,-3.175],[0,1.064,-2.32],49.3],
+  "lights":{
+    "morning":{"sky":["afcde6",1.15], "sun":[[0.784243703,0.604724228,-0.13881819],[3.05845666,2.91249824,2.59832668],0.025]},
+    "overcast":{"sky":["b4c1c4",1.085], "sun":[[-0.566,0.811,0.156],[1.158,1.264,1.334],0.582]},
+    "afterglow":{"sky":["6187b7",0.727], "sun":[[-0.764,0.169,0.623],[6.32,3.177,1.192],0.053]}
+  },
+  "positions":{
+    "steps":{"seconds":1.4,"camera":0,"aa":0.0044},
+    "label":{"camera":1,"aa":0,"gesture":{"seconds":4.320,"at":[-0.273,1.0043776,-2.5420001],"bottle":[0.94832367,0,-0.31730464,0],"upperarm_L":[0.90766782,0.21242332,0.054607611,-0.35781783],"forearm_L":[0.93511409,0.016783668,-0.099758156,0.33960059],"hand_L":[0.95925564,-0.17117991,-0.19692515,0.1083803],"head":[0.99862951,0,0.052335959,0],"jaw":0,"cap":0.582992,"fill":1,"cheeks":0,"smile":0,"strength":1,"pellets":[]}},
+    "bottle":{"camera":1,"aa":0,"gesture":{"seconds":4.920,"at":[-0.153,1.238,-2.5739999],"bottle":[0.43837115,0,0,-0.89879405],"upperarm_L":[0.53459144,0.77752507,-0.27629963,-0.1825521],"forearm_L":[0.75529635,-0.59814775,0.20589356,0.17133196],"hand_L":[0.46578783,-0.22321674,-0.17789702,-0.83759701],"head":[0.98190737,0.18198577,0.051459588,0.0095374705],"jaw":0.4014257,"cap":1,"fill":1,"cheeks":0,"smile":0,"strength":1,"pellets":[[-0.061421577,1.1527114,-2.5932393],[-0.062834755,1.1607012,-2.588675],[-0.068140574,1.1675606,-2.583755],[-0.075505048,1.1732892,-2.5810473],[-0.081811354,1.1778872,-2.5808082],[-0.084801987,1.1813545,-2.5807753],[-0.084751002,1.1836915,-2.5775826]]}},
+    "answer":{"camera":1,"aa":0.8182,"gesture":{"seconds":6.850,"at":[-0.17900001,0.72100002,-2.4619999],"bottle":[1,0,0,0],"upperarm_L":[1,0,0,0],"forearm_L":[1,0,0,0],"hand_L":[1,0,0,0],"head":[1,0,0,0],"jaw":0,"cap":0,"fill":1,"cheeks":1,"smile":0,"strength":0,"pellets":[]}},
+    "salute":{"seconds":9,"camera":2,"aa":0.3252}
+  },
+  "rig":{"hinge":[0,-0.008,0.034],"flip_deg":170,"blink_interval":4.4,"blink_time":0.085,
+         "nod_deg":2,"breaths_rad_s":1.6,"scan_deg":8,"scan_rad_s":0.47,"salute":8.25,
+         "cover":[-0.026,0.808,-2.41],"patch_size":[0.157,0.031,0.001],"patch_tint":[0.013,0.026,0.042],
+         "jaw_speech_deg":8,"head_shift_deg":4,"idle_frames":120},
+  "coverage":{"look_bank":0.16,"lean_m":0.018, "bank_step_deg":45, "idle_step":6,"widest_deg":110,"guard_m":0.006,"canopy_margin_m":0.014},
+  "print":{"audit":[4.32,4.92],"near_tolerance":0.00024,"minimum_height_px":18}
+}

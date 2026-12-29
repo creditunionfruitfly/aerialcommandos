@@ -14,6 +14,7 @@ import mesh
 import pilot
 import review
 import tangent
+import share_views
 
 
 def aircraft(hero=False):
@@ -21,12 +22,18 @@ def aircraft(hero=False):
     mesh.Mesh.tip_spacing=.002 if hero else head.H["flight"]["tip_spacing"]
     bpy.context.scene.collection.children.link(bpy.data.collections.new("Tangent"))
     bpy.context.view_layer.active_layer_collection=bpy.context.view_layer.layer_collection.children["Tangent"]
-    materials.library()
+    finish=None
+    if hero:
+        materials.library()
+    else:
+        import flight_finish as finish
+        mesh.DESIGN["palette"]["Tongue"]=head.H["flight"]["tongue"]
+        finish.library()
     bones = tangent.airframe_bones()
     bones.update(pilot.rider_bones())
     rig=mesh.skeleton("Tangent",bones)
-    jet=tangent.airframe().build(rig)
-    body=pilot.pilot(bones,hero).build(rig)
+    jet=tangent.airframe(finish).build(rig)
+    body=pilot.pilot(bones,hero,finish).build(rig)
     mask=head.add_face(rig,pilot.HEAD,dense=hero,animate=False)
     mask.name="Tangent.Face"
     if hero:
@@ -48,6 +55,7 @@ def aircraft(hero=False):
 def publish(first=False):
     glb = mesh.TEMP/"tangent.glb"
     mesh.export_glb(glb)
+    share_views.pack(glb)
     print("Flight geometry",sum(len(o.data.vertices) for o in bpy.data.objects if o.type=="MESH"))
     if first:
         mesh.save("art/jets/tangent.blend")

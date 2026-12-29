@@ -2,15 +2,16 @@ import assert from 'node:assert/strict'
 import { resolve, join } from 'node:path'
 import { mkdtempSync,rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { testWindow } from '../qa/scenario.mjs'
 import { _electron } from 'playwright'
 
 const milestone = process.argv[2] ?? 'local'
 const appName = 'Capy Aerial Commandos'
 const program = resolve('builds', milestone, appName + '.app/Contents/MacOS', appName)
 const profile=mkdtempSync(join(tmpdir(),'capy-smoke-'))
-const app = await _electron.launch({ executablePath:program, args:['--user-data-dir='+profile] })
+const app = await _electron.launch({ executablePath:program, args:['--user-data-dir='+profile,'--mute-audio'] })
 try {
-  const page = await app.firstWindow()
+  const page = await testWindow(app)
   const failures = []
   page.on('pageerror', error => failures.push(error.message))
   page.on('requestfailed', request => failures.push(request.url() + ' ' + request.failure()?.errorText))
@@ -27,6 +28,9 @@ try {
   await page.waitForFunction(()=>game.frames>5)
   const title = await page.evaluate(()=>game.snapshot())
   assert.equal(title.game.mode,'title')
+  const version=await page.evaluate(async()=>(await fetch('./version.json')).json())
+  assert.equal(version.commit,title.game.commit,'The app and HUD must agree on the build')
+  assert.equal(version.milestone,process.env.EXPECTED_MILESTONE??milestone)
   console.log('Title playback',title.game.sound)
   if(process.env.EVIDENCE_DIR) await page.screenshot({path:resolve(process.env.EVIDENCE_DIR,'app-title.png')})
   await page.keyboard.press('Space')

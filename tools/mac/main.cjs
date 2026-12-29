@@ -1,5 +1,5 @@
 'use strict'
-const { app, BrowserWindow, Menu, protocol, net, session } = require('electron')
+const { app, BrowserWindow, dialog, Menu, protocol, net, session } = require('electron')
 const { resolve, sep } = require('node:path')
 const { pathToFileURL } = require('node:url')
 const {media} = require('./range.cjs')
@@ -41,6 +41,15 @@ function openGame() {
   })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (event, url) => { if (!url.startsWith(start)) event.preventDefault() })
+  // Electron delegates a renderer's beforeunload warning to the app.
+  win.webContents.on('will-prevent-unload', event => {
+    const choice = dialog.showMessageBoxSync(win, {
+      type: 'question', title: app.name, message: 'Leave the current flight?',
+      detail: 'Progress since the last checkpoint may be lost.',
+      buttons: ['Keep flying', 'Leave flight'], defaultId: 0, cancelId: 0
+    })
+    if (choice === 1) event.preventDefault()
+  })
   win.loadURL(start)
 }
 if (!app.requestSingleInstanceLock()) app.quit()

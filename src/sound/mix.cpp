@@ -1,5 +1,7 @@
 #include "sound/mix.hpp"
 #include "title_mix.hpp"
+#include "gag_data.hpp"
+#include "gesture.hpp"
 #include <cmath>
 
 namespace audio {
@@ -51,6 +53,14 @@ void Deck::playTitle() {
     if(host::quiet)return;
     silence();
     title=sounds.play("title",{.volume=title_mix::gain,.loop=title_mix::loop,.group=g::music});
+    // Give the theme first place in the queue. Decode short cues before the
+    // first spoken line and the burst of engine voices at the runway.
+    if(!primed) {
+        primed=true;
+        for(const auto name:radio::flight_cues)if(name.starts_with("fx/fx_menu_"))(void)sounds.load(name);
+        for(const auto& line:radio::lines)if(!line.id.starts_with("film."))(void)sounds.load(line.file);
+        for(const auto name:radio::flight_cues)if(!name.starts_with("fx/fx_menu_"))(void)sounds.load(name);
+    }
 }
 void Deck::music(int index) {
     if(musicCue==index)return;
@@ -95,13 +105,29 @@ void Deck::step(const sim::State& jet,const sim::State& previous,const sim::Inpu
         if(lastPower<m::burner_at&&jet.throttle>=m::burner_at)effect("tangent_burner",engines);
         lastPower=jet.throttle;
     }
+    if(!host::quiet&&f.bottle.visible) {
+        const auto& b=f.bottle;
+        if(b.idle) {
+            const auto shake=gag_data::idle_seconds*gesture::closed;
+            if(b.seconds>=shake&&b.seconds-sim::tick<shake)vitamin("vitamins_rattle_empty");
+        } else {
+            const auto pour=gag_data::dogfight_seconds*gesture::fly_from;
+            const auto swell=gag_data::dogfight_seconds*gesture::lower;
+            if(b.seconds>=pour&&b.seconds-sim::tick<pour)vitamin("vitamins_pour");
+            if(b.seconds>=swell&&b.seconds-sim::tick<swell)vitamin("vitamins_cheeks");
+        }
+    }
     for(int i=0;i<f.eventCount;++i) {
         const auto& event=f.events[std::size_t(i)];
         using C=sim::Cue;
         if(event.cue==C::shot){gunTail=m::gun_tail_s;continue;}
+        if((event.cue==C::rattle||event.cue==C::idle)&&captionLeft==0) {
+            spoken=gag_data::rattle_caption;
+            important=false;
+            captionLeft=event.cue==C::idle?gag_data::idle_seconds*gesture::inspect:gag_data::rattle_lead_before_picture_s;
+        }
         if(event.cue==C::vitamins) {
             say(event.subject==1?"call.vitamins.01":"call.vitamins.02");
-            if(!host::quiet)vitamin("vitamins_pour");
         } else if(event.cue==C::line) {
             static constexpr std::array beats{"m01.departure","m01.range","m01.parade","m01.approach"};
             say(beats[std::size_t(f.beat)],true);

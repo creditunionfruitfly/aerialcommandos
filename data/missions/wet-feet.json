@@ -3,7 +3,7 @@
   "id": "wet-feet",
   "theater": "fort-loofah",
   "flight": {
-    "limit_s": 1080,
+    "limit_s": 1080, "edge_warning_m": 1650,
     "west_m": -7900, "east_m": 12200, "north_m": -11200, "south_m": 5950,
     "range_air_start": [0, 145, -1420],
     "parade_air_start": [0, 145, -3630],

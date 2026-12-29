@@ -1,0 +1,14 @@
+{
+  "fps": 60,
+  "size": [960,540],
+  "steps": [
+    {"wait":true,"frames":240},
+    {"hold":["enter","up"],"frames":1},
+    {"wait":true,"frames":10},
+    {"hold":"q","frames":45},
+    {"shot":"short"},
+    {"wait":true,"frames":3},
+    {"hold":"e","frames":67},
+    {"shot":"skipped"}
+  ]
+}

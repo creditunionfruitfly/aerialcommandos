@@ -34,7 +34,7 @@ def rider_bones():
     return bones
 
 
-def helmet(g, h, factor=1, hero=False, stowed=False):
+def helmet(g, h, factor=1, hero=False, stowed=False, detail=None):
     """An aluminium pot with a parked visor, scuffed ear protection and a loose mask."""
     first = len(g.verts)
     g.bone="head"
@@ -48,8 +48,9 @@ def helmet(g, h, factor=1, hero=False, stowed=False):
         return V((.215*sin(a)*cos(angle)*scale,
                   -.040+.221*cos(a)*cos(angle)*scale,
                   .063+.208*sin(angle)*scale))
-    n=48 if hero else 32
-    k=22 if hero else 12
+    cap=detail.F['helmet'] if detail else None
+    n=cap['segments'] if cap else 48 if hero else 32
+    k=cap['rings'] if cap else 22 if hero else 12
     hrows=[[position(i*tau/n,j/k) for i in range(n)] for j in range(k+1)]
     def finish(row,col):
         if row < 1: return "Graphite"
@@ -76,11 +77,13 @@ def helmet(g, h, factor=1, hero=False, stowed=False):
         p.y+=.014*cos(a)
         p.z-=.024*(abs(a)/1.29)**3
         return p
-    visor = [[glass((i/24*2-1)*1.254,j/8) for i in range(25)] for j in range(9)]
+    m=cap['visor_columns'] if cap else 24
+    k=cap['visor_rows'] if cap else 8
+    visor = [[glass((i/m*2-1)*1.254,j/k) for i in range(m+1)] for j in range(k+1)]
     g.rows("Visor",visor,closed=False,flip=True)
     if not hero:
         # Opaque raised shield, with a return along the exposed bottom edge.
-        lip=[position((i/24*2-1)*1.254,.062,-.015) for i in range(25)]
+        lip=[position((i/m*2-1)*1.254,.062,-.015) for i in range(m+1)]
         g.rows("Graphite",[visor[0],lip],closed=False)
         for index in (0,-1):
             edge=[row[index] for row in visor]
@@ -88,6 +91,9 @@ def helmet(g, h, factor=1, hero=False, stowed=False):
     g.line("Blacksteel",visor[0],.008,n=6)
     g.line("Graphite",visor[-1],.008,n=6)
     for side,s in SIDES:
+        if detail:
+            detail.earcup(g,side)
+            continue
         # Leather headphones under two concentric, articulated, metal cups.
         g.oval("Harness",(.181*side,-.042,.006),(.055,.119,.142),16,10)
         g.oval("Patina",(.203*side,-.054,.013),(.047,.110,.126),16,10)
@@ -112,10 +118,13 @@ def helmet(g, h, factor=1, hero=False, stowed=False):
     g.line("Chrome",path,.012,n=8,steps=3)
     g.oval("Graphite",(.218,.155,-.209),(.056,.079,.097),16,9,orient=rot(X,.37))
     g.oval("Patina",(.228,.189,-.195),(.054,.063,.077),16,9,orient=rot(X,.37))
-    g.tube("Titanium",(.243,.226,-.206),(.243,.257,-.206),.043,16)
-    g.tube("Graphite",(.243,.255,-.206),(.243,.26,-.206),.033,14)
-    for j in range(4):
-        g.box("Patina",(.243,.262,-.222+j*.011),(.048,.003,.003))
+    if detail:
+        detail.valve(g)
+    else:
+        g.tube("Titanium",(.243,.226,-.206),(.243,.257,-.206),.043,16)
+        g.tube("Graphite",(.243,.255,-.206),(.243,.26,-.206),.033,14)
+        for j in range(4):
+            g.box("Patina",(.243,.262,-.222+j*.011),(.048,.003,.003))
     hose=[(.209,.188,-.267),(.246,.201,-.302),(.244,.196,-.392),(.198,.177,-.423)]
     if stowed:
         hose=[(.209,.188,-.267),(.206,.145,-.302),(.174,.068,-.307),
@@ -127,7 +136,46 @@ def helmet(g, h, factor=1, hero=False, stowed=False):
     g.verts[first:]=[tuple(V(h)+V(p)*factor) for p in g.verts[first:]]
 
 
-def bottle(g, center, hero=False):
+def capitals(g,center,label):
+    """Cylindrical, condensed upper-case lettering clear of the gripping fingers."""
+    radius=label["radius"]
+    width=label["width"]
+    height=label["height"]
+    stroke=label["stroke"]
+    # Center strokes in cap units. A separate bar across the A holds when
+    # compressed to the side of the cylinder in the 40 mm view.
+    strokes={
+        "V":[[(0,1),(.5,0),(1,1)]],
+        "I":[[(.5,0),(.5,1)]],
+        "T":[[(0,1),(1,1)],[(.5,1),(.5,0)]],
+        "A":[[(0,0),(.5,1),(1,0)],[(.207,.362),(.793,.362)]],
+        "M":[[(0,0),(0,1),(.5,.411),(1,1),(1,0)]],
+        "N":[[(0,0),(0,1),(1,0),(1,1)]],
+        "C":[[(1,.807),(.894,.941),(.711,1),(.291,1),(.062,.91),(0,.782),
+              (0,.236),(.089,.084),(.277,0),(.754,0),(.938,.067),(1,.179)]],
+        " ":[]
+    }
+    widths={"V":1,"I":.155,"T":1,"A":.947,"M":1.116,"N":1,"C":1.022," ":.394}
+    gap=.491
+    scale=width/(sum(widths[c] for c in label["text"])+gap*(len(label["text"])-1))
+    def on_glass(x,z):
+        t=-x/radius-radians(label.get("turn_degrees",0))
+        return center+V((radius*sin(t),radius*cos(t),z))
+    pen=-width*.5
+    for char in label["text"]:
+        length=widths[char]*scale
+        for path in strokes[char]:
+            points=[(pen+x*length,label["base"]+height*y) for x,y in path]
+            for (x,z),(u,v) in zip(points,points[1:]):
+                d=V((u-x,v-z)).normalized()
+                across=V((-d.y,d.x))*(stroke*.5)
+                a=V((x,z))-d*(stroke*.45)
+                b=V((u,v))+d*(stroke*.45)
+                g.poly("Ink",[on_glass(*p) for p in (a-across,b-across,b+across,a+across)])
+        pen+=length+gap*scale
+
+
+def bottle(g, center, hero=False, marking=None):
     p = V(center)
     g.bone="bottle"
     h=C["bottle_height"]
@@ -138,16 +186,36 @@ def bottle(g, center, hero=False):
                                           (.046,.066),(.031,.075),(.031,.086)]],
            caps=("Amber",None),flip=True)
     g.rows("Cream",[ring(.050,-.056),ring(.050,.034)],flip=True)
-    start=len(g.verts)
-    g.label("Ink","VITAMIN C",p+V((0,.051,-.008)),.124,-X,Z)
-    for i in range(start,len(g.verts)):
-        q=V(g.verts[i])-p
-        theta=q.x/.050
-        g.verts[i]=tuple(p+V((.051*sin(theta),.051*cos(theta),q.z)))
+    if marking:
+        marking(g,p)
+    elif not hero:
+        capitals(g,p,C["bottle_label"])
+        # Two ridges in the moulded neck catch the light below the lid.
+        g.box("Amber",p+V((0,-.033,.078)),(.021,.012,.013),bevel=.003)
+        g.tube("Amber",p+V((-.014,-.034,.084)),p+V((.014,-.034,.084)),.0032,10)
+        for dz in (.078,.084):
+            g.ring("Amber",p+Z*dz,Z,.0316,.0013,24,5)
+        g.ring("Amber",p-Z*.091,Z,.048,.0017,24,5)
+    else:
+        start=len(g.verts)
+        g.label("Ink","VITAMIN C",p+V((0,.051,-.008)),.124,-X,Z)
+        for i in range(start,len(g.verts)):
+            q=V(g.verts[i])-p
+            theta=q.x/.050
+            g.verts[i]=tuple(p+V((.051*sin(theta),.051*cos(theta),q.z)))
     g.bone="cap"
     g.tube("Cream",p+Z*.076,p+Z*half,.038,22)
     g.ring("Amber",p+Z*.079,Z,.038,.0025,22,4)
-    if hero:
+    if not hero:
+        # Moulded seal visible inside the raised lid and short grip ribs.
+        g.tube("Amber",p+Z*.0738,p+Z*.0767,.0304,24)
+        g.tube("Cream",p+Z*.073,p+Z*.074,.0276,24)
+        g.ring("Cream",p+Z*.0731,Z,.0241,.00146,24,6)
+        g.ring("Cream",p+Z*.0732,Z,.0107,.00075,20,5)
+        for i in range(18):
+            a=tau*i/18
+            g.box("Cream",p+V((.038*sin(a),.038*cos(a),.091)),(.0037,.0021,.014),orient=rot(Z,-a))
+    else:
         for i in range(26):
             v = V((sin(tau*i/26)*.038,cos(tau*i/26)*.038,0))
             g.tube("Cream",p+v+Z*.084,p+v+Z*.098,.001,5)
@@ -215,7 +283,7 @@ def straps(g,centre,hero=False):
     g.label("Cream","COMMANDO",p+V((-.026,.218,.061)),.145,-X,Z)
 
 
-def pilot(bones,hero=False):
+def pilot(bones,hero=False,detail=None):
     g = Mesh("Tangent.Commando","hips")
     g.oval("Flight",S+Z*.137,(.237,.231,.114),18,9,power=.78)
     g.bone = "spine"
@@ -244,6 +312,6 @@ def pilot(bones,hero=False):
         g.bone="hand_"+s
         gloves(g,c,side)
     straps(g,centre,hero)
-    helmet(g,HEAD,hero=hero)
+    helmet(g,HEAD,hero=hero,detail=detail)
     bottle(g,bones['bottle'][1],hero)
     return g

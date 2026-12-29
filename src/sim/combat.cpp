@@ -10,6 +10,10 @@
 #include <cmath>
 
 namespace sim {
+float rangeMargin(glm::vec3 p) {
+    using namespace wet_flight;
+    return std::min({p.x-west_m,east_m-p.x,p.z-north_m,south_m-p.z});
+}
 namespace play {
 namespace {
 namespace wet = wet_flight;
@@ -87,11 +91,6 @@ void mission(Encounter& f, const State& player, const Environment& world) {
     }
     if (f.ticks >= static_cast<std::uint64_t>(ticks(wet::limit_s))) {
         fail(f, Reason::timeout, player.position);
-        return;
-    }
-    if (position.x < wet::west_m || position.x > wet::east_m ||
-        position.z < wet::north_m || position.z > wet::south_m) {
-        fail(f, Reason::leftCourse, player.position);
         return;
     }
     ++f.beatTicks;
@@ -206,7 +205,9 @@ void combat(Encounter& f, State& player, const CombatInput& input, const Environ
     if (f.result != Result::flying) return;
     ++f.ticks;
     if (f.sinceHit < play::ticks(gag_limits::since_hit_s)) ++f.sinceHit;
-    if (world.noBail) {
+    const bool out = (f.sparring || f.campaign) &&
+                     rangeMargin(player.position + (runway::center - world.runwayCenter)) < 0;
+    if (world.noBail || out) {
         // A protected flyby is always quiet, including a round in flight
         // from before the boundary or a key held while entering it.
         for (auto& shot : f.shots) shot.active = false;
@@ -214,6 +215,7 @@ void combat(Encounter& f, State& player, const CombatInput& input, const Environ
         f.stock.lockTicks = 0;
         f.hud = {};
         f.bottle = {};
+        if (out && !world.noBail) play::fail(f, Reason::leftCourse, player.position);
         return;
     }
     if (f.sparring) play::pilots(f, player, world, terrain);

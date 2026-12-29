@@ -51,15 +51,22 @@ for (const file of files) {
     const record=parse(read(file+'.prov.yaml'))
     checkRecord(record,credits)
     if(record.sha256) assert.equal(hash(bytes),record.sha256,'content differs from sidecar')
-    assert.match(file,/^sounds\/(?:title\.ogg|(?:fx\/fx_[a-z0-9_]+_\d\d\.wav|loops\/loop_[a-z0-9_]+\.ogg|vo\/vo_[a-z0-9_]+\.ogg|music\/mus_[a-z0-9_]+\.ogg))$/)
+    assert.match(file,/^sounds\/(?:title\.ogg|film\/bath_times_over\.ogg|(?:fx\/fx_[a-z0-9_]+_\d\d\.wav|loops\/loop_[a-z0-9_]+\.ogg|vo\/vo_[a-z0-9_]+\.ogg|music\/mus_[a-z0-9_]+\.ogg))$/)
     const {sampleRate,channelData,errors}=file.endsWith('.wav')?wave(bytes):await decoder.decodeFile(bytes)
     assert.equal(sampleRate,48000)
     assert.equal(errors?.length??0,0,'Vorbis errors')
     const music=file==='sounds/title.ogg'||file.includes('/music/')
-    assert.equal(channelData.length,music?2:1)
+    const film=file.includes('/film/')
+    assert.equal(channelData.length,music||film?2:1)
     const n=channelData[0].length
     const duration=n/sampleRate
     assert.ok(duration>.04)
+    if(film) {
+      const sheet=JSON.parse(read('data/audio/opening.json'))
+      assert.equal(n,sheet.seconds*sampleRate)
+      assert.equal(sheet.seconds,JSON.parse(read('data/cinema.json')).screen.seconds)
+      assert.deepEqual(sheet.voices.map(([cue])=>cue),sheet.captions.filter(([, ,cue])=>strings[cue]).map(([, ,cue])=>cue))
+    }
     let peak=0, energy=0, join=0
     for (const channel of channelData) {
       assert.equal(channel.length,n)

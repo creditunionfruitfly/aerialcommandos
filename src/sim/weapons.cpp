@@ -199,6 +199,12 @@ void advance(Encounter& f, Projectile& shot, State& player, const Environment& w
         shot.position += shot.velocity * tick;
         break;
     }
+    // A round fired on the very last metre of the range cannot spill out.
+    if ((f.sparring || f.campaign) &&
+        rangeMargin(shot.position + (runway::center - world.runwayCenter)) < 0) {
+        shot.active = false;
+        return;
+    }
     ++shot.ticks;
     shot.age = static_cast<float>(shot.ticks) * tick;
     if (shot.decoy >= 0) {

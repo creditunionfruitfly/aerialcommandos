@@ -16,6 +16,7 @@ class Florida {
     void wake(glm::vec3 at, glm::vec3 velocity, float beam) { water_.wake(at, velocity, beam); }
     std::span<const Splash> splashes() const { return water_.splashes(); }
     void paintWater(engine::gpu::Pipeline& pipeline) { water_.paint(pipeline); }
+    unsigned peakWakeRows() const { return water_.peakRows(); }
     void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin = {},
                double matchSeconds = 0, unsigned quality = 1);
 

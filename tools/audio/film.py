@@ -2,6 +2,8 @@
 from pathlib import Path
 import json
 import math
+import hashlib
+import yaml
 import subprocess
 import numpy as np
 import scipy.signal as dsp
@@ -101,4 +103,21 @@ for start, end, line in sheet['captions']:
         line = voice['speaker']+': '+voice['caption']
     vtt += [stamp(start)+' --> '+stamp(end),line,'']
 (delivery/'bath-times-over.en.vtt').write_text('\n'.join(vtt))
+# Keep the authored mix on the same clock if the OS has no H.264 decoder.
+fallback = Path('sounds/film/bath_times_over.ogg')
+fallback.parent.mkdir(exist_ok=True, parents=True)
+subprocess.run(['ffmpeg', '-loglevel', 'error', '-nostdin', '-y', '-i', str(path),
+                '-map_metadata', '-1', '-c:a', 'libvorbis', '-q:a', '6', str(fallback)], check=True)
+reels = {row[0] for part in ('score', 'beds') for row in sheet[part]}
+cues = ['sounds/fx/fx_'+cue+'.wav' for cue, *_ in sheet['effects']]
+cues += ['sounds/'+words[cue]['file']+'.ogg' for cue, *_ in sheet['voices']]
+for cue in cues:
+    reels.update(yaml.safe_load(Path(cue+'.prov.yaml').read_text())['take'])
+record = dict(source='Sound by OpenAI takes listed in data/audio/opening.json',
+              tool='tools/audio/film.py and FFmpeg libvorbis, quality 6', date='2026-12-29',
+              license='generated-sound', role='sound', take=sorted(reels),
+              prompt='See the full prompt for each take in audio/takes/<take>.wav.prov.yaml',
+              edits='Same master and timing as the AAC delivery. 48 kHz stereo.',
+              sha256=hashlib.sha256(fallback.read_bytes()).hexdigest())
+Path(str(fallback)+'.prov.yaml').write_text(yaml.safe_dump(record))
 print(path, sf.info(path).duration)

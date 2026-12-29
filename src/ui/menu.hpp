@@ -7,10 +7,10 @@
 #include <vector>
 
 namespace ui {
-enum class Page { none,title,campaign,confirm,free,range,chart,pause,options,sound,video,controls,bindings,help,credits,debrief };
+enum class Page { none,title,campaign,confirm,free,range,chart,pause,options,sound,video,controls,bindings,help,credits,debrief,extras };
 enum class Action { no,close,submenu,back,backToTitle,locked,launch,checkpoint,resumeFree,savePosition,runway,approach,
                     newGame,continueGame,range,flyTo,waypoint,photo,mode,difficulty,metric,hints,invert,slider,captions,
-                    quality,msaa,scale,steady,fov,comfort,restore,source,rebind,selectPoint,finish };
+                    quality,msaa,scale,steady,fov,comfort,restore,source,rebind,selectPoint,finish,reel };
 struct Row {
     Action action{};
     std::string label, value;
@@ -49,7 +49,6 @@ class Menu {
     void push(Page to) {
         stack.push_back({page,selected});
         rows.clear(); page=to; selected=first=0; note.clear(); bindings.note.clear();
-        if(to==Page::bindings) selected=0;
     }
     Action back() {
         if(stack.empty()) {
@@ -75,12 +74,12 @@ class Menu {
     int medals{},points{};
     bool victory{};
     std::string outcome;
+    void filmUnavailable() {message("This device couldn’t play the film.");}
     bool active() const {return page!=Page::none;}
     bool chart() const {return page==Page::chart;}
     void show(Page to,bool airborne=false,bool inMission=false,bool inRange=false) {
         page=to; rows.clear(); stack.clear(); selected=first=0; note.clear();
         flying=airborne; mission=inMission; sparring=inRange;
-        if(page==Page::title && !features::campaign) selected=1;
     }
     std::string_view selectedLabel() const {
         if(selected<0 || std::size_t(selected)>=rows.size()) return {};

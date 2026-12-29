@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { strict as assert } from 'node:assert'
 import { fileURLToPath } from 'node:url'
 
@@ -8,7 +8,8 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 process.chdir(root)
 const windows=process.platform==='win32'
 const targets=windows?['windows','web']:['web']
-const folder=resolve('builds','play',new Date().toISOString().replace(/[.:]/g,'-'))
+// Explicit output directories keep the early frames after the engine prunes auto-runs.
+const folder=join('builds','play',new Date().toISOString().replace(/[.:]/g,'-'))
 mkdirSync(folder,{recursive:true})
 function dev(name,...args) {
   const exe=windows?'./dev.cmd':'./dev'
@@ -21,16 +22,18 @@ function dev(name,...args) {
   return data
 }
 
-const check=dev('check','check',windows?'--all':'--web')
+const check=dev('check','check',windows?'--all':'--web','--out',join(folder,'check'))
 for(const target of targets) {
   console.log(target,check.players[target].screenshot)
-  const flights=['tests/flights/loofah.json','tests/flights/skyway.json']
-  if(JSON.parse(readFileSync('data/flags.json')).defaults.campaign)flights.push('tests/replay/wet-feet.json')
+  const flights=['tests/flights/loofah.json','tests/flights/shoulder.json','tests/flights/skyway.json']
+  if(JSON.parse(readFileSync('data/flags.json')).defaults.campaign)flights.push(
+    'tests/flights/opening.json','tests/flights/briefing.json','tests/flights/briefing-skip.json',
+    'tests/flights/vitamins.json','tests/flights/retry.json','tests/flights/wakes.json','tests/replay/wet-feet.json')
   for(const flight of flights) {
     const id=basename(flight,'.json')
-    const run=dev(target+'-'+id,'shot','--'+target,'--input',flight,'--timeout','2400')
+    const run=dev(target+'-'+id,'shot','--'+target,'--input',flight,'--out',join(folder,target+'-'+id),'--timeout','2400')
     // A long CLI report elides inline snapshots. Read the full per-frame sidecars.
-    const list=run.shots?.map(s=>({...s,game:s.game??JSON.parse(readFileSync(s.state)).game}))
+    const list=run.shots?.map(s=>({...s,game:s.state?JSON.parse(readFileSync(s.state)).game:s.game}))
     assert.ok(list?.length,id+' did not return screenshots')
     for(const shot of list) {
       const name=shot.name??shot.shot??basename(shot.screenshot,'.png')
@@ -42,7 +45,61 @@ for(const target of targets) {
       if(existsSync(master))dev(target+'-'+id+'-'+name,'compare',master,image,'--out',resolve(folder,target+'-'+id+'-'+name+'.png'))
       else console.log('Pending visual approval',master)
     }
-    if(id==='wet-feet')assert.equal(list.at(-1).game.result,1,'The mission did not complete')
+    const moments=Object.fromEntries(list.map(s=>[s.name,s.game]))
+    if(id==='shoulder') {
+      for(const name of ['shoulder','return','jaw','clear','bank']) assert.match(moments[name].camera,/Cockpit/)
+      for(const name of ['before','chin','after','portrait']) assert.match(moments[name].camera,/Pilot/)
+      assert.match(moments.chase.camera,/Chase/)
+      for(const [a,b,c] of [['before','chin','after'],['return','jaw','clear']]) {
+        assert.equal(moments[a].ticks+1,moments[b].ticks)
+        assert.equal(moments[b].ticks+1,moments[c].ticks)
+      }
+    }
+    if(id==='opening') {
+      const names=JSON.parse(readFileSync('data/art/opening-tracks.json')).shots.map(s=>s.name)
+      assert.deepEqual([...new Set(list.filter(s=>s.game.mode==='opening').map(s=>s.game.scene))],names)
+      assert.match(moments.order.caption,/Bath time/i)
+      assert.match(moments.minutes.caption,/Five more minutes/i)
+      assert.equal(moments.exit.mode,'easy')
+    }
+    if(id==='briefing') {
+      assert.equal(moments.steps.scene,'B01_Step')
+      assert.equal(moments.steps.viewReady,true)
+      assert.equal(moments.answer.caption,"Yuzu: Can't, man. No.")
+      assert.equal(moments.questioned.cheeks,1)
+      assert.equal(moments.answer.cheeks,1)
+      assert.equal(moments.salute.scene,'B03_Name')
+      assert.equal(moments.runway.mode,'easy')
+    }
+    if(id==='briefing-skip') {
+      assert.equal(moments.short.mode,'briefing')
+      assert.equal(moments.skipped.mode,'easy')
+    }
+    if(id==='wakes') {
+      assert.equal(moments.range.range,true)
+      const side=JSON.parse(readFileSync('data/sea/geography.json')).map.wake_pixels
+      // Passing bytes as texels would put the final row beyond the whole RGBA8 map.
+      assert.ok((moments.clear.wakeRows-1)*4>=side,'The flight did not stress the wake row stride')
+      assert.equal(moments.clear.result,0)
+      assert.ok(moments.clear.ticks>moments.across.ticks)
+    }
+    if(id==='wet-feet') {
+      assert.equal(moments.debrief.result,1,'The mission did not complete')
+      assert.equal(moments.debrief.pops,3)
+      assert.equal(moments.debrief.medals,3)
+      assert.ok(moments.carrots.fruit>0 && moments.twins.hulls===3)
+    }
+    if(id==='vitamins') {
+      assert.ok(!moments.rattle.bottle&&moments.rattle.bottleSeconds<0)
+      assert.match(moments.rattle.caption,/rattles/)
+      assert.match(moments.pour.caption,/Satsuma.*vitamins/)
+      assert.ok(moments.gulp.bottle&&!moments.stowed.bottle)
+    }
+    if(id==='retry') {
+      assert.equal(moments['off-course'].result,2)
+      assert.equal(moments.retry.result,0)
+      assert.equal(moments.retry.beat,moments['on-course'].beat)
+    }
   }
 }
-console.log('Playtest evidence',folder)
+console.log('Playtest evidence',resolve(folder))

@@ -56,6 +56,8 @@
       "fibre_radius": 0.00039, "card_width": 0.0025,
       "pigment": {"Commando": [0.32,0.83], "Marmalade": [0.47,0.55], "throat": [0.21,0.92], "wet": [0.46,0.68]}
     },
+    "bottle_label": {"text":"VITAMIN C", "height":0.0224, "width":0.10292, "stroke":0.00254,
+                     "base":-0.0192, "radius":0.0512, "turn_degrees":7},
     "bottle_height": 0.2, "pellet_diameter": 0.015, "pellets": 12,
     "pilot": "Commando", "colonel": "Marmalade"
   },

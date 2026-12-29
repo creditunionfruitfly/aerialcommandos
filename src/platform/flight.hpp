@@ -8,6 +8,18 @@
 #endif
 
 namespace platform {
+inline void holdView() {
+#ifdef __EMSCRIPTEN__
+    if(!host::quiet)EM_ASM({window.flightDeck?.hold();});
+#endif
+}
+inline void submitted(bool graphics) {
+#ifdef __EMSCRIPTEN__
+    if(!host::quiet)EM_ASM({window.flightDeck?.submitted(!!$0);},graphics);
+#else
+    (void)graphics;
+#endif
+}
 inline void quality(int profile) {
 #ifdef __EMSCRIPTEN__
     if(!host::quiet)EM_ASM({window.flightDeck?.quality($0);},profile);

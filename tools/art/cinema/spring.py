@@ -519,6 +519,10 @@ def colonel():
     lit.visible_shadow=False
     vis(lit,switch,1008)
     set_interval(c,481,1008)
+    # Replacement strands were planted after the character library was
+    # appended, so they live alongside the set but still move with the head.
+    for child in list(rig.children_recursive):
+        vis(child,481,1008)
     return rig
 
 

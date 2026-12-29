@@ -1,5 +1,5 @@
 {
-  "_source": "README Controls, Cameras and dollies, Rendering on RaySynapse, Fort Loofah approach in data/flight/runway.json. Action timings, presentation size, default sliders, air starts and save limits are design values in SI units. Twelve medal slots follow data/campaign.json. Minimum pose duration is the web step limit divided by the maximum pace ratio in camera-director.hpp.",
+  "_source": "README Controls, Cameras and dollies, Rendering on RaySynapse, Fort Loofah approach in data/flight/runway.json. Action timings, presentation size, default sliders, air starts and save limits are design values in SI units. Twelve medal slots follow data/campaign.json. Minimum pose duration is the web step limit divided by the maximum pace ratio in camera-director.hpp. Shoulder eye from the Tangent geometry sweep in tools/art/check_views.py across 263 animated poses.",
   "simulation": {
     "camera_hold_s": 0.35,
     "retry_hold_s": 1,
@@ -44,9 +44,9 @@
     "high_speed": 300,
     "fov_swell_deg": 5,
     "shoulder": [
-      0.378,
-      1.19,
-      -2.16
+      0.505,
+      1.166,
+      -2.017
     ],
     "shoulder_aim": [
       -0.04,

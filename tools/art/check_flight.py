@@ -1,11 +1,16 @@
 """Exercise the seated rig in Blender, including motion and all facial extremes."""
 from pathlib import Path
 import json
+import sys
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 
 import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+import briefing_review
+import lookbook
 
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -93,7 +98,63 @@ def check_idle():
     print(len(sample),"finite idle poses")
 
 
+def check_print():
+    action=RIG.animation_data.action
+    action.use_fake_user=True
+    pivot=Vector(lookbook.R["hinge"])
+    seen=[]
+    for name,mark in lookbook.LOOK["positions"].items():
+        g=mark.get("gesture")
+        if not g or g["seconds"] not in lookbook.LOOK["print"]["audit"]:
+            continue
+        props=lookbook.gesture(RIG,mark,action)
+        cam=lookbook.briefing_camera(mark)
+        assert lookbook.stamp_visibility(name,cam),name
+        center=RIG.pose.bones["cap"].matrix_basis@pivot
+        assert (center-pivot).length<FIT["limits"]["bind_m"],(name,"floating lid")
+        seen.append(g["seconds"])
+        if props:
+            bpy.data.objects.remove(props,do_unlink=True)
+        bpy.data.objects.remove(cam,do_unlink=True)
+    assert seen==lookbook.LOOK["print"]["audit"]
+
+
+def check_jaw():
+    """Ensure the moving hinge is opaque from both sides throughout each take."""
+    stress=briefing_review.SETUP["stress"]
+    test=stress["hinge_rays"]
+    tris=triangles(MASK.data)
+    SCENE.frame_set(1)
+    RIG.animation_data_clear()
+    head=RIG.pose.bones["head"]
+    x=test["outer_x"]
+    rays=0
+    for name,pose in stress["poses"].items():
+        for t in (0,.25,.5,.75,1):
+            briefing_review.pose(RIG,MASK,True,*(v*t for v in pose))
+            mesh=MASK.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+            points=coordinates(mesh.vertices)
+            assert np.isfinite(points).all()
+            p,q,r=points[tris].transpose((1,0,2))
+            areas=np.linalg.norm(np.cross(q-p,r-p),axis=-1)
+            assert areas.min()>FIT["limits"]["minimum_double_area_m2"],(name,t,float(areas.min()))
+            geom=BVHTree.FromPolygons(points,tris,all_triangles=True)
+            posed=head.matrix@head.bone.matrix_local.inverted()
+            for side in (-1,1):
+                direction=posed.to_3x3()@Vector((-side,0,0))
+                for y in test["advance"]:
+                    for z in np.linspace(*test["height"]):
+                        origin=posed@(head.bone.head_local+Vector((side*x,y,z)))
+                        hit,normal,_,_=geom.ray_cast(origin,direction,x)
+                        assert hit is not None,(name,t,side,y,z,"hole at hinge")
+                        assert normal.dot(direction)<0,(name,t,side,y,z,"culled hinge")
+                        rays+=1
+    print(rays,"jaw rays hit outward-facing surfaces across all briefing poses")
+
+
 check_weights()
 check_poses()
 check_liner()
 check_idle()
+check_print()
+check_jaw()

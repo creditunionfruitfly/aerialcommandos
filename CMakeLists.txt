@@ -18,11 +18,13 @@ function(capy_strict)
     endif()
 endfunction()
 
-file(GLOB_RECURSE core_sources CONFIGURE_DEPENDS src/sim/*.cpp src/net/protocol/*.cpp src/world/geo.cpp
+file(GLOB_RECURSE core_sources CONFIGURE_DEPENDS src/sim/*.cpp src/game/gags.cpp src/net/protocol/*.cpp src/world/geo.cpp
     src/world/inflate.cpp src/world/storage.cpp src/world/terrain.cpp
     src/world/rings.cpp src/world/stream.cpp src/world/sea.cpp src/world/foam.cpp)
 include(tools/engine/settings.cmake)
 capy_settings(easy data/flight/easy.json)
+capy_settings(bind_pose data/art/fit.json aircraft)
+capy_settings(gesture data/art/gesture.json)
 capy_settings(feel data/input.json feel)
 include(src/sim/settings.cmake)
 include(src/world/settings.cmake)
@@ -166,6 +168,8 @@ target_include_directories(game PRIVATE . src "${CMAKE_CURRENT_BINARY_DIR}/gener
 target_compile_features(game PRIVATE cxx_std_23)
 capy_settings(loofah data/loofah.json)
 capy_settings(rig_settings data/art/rig.json)
+capy_settings(hull_art data/art/sortie.json hulls)
+capy_settings(fruit_art data/art/sortie.json fruit)
 capy_settings(choices data/play.json options)
 capy_settings(controls_data data/platform.json controls)
 capy_settings(features data/flags.json defaults)
@@ -187,9 +191,18 @@ endif()
 # Refresh the HUD on subsequent builds when the checkout advances.
 execute_process(COMMAND "${GIT_EXECUTABLE}" symbolic-ref -q HEAD
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE branch OUTPUT_STRIP_TRAILING_WHITESPACE)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ".git/HEAD")
-if(branch AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git/${branch}")
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ".git/${branch}")
+# Linked worktrees keep HEAD beside the worktree metadata and the
+# branch in the shared Git directory. A packed branch can become loose.
+set(refs --git-path HEAD)
+if(branch)
+    list(APPEND refs --git-path "${branch}" --git-path packed-refs)
+endif()
+execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse ${refs}
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE paths OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(paths)
+    string(REPLACE "\n" ";" paths "${paths}")
+    file(GLOB tracked_refs CONFIGURE_DEPENDS LIST_DIRECTORIES FALSE ${paths})
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${tracked_refs})
 endif()
 target_compile_definitions(game PRIVATE GAME_COMMIT="${commit}")
 if(NOT GAME_ID)
@@ -322,12 +335,20 @@ foreach(model IN LISTS models)
         set(part_names ":${model_part_names}")
     endif()
     set(source "${CMAKE_CURRENT_SOURCE_DIR}/models/${model}")
+    set(pack_options ${model_options})
+    if(model MATCHES "^film-")
+        # A hard cut can bring any part of a miniature on screen instantly.
+        # Keep whole sets resident. In particular, the generated coarsest
+        # clusters of the streamed barracks fail the pinned v2 reader.
+        list(REMOVE_ITEM pack_options --stream)
+        list(APPEND pack_options --no-virtual-geometry)
+    endif()
     # Replacing a GLB from an archive can move its modification time backwards.
     file(SHA256 "${source}" digest)
-    file(GENERATE OUTPUT "${stage}/${pack}.sha256" CONTENT "${digest}:${GAME_TEXTURES}:${tool_revision_digest}${part_names}${model_options}")
+    file(GENERATE OUTPUT "${stage}/${pack}.sha256" CONTENT "${digest}:${GAME_TEXTURES}:${tool_revision_digest}${part_names}${pack_options}")
     # game.json names the player and the clips its actions need. A missing clip stops here.
     add_custom_command(OUTPUT "${stage}/${pack}"
-        COMMAND "${NODE_EXECUTABLE}" "${importer}" "${source}" "${stage}/${pack}" --project "${CMAKE_CURRENT_SOURCE_DIR}" --textures "${GAME_TEXTURES}" ${model_options}
+        COMMAND "${NODE_EXECUTABLE}" "${importer}" "${source}" "${stage}/${pack}" --project "${CMAKE_CURRENT_SOURCE_DIR}" --textures "${GAME_TEXTURES}" ${pack_options}
         DEPENDS "${source}" ${parts} "${stage}/${pack}.sha256" "${importer}" ${import_writers} "${CMAKE_CURRENT_SOURCE_DIR}/game.json"
         COMMENT "Importing models/${model}" VERBATIM)
     list(APPEND packs "${stage}/${pack}")
@@ -385,6 +406,7 @@ endforeach()
 include(src/world/content.cmake)
 include(src/ui/content.cmake)
 include(src/sound/content.cmake)
+include(src/film/content.cmake)
 add_custom_target(content DEPENDS ${files})
 add_dependencies(game content)
 
@@ -413,7 +435,7 @@ elseif(WIN32)
     target_link_libraries(flight-shortcuts PRIVATE user32 glm::glm)
     add_dependencies(game flight-shortcuts)
     target_compile_definitions(game PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
-    target_link_libraries(game PRIVATE user32)
+    target_link_libraries(game PRIVATE user32 ole32 oleaut32 shlwapi mfuuid)
     if(MSVC)
         # /bigobj lets a debug build of a large main.cpp have more sections than an object file holds without it.
         target_compile_options(game PRIVATE /W4 /permissive- /Zc:__cplusplus /utf-8 /EHsc /bigobj)

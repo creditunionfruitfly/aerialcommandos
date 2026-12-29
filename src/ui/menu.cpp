@@ -1,10 +1,11 @@
 #include "menu.hpp"
+#include <algorithm>
 #include <array>
 
 namespace ui {
 std::string_view Menu::currentPage() const {
     static constexpr std::array pages{"none","title","campaign","confirm","free","range","map","pause",
-                                      "options","sound","graphics","controls","bindings","help","credits","debrief"};
+                                      "options","sound","graphics","controls","bindings","help","credits","debrief","extras"};
     return pages[std::size_t(page)];
 }
 
@@ -24,8 +25,17 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             if(features::range) next(Page::range,"Practice Range");
             next(Page::options,"Options");
             next(Page::help,"Flight Manual");
+            next(Page::extras,"Extras");
             add(Action::locked,"Squadron Ops","Offline");
             add(Action::locked,"Versus","Offline");
+            break;
+        case Page::extras:
+            header="EXTRAS";
+            hint="THE SCREENING ROOM";
+            if(features::opening_film) add(Action::reel,"Bath Time’s Over","1:30");
+            else add(Action::locked,"Bath Time’s Over","In production");
+            next(Page::credits,"Credits");
+            backRow();
             break;
         case Page::campaign:
             header="CAMPAIGN";
@@ -100,7 +110,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             header="SOUND";
             for(std::size_t i=0;i<o.gains.size();++i) adjust(Action::slider,Options::names[i],percent(o.gains[i]),int(i));
             adjust(Action::captions,"Captions",toggle(o.captions)); backRow();
-            hint="Use left and right to adjust each level.";
+            hint="Left and right adjust levels. Master controls the opening film mix.";
             break;
         case Page::video:
             header="GRAPHICS";
@@ -146,6 +156,13 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             break;
         case Page::credits: header="CREDITS";backRow();break;
         case Page::debrief:
+            if(sparring) {
+                header="RANGE EXIT";
+                hint="The practice area ends here. Choose Free Flight to explore Florida.";
+                add(Action::range,"Restart practice");
+                add(Action::backToTitle,"Return to title");
+                break;
+            }
             header=victory?"CLEAR TO TAXI":"TRY AGAIN";
             hint=outcome;
             if(!victory)add(Action::checkpoint,"Retry checkpoint");
@@ -154,6 +171,11 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             break;
     }
     selected=std::clamp(selected,0,std::max(0,int(rows.size())-1));
+    // A feature gate or save-state change can disable the current row.
+    if(!rows.empty()&&!rows[std::size_t(selected)].enabled()) {
+        const auto nextRow=std::ranges::find_if(rows,&Row::enabled);
+        if(nextRow!=rows.end())selected=int(nextRow-rows.begin());
+    }
 }
 
 void Menu::change(const Row& r,int by,Command& request,engine::input::Actions& pilot) {
@@ -236,7 +258,6 @@ Command Menu::step(const Keys& key,engine::input::Actions& pilot,const ::game::S
         } else if(click) return result;
     }
     const int vertical=int(key.repeated(Key::down)||key.pressed(Key::scrollDown))-int(key.repeated(Key::up)||key.pressed(Key::scrollUp));
-    const int horizontal=int(key.repeated(Key::right))-int(key.repeated(Key::left));
     if(vertical) {
         for(std::size_t i=0; i<rows.size(); ++i) {
             selected=cycle(selected,vertical,int(rows.size()));
@@ -245,7 +266,13 @@ Command Menu::step(const Keys& key,engine::input::Actions& pilot,const ::game::S
         result.select=true;
     }
     const auto row=rows[std::size_t(selected)];
-    if(horizontal && row.adjustable) changeBy=horizontal;
+    // A graphics change may take longer than a key's repeat delay. Hold
+    // to scrub a range, but only advance a discrete choice once per press.
+    const bool scroll=row.action==Action::slider || row.action==Action::comfort ||
+                      row.action==Action::fov || row.action==Action::selectPoint;
+    const auto turn=[&](Key k){return scroll?key.repeated(k):key.pressed(k);};
+    const int horizontal=int(turn(Key::right))-int(turn(Key::left));
+    if(horizontal && row.adjustable)changeBy=horizontal;
     else if(key.pressed(Key::accept)||key.pressed(Key::quick))changeBy=1;
     if(changeBy && row.enabled()) {
         result.select=row.adjustable;result.confirm=!row.adjustable;

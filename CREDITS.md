@@ -18,7 +18,7 @@ The owner's reference pictures in [Canon](docs/canon.md) are for art direction o
 
 ## Public data
 
-The supplied [aerodynamics table](data/flight/aero.json) credits Grauer and Morelli's NASA research. The [geographic data](data/pois.json) records sources for each point.
+The supplied [aerodynamics table](data/flight/aero.json) credits Grauer and Morelli's NASA research. The [geographic data](data/pois.json) records sources for each point. The [Florida chart](data/world/chart.sources.json) uses U.S. Geological Survey 3DEP elevation and Annual NLCD 2024 land cover.
 
 ## NVIDIA SimReady
 

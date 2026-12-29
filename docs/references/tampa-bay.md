@@ -117,6 +117,14 @@ Run `pnpm map` to verify files or Git LFS pointer identities. To rebake from the
 
 The stored grids are little-endian signed decimetres. Each file starts with a 32-byte `FLA1` header, followed by length-prefixed independent [zlib streams](https://www.rfc-editor.org/rfc/rfc1950.html) using [DEFLATE](https://www.rfc-editor.org/rfc/rfc1951.html). Strips reset the height predictor at each row. This permits a bounded amount of decompression per frame.
 
+### Focus on Tampa Bay
+
+`pnpm map --theater tampa-bay` checks the downtown, lower bay and Skyway tiles, the shared 10 m border, the survey records and the 65,536 riverfront cells. It reads the working tree without downloading source material. A Git LFS pointer verifies the expected identity and size only. The report counts pointers so a reviewer knows whether local terrain was inspected. Plain `pnpm map` includes these checks and the statewide grids, chart, coastal mask, sea tables and Orlando classes.
+
+Run `pnpm map --theater tampa-bay --rebuild` in the Python map environment to reproduce those three tiles and the downtown field from the local cache. The rebuild needs the matching `.source` records and the cached files in `art/map/raw/`. The [manifest](../../theaters/florida/manifest.json) lists the inputs under `grids.skyway`, `grids.lower-bay` and `grids.tampa`. Keep the corresponding `cudem/headers/` files and the river’s `naip/river.tif` from the [downtown survey](../../data/world/riverfront.json) as well. A missing or changed input stops the rebuild without a network request. The pipeline stages the assets, compares every tile record and the city digest to the approved data, then replaces only missing or different files. The manifest, chart and the rest of Florida stay untouched.
+
+Use `node --test tests/world/map.test.mjs` for the isolated command, malformed pointer, coastal border and damaged grid cases. Run `python -B tests/world/map_cache.py` in the map environment to confirm that an absent or damaged input never opens a network session.
+
 ### Surface detail
 
 [Annual NLCD classes](../../data/world/map.json) select four surface families. Shell sand and sediment, grass and scrub, wetlands, and built ground have separate tint and texture variation in [the material data](../../data/world/ground.json). The player blends these weights across grid cells and tile margins. Where a fine edge meets a coarse edge the material follows the same straight segment as the geometry. All four finishes share one grain and normal map. Tampa retains the USDA aerial color underneath.

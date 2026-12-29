@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import os
 import xml.etree.ElementTree as XML
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -36,6 +37,9 @@ def read(url, name, through=None):
         if record["url"] == url and record.get("prefix_bytes") == through:
             if digest(path.read_bytes()) == record["sha256"]:
                 return path
+    if os.environ.get("CAPY_MAP_CACHE_ONLY") == "1":
+        raise FileNotFoundError(f"Missing or stale cached map input {name} and its .source record. "
+                                "See docs/references/tampa-bay.md for the local rebuild.")
     headers = {"Range": f"bytes=0-{through-1}"} if through else {}
     with requests.Session() as session:
         session.mount("https://", HTTPAdapter(max_retries=Retry(total=3, backoff_factor=1,
@@ -166,7 +170,8 @@ def elevations(grid, land, resolution=1, factor=4):
     print(f"Collecting {len(jobs)} 3DEP tiles", flush=True)
     values = np.full(land.shape, -9999, np.float32)
     inputs = []
-    with ThreadPoolExecutor(max_workers=4) as executor:
+    workers = 1 if os.environ.get("CAPY_MAP_CACHE_ONLY") == "1" else 4
+    with ThreadPoolExecutor(max_workers=workers) as executor:
         for path, sources in executor.map(dem_tile, jobs):
             warp(path, grid, values)
             inputs.extend(sources)

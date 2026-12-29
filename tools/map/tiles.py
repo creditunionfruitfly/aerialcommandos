@@ -41,7 +41,7 @@ def cover_grid(grid, name):
     return cover(grid, extent=rasterio.transform.array_bounds(rows, cols, transform), pixels=cols, name=name)
 
 
-def cudem(grid, wanted):
+def cudem(grid, wanted, survey=None):
     """Take the best requested level we can verify, with no datum guessing."""
     provider = CONFIG["bathymetry"]
     root = provider["root"]
@@ -49,6 +49,11 @@ def cudem(grid, wanted):
     listing = read(base + ".com/?list-type=2&prefix=" + directory + "/", "cudem/index.xml")
     names = [n.text.rsplit("/", 1)[-1] for n in XML.parse(listing).getroot().findall(".//{*}Key")
              if n.text.lower().endswith(".tif")]
+    if survey is not None:
+        # Rebuilding a reviewed theater needs only the selected COG headers.
+        chosen = {Path(key).name for key in survey["inputs"] if key.startswith("cudem/")}
+        chosen.update(survey["excludedNoDatum"])
+        names = [name for name in names if name in chosen]
     shape, origin = lattice(grid)
     west, south, east, north = rasterio.transform.array_bounds(*shape, origin)
     skipped = []
@@ -69,7 +74,7 @@ def cudem(grid, wanted):
 
     depth = np.full(shape, MISSING, np.float32)
     paths = [listing]
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=1 if survey is not None else 3) as pool:
         for item in pool.map(source, names):
             if item is not None:
                 path, source_path = item
@@ -130,14 +135,14 @@ def distance_field(wet):
     return field
 
 
-def classify(grid, land, group, imagery=None):
+def classify(grid, land, group, imagery=None, survey=None):
     terrain, dem = elevations(grid, land, group["dem_resolution"], group["dem_factor"])
     # Open water has a flat mean surface at zero. The (usually quite different)
     # floor receives measured depths only where a matching vertical datum exists.
     wet = np.isin(land, CONFIG["cover"]["classes"]["water"])
     if np.any((terrain == MISSING) & ~wet):
         raise ValueError("Missing dry-land elevation")
-    water, bathy, skipped = cudem(grid, group["depth_factor"])
+    water, bathy, skipped = cudem(grid, group["depth_factor"], survey)
     # Land cover can follow the road across a bridge. Its deck belongs to the
     # landmark model, never to a raised wall of dirt across the ship channel.
     deck = ((water != MISSING) & (water < -ENC["bridge_depth_m"]) &
@@ -240,12 +245,13 @@ def quicklook(data):
 
 
 class Catalog:
-    def __init__(self):
+    def __init__(self, target=TARGET):
+        self.target = target
         self.sources = {}
         self.grids = {}
         self.tiles = []
         self.previews = []
-        TARGET.mkdir(exist_ok=True, parents=True)
+        self.target.mkdir(exist_ok=True, parents=True)
 
     def record(self, key, sources, rejected):
         names = []
@@ -257,7 +263,7 @@ class Catalog:
 
     def write(self, name, kind, group, grid, data):
         rows, cols = data["height"].shape
-        file = TARGET / (name+".tile")
+        file = self.target / (name+".tile")
         blob = pack(data, grid)
         file.write_bytes(blob)
         sidecar(file, "USGS 3DEP, USGS Annual NLCD 2024, NOAA CUDEM" +
@@ -283,7 +289,7 @@ class Catalog:
         print(name, rows, cols, f"{len(blob):,} bytes", flush=True)
 
     def finish(self):
-        index = TARGET/"manifest.json"
+        index = self.target/"manifest.json"
         info = "EPSG 3086, NAVD88. USGS 3DEP, Annual NLCD 2024, NOAA CUDEM, USDA NAIP. Fictional waterline and fallback depths in data/world/stream.json."
         index.write_text(json.dumps(dict(_source=info, version=ENC["format_version"], tiles=self.tiles,
                                          grids=self.grids, inputs=[self.sources[k] for k in sorted(self.sources)]),
@@ -335,7 +341,7 @@ def regions(catalog):
         del data
 
 
-def theater(catalog):
+def theater(catalog, surveys=None):
     group = STREAM["theater"]
     right, top = {}, {}
     for tile in group["tiles"]:
@@ -343,7 +349,8 @@ def theater(catalog):
         grid = footprint(group, tile["west"], tile["north"])
         land, sources = cover_grid(grid, key)
         photo, imagery = aerial(tile, grid)
-        data, more, skipped = classify(grid, land, group, photo)
+        survey = None if surveys is None else surveys[key]
+        data, more, skipped = classify(grid, land, group, photo, survey)
         catalog.record(key, sources + more + imagery, skipped)
         # Grids are cut in column order, from south to north. Choose one
         # authoritative set of samples for every edge, including RGB565.

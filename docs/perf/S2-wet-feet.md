@@ -84,6 +84,7 @@ do
 done
 python3 tools/qa/continuity.py builds/M2-wakes/rig-*
 python3 tools/qa/flicker.py builds/M2-wakes/rig-*
+node tools/qa/camera-switch.mjs
 pnpm play
 ```
 

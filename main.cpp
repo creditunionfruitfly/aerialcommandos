@@ -204,7 +204,16 @@ class Commandos final : public host::Game {
         if(!host::quiet&&nav.pressed(ui::Key::fullscreen))fullscreen.toggle(config.window,content.parent_path());
 #endif
         auto& f=session.fight;
-        if(intro.active()||brief.active()||(!viewReady&&flying&&!host::quiet))return;
+        if(intro.active()||brief.active())return;
+        if(!viewReady&&flying&&!host::quiet) {
+            // Keep the aircraft still while Auto replaces its pipeline. A
+            // short press can begin and end before the next visible frame.
+            if(playing()) {
+                if(k.pressed(Do::pause))page(Page::pause);
+                else views.input(k,nav,f);
+            }
+            return;
+        }
         // The starter records digit keys but not Z. Exercise the identical cycle.
         if(host::quiet&&nav.pressed(ui::Key::testView))views.cycle();
         if(host::quiet&&nav.pressed(ui::Key::reel)) {screening(true);return;}
@@ -315,7 +324,14 @@ class Commandos final : public host::Game {
         menu.sampleAxes();
         saves.advance(seconds,playing());
         reading=menu.hearing(player);
-        behind+=seconds;
+        if(!viewReady&&flying&&!host::quiet) {
+            // The web player restarts its frame clock at zero after shader
+            // compilation. Drain pending edges even on that first frame,
+            // before the input library discards events from a long pause.
+            const auto& k=player.step(0);
+            const auto& nav=navigation.step(0);
+            tick(k,nav);
+        } else behind+=seconds;
         while(behind>=sim::tick) {
             const auto& k=player.step(sim::tick);
             const auto& nav=navigation.step(sim::tick);

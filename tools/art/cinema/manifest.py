@@ -137,7 +137,7 @@ def shot(f):
     return next(name for name,(a,b,*_) in PLAN["markers"].items() if a<=f<=b)
 
 
-def collect(last,write=False):
+def collect(last,write=False,staged=None):
     total=PLAN["end"]
     require(1<=last<=total,"Invalid last frame")
     records={}
@@ -170,6 +170,11 @@ def collect(last,write=False):
     require(len(settings)==1,"Mixed renderer settings")
     version,renderer,device,samples,width=settings.pop()
     require(width==size[0],"Resolution differs from render log")
+    require(renderer==PLAN["render"]["engine"]=="CYCLES","The finished opening requires Cycles")
+    require(samples>=PLAN["render"]["samples"],"Proof samples found in production")
+    for key,part in render_passes.items():
+        codec=PLAN["render"]["master_codec" if key in {"Beauty","Albedo"} else "vector_codec"]
+        require(part["codec"]==codec,"Unexpected EXR compression for "+key)
     durations=[records[i]["seconds"] for i in range(1,last+1)]
     rate=statistics.mean(durations)
     print(f"{last} pairs, {storage/last/2**20:.2f} MiB/pair, {rate:.2f} s/frame, "
@@ -190,6 +195,14 @@ def collect(last,write=False):
                   delivery=dict(path="frames/delivery/%05d.png",size=PLAN["delivery"],format="RGB8"),
                   shots=PLAN["markers"],plateBytes=storage,
                   columns=["frame","masterSha256","deliverySha256"])
+    if staged:
+        sets=json.loads((ROOT/"data/art/opening-tracks.json").read_text())["sets"]
+        document["renderUnits"]=[]
+        for name,bounds in sets.items():
+            path=staged/("opening-"+name+".blend")
+            require(path.is_file(),"Missing isolated scene for "+name)
+            document["renderUnits"].append(dict(scene=path.name,first=bounds["first"],
+                                                last=bounds["last"],sha256=digest(path)))
     head=json.dumps(document,indent=2,allow_nan=False)[:-2]
     body=",\n".join("    "+json.dumps(f,separators=(",",":")) for f in frames)
     output=FILM/"manifest.json"
@@ -204,5 +217,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--through",type=int,default=PLAN["end"])
     parser.add_argument("--write",action="store_true")
+    parser.add_argument("--staged",type=Path,help="Record checksums of the actual isolated production scenes")
     args=parser.parse_args()
-    collect(args.through,args.write)
+    collect(args.through,args.write,args.staged)

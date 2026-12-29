@@ -1,0 +1,66 @@
+// All stimuli are synthetic arrays held in memory. No flashing previews are produced.
+import { strict as assert } from 'node:assert'
+import { readFileSync } from 'node:fs'
+import { Scan } from './scan.mjs'
+
+const { frame: [w, h] } = JSON.parse(readFileSync('data/art/screening.json', 'utf8'))
+const black = Buffer.alloc(w * h * 3)
+const gray = Buffer.alloc(w * h * 3, 128)
+const left = Buffer.from(black)
+const right = Buffer.from(black)
+const red = Buffer.from(black)
+for (let i = 0; i < w * h; ++i) {
+  const half = i % w < w / 2 ? left : right
+  half.fill(255, 3 * i, 3 * i + 3)
+  red[3 * i] = 112
+}
+
+function scan (list) {
+  const cut = new Scan()
+  for (const image of list) cut.push(image)
+  return cut.report()
+}
+
+const holds = Array(19).fill(black)
+assert.ok(scan([...holds, gray, black, gray, black, gray, black]).ok)
+const four = scan([...holds, gray, black, gray, black, gray, black, gray, black])
+assert.deepEqual(four.general.issues, [27])
+assert.equal(four.red.issues.length, 0)
+assert.equal(four.ok, false)
+assert.equal(scan([left, right, left, right, left, right, left, right, left]).ok, false)
+const reds = scan([black, red, black, red, black, red, black, red, black])
+assert.equal(reds.ok, false)
+assert.deepEqual(reds.red.issues, [9])
+assert.equal(reds.general.issues.length, 0)
+// Adjacent amber pixels in the dawn grade straddle the saturation cutoff.
+// Their red excess differs by less than .002 in linear space.
+const color = rgb => Buffer.alloc(w * h * 3, Buffer.from(rgb))
+const amber = [color([101, 52, 17]), color([97, 46, 10])]
+const boundary = scan([...amber, ...amber, ...amber, ...amber, ...amber])
+assert.ok(boundary.ok)
+assert.equal(boundary.red.maxCycles, 0)
+// An unsaturated change stays out of the red test unless that sample
+// also includes a saturated exposure in the same rolling second.
+const copper = color([96, 55, 0])
+const warm = [copper, black, copper, black, copper, black, copper, black]
+assert.ok(scan([black, ...warm]).ok)
+assert.equal(scan([red, black, ...warm]).ok, false)
+const ramp = [0, 74, 101, 74].map(x => Buffer.alloc(w * h * 3, x))
+assert.ok(!scan([...ramp, ...ramp, ...ramp, ...ramp, black]).ok)
+assert.ok(scan([gray, gray, black, gray, black, gray, black, ...holds, gray, black]).ok)
+// Two distinct groups of small highlights pass through one zone with
+// different timings. Preserve the whole-second candidate for visual review.
+const group = offset => {
+  const raw = Buffer.from(black)
+  for (let i = 0; i < 6; ++i) {
+    const p = 3 * (i * w + offset)
+    raw.fill(255, p, p + 30)
+  }
+  const pairs = [raw, black, raw, black, raw, black, raw, black]
+  return pairs
+}
+const sequential = scan([black, ...group(0), black, black, ...group(20)])
+assert.ok(sequential.ok)
+assert.ok(sequential.general.windows.length > 0)
+assert.ok(sequential.general.peakZone > sequential.general.peakConcurrentZone)
+console.log('Flash scan catches a fourth pair, slower ramps, counterphase and red-only transitions')

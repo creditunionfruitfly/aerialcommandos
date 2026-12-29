@@ -47,5 +47,10 @@
   "gun_length": 36,
   "turn_warning_m": 900,
   "coastal_warning_m": 60,
-  "throttle_warning": 0.85
+  "throttle_warning": 0.85,
+  "lock_min": 26, "lock_max": 170, "lock_scale": 1.56, "lock_margin": 26, "lock_gap": 0.072,
+  "lock_stroke": 2, "locked_arc": 0.71, "lead_marker": 7, "aim_shadow": 0.72,
+  "splats": 9, "splatter_radius": 27, "splatter_arc": 0.24,
+  "splatter_slide": 135, "splatter_opacity": 0.75, "splatter_highlight": [1, 0.9, 0.5],
+  "splash_tint": [1.0, 0.26, 0.014]
 }

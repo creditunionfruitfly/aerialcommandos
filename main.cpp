@@ -1,5 +1,6 @@
 #include "actions.hpp"
 #include "art/controls.hpp"
+#include "art/sortie.hpp"
 #include "game/session.hpp"
 #include "host/game.hpp"
 #include "host/state.hpp"
@@ -11,6 +12,7 @@
 #include "site_center.hpp"
 #include "sound/mix.hpp"
 #include "ui/flight.hpp"
+#include "ui/inset.hpp"
 #include "views.hpp"
 #include "world/florida.hpp"
 #include "world/stream.hpp"
@@ -32,6 +34,9 @@ class Commandos final : public host::Game {
     host::World world;
     ::world::Florida scenery;
     std::shared_ptr<art::Controls> rig;
+    art::Sortie sortie;
+    art::Pellets pellets;
+    ui::Inset inset;
     input::Actions player{*host::devices,actions()}, navigation{*host::devices,ui::navigation()};
     ::game::Session session;
     ::game::Saves saves;
@@ -53,12 +58,22 @@ class Commandos final : public host::Game {
         const auto& jet=session.shown;
         rig->jet=jet;
         rig->time=float(session.shownTime);
-        (void)world.stage.move(world.models.front().object,jetPose(jet));
+        rig->action=::game::gestureAt(session.fight.bottle);
+        const auto model=jetPose(jet);
+        pellets.place(world.stage,rig->action,model);
+        (void)world.stage.move(world.models.front().object,model);
+        if(world.stage.visible(world.models.front().object)==jet.bailed)
+            (void)world.stage.show(world.models.front().object,!jet.bailed);
+        const auto lag=float(std::clamp(double(session.current.ticks)*sim::tick-session.shownTime,0.,double(sim::tick)));
+        sortie.place(session.fight,jet,session.origin,lag,elapsed);
         scenery.place(world.stage,jet.position+session.origin,session.origin,session.shownTime,unsigned(host::preset));
         if(auto result=world.animate(elapsed);!result)problem=result.message();
     }
     void prepare() {
         scenery.load(world.stage,content);
+        sortie.load(world.stage,content);
+        pellets.load(world.stage);
+        (void)world.stage.layers(world.models.front().object,1u|art::portraitLayer);
         canvas.art.load(world,content);
         (void)world.stage.show(world.ground,false);
         rig=art::bind(world);
@@ -98,6 +113,7 @@ class Commandos final : public host::Game {
     void launch(Command what) {
         const auto old=session.origin;
         session.start(what,menu,saves);
+        sortie.reset();
         setOrigin(old);
         scenery.resetWater(session.shownTime);
         views.photo=false;
@@ -168,7 +184,9 @@ class Commandos final : public host::Game {
             return;
         }
         if(host::quiet&&nav.pressed(ui::Key::accept)&&features::campaign&&!f.campaign) {
-            launch(Command::newGame);
+            // Recorded flights use the starter's small replay key set.
+            if(nav.down(ui::Key::left))menu.options.mode=sim::Mode::sim;
+            launch(nav.down(ui::Key::right)?Command::range:Command::newGame);
             return;
         }
         if(session.retry(k)) {launch(Command::checkpoint);return;}
@@ -182,6 +200,7 @@ class Commandos final : public host::Game {
         for(const auto& splash:scenery.splashes())deck.splash(splash.at-session.origin);
         for(int i=0;i<f.eventCount;++i) {
             const auto& event=f.events[std::size_t(i)];
+            sortie.event(event,f,session.origin);
             if(event.cue!=sim::Cue::splash)continue;
             const auto position=event.position+session.origin;
             if(::world::height(position.x,position.z)<=0)
@@ -273,6 +292,9 @@ class Commandos final : public host::Game {
     }
     void draw(unsigned width,unsigned height) override {
         pipeline->resize(width,height);
+        const bool portrait=playing() && session.fight.bottle.visible && !menu.options.steady
+            && !views.cameras.live(flight_camera::View::portrait);
+        inset.setup(*pipeline,host::preset==host::Preset::low);
         (void)world.stage.sync(*pipeline);
         canvas.begin(width,height);
         const auto& jet=session.shown;
@@ -282,6 +304,7 @@ class Commandos final : public host::Game {
             hud.caption=deck.caption();
             hud.draw(canvas,shot.camera,jet,session.fight,session.origin,menu,views,saves,hud.inputs(player));
         }
+        if(portrait)inset.paint(canvas);
         canvas.feedback(problem);
         if(!flying) {
             pipeline->present(canvas.hud);
@@ -298,7 +321,9 @@ class Commandos final : public host::Game {
                                      .sampling=render::Sampling::temporal,.shot=shot.number};
         scenery.paintWater(*pipeline);
         pipeline->setHud(canvas.hud);
-        observed.draw(*pipeline,view,raster::lighting(world),effects,world.stage.policy(),raster::level().cascades);
+        const auto light=raster::lighting(world);
+        if(portrait)inset.draw(*pipeline,world.stage,jet,float(session.shownTime),light,effects);
+        observed.draw(*pipeline,view,light,effects,world.stage.policy(),raster::level().cascades);
         if(views.snap) {
             views.snap=false; platform::photograph(*pipeline);
             deck.camera();
@@ -326,8 +351,13 @@ class Commandos final : public host::Game {
         out.flag("landed",jet.landed);out.flag("bailed",jet.bailed);
         out.integer("destination",menu.destination);
         out.flag("campaign",f.campaign&&flying);out.integer("beat",int(f.beat));
+        out.integer("hits",f.hits);out.integer("impacts",f.impacts);
+        out.integer("missiles",f.stock.missiles);out.integer("oranges",f.stock.oranges);
+        out.integer("peels",f.stock.flares);out.number("juice",jet.juice);
+        out.number("rolling",session.current.speed);out.text("caption",deck.caption());
+        out.integer("hulls",sortie.hulls());out.integer("fruit",sortie.projectiles());
         out.integer("pops",f.popped);out.integer("score",f.score);
-        out.flag("bottle",f.bottle.visible);out.integer("gulps",f.bottle.mouthfuls);
+        out.number("bottleSeconds",f.bottle.seconds);out.flag("bottle",f.bottle.visible);out.integer("gulps",f.bottle.mouthfuls);
         out.integer("result",int(f.result));out.integer("medals",f.medals);
         out.flag("logbook",saves.ready);out.flag("bookmark",saves.pilot.freeFlight);
         out.flag("savedCampaign",saves.pilot.campaign);

@@ -1,0 +1,23 @@
+{
+  "_source": "Design values in metres, radians, linear RGB and seconds. Hull scales and hit radii use data/weapons.json, boat and drone dimensions use data/ai.json. The target and rescue meshes are authored in Blender at 1:1.",
+  "hulls": {
+    "fold_thickness": 0.045, "fold_roll": 1.4, "sag": 0.26, "collapse_drop": 0.9,
+    "pleat": 0.14, "pleat_hz": 2.3, "rotation_hz": 3.6,
+    "swimmer_y": 0.31, "swimmer_size": 1.2, "drift_hz": 0.19, "drift_deg": 12
+  },
+  "fruit": {
+    "leaf": [0.12, 0.59, 0.11], "pith": [1.0, 0.89, 0.53], "carrot": [1.0, 0.17, 0.012],
+    "rind": [1.0, 0.31, 0.008], "tracer": [3.4, 1.52, 0.13], "heat": [2, 0.47, 0.02],
+    "glob": [1.0, 0.45, 0.016], "foam": [0.97, 1.0, 0.94], "blue": [0.055, 0.42, 0.54],
+    "trail_m": 16, "trail_r": 0.19, "trail_age": 0.03, "muzzle": [0.73, -0.31, -4.08],
+    "gun_radius": 0.158, "gun_length": 1.85, "missile_length": 4.1, "missile_radius": 0.255,
+    "peel_length": 3.1, "peel_strip": 0.11, "glob_radius": 0.67,
+    "petals": 5, "segments": 12, "spin": 4.3, "shimmer": 0.17, "fruit_roughness": 0.52,
+    "orange_underside": 1.42, "peel_underside": 0.41, "missile_sling": [2.6, -0.76, 0.28], "launch_s": 0.23,
+    "steam_radius": 1.5, "steam_out": [0.92, -0.26, -2.32], "steam_trail": 20,
+    "steam_lift": 2.1, "steam_puffs": 9, "steam_cycle": 0.26, "steam_opacity": 0.25,
+    "burst_duration": 1.45, "burst_start": 0.21, "burst_variants": 3, "bits": 74,
+    "burst_drop": 0.5, "burst_spin": 1.8, "burst_growth": 1.82,
+    "spritz_duration": 0.47, "spritz_radius": 6.3, "spritz_count": 10
+  }
+}

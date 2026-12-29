@@ -18,11 +18,13 @@ function(capy_strict)
     endif()
 endfunction()
 
-file(GLOB_RECURSE core_sources CONFIGURE_DEPENDS src/sim/*.cpp src/net/protocol/*.cpp src/world/geo.cpp
+file(GLOB_RECURSE core_sources CONFIGURE_DEPENDS src/sim/*.cpp src/game/gags.cpp src/net/protocol/*.cpp src/world/geo.cpp
     src/world/inflate.cpp src/world/storage.cpp src/world/terrain.cpp
     src/world/rings.cpp src/world/stream.cpp src/world/sea.cpp src/world/foam.cpp)
 include(tools/engine/settings.cmake)
 capy_settings(easy data/flight/easy.json)
+capy_settings(bind_pose data/art/fit.json aircraft)
+capy_settings(gesture data/art/gesture.json)
 capy_settings(feel data/input.json feel)
 include(src/sim/settings.cmake)
 include(src/world/settings.cmake)
@@ -166,6 +168,8 @@ target_include_directories(game PRIVATE . src "${CMAKE_CURRENT_BINARY_DIR}/gener
 target_compile_features(game PRIVATE cxx_std_23)
 capy_settings(loofah data/loofah.json)
 capy_settings(rig_settings data/art/rig.json)
+capy_settings(hull_art data/art/sortie.json hulls)
+capy_settings(fruit_art data/art/sortie.json fruit)
 capy_settings(choices data/play.json options)
 capy_settings(controls_data data/platform.json controls)
 capy_settings(features data/flags.json defaults)

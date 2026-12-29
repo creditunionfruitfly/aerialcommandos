@@ -27,6 +27,10 @@ void photo(Canvas& c,const Views& views) {
 std::string_view tip(const sim::State& jet,const sim::Encounter& f) {
     if(jet.bailed)return "Rescue boat on the way";
     if(f.hud.incoming)return "Incoming fruit    /    F   Drop flares";
+    if(jet.intake>0&&jet.flapJam>0)return "Sticky flaps and intake    /    Fly beside Juice Box to rinse";
+    if(jet.intake>0)return "Sticky intake    /    Power reduced";
+    if(jet.flapJam>0)return "Sticky flaps    /    Reduced travel";
+    if(f.stock.rearm>0)return "Stay alongside Juice Box to rinse and rearm";
     if(jet.stall)return "Stall    /    Ease the nose down and add power";
     if(jet.landed)return "Wheels down    /    Hold B and X to stop";
     if(jet.landing)return wet_copy::easy_final;
@@ -145,12 +149,27 @@ void FlightHud::sights(Canvas& c,const engine::render::Perspective& camera,const
         if(const auto aim=xy(f.hud.aim)) {
             const bool ready=f.stock.lock>=1;
             const auto tone=ready?amber:aqua;
-            c.ring(*aim,27,4,fade(ink,.6f),48);
-            c.ring(*aim,27,3,tone,48,0,tau*f.stock.lock);
-            c.centerText(std::string(ready?"LOCK  ":"")+integer(f.hud.distance)+" m",aim->x,aim->y-52,15,tone,.5f,true);
+            auto radius=display::lock_min;
+            const auto& vessel=f.vessels[std::size_t(f.hud.target)];
+            if(f.hud.chamber>=0 && f.hud.chamber<vessel.chambers) {
+                const auto metres=sim::radius(vessel.hull[std::size_t(f.hud.chamber)]);
+                for(const auto unit:{glm::vec3(1,0,0),glm::vec3(0,1,0),glm::vec3(0,0,1)})
+                    if(const auto rim=xy(f.hud.aim+unit*metres))
+                        radius=std::max(radius,glm::distance(*aim,*rim)*display::lock_scale);
+            }
+            radius=std::min(radius,display::lock_max);
+            for(int quarter=0;quarter<4;++quarter) {
+                const float from=tau*(float(quarter)+display::lock_gap)*.25f;
+                const float to=tau*(float(quarter)+display::locked_arc)*.25f;
+                c.ring(*aim,radius,display::lock_stroke*2,fade(ink,display::aim_shadow),16,from,to);
+                const auto progress=std::min(to,tau*f.stock.lock);
+                if(progress>from)c.ring(*aim,radius,display::lock_stroke,tone,16,from,progress);
+            }
+            c.centerText(std::string(ready?"LOCK  ":"")+integer(f.hud.distance)+" m",aim->x,
+                         aim->y-radius-display::lock_margin,15,white,.5f,true);
         }
         if(f.hud.hasLead) if(const auto lead=xy(f.hud.lead)) {
-            c.ring(*lead,9,2,amber,16);
+            c.ring(*lead,display::lead_marker,2,white,16);
             c.disc(*lead,2,amber);
         }
     }
@@ -166,6 +185,19 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
                      const ::game::Saves& saves,std::string_view actions) {
     if(views.photo){photo(c,views);return;}
     const bool armed=f.campaign||f.sparring;
+    if(armed&&jet.canopy>0&&!menu.options.steady) {
+        // Keep the horizon, gun sight, captions and instruments readable.
+        const float alpha=display::splatter_opacity*jet.canopy;
+        const auto side=f.impacts%2?-1.f:1.f;
+        for(int i=0;i<int(display::splats);++i) {
+            const float phase=tau*float(i)/display::splats;
+            const float r=display::splatter_radius*(1+std::sin(phase))*.5f+2;
+            const V2 at{c.w*(.5f+side*(.31f+std::cos(phase)*.105f)),
+                        c.h*(.41f+display::splatter_arc*std::sin(phase*2))+display::splatter_slide*(1-jet.canopy)};
+            c.disc(at,r,{display::splash_tint,alpha});
+            c.disc(at-V2(r*.27f,r*.44f),r*.19f,{display::splatter_highlight,alpha});
+        }
+    }
     const bool marker=f.campaign?f.beat!=sim::Beat::departure&&f.hud.target<0:waypoint;
     const auto& place=::world::places()[std::size_t(menu.destination)];
     const auto beacon=f.campaign?f.hud.waypoint:place.position-origin;

@@ -191,9 +191,18 @@ endif()
 # Refresh the HUD on subsequent builds when the checkout advances.
 execute_process(COMMAND "${GIT_EXECUTABLE}" symbolic-ref -q HEAD
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE branch OUTPUT_STRIP_TRAILING_WHITESPACE)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ".git/HEAD")
-if(branch AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git/${branch}")
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ".git/${branch}")
+# Linked worktrees keep HEAD beside the worktree metadata and the
+# branch in the shared Git directory. A packed branch can become loose.
+set(refs --git-path HEAD)
+if(branch)
+    list(APPEND refs --git-path "${branch}" --git-path packed-refs)
+endif()
+execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse ${refs}
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE paths OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(paths)
+    string(REPLACE "\n" ";" paths "${paths}")
+    file(GLOB tracked_refs CONFIGURE_DEPENDS LIST_DIRECTORIES FALSE ${paths})
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${tracked_refs})
 endif()
 target_compile_definitions(game PRIVATE GAME_COMMIT="${commit}")
 if(NOT GAME_ID)

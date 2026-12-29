@@ -9,6 +9,7 @@
 #include "moves.hpp"
 #include "platform/flight.hpp"
 #include "platform/fullscreen.hpp"
+#include "render/photograph.hpp"
 #include "raster.hpp"
 #include "render/morning.hpp"
 #include "sound/mix.hpp"
@@ -51,6 +52,7 @@ class Commandos final : public host::Game {
     materials::Environment sky=host::makeSky();
     render::OpenSky morning;
     std::unique_ptr<gpu::Pipeline> pipeline;
+    photography::ExposureLock photoExposure;
     Views views;
 #ifndef __EMSCRIPTEN__
     const host::Preset automatic=host::preset;
@@ -221,9 +223,16 @@ class Commandos final : public host::Game {
         }
         hud.sample(k,player);
         if(views.photo) {
-            if(k.pressed(Do::pause)||nav.pressed(ui::Key::photo)) {
-                views.photo=false;page(Page::none);
-            } else views.framePhoto(nav,session.shown);
+            if(k.pressed(Do::pause)||nav.pressed(ui::Key::back)||nav.pressed(ui::Key::photo)) {
+                views.photo=views.snap=false;
+                page(Page::none);
+            } else {
+                auto& o=menu.options;
+                if(menu.photo.toggle(o.photos,nav.pressed(ui::Key::photoLight),nav.pressed(ui::Key::photoFilter),
+                                     o.samples(),o.upscale)&&!host::quiet)o.write();
+                views.framePhoto(nav,session.shown);
+                if(!menu.photo.captureReady())views.snap=false;
+            }
             return;
         }
         if(k.pressed(Do::pause)){page(Page::pause);return;}
@@ -293,6 +302,7 @@ class Commandos final : public host::Game {
         if(controls.active!=host::preset)controls.reload(pipeline,world,config,sky);
 #endif
         controls.choose(*pipeline,problem);
+        photography::read(menu.photo,*pipeline);
         inset.setup(*pipeline,host::preset==host::Preset::low);
         viewReady=false;
 #ifdef GAME_UPSCALING
@@ -407,14 +417,19 @@ class Commandos final : public host::Game {
         effects.packedMotion=true;
         effects.finish.blur(shot.blur);
         const float time=intro.active()?intro.time():brief.active()?brief.time():float(session.shownTime);
+        const auto still=menu.photo.plan(views.photo,menu.options.photos,raster::samples,menu.options.upscale,
+                                         views.photo?photography::revision(scenery):0);
+        photography::apply(effects,still,session.origin);
         const render::ViewInput view{.camera=shot.camera,.width=width,.height=height,.time=time,
-                                     .sampling=render::Sampling::temporal,.shot=shot.number};
+                                     .sampling=still.enabled?render::Sampling::single:render::Sampling::temporal,
+                                     .shot=shot.number};
         pipeline->setHud(canvas.hud);
         if(intro.active()) {
             observed.draw(*pipeline,view,intro.light(),effects,::film::Screening(world.stage),raster::level().cascades);
         } else {
             scenery.paintWater(*pipeline);
-            const auto light=raster::lighting(world);
+            auto light=raster::lighting(world);
+            photoExposure.apply(still.enabled,light.exposure,[&]{return pipeline->exposure();});
             if(portrait)inset.draw(*pipeline,world.stage,jet,time,light,effects);
             observed.draw(*pipeline,view,light,effects,world.stage.policy(),raster::level().cascades);
         }
@@ -427,10 +442,14 @@ class Commandos final : public host::Game {
                 viewReady=state.outputWidth!=0&&!state.preparing;
             }
         }
+        photography::read(menu.photo,*pipeline,views.photo,still);
         if(viewReady)platform::submitted(menu.page==Page::video);
         if(views.snap) {
-            views.snap=false; platform::photograph(*pipeline);
-            deck.camera();
+            views.snap=false;
+            if(menu.photo.captureReady()) {
+                platform::photograph(*pipeline);
+                deck.camera();
+            }
         }
     }
     void inspect(host::StateSnapshot& out) const override {
@@ -441,6 +460,8 @@ class Commandos final : public host::Game {
         const auto& f=session.fight;
         const auto& jet=session.shown;
         out.text("commit",GAME_COMMIT);
+        photography::report(out,menu.photo,menu.options.photos);
+        if(views.photo)out.vec3("photoEye",views.cameras.shown().eye+session.origin);
         out.flag("viewReady",viewReady);
         out.flag("movie",intro.decoded());
         out.flag("filmReady",features::opening_film);

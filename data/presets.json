@@ -1,5 +1,5 @@
 {
-  "_source": "README Rendering on RaySynapse. Mac Auto in-flight pixel budgets are design values from the M5 Electron tests at 2524 × 1460 and 1262 × 730. Exposure compensation is a clear-morning design value in EV. Inboard shadow pages use the fully logarithmic split from RaySynapse lights, tested on the seated pilot at 320 m over Loofah.",
+  "_source": "README Rendering on RaySynapse. Mac Auto in-flight pixel budgets are design values from the M5 Electron tests at 2524 × 1460 and 1262 × 730. Exposure compensation is a clear-morning design value in EV. Inboard shadow pages use the fully logarithmic split from RaySynapse lights, tested on the seated pilot at 320 m over Loofah. The Photo seed, denoising default and 512-sample progress mark are design values. The meter marks the sample count used for the Blender comparison.",
   "default": "auto",
   "profiles": [
     {
@@ -59,6 +59,11 @@
     }
   ],
   "upscale_samples": 1,
+  "photo": {
+    "seed": 417,
+    "samples": 512,
+    "denoise": true
+  },
   "sun": {
     "start_m": 80,
     "end_m": 2000,

@@ -124,9 +124,14 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             adjust(Action::fov,"Field of view",integer(o.fov)+" deg");
             adjust(Action::steady,"Reduced effects",toggle(o.steady));
             for(std::size_t i=0;i<o.comfort.size();++i) adjust(Action::comfort,Options::sliders[i],percent(o.comfort[i]),int(i));
-            add(Action::locked,"Path Traced","Requires DXR 1.1");
+            if(photo.canChoose(o.samples(),o.upscale)) {
+                adjust(Action::photoLight,"Path Traced",o.photos.trace?"On in Photo":"Off in Photo");
+                hint="Path Traced works in Photo mode only. 4x MSAA turns off upscaling.";
+            } else {
+                add(Action::locked,"Path Traced",photo.prepared?"Settings conflict":"Unavailable");
+                hint=photo.restriction(o.samples(),o.upscale);
+            }
             backRow();
-            hint="4x MSAA uses full resolution. Enabling it turns off upscaling.";
             break;
         case Page::controls:
             header="CONTROLS";
@@ -195,6 +200,9 @@ void Menu::change(const Row& r,int by,Command& request,engine::input::Actions& p
         case Action::fov: o.fov=std::clamp(o.fov+choices::zoom_step*float(by),clipping::fov_min_deg,clipping::fov_max_deg);break;
         case Action::slider: slider(o.gains[std::size_t(r.arg)]);break;
         case Action::comfort: slider(o.comfort[std::size_t(r.arg)]);break;
+        case Action::photoLight:
+            if(!photo.toggle(o.photos,true,false,o.samples(),o.upscale))return;
+            break;
         case Action::quality:
             o.quality=cycle(o.quality,by,int(Options::profiles.size()));
             if(o.quality==4) o.upscale=0;

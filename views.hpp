@@ -40,6 +40,7 @@ class Views : public flight_camera::Rigs {
     void enterPhoto(const sim::State& jet) {
         photo=true; hide=snap=false;
         studio=cameras.shown();
+        studio.sight=jet.position;
         fly.begin(studio); fly.speed=rig_view::photo_speed;
         fly.lens.stop=rig_view::aperture;
         roll=studio.roll;
@@ -50,8 +51,12 @@ class Views : public flight_camera::Rigs {
         auto axis=[&](Key pos,Key neg){return float(k.down(pos))-float(k.down(neg));};
         if(k.pressed(Key::hide))hide=!hide;
         if(k.pressed(Key::snap))snap=true;
-        const auto degrees=glm::degrees(fly.lens.fov())-axis(Key::zoomIn,Key::zoomOut)*photo_zoom_dps*sim::tick;
-        fly.lens=fly.lens.fov(glm::radians(std::clamp(degrees,photo_min_fov,photo_max_fov)));
+        // Never round-trip the focal length at rest. A one-bit change of
+        // projection starts a new accumulation on a motionless camera.
+        if(const float zoom=axis(Key::zoomIn,Key::zoomOut);zoom!=0) {
+            const auto degrees=glm::degrees(fly.lens.fov())-zoom*photo_zoom_dps*sim::tick;
+            fly.lens=fly.lens.fov(glm::radians(std::clamp(degrees,photo_min_fov,photo_max_fov)));
+        }
         fly.lens.stop=std::clamp(fly.lens.stop+axis(Key::shut,Key::open)*photo_stop_rate*sim::tick,1.f,photo_iris_max);
         fly.lens.shutter=std::clamp(fly.lens.shutter+axis(Key::slower,Key::faster)*photo_shutter_rate*sim::tick,0.f,photo_shutter_max);
         focus=std::clamp(focus*std::exp(axis(Key::far,Key::near)*photo_focus_rate*sim::tick),photo_focus_min,photo_focus_max);
@@ -60,6 +65,9 @@ class Views : public flight_camera::Rigs {
                           k.look(Key::look),sim::tick);
         if(glm::distance(fly.eye,jet.position)>photo_move_limit)
             studio.eye=fly.eye=jet.position+glm::normalize(fly.eye-jet.position)*photo_move_limit;
+        // The subject stays still while the photographer moves. At low frame
+        // rates a lateral key press alone can move the eye by over 25 cm.
+        studio.sight=jet.position;
         studio.focus=studio.eye+studio.forward()*focus;
         studio.roll=roll;
     }

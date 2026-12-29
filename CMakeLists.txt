@@ -30,6 +30,7 @@ include(src/sim/settings.cmake)
 include(src/world/settings.cmake)
 capy_settings(wire data/network.json)
 capy_settings(play_data data/play.json simulation)
+capy_settings(photo_settings data/presets.json photo)
 capy_strict(${core_sources})
 option(CAPY_CPU_ONLY "Build the portable flight and protocol tests only" OFF)
 if(CAPY_CPU_ONLY)
@@ -232,6 +233,19 @@ engine_stage_photometric(game)
 engine_stage_lobes(game) # Glass, cloth, brushed metal, car paint, skin, eyes and hair. See raster.hpp.
 engine_stage_scatter(game) # Light that spreads under skin at Medium and High.
 engine_stage_contact_shadows(game) # Fine shadows where things touch, at Medium and High. See raster.hpp.
+# The still uses the same vertex and material data as raster. A checkout
+# with the previous renderer keeps the existing camera and PNG capture.
+if(COMMAND engine_stage_path_tracing)
+    file(READ "data/presets.json" presets)
+    string(JSON photo_bounces GET "${presets}" profiles 4 photo_bounces)
+    target_compile_definitions(game PRIVATE CAPY_PHOTO_BOUNCES=${photo_bounces})
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/shaders/path-medium.slang")
+        engine_stage_path_tracing(game MEDIUM "${CMAKE_CURRENT_SOURCE_DIR}/shaders/path-medium.slang")
+        target_compile_definitions(game PRIVATE CAPY_PHOTO_MEDIUM=1)
+    else()
+        engine_stage_path_tracing(game)
+    endif()
+endif()
 engine_stage_ray_shadows(game) # Shadows from rays at High, on Windows cards that can trace.
 engine_stage_reflections(game) # Glossy surfaces at High. See raster.hpp.
 engine_stage_fog(game)

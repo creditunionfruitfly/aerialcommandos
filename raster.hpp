@@ -2,6 +2,7 @@
 #include "host/hud.hpp"
 #include "loofah.hpp"
 #include "world/water.hpp"
+#include "features.hpp"
 #include "sun_data.hpp"
 #include "host/upscaling.hpp"
 
@@ -174,6 +175,9 @@ inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, 
     q.screenReflections = reflections;
     q.openSky = q.weather = true;
     q.volumes = unsigned(sun_data::volumes);
+#ifdef RAYSYNAPSE_PATH_TRACING
+    q.pathTracing = features::photo && features::path_tracing;
+#endif
     q.sceneSamples = samples;
     if(samples==4)q.upscale.reset();
     ::world::prepareWater(q,origin);

@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { strict as assert } from 'node:assert'
+import { checkPhoto } from './photo.mjs'
 import { fileURLToPath } from 'node:url'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
@@ -26,7 +27,9 @@ const check=dev('check','check',windows?'--all':'--web','--out',join(folder,'che
 for(const target of targets) {
   console.log(target,check.players[target].screenshot)
   const flights=['tests/flights/loofah.json','tests/flights/shoulder.json','tests/flights/skyway.json']
-  if(JSON.parse(readFileSync('data/flags.json')).defaults.campaign)flights.push(
+  const flags=JSON.parse(readFileSync('data/flags.json')).defaults
+  if(flags.photo&&flags.path_tracing)flights.push('tests/flights/photo.json')
+  if(flags.campaign)flights.push(
     'tests/flights/opening.json','tests/flights/briefing.json','tests/flights/briefing-skip.json',
     'tests/flights/vitamins.json','tests/flights/retry.json','tests/flights/wakes.json','tests/replay/wet-feet.json')
   for(const flight of flights) {
@@ -46,6 +49,7 @@ for(const target of targets) {
       else console.log('Pending visual approval',master)
     }
     const moments=Object.fromEntries(list.map(s=>[s.name,s.game]))
+    if(id==='photo')checkPhoto(moments,target)
     if(id==='shoulder') {
       for(const name of ['shoulder','return','jaw','clear','bank']) assert.match(moments[name].camera,/Cockpit/)
       for(const name of ['before','chin','after','portrait']) assert.match(moments[name].camera,/Pilot/)

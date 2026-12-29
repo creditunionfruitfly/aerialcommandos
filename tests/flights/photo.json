@@ -1,0 +1,29 @@
+{
+  "fps": 60,
+  "size": [1280, 720],
+  "quality": "high",
+  "steps": [
+    {"wait":true,"frames":240},
+    {"press":"backtick"},
+    {"wait":true,"frames":60},
+    {"shot":"studio"},
+    {"press":"digit1"},
+    {"wait":true,"frames":180},
+    {"shot":"prior"},
+    {"wait":true,"frames":18},
+    {"shot":"steady"},
+    {"hold":"d","frames":8},
+    {"shot":"travel"},
+    {"wait":true,"frames":60},
+    {"shot":"resumed"},
+    {"press":"digit2"},
+    {"shot":"filter"},
+    {"wait":true,"frames":30},
+    {"shot":"recount"},
+    {"press":"digit1"},
+    {"shot":"raster"},
+    {"press":"backtick"},
+    {"wait":true,"frames":42},
+    {"shot":"flying"}
+  ]
+}

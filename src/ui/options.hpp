@@ -1,5 +1,6 @@
 #pragma once
 #include "host/game.hpp"
+#include "render/photo.hpp"
 #include "sim/flight.hpp"
 #include "clipping.hpp"
 #include "choices.hpp"
@@ -7,6 +8,7 @@
 
 namespace ui {
 struct Options {
+    photography::Preferences photos;
     sim::Mode mode{sim::Mode::easy};
     int quality{}, upscale{}, difficulty=1;
     bool metric{}, invert{}, captions=true, steady{}, msaa{}, hints=true;
@@ -22,6 +24,8 @@ struct Options {
     Options() {
         const auto& s=host::settings();
         mode=static_cast<sim::Mode>(s.get("pilot.control",0,0,1));
+        photos.trace=s.get("photo.path",false);
+        photos.denoise=s.get("photo.denoise",photo_settings::denoise);
         quality=s.get("video.quality",0,0,4);
         upscale=s.get("video.upscale",0,0,5);
         difficulty=s.get("pilot.skill",1,0,2);
@@ -37,6 +41,8 @@ struct Options {
     const char* controlName() const {return mode==sim::Mode::easy?"Easy":"Sim";}
     void write() const {
         auto& s=host::settings();
+        s.set("photo.path",photos.trace);
+        s.set("photo.denoise",photos.denoise);
         s.set("pilot.control",int(mode)); s.set("video.quality",quality); s.set("video.upscale",upscale);
         s.set("pilot.skill",difficulty); s.set("ui.metric",metric); s.set("input.invert",invert);
         s.set("ui.captions",captions); s.set("ui.steady",steady); s.set("ui.hints",hints);

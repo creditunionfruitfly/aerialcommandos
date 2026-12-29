@@ -6,10 +6,22 @@ const { limits, aircraft, local } = JSON.parse(readFileSync('data/art/fit.json',
 
 const { camera } = JSON.parse(readFileSync('data/play.json'))
 const { range } = JSON.parse(readFileSync('data/cameras.json'))
-const eyes = [camera.pilot, ...[-1, 1].map(side => {
-  const [x,y,z]=camera.shoulder
-  return [x,y+side*camera.lean_m,z]
-})]
+const tests = JSON.parse(readFileSync('data/art/looks.json'))
+const rig = JSON.parse(readFileSync('data/art/rig.json'))
+// Keep the Blender frustum sweep in sync with the cameras the player uses.
+assert.deepEqual(tests.shoulder, [camera.shoulder, camera.shoulder_aim, range.fov_min_deg])
+assert.deepEqual(tests.pilot, [camera.pilot, camera.pilot_aim, camera.pilot_fov])
+assert.equal(tests.coverage.widest_deg, range.fov_max_deg)
+assert.equal(tests.coverage.look_bank, rig.look_bank)
+assert.equal(tests.coverage.lean_m, camera.lean_m)
+assert.equal(tests.coverage.canopy_margin_m, camera.canopy_margin_m)
+const eyes = [
+  { point: camera.pilot, guard: range.near_m + camera.canopy_margin_m },
+  ...[-1, 0, 1].map(side => {
+    const [x, y, z] = camera.shoulder
+    return { point: [x, y + side * camera.lean_m, z], guard: camera.canopy_margin_m }
+  })
+]
 
 function decode (g, bytes, index) {
   const a = g.accessors[index]
@@ -118,13 +130,16 @@ export function inspectFlight ({ gltf: g, binary }, officer = false) {
         assert.ok(doubleArea > limits.minimum_double_area_m2 && doubleArea >= limits.minimum_altitude_to_side * longestSquared, message + ' sliver')
         if (g.materials[primitive.material].name === 'Canopy') {
           assert.equal(g.materials[primitive.material].alphaMode,'BLEND',message)
-          for(const eye of eyes) {
-            const ray=minus(a,eye)
-            // The rear lip turns inward. Check planes under a near eye, not their
-            // infinite mathematical extension across the length of the jet.
-            if (Math.hypot(...ray) > limits.camera_check_m) continue
-            const clearance=dot(ray,face)/doubleArea
-            assert.ok(clearance>range.near_m+camera.canopy_margin_m, message+' camera margin '+clearance)
+          for (const { point, guard } of eyes) {
+            // The shoulder sits inside outward glass. Only its exterior can
+            // draw (art::bind). A positive signed gap across the entire lean
+            // keeps these faces culled. Opaque parts must also clear the near
+            // plane in check_views.py. The pilot camera keeps both margins.
+            const ray = minus(a, point)
+            if (Math.min(Math.hypot(...ray), Math.hypot(...minus(b, point)),
+                         Math.hypot(...minus(c, point))) > limits.camera_check_m) continue
+            const clearance = dot(ray, face) / doubleArea
+            assert.ok(clearance > guard, message + ' camera margin ' + clearance)
           }
         }
         assert.ok(ids.every(v => dot(face, n[v]) >= 0), message + ' winding')

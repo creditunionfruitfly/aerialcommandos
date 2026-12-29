@@ -9,6 +9,7 @@
 #include "bridge_layout.hpp"
 #include "district.hpp"
 #include "park.hpp"
+#include "sea-frame.hpp"
 #include "central.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -32,7 +33,8 @@ void Florida::load(engine::stage::Stage& stage, const std::filesystem::path& con
     boulevard_ = stage.spawn(stage.load(detail::vegetation(tampa::river::gardens()), "Riverfront trees"), urban);
     towers_ = stage.spawn(stage.load(detail::downtown(), "Downtown Tampa"), urban);
     roofs_ = stage.spawn(stage.load(detail::rooftops(), "Roof fittings"), urban);
-    park_ = stage.spawn(stage.load(detail::eolaPark(), "Lake Eola"));
+    parkModel_ = stage.load(detail::eolaPark(), "Lake Eola");
+    park_ = stage.spawn(parkModel_);
     grove_ = stage.spawn(stage.load(detail::vegetation(eola::trees()), "Park canopy"));
     lakefront_ = stage.spawn(stage.load(detail::lakefront(), "Lakefront towers"));
     lakefrontRoofs_ = stage.spawn(stage.load(detail::lakefrontRoofs(), "Lakefront details"));
@@ -70,11 +72,7 @@ void Florida::place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 o
     show(eola::center,eola_site::hysteresis_m,grove_,groveVisible_,eola_site::detail_m);
     show(eola::reference,central::hysteresis_m,lakefront_,quartersVisible_,central::visible_m);
     show(eola::reference,central::hysteresis_m,lakefrontRoofs_,rooflineVisible_,central::detail_m);
-    if (parkVisible_) {
-        // The local water vertices already sit at the surveyed level. Keep
-        // the regional material in absolute coordinates without swell.
-        (void)stage.parameters(park_,glm::vec4(float(matchSeconds),eola::pin,float(quality)+.25f));
-    }
+    if (parkVisible_) sea::lakeFrame(stage.materials(parkModel_), eola::pin, matchSeconds, quality);
     steam_.place(stage,position,origin,matchSeconds);
     if (origin != origin_) {
         const auto shift = glm::translate(glm::mat4(1), -origin);

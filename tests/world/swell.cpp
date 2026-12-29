@@ -4,6 +4,7 @@
 #include "world/waves.hpp"
 #include "world/regions.hpp"
 #include "play_data.hpp"
+#include "ground_detail.hpp"
 #include "sea_review.hpp"
 #include "sea_field.hpp"
 #include "regional_samples.hpp"
@@ -211,7 +212,21 @@ void framePacking() {
             }
         }
     }
-    check(anchor({0, region::sea_eola, .25f}) == region::sea_eola, "Elevated lake pin was snapped");
+    // Mixed models must keep land shader parameters, even when the lake
+    // level, time and preset are updated repeatedly on the same object.
+    namespace d = ground_detail;
+    const glm::vec4 land(d::contrast, d::wet_taper_m, d::submerged, d::neutral);
+    struct Material { int shader; glm::vec4 parameters; };
+    Material park[] = {{int(d::shader_index),land}, {-1,{}}, {int(sea_settings::shader_slot),{}}};
+    for (unsigned quality = 0; quality < 5; ++quality) {
+        const double seconds = double(quality) * 13.75;
+        lakeFrame(std::span<Material>(park), region::sea_eola, seconds, quality);
+        const auto p = park[2].parameters;
+        check(park[0].parameters == land && park[1].parameters == glm::vec4(0),
+              "Lake update replaced the district ground material");
+        check(anchor(p) == region::sea_eola && p.x == float(seconds) && p.w == float(quality) + .25f,
+              "Elevated lake lost its clock, preset or pin");
+    }
     std::cout << count << " water frames across signed half-steps, max displacement error bound " << worst << " m\n";
 }
 

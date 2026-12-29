@@ -31,6 +31,7 @@ class Florida {
     engine::stage::Object island_, buildings_, vegetation_;
     engine::stage::Object bridge_, fittings_, shade_, harbor_, boulevard_, towers_, roofs_;
     engine::stage::Object bath_, garden_;
+    engine::stage::Model parkModel_;
     engine::stage::Object park_, grove_, lakefront_, lakefrontRoofs_;
     Steam steam_;
     bool parkVisible_ = false, groveVisible_ = false;

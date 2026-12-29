@@ -1,15 +1,27 @@
 {
-  "_source": "README Weapons, vessels and pilots. Equal initial weights are design values pending flight tests.",
+  "_source": "README Weapons, vessels and pilots. Original training patterns, action scores, lookahead and dimensions are design values. Every difficulty uses the same airframes and Easy controller.",
   "mode": "easy",
-  "weights": {
-    "patrol": 1,
-    "intercept": 1,
-    "evade": 1,
-    "bombing_run": 1,
-    "showing_off": 1
+  "weights": {"patrol": 1, "intercept": 1, "evade": 1, "bombing_run": 1, "showing_off": 1},
+  "difficulty_changes": ["reaction_time", "aim"],
+  "mellow": {"reaction_s": 1.1, "aim_deg": 5},
+  "regular": {"reaction_s": 0.56, "aim_deg": 2.5},
+  "tangy": {"reaction_s": 0.25, "aim_deg": 1.2},
+  "pilot": {
+    "turn_error_deg": 35, "climb_error_deg": 26, "max_climb_input": 0.5,
+    "altitude_lookahead_m": 750, "terrain_lookahead_s": 4, "clearance_m": 130,
+    "patrol_radius_m": 1300, "patrol_height_m": 420, "patrol_period_s": 64,
+    "intercept_m": 4600, "evade_m": 660, "show_m": 1660, "drop_m": 950,
+    "dive_margin_m": 120, "shot_interval_s": 3.4, "shot_distance_m": 1450,
+    "shot_cone_deg": 33, "salvo_period": 4, "active_duration_s": 90,
+    "evade_score": 2, "intercept_score": 1.1, "bombing_score": 1.3, "show_score": 1.2,
+    "evade_turn": 0.8, "evade_pull": 0.18, "show_turn": 0.7, "show_pull": 0.22,
+    "clearance_turn": 0.45, "clearance_pull": 0.7
   },
-  "difficulty_changes": [
-    "reaction_time",
-    "aim"
-  ]
+  "training": {
+    "leader": [200, 420, -4050], "spacing": [370, 60, -240], "heading_deg": 115,
+    "sentry": [-350, 310, -2800], "skiff": [740, 9, -3450], "barge": [-910, 18, -3800],
+    "juice_box": [1850, 265, -2600], "drone_radius_m": 13, "sentry_radius_m": 58,
+    "skiff_radius_m": 14, "barge_radius_m": 27, "bob_m": 2.2,
+    "skiff_speed_mps": 25, "barge_speed_mps": 6, "sentry_speed_mps": 8, "circle_radius_m": 350
+  }
 }

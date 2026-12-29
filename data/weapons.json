@@ -1,28 +1,39 @@
 {
-  "_source": "README Weapons, vessels and pilots. Design values for the starting loadouts.",
+  "_source": "README Weapons, vessels and pilots supplies carrot speed, rate, lifetime, glow, missile cone, range, lock time, lifetime, loadouts and jumbo orange. README Flight model supplies Easy aim assistance. Remaining tuning, collision sizes, pressure, response, pool capacities and the small fruit test are game design values.",
+  "pools": {
+    "_source": "Design limits for one training encounter. Room for a full three-second glowing carrot stream, two teams' other fruit and a three-jet Rindcraft flight.",
+    "vessels": 8, "pilots": 3, "chambers": 3, "shots": 128, "crew": 16, "events": 64
+  },
   "guns": {
-    "muzzle_mps": 600,
-    "rounds_per_s": 20,
-    "lifetime_s": 3,
-    "glow_every": 5
+    "muzzle_mps": 600, "rounds_per_s": 20, "lifetime_s": 3, "glow_every": 5,
+    "assist_deg": 1.5, "burst_rounds": 48, "cool_s": 2.4, "steam_s": 3.0,
+    "resume_heat": 0.24, "radius_m": 0.32
   },
   "missile": {
-    "cone_deg": 20,
-    "range_m": 4000,
-    "lock_s": 1.2,
-    "give_up_s": 8,
-    "carried": 4
+    "cone_deg": 20, "range_m": 4000, "lock_s": 1.2, "give_up_s": 8, "carried": 4,
+    "turn_dps": 72, "speed_mps": 620, "look_ahead_s": 1.4, "radius_m": 2,
+    "incoming_speed_mps": 340, "incoming_turn_dps": 30
   },
   "orange": {
-    "diameter_m": 0.6,
-    "mass_kg": 102,
-    "drag": 0.47,
-    "carried": {
-      "tangent": 8,
-      "pulp_wagon": 24
-    }
+    "_source": "The README flight paths use the sea-level density from the standard atmosphere, held constant throughout the fall. Small fruit dimensions and the Zephyr Peel loadout are design values.",
+    "diameter_m": 0.6, "mass_kg": 102, "drag": 0.47,
+    "carried": {"tangent": 8, "pulp_wagon": 24, "zephyr_peel": 6},
+    "small_diameter_m": 0.07, "small_mass_kg": 0.17, "preview_stride": 6,
+    "max_fall_s": 320, "drop_height_m": 1000, "drop_speed_mps": 200,
+    "check_range_m": 1610, "check_time_s": 17.9, "small_range_m": 410
   },
   "flares": {
-    "carried": 12
+    "carried": 12, "life_s": 2.6, "speed_fraction": 0.52, "draw_radius_m": 680, "fall_mps": 9
+  },
+  "pressure": {
+    "carrot_leak_s": 0.24, "carrot_dent": 0.085, "missile_leak_s": 1.4, "missile_dent": 0.55,
+    "orange_leak_s": 2.3, "orange_dent": 0.67, "flat_threshold": 0.05, "fold_s": 1.4,
+    "min_scale": 0.45, "umbrella_mps": 8, "crew_flight_s": 70, "crew_drift_mps": 4,
+    "points_per_hit": 10, "points_per_pop": 100
+  },
+  "juice": {
+    "glob_mps": 280, "lifetime_s": 6, "hit_radius_m": 9, "hit_juice": 0.2, "missile_juice": 0.4,
+    "canopy_s": 3, "intake_s": 5, "flap_s": 4, "intake_loss": 0.22, "jammed_travel": 0.32,
+    "rearm_s": 3, "rearm_distance_m": 370, "rearm_height_m": 135, "respawn_s": 5
   }
 }

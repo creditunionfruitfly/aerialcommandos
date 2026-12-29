@@ -1,0 +1,130 @@
+#pragma once
+#include "flight.hpp"
+#include "pool_sizes.hpp"
+#include <array>
+#include <cstdint>
+
+namespace sim {
+enum class Beat { departure, range, parade, approach };
+enum class Result { flying, won, lost };
+enum class Reason { none, splash, juiced, timeout, leftCourse };
+enum class Kind { duck, rindcraft, pith, peelboat, barge };
+enum class Shot { carrot, missile, orange, peel, juice };
+enum class Maneuver { patrol, intercept, evade, bombingRun, showingOff };
+enum class Difficulty { mellow, regular, tangy };
+enum class Cue {
+    shot, firedMissile, droppedOrange, peel, lock, steam, puncture, pop, crew, splash, rescue,
+    juiced, rearmed, checkpoint, victory, failed, rattle, vitamins, gulp, stowed, idle, incoming, medal, line, hit, leak
+};
+
+struct CombatInput {
+    bool guns{}; // Held
+    bool missile{}, orange{}, flares{}, lock{}; // Pressed edges. T held is a camera choice.
+    bool order{}; // An essential mission radio line is playing.
+};
+
+struct Stock {
+    int missiles{}, oranges{}, flares{};
+    float heat{}, lock{}, rearm{}; // 0..1
+    bool overheated{};
+    int rounds{}, gunWait{}, lockTicks{}, rearmTicks{};
+};
+
+struct Chamber {
+    glm::vec3 offset{}; // Vessel axes, +X right, +Y up, -Z forward.
+    float radius{}, pressure{1}, leak{};
+    bool marked{};
+};
+
+struct Vessel {
+    Kind kind{};
+    bool active{}, flat{}, hidden{};
+    int chambers{};
+    std::array<Chamber, int(pool_sizes::chambers)> hull{};
+    glm::vec3 position{}, velocity{};
+    float heading{}, bank{}, pitch{}, fold{}; // fold runs 0..1 after the last marked chamber pops.
+    glm::vec3 anchor{};
+    int pilot{-1}; // Index into Encounter::pilots for airframes under pilot control.
+};
+
+struct Pilot {
+    State flight{};
+    Input input{};
+    Maneuver maneuver{};
+    int think{}, shoot{}, salvos{}, flares{};
+};
+
+struct Crew {
+    bool active{}, umbrella{};
+    glm::vec3 position{}, velocity{};
+    float seconds{};
+};
+
+struct Projectile {
+    bool active{}, glow{}, enemy{};
+    Shot kind{};
+    glm::vec3 position{}, velocity{};
+    int target{-1};
+    float age{};
+    int ticks{}, decoy{-1};
+};
+
+struct Event {
+    Cue cue{};
+    glm::vec3 position{};
+    int subject{-1};
+};
+
+struct Bottle {
+    bool visible{}, floating{}, running{}, idle{};
+    float seconds{}, fill{}; // Negative time during the sound lead-in.
+    int count{}, idleVariant{}, waitTicks{}, elapsed{};
+};
+
+struct Advisory {
+    int target{-1}, chamber{-1}, ride{-1}; // Indices. ride is a player missile in the shots pool.
+    glm::vec3 aim{}, lead{}, impact{}, waypoint{};
+    bool hasLead{}, hasImpact{}, incoming{};
+    float distance{}, impactSeconds{};
+};
+
+struct Encounter {
+    bool campaign{}, sparring{};
+    Beat beat{};
+    Result result{};
+    Reason reason{};
+    Difficulty difficulty{Difficulty::regular};
+    Stock stock{};
+    Advisory hud{};
+    Bottle bottle{};
+    std::array<Vessel, int(pool_sizes::vessels)> vessels{};
+    std::array<Pilot, int(pool_sizes::pilots)> pilots{};
+    std::array<Projectile, int(pool_sizes::shots)> shots{};
+    std::array<Crew, int(pool_sizes::crew)> crew{};
+    std::array<Event, int(pool_sizes::events)> events{};
+    int eventCount{}; // One tick. Consume events[0..eventCount) immediately after combat().
+    std::uint64_t ticks{};
+    int beatTicks{}, score{}, hits{}, popped{}, sinceHit{}, medals{}; // Medal bits finish, clean, secret.
+    float secondsLeft{};
+    int provoked{}, respawn{}, impacts{};
+    bool clean{true}, secret{}, tanker{};
+    glm::vec3 juiceBox{};
+};
+
+struct Terrain {
+    // Optional absolute east/south height and swept clearance queries for AI.
+    float (*height)(float east, float south){};
+    bool (*blocked)(glm::vec3 start, glm::vec3 end, float radius){};
+};
+
+// All positions other than terrain queries are local. wetFeet starts a checkpoint at
+// origin zero, preserving the selected jet and control mode. A full in-memory checkpoint
+// copies State, Encounter and the host's origin offset without a separate serializer.
+Encounter wetFeet(State& player, Beat from = Beat::departure);
+Encounter practice(Jet jet = Jet::tangent, bool sparring = false);
+void combat(Encounter& fight, State& player, const CombatInput& input,
+            const Environment& world = {}, const Terrain& terrain = {});
+glm::vec3 center(const Vessel& vessel, const Chamber& chamber);
+float radius(const Chamber& chamber);
+void shift(Encounter& fight, glm::vec3 delta); // Subtract the same vector as State::position.
+} // namespace sim

@@ -65,3 +65,13 @@ function(sim_aero_table path)
     file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/aero_data.hpp" CONTENT "${header}}\n")
 endfunction()
 sim_aero_table(data/flight/aero.json)
+
+# Fixed-capacity gameplay pools and sourced tuning for the identical CPU and web code.
+capy_settings(pool_sizes data/weapons.json pools)
+capy_settings(orange_stock data/weapons.json orange carried)
+foreach(section IN ITEMS guns missile orange flares pressure juice)
+    capy_settings(${section}_data data/weapons.json ${section})
+endforeach()
+foreach(section IN ITEMS weights mellow regular tangy pilot training)
+    capy_settings(ai_${section} data/ai.json ${section})
+endforeach()

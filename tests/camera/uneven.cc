@@ -1,12 +1,43 @@
 // Header-only renderer integration test. The GLM-only cpu preset stays independent.
 #include "camera/rigs.hpp"
 #include "play_data.hpp"
+#include "render/morning.hpp"
 #include "film/reel.hpp"
 #include <engine/render/origin.hpp>
 #include <array>
 #include <iostream>
 
+// Compare the sky driven by the projected flight position to the declared
+// geographic coordinates. A change of origin must not move the wind field.
+static bool testSky() {
+    using namespace engine::render;
+    namespace cfg = morning_settings;
+    const glm::vec3 shift{play_data::step_m,0,-play_data::step_m};
+    unsigned count=0;
+    for (auto anchors:{world::theaters(),world::points()}) for (const auto& pin:anchors) {
+        const glm::vec3 at(world::local(pin.point,world::fort()));
+        for (double hour:{double(cfg::hour_utc),16.,23.5,25.}) {
+            const double clock=(hour-cfg::hour_utc)*3600.;
+            const auto ref=placeSky({.latitude=pin.latitude,.longitude=pin.longitude},
+                {.year=int(cfg::year),.month=int(cfg::month),.day=int(cfg::day),.hour=hour});
+            const auto here=daylight_sky::morning(at,{},clock,SkyTier::high);
+            const auto moved=daylight_sky::morning(at-shift,shift,clock,SkyTier::high);
+            validateOpenSky(here);
+            if (glm::distance(ref.sun,here.sun)>1e-6f || glm::distance(here.sun,moved.sun)>1e-6f ||
+                moved.time!=clock || moved.driftX+shift.x!=here.driftX || moved.driftZ+shift.z!=here.driftZ ||
+                moved.clouds.seed!=here.clouds.seed || !(here==daylight_sky::morning(at,{},clock,SkyTier::high))) {
+                std::cerr<<"Sky changed at "<<pin.id<<" hour "<<hour<<"\n";
+                return false;
+            }
+            ++count;
+        }
+    }
+    std::cout<<count<<" sky placements and origin shifts including a UTC date change.\n";
+    return count>0;
+}
+
 int main() {
+    if(!testSky())return 5;
     using namespace flight_camera;
     constexpr std::array<float,12> intervals{.0001f,.023f,.1f,.006f,.021f,.015f,.027f,.011f,.014f,.031f,.009f,.016f};
     for(float fixed:{1.f/opening::fps,sim::tick,0.f}) {

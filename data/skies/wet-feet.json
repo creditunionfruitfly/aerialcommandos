@@ -1,0 +1,7 @@
+{
+  "_source": "Wet Feet morning in README, The campaign and Water, sky and effects. The date and UTC departure carry forward the Fort Loofah design from the M2 version of data/loofah.json. Visibility, moisture, fair-weather cloud shape and wind are art direction values, using the units in RaySynapse docs/open-sky.md. The same departure is used in Free Flight and practice.",
+  "year": 2026, "month": 6, "day": 21, "hour_utc": 13.5,
+  "visibility_m": 58000, "haze_microns": 1.25,
+  "cirrus": 0.16, "cover": 0.125, "base_m": 1450, "depth_m": 400,
+  "wind_east_mps": -4.0, "wind_south_mps": -1.5, "seed": 7
+}

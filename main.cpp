@@ -10,7 +10,7 @@
 #include "platform/flight.hpp"
 #include "platform/fullscreen.hpp"
 #include "raster.hpp"
-#include "site_center.hpp"
+#include "render/morning.hpp"
 #include "sound/mix.hpp"
 #include "ui/flight.hpp"
 #include "ui/inset.hpp"
@@ -122,8 +122,6 @@ class Commandos final : public host::Game {
 #else
         views.cameras.cut();
 #endif
-        morning.driftX=-double(session.origin.x);
-        morning.driftZ=-double(session.origin.z);
     }
     void takeoff() {
         views.reset();
@@ -281,8 +279,6 @@ class Commandos final : public host::Game {
         graphics(true);
         raster::origin={};
         prepare();
-        render::placeSky(morning,{.latitude=site_center::lat,.longitude=site_center::lon},
-                         {.year=int(loofah::year),.month=int(loofah::month),.day=int(loofah::day),.hour=loofah::hour_utc});
         pipeline=std::make_unique<gpu::Pipeline>(world.stage.scene(),config,raster::prepared(sky,world.stage.scene()));
         choose();
         views.update(session.shown,session.fight,menu.options,0);
@@ -402,10 +398,12 @@ class Commandos final : public host::Game {
         }
         const bool closeUp=views.inside()||views.photo||brief.active()||portrait;
         auto effects=raster::frame(jet.position,false,controls.output,*pipeline,closeUp);
-        morning.tier=host::preset==host::Preset::low?render::SkyTier::low:
-                     host::preset==host::Preset::medium?render::SkyTier::medium:render::SkyTier::high;
-        morning.time=float(session.shownTime);
-        if(!intro.active())effects.openSky=morning;
+        if(!intro.active()) {
+            const auto tier=host::preset==host::Preset::low?render::SkyTier::low:
+                            host::preset==host::Preset::medium?render::SkyTier::medium:render::SkyTier::high;
+            morning=daylight_sky::morning(jet.position,session.origin,session.shownTime,tier);
+            effects.openSky=morning;
+        }
         effects.packedMotion=true;
         effects.finish.blur(shot.blur);
         const float time=intro.active()?intro.time():brief.active()?brief.time():float(session.shownTime);
@@ -420,7 +418,7 @@ class Commandos final : public host::Game {
             if(portrait)inset.draw(*pipeline,world.stage,jet,time,light,effects);
             observed.draw(*pipeline,view,light,effects,world.stage.policy(),raster::level().cascades);
         }
-        if(!viewReady) {
+        if(!viewReady&&!pipeline->openSkyState().cloudsComing) {
             // Four-sample views have no upscaler, so their upscaling
             // dimensions always stay at zero, even after a completed draw.
             if(raster::samples>1)viewReady=pipeline->compiling()==0;
@@ -455,6 +453,7 @@ class Commandos final : public host::Game {
         out.text("actions",hud.inputs(player));
         out.integer("ticks",std::int64_t(session.current.ticks));
         out.vec3("position",jet.position+session.origin);
+        out.vec3("sun",morning.sun);out.number("skySeconds",morning.time);
         out.vec3("origin",session.origin);out.integer("shifts",session.shifts);
         out.number("speed_mps",jet.speed); out.number("heading_rad",jet.heading);
         out.number("bank_rad",jet.bank); out.number("throttle",jet.throttle);

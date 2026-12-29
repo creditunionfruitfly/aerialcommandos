@@ -103,6 +103,16 @@ blender -b out/art/isolated/opening-hangar.blend -t 1 --python-exit-code 1 -P to
 
 The survey follows live shader links and checks packed textures, physical lights, body motion, expressions, props, camera marks and the delivery compositor. It fingerprints the mesh positions, UVs, material assignments, linked graphs and animation curves for each set. Counts refer to the set during the camera’s interval, including actors outside the immediate frame. Motion checks exclude the keys that show and hide each set at a cut. In the locked final shot, the light output of the engine volumes keeps changing beneath the title. Inspect the pictures too. The report cannot verify acting, framing or color continuity by itself.
 
+## Record approved replacements
+
+Keep a read-only copy of every original stage. An isolated Blender batch records its input filename and SHA-256 once, before it writes any paired images. If the source changes, put the new version in another folder under the same filename. Use `--replace` only on the approved span, then regenerate any affected grade and its neighboring frames inside the cut. Series from the first production run without per-frame source receipts use the verified first-pass directory.
+
+```sh
+python3 tools/art/cinema/manifest.py --write --staged builds/first-pass --retakes builds/staged
+```
+
+The manifest stores contiguous intervals and the actual unit checksum used for each one. A replacement supplied under a different name or changed since the render fails the review. Keep the original and revised scenes with the local plate archive.
+
 ## Screen the rendered cut
 
 The screening tool reads every frame, including transitions between shots. Use Node 24 with FFmpeg on PATH, or set the FFMPEG_PATH environment variable to the binary. A partial PNG scan accepts inclusive first and last frame numbers. Supply `--sequence` with a numbered PNG path for a short test render. Include one second of lead-in to carry contrast history over a cut. The full video scan requires exactly 2,160 decoded frames.

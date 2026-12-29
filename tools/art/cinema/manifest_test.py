@@ -158,6 +158,31 @@ class PlateChecks(unittest.TestCase):
             self.assertEqual((store/"before-lens"/last.name).read_bytes(),image())
             self.assertEqual(adjacent.read_bytes(),image())
 
+    def test_replacement_unit(self):
+        with TemporaryDirectory() as folder:
+            original=Path(folder)
+            patch_dir=original/"retakes"
+            patch_dir.mkdir()
+            name="opening-spring.blend"
+            (original/name).write_bytes(b"first")
+            path=patch_dir/name
+            path.write_bytes(b"second")
+            sets={"spring":{"first":1,"last":4}}
+            take=dict(unit=name,unitSha256=manifest.digest(path))
+            records={1:{},2:take,3:take,4:{}}
+            units=manifest.render_units(records,sets,original,[patch_dir])
+            self.assertEqual([(u["first"],u["last"]) for u in units],[(1,1),(2,3),(4,4)])
+            self.assertEqual(units[0]["sha256"],manifest.digest(original/name))
+            self.assertEqual(units[1]["sha256"],take["unitSha256"])
+            self.assertEqual(units[2]["sha256"],units[0]["sha256"])
+            self.assertRaisesRegex(ValueError,"Unknown isolated",manifest.render_units,records,sets,original,[])
+            path.write_bytes(b"changed")
+            self.assertRaisesRegex(ValueError,"Unknown isolated",manifest.render_units,
+                                   records,sets,original,[patch_dir])
+            take.pop("unitSha256")
+            self.assertRaisesRegex(ValueError,"Incomplete scene",manifest.render_units,
+                                   records,sets,original,[patch_dir])
+
     def test_passes(self):
         data=passes()
         dimensions,layers=exr(data)

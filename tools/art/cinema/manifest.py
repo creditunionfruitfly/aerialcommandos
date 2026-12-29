@@ -229,8 +229,44 @@ def validate_post(frame,master,picture):
                 "Delivery differs from the approved camera or focus pass")
 
 
-def collect(last,write=False,staged=None):
+def render_units(records,sets,staged,retakes):
+    """Keep the exact source per interval, including mid-shot replacements.
+
+    The first run predates per-plate receipts. Only that original, verified
+    staging directory can supply its missing hashes. Replacements carry
+    the file identity recorded in Blender before the frame loop.
+    """
+    result=[]
+    through=0
+    for name,bounds in sets.items():
+        first,last=bounds["first"],bounds["last"]
+        require(first==through+1 and last>=first,"Gap or overlap in "+name)
+        through=last
+        filename="opening-"+name+".blend"
+        primary=staged/filename
+        require(primary.is_file(),"Missing isolated scene for "+name)
+        original=digest(primary)
+        known={original}
+        for folder in retakes:
+            unit=folder/filename
+            if unit.is_file():
+                known.add(digest(unit))
+        for frame in range(first,last+1):
+            receipt=records[frame]
+            require(("unit" in receipt)==("unitSha256" in receipt),"Incomplete scene receipt")
+            require(receipt.get("unit",filename)==filename,f"Wrong isolated scene at {frame}")
+            checksum=receipt.get("unitSha256",original)
+            require(checksum in known,f"Unknown isolated scene revision at {frame}")
+            if frame==first or result[-1]["sha256"]!=checksum:
+                result.append(dict(scene=filename,first=frame,last=frame,sha256=checksum))
+            else:
+                result[-1]["last"]=frame
+    return result
+
+
+def collect(last,write=False,staged=None,retakes=()):
     total=PLAN["end"]
+    require(staged or not retakes,"Provide the first production directory with --staged")
     require(1<=last<=total,"Invalid last frame")
     records={}
     for line in (STORE/"delivery.ndjson").read_text().splitlines():
@@ -291,12 +327,8 @@ def collect(last,write=False,staged=None):
                   columns=["frame","masterSha256","deliverySha256"])
     if staged:
         sets=json.loads((ROOT/"data/art/opening-tracks.json").read_text())["sets"]
-        document["renderUnits"]=[]
-        for name,bounds in sets.items():
-            path=staged/("opening-"+name+".blend")
-            require(path.is_file(),"Missing isolated scene for "+name)
-            document["renderUnits"].append(dict(scene=path.name,first=bounds["first"],
-                                                last=bounds["last"],sha256=digest(path)))
+        document["renderUnits"]=render_units(records,sets,staged,retakes)
+        require(document["renderUnits"][-1]["last"]==total,"Production interval is incomplete")
     head=json.dumps(document,indent=2,allow_nan=False)[:-2]
     body=",\n".join("    "+json.dumps(f,separators=(",",":")) for f in frames)
     output=FILM/"manifest.json"
@@ -312,5 +344,6 @@ if __name__=="__main__":
     parser.add_argument("--through",type=int,default=PLAN["end"])
     parser.add_argument("--write",action="store_true")
     parser.add_argument("--staged",type=Path,help="Record checksums of the actual isolated production scenes")
+    parser.add_argument("--retakes",type=Path,action="append",default=[],help="Additional directories of verified replacement scenes")
     args=parser.parse_args()
-    collect(args.through,args.write,args.staged)
+    collect(args.through,args.write,args.staged,args.retakes)

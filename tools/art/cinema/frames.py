@@ -1,6 +1,7 @@
 """Restartable frame batches. Each image is published only after its matching EXR."""
 from time import perf_counter
 from pathlib import Path
+import hashlib
 import json
 import os
 import shutil
@@ -35,6 +36,11 @@ def output(scene,args):
     for directory in (completed,master,staging):
         directory.mkdir(parents=True,exist_ok=True)
     post.prepare(scene,staging,not proof)
+    unit={}
+    if args.load and not proof:
+        path=Path(bpy.data.filepath)
+        with path.open('rb') as data:
+            unit=dict(unit=path.name,unitSha256=hashlib.file_digest(data,'sha256').hexdigest())
     for f in range(first,last+1,args.step):
         if (STORAGE/"pause").is_file() or (proof and (STORAGE/"pause-proof").is_file()):
             print("Paused before frame",f,flush=True)
@@ -61,7 +67,7 @@ def output(scene,args):
         png.replace(picture)
         info=dict(frame=f,shot=camera,renderer=scene.render.engine,device=args.device,
                   width=args.width,samples=args.samples,version=bpy.app.version_string,
-                  seconds=round(perf_counter()-before,3))
+                  seconds=round(perf_counter()-before,3),**unit)
         with completed.with_suffix(".ndjson").open("a") as log:
             print(json.dumps(info),file=log)
         print("Timing",f,camera,info['seconds'],flush=True)

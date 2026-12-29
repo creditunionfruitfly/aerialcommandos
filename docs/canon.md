@@ -5,6 +5,10 @@ What the owner has declared true. This file wins over every other document. Only
 ## Addendum A: BGM
 ./data/Capy-Aerial-Commandos-Main-Title.m4a - This theme plays on loop on the title screen at all phases of the project.
 
+## Addendum B: Florida coastal water
+
+The owner set this direction on 29 December 2026. The sea is clear, bright turquoise-blue off Southwest Florida and along the Southeast coast through mid Florida. It gradually turns Atlantic brown toward the Panhandle and Jacksonville. A pilot can follow either coast without seeing a boundary between colors. Reflections belong on both the shaded and path-traced water. On macOS the target remains 60 Hz using Metal.
+
 | # | Canon | Declared | Detail |
 | --- | --- | --- | --- |
 | 1 | [Commando's vitamin C habit](#1-commandos-vitamin-c-habit) | 29 December 2026 | Below |

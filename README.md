@@ -476,6 +476,8 @@ RaySynapse has no path tracer at this version. Its DXR mode, `Quality::tracing`,
 
 ## Water, sky and effects
 
+**Coastal color.** Follow the [owner's direction](docs/canon.md#addendum-b-florida-coastal-water). Keep the sea clear and bright turquoise-blue off Southwest Florida and along the Southeast coast through mid Florida. Blend gradually toward Atlantic brown on approach to the Panhandle or Jacksonville. Sample the water at its geographic position so that crossing a tile, shifting the origin or turning the camera never moves the transition. Let depth and absorption reveal the bottom in the shallows. Both the material shader and the path tracer reflect the sky and surroundings over that same water. Measure the coastal flight in Electron with WebGPU on Metal against a 60 Hz target on macOS.
+
 **The sea** is one function, a sum of Gerstner waves with ω² = g k tanh(k D) ([Tessendorf](https://jtessen.people.clemson.edu/reports/papers_files/coursenotes2004.pdf)). `data/sea/<theater>.json` lists each wave's length, height and heading; `tools/sea/` writes the same table into C++ for RaySynapse's [`Water`](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/floating.md) and into Slang for the surface, so barges ride the waves that players see. Its clock is the match clock, so all players share one sea and nothing about it is sent.
 
 | Part | How |

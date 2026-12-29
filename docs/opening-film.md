@@ -71,6 +71,14 @@ ffmpeg -framerate 24 -i master/%05d.png -i mix/bath-times-over.wav \
   film/out/bath-times-over.mp4
 ```
 
+## Screening the playtest cut
+
+The owner moved the full animated opening into the first Florida playtest. The [production guide](art/cinema.md) records the Blender sets, paired camera plates and optical passes. Grade the final daylight shot against the first live briefing in both Cinematic and Auto. Keep the locked 24 fps camera timeline and the 48 kHz stereo mix.
+
+After approving the complete 90-second movie and updating the [release record](../data/film-release.json), run `python3 tools/film/screening.py` for a local QuickTime copy in `builds/film/`. It keeps the game's picture and sound intact and adds an English caption track. It checks the compressed streams, duration and all caption times and text before saving the file.
+
+The game uses the MP4 and separate WebVTT captions below. `node tools/qa/opening.mjs` screens a packaged browser build all the way to the runway. Pass the name of the Mac build as the argument to test the app. The campaign test separately checks hold-to-skip. Listen to the full mix as well as checking the counters.
+
 ## Files
 
 | File | Holds |

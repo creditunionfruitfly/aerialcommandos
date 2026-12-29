@@ -1,6 +1,10 @@
 #pragma once
 #ifdef _WIN32
 #include <windows.h>
+// The SDK still defines these segmented pointer qualifiers as empty macros.
+// Both the camera director and the photo controls use them as names.
+#undef near
+#undef far
 #include <filesystem>
 #include <string>
 

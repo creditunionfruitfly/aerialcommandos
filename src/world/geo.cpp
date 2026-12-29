@@ -10,6 +10,7 @@
 #include "bridge_details.hpp"
 #include "skyway.hpp"
 #include "ground_palette.hpp"
+#include "grove.hpp"
 #include "structures.hpp"
 #include "loofah_cover.hpp"
 #include "loofah_service.hpp"
@@ -355,6 +356,11 @@ std::optional<Hit> scenery(vec3 start, vec3 direction, float range, float radius
     };
     trace(tampa::bridge(), bridge_layout::reserve_m, bridgeParts);
     trace(tampa::city(), district::reserve_m, cityParts);
+    const auto half = canopy::occlusion_extent_m + vec3(radius,ground_palette::safe_height_m+radius,radius);
+    if (segmentBox(start, start + direction*range, -half, half)) {
+        static const woodland::Grid grid(woodland::forest());
+        if (auto hit = grid.trace(start,direction,range,radius)) closest = hit;
+    }
     return closest;
 }
 

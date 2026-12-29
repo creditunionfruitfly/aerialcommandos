@@ -40,13 +40,8 @@
     "tank_fill": [0.192, 0.37, 0.404], "service_road_m": 64
   },
   "plants": {
-    "palm_radius_m": 0.255, "palm_min_m": 6.8, "palm_max_m": 18.6, "palm_segments": 4, "palm_sides": 6,
-    "palm_sway": 0.27, "frond_radius_m": 4.7, "frond_count": 11, "frond_width_m": 0.65,
-    "frond_steps": 3, "broad_min_m": 4.2, "broad_max_m": 13.6, "broad_sides": 6,
-    "broad_height": 0.78, "clear_radius": 0.51, "plant_limit": 0.925,
-    "inner_cluster_radius_m": 15, "line_pitch_m": 50, "line_west_m": 170,
-    "inner_reserve": 27, "inland_reeds": 920, "shore_reeds": 1024, "reed_fans": 4,
-    "reed_height_m": 1.31, "reed_width_m": 0.45, "reed_spread_m": 1.14, "clearance_m": 9.5,
-    "shadow_tint": [0.055, 0.073, 0.046]
+    "palm_segments": 4, "palm_sides": 6, "palm_sway": 0.27, "frond_count": 11, "frond_steps": 3,
+    "clear_radius": 0.51, "plant_limit": 0.925, "line_pitch_m": 50, "line_west_m": 170,
+    "inner_reserve": 27, "clearance_m": 9.5
   }
 }

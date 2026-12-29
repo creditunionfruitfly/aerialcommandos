@@ -1,9 +1,7 @@
 #include "detail.hpp"
 #include "airfield.hpp"
 #include "geo.hpp"
-#include "grass.hpp"
 #include "loofah_service.hpp"
-#include "plants.hpp"
 #include "runway.hpp"
 #include "structures.hpp"
 #include "sheet.hpp"
@@ -13,7 +11,6 @@ namespace {
 namespace a = airfield;
 namespace c = cladding;
 namespace s = structures;
-namespace p = plants;
 namespace yard = loofah_service;
 constexpr float ground = runway::center.y - a::apron_drop_m;
 constexpr vec3 east{1, 0, 0}, south{0, 0, 1};
@@ -378,142 +375,6 @@ struct Yard {
     }
 };
 
-struct Grove {
-    Random random{std::uint32_t(a::seed)};
-    Batch trunks, leaves, reeds;
-
-    void palm(vec3 base) {
-        const float height = random.range(p::palm_min_m, p::palm_max_m);
-        const float radius = p::palm_radius_m * height / p::palm_max_m;
-        const vec3 bend = horizontal(circle(random.unit() * turn)) * height * p::palm_sway;
-        auto trunk = [&](float t) { return base + up * (height * t) + bend * (t * (1.f - .5f * t)); };
-        for (int i = 0; i < int(p::palm_segments); ++i) {
-            const float t = float(i) / p::palm_segments, u = float(i + 1) / p::palm_segments;
-            trunks.rod(trunk(t), trunk(u), radius * (2.f - t), radius * (2.f - u),
-                       a::bark * random.range(.7f, 1.3f), int(p::palm_sides));
-        }
-        const auto crown = trunk(1);
-        const float phase = random.unit() * turn;
-        for (int i = 0; i < int(p::frond_count); ++i) {
-            const float angle = phase + turn * (float(i) + random.range(-.3f, .3f)) / p::frond_count;
-            const vec3 branch = horizontal(circle(angle));
-            const vec3 span = glm::cross(up, branch) * p::frond_width_m;
-            const float length = p::frond_radius_m * random.range(.65f, 1.3f);
-            const float drop = random.range(.6f, 1.4f);
-            const vec3 color = glm::mix(a::shade, a::grass, random.unit());
-            const auto blade = [&](float t) { return crown + length * t * (branch + up * (.88f - drop * t)); };
-            const auto width = [&](float t) { return span * (.11f + std::sin(turn * .5f * t)); };
-            for (int j = 0; j < int(p::frond_steps); ++j) {
-                const float t = float(j) / p::frond_steps, u = float(j + 1) / p::frond_steps;
-                leaves.quad(blade(t) - width(t), blade(u) - width(u), blade(u) + width(u),
-                            blade(t) + width(t), color * (1.f + t * .3f));
-            }
-        }
-    }
-
-    void scrub(vec3 base) {
-        const float radius = random.range(p::broad_min_m, p::broad_max_m);
-        const float h = radius * p::broad_height;
-        const vec3 color = glm::mix(a::shade, a::leaves, random.unit());
-        const float phase = random.unit() * turn;
-        const vec3 offset = horizontal(circle(phase)) * (.2f * radius);
-        const vec3 top = base + up * h + offset;
-        const unsigned sides = unsigned(p::broad_sides);
-        const auto first = leaves.next();
-        // A continuous, asymmetrical crown. Its upper foliage is lighter than
-        // the sheltered base. Share each vertex between neighboring facets.
-        for (unsigned j = 0; j < sides; ++j) {
-            const auto angle = phase + turn * (float(j) + random.range(-.22f, .22f)) / p::broad_sides;
-            const auto radial = horizontal(circle(angle));
-            const auto spread = radius * random.range(.71f, 1.16f);
-            const vec4 tangent{glm::cross(up, radial), 1};
-            const auto edge = top + radial * spread + up * h * random.range(-.24f, .27f);
-            const auto cap = top + radial * spread * .49f + up * h * random.range(.52f, .92f);
-            const auto upper = glm::mix(color, a::grass, random.unit() * .42f);
-            leaves.mesh.vertices.push_back({base + radial * spread * .73f - up * h * .15f, radial,
-                                             {}, tangent, {color * .68f, 1}});
-            leaves.mesh.vertices.push_back({edge, glm::normalize(radial + up * .32f), {}, tangent, {color, 1}});
-            leaves.mesh.vertices.push_back({cap, glm::normalize(radial + up), {}, tangent, {upper, 1}});
-            const auto l = first + j*3, r = first + ((j + 1)%sides)*3;
-            for (unsigned level : {0u,1u}) {
-                leaves.face(l+level, l+level+1, r+level);
-                leaves.face(r+level, l+level+1, r+level+1);
-            }
-            leaves.face(l+2, first + sides*3, r+2);
-        }
-        leaves.mesh.vertices.push_back({top + up * h, up, {}, {1,0,0,1}, {glm::mix(color, a::grass, .4f), 1}});
-    }
-
-    void reed(vec3 base) {
-        const float height = p::reed_height_m * random.range(.4f, 1.f);
-        const vec3 tint = glm::mix(a::leaves, a::straw, random.unit());
-        const float phase = random.unit() * turn;
-        for (int i = 0; i < int(p::reed_fans); ++i) {
-            const vec3 d = horizontal(circle(phase + turn * float(i) / p::reed_fans));
-            const vec3 foot = base + d * p::reed_width_m;
-            const vec3 tip = foot + d * p::reed_spread_m + up * height;
-            const vec3 w = glm::cross(d, up) * p::reed_width_m;
-            reeds.quad(foot - w, foot + w, tip + w * .08f, tip - w * .08f, tint);
-        }
-    }
-
-    vec3 plant(float low, float high) {
-        // Reject the equipment yard, the clear approach sector and all paved areas.
-        for (;;) {
-            const float r = random.range(low, high);
-            const vec2 spot = loofah::shore(random.unit() * turn) * r;
-            if (std::abs(spot.x) < p::line_west_m + yard::cluster_spread_m) continue;
-            if (std::abs(spot.y) < a::taxi_half_m + yard::outer_shore_m && std::abs(spot.x) < a::apron.x + a::apron_size.x) continue;
-            return horizontal(spot, world::height(spot.x, spot.y));
-        }
-    }
-
-    Scene finish() {
-        for (int i = 0; i < int(a::palm_count); ++i) {
-            if (i < int(p::inner_reserve)) {
-                const auto line = float(i) - p::inner_reserve * .5f;
-                palm({-p::line_west_m, ground, p::line_pitch_m * line});
-            } else {
-                palm(plant(p::clear_radius, p::plant_limit));
-            }
-        }
-        // Break up the silhouette with overlapping groups where soil is moist.
-        for (int i = 0; i < int(a::scrub_count);) {
-            vec3 grove;
-            int trials = 0;
-            do {
-                grove = plant(p::clear_radius, p::plant_limit);
-                ++trials;
-            } while (grass::moisture(xz(grove)) > loofah_cover::islands && trials < int(yard::cluster_max));
-            const int amount = int(random.range(yard::cluster_min, yard::cluster_max));
-            for (int j = 0; j < amount; ++j, ++i) {
-                const float angle = random.unit() * turn;
-                const float d = std::sqrt(random.unit()) * yard::cluster_spread_m;
-                const auto at = xz(grove) + circle(angle) * d;
-                if (loofah::radius(at.x, at.y) > a::sand) continue;
-                scrub(horizontal(at, world::height(at.x, at.y)));
-            }
-        }
-        for (int i = 0; i < int(yard::tree_count); ++i) {
-            const vec3 at = yard::tree_line + south * (yard::tree_pitch_m * float(i));
-            palm(at + up * ground);
-            palm(at - east * yard::tree_pitch_m + up * ground);
-        }
-        for (int i = 0; i < int(p::shore_reeds); ++i) reed(plant(a::sand - a::shore_width, a::sand));
-        for (int i = 0; i < int(p::inland_reeds); ++i) {
-            const float z = random.range(-a::taxi_half_m, a::taxi_half_m);
-            if (std::abs(std::remainder(z, a::taxi_spacing_m)) < a::taxi_width_m) continue;
-            const float side = i % 2 ? 1.f : -1.f;
-            const float x = random.range(runway::width_m * .5f + p::clearance_m, a::taxi_east_m - a::taxi_width_m);
-            reed({x * side, ground, z});
-        }
-        MeshBuilder builder;
-        trunks.submit(builder, {.name = "Palm bark"});
-        leaves.submit(builder, {.name = "Coastal hammock", .doubleSided = true});
-        reeds.submit(builder, {.name = "Marsh sedge", .doubleSided = true});
-        return builder.finish();
-    }
-};
 } // namespace
 
 Scene buildings() {
@@ -533,5 +394,4 @@ Scene buildings() {
     return yard.finish();
 }
 
-Scene vegetation() { return Grove{}.finish(); }
 } // namespace world::detail

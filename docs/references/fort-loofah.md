@@ -41,6 +41,12 @@ Proposed for sound review. A bed of wind on grass and water, the high buzz of in
 | --- | --- | --- | --- |
 | [Aerial view of Lake Okeechobee](https://www.usgs.gov/media/images/aerial-view-lake-okeechobee) | The bank forms a strip of tan and pale vegetation against deep olive open water | Nicholas Aumen, USGS, federal photograph. Reference only | Marsh and water palette. Omit the photographed bloom. |
 | [Lake Okeechobee from above](https://www.usgs.gov/media/images/lake-okeechobee-fl-algal-bloom-july-2016) | Color transitions along the shore | USGS, public domain | Compare light and dark values only |
+| [Hardwood hammock](https://www.nps.gov/ever/learn/nature/hardwoodhammock.htm) | Deep shade under overlapping leaves | National Park Service photo, viewed only | Check the contrast from the base of the trees to the top |
+| [Mahogany Hammock boardwalk](https://www.nps.gov/places/mahogany-hammock.htm) | Layers of leaves and a pale boardwalk meeting a dense green stand | National Park Service photo, viewed only | Compare the varied silhouette of the canopy and legibility of the walkway |
+
+The [field apron](../../src/world/apron.hpp) shows poured concrete bays, numbered stands, a round landing pad and weathered tow lines. The roof and shutter [material](../../src/world/sheet.hpp) shades the folded metal, fasteners and overlaps separately. No logos or real unit identifiers are used.
+
+The [foliage plan](../../data/world/foliage.json) concentrates broadleaf trees in damper soil. An [original leaf atlas](../../src/world/leaf.hpp) supplies the branches, palm leaflets, cropped grass and reed silhouettes. The [sweep grid](../../src/world/grove.hpp) uses the same plan for stems and crowns. A portable test sweeps from the southern approach through the entire runway to the northern approach, including margins beyond the wings.
 
 ## Map data
 

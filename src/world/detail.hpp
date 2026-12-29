@@ -5,18 +5,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <numbers>
 
 namespace world::detail {
-using glm::vec2, glm::vec3, glm::vec4;
+using glm::vec4;
 using engine::render::Geometry, engine::render::MeshBuilder, engine::render::Scene, engine::render::Vertex;
-constexpr float turn = 2.f * std::numbers::pi_v<float>;
-constexpr vec3 up{0, 1, 0};
-
-inline vec2 circle(float t) { return {std::cos(t), std::sin(t)}; }
-inline vec3 horizontal(vec2 v, float y = 0) { return {v.x, y, v.y}; }
-inline vec2 xz(vec3 v) { return {v.x, v.z}; }
-
 struct Batch {
     Geometry mesh;
     float repeat = 1.f;
@@ -110,6 +102,7 @@ struct Batch {
 
 Scene island();
 Scene buildings();
+float canopyShade(vec2 position);
 Scene vegetation();
 Scene spray();
 Scene bridge();

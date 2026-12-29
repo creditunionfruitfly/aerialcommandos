@@ -33,7 +33,7 @@ void terrain(Batch& bed) {
     const auto point = [&](vec2 p, float r) {
         const auto uv = grass::uv(p);
         const auto v = horizontal(p, loofah::elevation(r));
-        bed.mesh.vertices.push_back({v, up, uv, {1, 0, 0, 1}, {grass::tint(p, r), 1}});
+        bed.mesh.vertices.push_back({v, up, uv, {1, 0, 0, 1}, {grass::tint(p, r) * canopyShade(p), 1}});
     };
     Random scatter{std::uint32_t(a::seed)};
     point({}, 0);

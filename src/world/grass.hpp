@@ -1,8 +1,11 @@
 #pragma once
 #include "airfield.hpp"
-#include "detail.hpp"
+#include "scatter.hpp"
 #include "loofah_cover.hpp"
-#include "materials.hpp"
+#include "surface.hpp"
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <algorithm>
 
 namespace world::detail::grass {
 namespace turf = loofah_cover;

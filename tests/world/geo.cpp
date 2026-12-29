@@ -7,6 +7,7 @@
 #include "skyway.hpp"
 #include "world/crossing.hpp"
 #include "world/skyline.hpp"
+#include "world/grove.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -99,6 +100,26 @@ int main() {
     const auto away = glm::vec2(.35f * ridge.lot.size.x, 0);
     const auto above = city + ridge.at(away, ridge.roof() - 1);
     check(!world::obstacle(above,above), "Peaked roof treated as a rectangular prism");
+    const auto& forest = world::woodland::forest();
+    const world::woodland::Grid vegetation(forest);
+    const glm::vec3 high(0, 150, 0);
+    check(!forest.trees.empty() && !forest.palms.empty(), "Forest plan is empty");
+    for (const auto& tree : forest.trees) {
+        const auto center = tree.base + glm::vec3(0, tree.height*canopy::shoulder, 0);
+        check(world::obstacle(center,center), "Crown absent from terrain sweep");
+        const auto hit = world::raycast(tree.base+high, {0,-1,0}, high.y);
+        check(hit && hit->position.y >= center.y && hit->normal.y >= 0, "Overhead canopy ray missed");
+    }
+    for (const auto& palm : forest.palms) {
+        const auto p = palm.trunk(.5f);
+        check(world::obstacle(p,p), "Palm stem absent from sweep");
+        check(world::obstacle(palm.crown(),palm.crown()), "Palm crown absent from sweep");
+    }
+    for (float offset : {-runway::width_m,0.f,runway::width_m}) {
+        const glm::vec3 start(offset,runway::center.y,runway::approach.z);
+        check(!vegetation.trace(start,{0,0,-1},runway::approach.z*2,runway::width_m),
+              "Forest intrudes into the approach corridor");
+    }
     const auto center = runway::center;
     const float edge = center.x + .5f * runway::width_m;
     check(world::onRunway(edge, center.z) && !world::onRunway(edge + .01f, center.z), "Incorrect runway width");

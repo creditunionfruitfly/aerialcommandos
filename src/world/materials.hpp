@@ -7,10 +7,6 @@
 namespace world::detail {
 namespace surf = surface;
 
-inline float noise(int x, int z) {
-    return float(mixBits(std::uint32_t(x) + std::uint32_t(z) * 0x9e3779b9u) >> 8) / float(1 << 24) - .5f;
-}
-
 inline float periodic(vec2 st, int cells) {
     st *= float(cells);
     const int x = int(st.x), z = int(st.y);

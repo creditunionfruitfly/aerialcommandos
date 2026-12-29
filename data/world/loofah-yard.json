@@ -27,8 +27,7 @@
     "tractor_size": [4.87, 1.36, 2.2], "tractor_hub_m": 0.46, "wheel_thickness_m": 0.31,
     "marker_tall_m": 17, "marker_pitch_m": 93, "marker_radius_m": 0.17,
     "roof_box_m": [5, 1.88, 6.5], "eave_shafts": 4, "aircon_pitch_m": 11.3,
-    "tree_line": [366, 0, 650], "tree_pitch_m": 24, "tree_count": 14,
-    "outer_shore_m": 43, "cluster_spread_m": 31, "cluster_min": 4, "cluster_max": 14
+    "tree_line": [366, 0, 650], "tree_pitch_m": 24, "tree_count": 14
   },
   "apron": {
     "_source": "Original design values in metres. Weathered concrete bays with a clear tow route from each orange door, paired service tracks, numbered turn squares, drainage and standing strips. Design sized for recognition in the 320 m departure view.",

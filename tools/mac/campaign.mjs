@@ -1,6 +1,6 @@
 // Drive the installed game with ordinary keys, in a separate empty pilot profile.
 import {strict as assert} from 'node:assert'
-import {existsSync,mkdtempSync,rmSync} from 'node:fs'
+import {existsSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {_electron} from 'playwright'
@@ -13,10 +13,21 @@ const executablePath=join(contents,'MacOS',title)
 const film=existsSync(join(contents,'Resources/app/web/bath-times-over.mp4'))
 const folder=process.env.EVIDENCE_DIR??resolve('builds',milestone,'campaign')
 const profile=mkdtempSync(join(tmpdir(),'capy-campaign-'))
-const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile],timeout:90000})
+const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio'],timeout:90000})
 try {
   const page=await app.firstWindow()
   const errors=events(page)
+  page.on('console',msg=>{if(msg.text().includes('so it was skipped'))errors.push(msg.text())})
+  // The test profile supplies both answers to the native confirmation. Never
+  // leave an interactive dialog behind when a failing test closes the player.
+  await app.evaluate(({dialog})=>{
+    globalThis.questions=[]
+    globalThis.leaveFlight=1
+    dialog.showMessageBoxSync=(_,opts)=>{
+      globalThis.questions.push(opts)
+      return globalThis.leaveFlight
+    }
+  })
   const {state,key,shot,ready,frames,select}=controls(page,folder)
   async function wait(reason,condition,timeout=45000) {
     const end=Date.now()+timeout
@@ -46,22 +57,55 @@ try {
   const first=await wait('logbook and title music',s=>s.logbook&&heard(s,'title'))
   assert.equal(first.savedCampaign,false)
   await shot('title')
+  assert.equal(first.filmReady,film)
   await select('Campaign')
   await select('New Campaign')
-  await wait('movie clock',s=>s.mode==='opening'&&s.sceneSeconds>1)
-  const intro=await shot('intro')
-  assert.equal(intro.movie,film)
-  if(!film)assert.ok(heard(intro,'film/bath_times_over'))
-  await key('q')
-  assert.equal((await state()).mode,'opening')
-  await skip('opening')
-  for(const [sec,name] of [[.5,'steps'],[4,'bottle'],[5.65,'call-sign'],[6.55,'answer'],[9,'salute']]){
-    await wait('briefing '+name,s=>s.mode==='briefing'&&s.sceneSeconds>=sec)
-    const scene=await shot(name)
-    assert.equal(scene.mode,'briefing')
-    assert.equal(scene.guesses,0)
+  if(film) {
+    await wait('movie clock',s=>s.mode==='opening'&&s.sceneSeconds>1)
+    assert.ok((await shot('intro')).movie)
+    await key('q')
+    assert.equal((await state()).mode,'opening')
+    await skip('opening')
   }
-  assert.ok((await airborne()).campaign)
+  // Copy the actual presented frames at the cut marks. Independent OS
+  // screenshots can take longer than the interval between two short lines.
+  const briefing=await page.evaluate(async()=>{
+    const cues=[[.5,'steps'],[4,'bottle'],[5.65,'call-sign'],[6.55,'answer'],[9,'salute']]
+    const seen=new Set()
+    const copies=[]
+    const start=performance.now()
+    const canvas=document.querySelector('#view')
+    for(;;) {
+      const s=(await game.snapshot()).game
+      if(performance.now()-start>90000)throw Error('Briefing stalled')
+      if(s.mode==='easy'&&s.viewReady)break
+      if(s.mode!=='briefing'||s.movie)throw Error('Expected live briefing, got '+s.mode)
+      for(const v of s.sound.voices)if(v.heard)seen.add(v.sound)
+      if(!cues.length||s.sceneSeconds<cues[0][0])continue
+      const [mark,name]=cues.shift()
+      const image=document.createElement('canvas')
+      image.width=Math.min(1280,canvas.width)
+      image.height=Math.round(image.width*canvas.height/canvas.width)
+      image.getContext('2d').drawImage(canvas,0,0,image.width,image.height)
+      copies.push({name,mark,s,image})
+    }
+    if(cues.length)throw Error('Missed the end of the briefing')
+    return {heard:[...seen],frames:copies.map(({name,mark,s,image})=>({
+      name,mark,s,png:image.toDataURL('image/png').split(',')[1]}))}
+  })
+  for(const {name,mark,s,png} of briefing.frames) {
+    writeFileSync(join(folder,name+'.png'),Buffer.from(png,'base64'))
+    writeFileSync(join(folder,name+'.json'),JSON.stringify(s,null,2))
+    console.log(name,s.scene,s.sceneSeconds)
+    assert.equal(s.guesses,0)
+    assert.ok(s.sceneSeconds-mark<.5)
+  }
+  console.log('Briefing voices',briefing.heard)
+  assert.equal(briefing.heard.filter(name=>name.includes('m01_brief_')).length,4)
+  const takeoff=await airborne()
+  assert.ok(takeoff.campaign)
+  assert.equal(takeoff.sound.failed,0)
+  assert.equal(takeoff.sound.skipped,0)
   assert.ok((await shot('runway')).grounded)
   await home()
   await wait('campaign save',s=>s.savedCampaign)
@@ -73,6 +117,19 @@ try {
   await select('Continue')
   assert.ok((await airborne()).campaign)
   await shot('continued')
+  await app.evaluate(({BrowserWindow})=>{
+    globalThis.leaveFlight=0
+    BrowserWindow.getAllWindows()[0].close()
+  })
+  await frames(8)
+  const asks=await app.evaluate(()=>{
+    globalThis.leaveFlight=1
+    return globalThis.questions
+  })
+  assert.equal(asks.length,1)
+  assert.equal(asks[0].defaultId,0)
+  assert.equal(asks[0].cancelId,0)
+  assert.ok((await state()).campaign)
   await home()
   await select('Practice Range')
   await select('Begin practice')
@@ -110,25 +167,34 @@ try {
   assert.ok(moved.origin.some(v=>v!==0))
   await home()
   await select('Extras')
-  await select('Bath Time’s Over')
-  const replay=await wait('Extras screening',s=>s.mode==='opening'&&s.sceneSeconds>1)
-  assert.equal(replay.movie,film)
+  const screening=await shot('screening-room')
+  assert.equal(screening.page,'extras')
   if(film){
+    await select('Bath Time’s Over')
+    const replay=await wait('Extras screening',s=>s.mode==='opening'&&s.sceneSeconds>1)
+    assert.ok(replay.movie)
+    await shot('replay')
     await page.evaluate(()=>document.querySelector('#opening-film').dispatchEvent(new Event('error')))
-    const live=await wait('live fallback',s=>s.mode==='opening'&&!s.movie&&s.sceneSeconds>=replay.sceneSeconds)
-    assert.ok(heard(live,'film/bath_times_over'))
-  }
-  await shot('replay')
-  await skip('opening')
-  await wait('Extras return',s=>s.page==='extras'&&heard(s,'title'))
+    await wait('decoder recovery',s=>s.page==='extras'&&s.mode==='title'&&heard(s,'title'))
+    await shot('unavailable')
+    await select('Bath Time’s Over')
+    await wait('fresh screening',s=>s.mode==='opening'&&s.movie&&s.sceneSeconds>1)
+    await skip('opening')
+    await wait('Extras return',s=>s.page==='extras'&&heard(s,'title'))
+  }else assert.notEqual(screening.selected,'Bath Time’s Over')
+  assert.equal(await page.locator('#opening-film').count(),0)
   await key('Escape')
   const end=await shot('back')
   assert.equal(end.page,'title')
   assert.equal(end.misses,0)
   assert.equal(end.guesses,0)
   assert.deepEqual(errors,[])
-  console.log('Campaign, title, pause, save, range and replay passed.')
+  await select('Campaign')
+  await select('Continue')
+  assert.ok((await airborne()).campaign)
+  console.log('Campaign, title, pause, save, range and Extras passed. Film enabled:',film)
 } finally {
+  await app.evaluate(()=>{globalThis.leaveFlight=1}).catch(()=>{})
   await app.close()
   rmSync(profile,{recursive:true,force:true})
 }

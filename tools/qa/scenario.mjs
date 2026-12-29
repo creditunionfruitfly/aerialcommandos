@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { blankFrames } from './compositor.mjs'
 
 // Keep automation in its own profile and off the pilot's desktop. A visible
 // timing run can opt in with VISIBLE_QA=1. The game itself has no test switches.
@@ -85,7 +86,16 @@ export function controls(page,folder) {
     const s=await state()
     const path=resolve(folder,name)
     writeFileSync(path+'.json',JSON.stringify(s,null,2))
-    await page.screenshot({path:path+'.png',timeout:45000})
+    const png=await page.screenshot({path:path+'.png',timeout:45000})
+    const empty=await blankFrames(page,[png.toString('base64')],'image/png')
+    if(empty.length) {
+      const view=await page.evaluate(()=>({
+        frames:game.frames,resolution:game.resolution,
+        held:!document.querySelector('#held-view')?.hidden,
+        visibility:document.visibilityState
+      }))
+      assert.fail('Blank picture at '+name+' '+JSON.stringify(view))
+    }
     console.log(name,s.page,s.selected||s.camera,s.position,s.guesses,s.misses)
     return s
   }

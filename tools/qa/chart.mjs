@@ -86,6 +86,11 @@ try {
       return clear>=arrival_context_frames
     })
   }
+  const display=()=>page.evaluate(()=>{
+    const {width,height}=document.getElementById('view')
+    const {tier,mode}=game.resolution
+    return {width,height,tier,mode}
+  })
   const visits=[],coasts=[]
   for(let step=1;step<=ports.length;step++) {
     const i=step%ports.length
@@ -114,13 +119,18 @@ try {
     const still=await wait('photo at '+p.id,s=>s.mode==='photo')
     await key('h')
     const stable=await settled(p,still)
+    assert.ok(stable.viewReady,p.id)
+    const before=await display()
     const f=await shot(p.id)
+    const after=await display()
+    assert.deepEqual(after,before,'Resolution changed during capture at '+p.id)
+    assert.ok(f.viewReady&&(await state()).viewReady,p.id)
     assert.equal(f.groundRevision,stable.groundRevision)
     assert.equal(f.mode,'photo')
     assert.deepEqual(f.position,still.position)
     assert.equal(f.misses,0,f.lastMiss)
     assert.equal(f.guesses,0,p.id)
-    visits.push({id:p.id,position:f.position,elevation_m:marker.chartElevation_m,error_m:error,resident:f.resident,
+    visits.push({id:p.id,display:after,position:f.position,elevation_m:marker.chartElevation_m,error_m:error,resident:f.resident,
       accepted:f.acceptedTile,revision:f.tileRevision,ground:f.groundRevision})
     if(['fort-loofah','sunshine-skyway','orlando-lake-eola','tampa'].includes(p.id)) {
       // Move sideways by the chase distance so the aircraft no longer

@@ -22,6 +22,15 @@ test('The full film fits the playtest transfer budget at the delivery bitrate',(
   assert.equal(json('data/audio/opening.json').seconds,screen.seconds)
 })
 
+// CPU CI reads LFS pointers. Packaging also verifies the downloaded bytes.
+function assetDigest(filename) {
+  const payload=readFileSync(filename)
+  const pointer=/^version https:\/\/git-lfs\.github\.com\/spec\/v1\r?\noid sha256:([a-f0-9]{64})\r?\nsize \d+\s*$/.exec(payload.subarray(0,256).toString())
+  if(pointer)return pointer[1]
+  if(filename.endsWith('.mp4'))assert.equal(payload.toString('ascii',4,8),'ftyp')
+  return createHash('sha256').update(payload).digest('hex')
+}
+
 test('Only the reviewed cut can ship in a production build',()=>{
   const release=json('data/film-release.json')
   if(!json('data/flags.json').defaults.opening_film) {
@@ -40,9 +49,20 @@ test('Only the reviewed cut can ship in a production build',()=>{
   assert.equal(master.render.denoise,true)
   assert.ok(master.render.samples>=plan.render.samples)
   assert.deepEqual(master.master.target,plan.master)
-  const source=readFileSync('film/bath-times-over.blend')
-  const sourcePointer=/^version https:\/\/git-lfs.github.com\/spec\/v1\r?\noid sha256:([a-f0-9]{64})\r?\nsize \d+\s*$/.exec(source.subarray(0,256).toString())
-  assert.equal(master.sceneSha256,sourcePointer?.[1]??createHash('sha256').update(source).digest('hex'))
+  assert.equal(master.sceneSha256,assetDigest('film/bath-times-over.blend'))
+  assert.deepEqual(master.lenses,json('data/art/lenses.json').cuts)
+  let next=1
+  for(const unit of master.renderUnits){
+    const name=Object.keys(timeline.sets).find(key=>unit.scene==='opening-'+key+'.blend')
+    assert.ok(name,unit.scene)
+    assert.equal(unit.first,next)
+    assert.ok(Number.isInteger(unit.last)&&unit.last>=unit.first)
+    const {first,last}=timeline.sets[name]
+    assert.ok(first<=unit.first&&unit.last<=last)
+    assert.match(unit.sha256,/^[a-f0-9]{64}$/)
+    next=unit.last+1
+  }
+  assert.equal(next,plan.end+1)
   assert.equal(master.frameCount,screen.seconds*master.fps)
   assert.deepEqual(master.delivery.size,[screen.width,screen.height])
   for(const [i,[frame,linear,graded]] of master.frames.entries()) {
@@ -50,10 +70,14 @@ test('Only the reviewed cut can ship in a production build',()=>{
     assert.match(linear,/^[a-f0-9]{64}$/)
     assert.match(graded,/^[a-f0-9]{64}$/)
   }
-  const movie=readFileSync('film/out/bath-times-over.mp4')
-  const pointer=/^version https:\/\/git-lfs.github.com\/spec\/v1\r?\noid sha256:([a-f0-9]{64})\r?\nsize \d+\s*$/.exec(movie.subarray(0,256).toString())
-  if(!pointer)assert.equal(movie.toString('ascii',4,8),'ftyp')
-  assert.equal(release.sha256,pointer?.[1]??createHash('sha256').update(movie).digest('hex'))
+  const stills=json('data/art/screening.json').stills
+  assert.deepEqual(Object.keys(stills),Object.keys(plan.markers))
+  for(const [name,f] of Object.entries(stills)){
+    const [start,end]=plan.markers[name]
+    assert.ok(f>=start&&f<=end,name)
+    assert.equal(assetDigest('film/storyboard/'+name+'.png'),master.frames[f-1][2],name)
+  }
+  assert.equal(release.sha256,assetDigest('film/out/bath-times-over.mp4'))
 })
 
 test('Ten camera moves and all visible sets occupy one 24 fps cut',()=>{

@@ -183,6 +183,20 @@ def lens(frame):
     return name in LENSES and frame in lens_span(name)
 
 
+def exposure_for(name,frame):
+    settings=LENSES[name]
+    motion=settings["motion"]
+    if settings.get("closeAtCut") and frame==PLAN["markers"][name][1]:
+        return dict(motion,shutter=0)
+    return motion
+
+
+def negative_print(frame):
+    _,current=plate(frame)
+    backup=STORE/"before-lens"/current.name
+    return backup if backup.exists() else current
+
+
 def prints(frame):
     name=shot(frame)
     first,last=PLAN["markers"][name][:2]
@@ -191,8 +205,7 @@ def prints(frame):
         if "motion" in LENSES[name]:
             yield digest(STORE/"shutter"/name/current.name)
         else:
-            backup=STORE/"before-lens"/current.name
-            yield digest(backup if backup.exists() else current)
+            yield digest(negative_print(i))
 
 
 def profile(frame):
@@ -225,7 +238,9 @@ def read_post(frame):
         if "motion" in record["grade"]:
             path=STORE/"shutter"/shot(frame)/f"{frame:05d}.json"
             exposure=dict(frame=frame,camera=shot(frame),source=record["source"],
-                          motion=record["grade"]["motion"],delivery=record["prints"][1])
+                          motion=exposure_for(shot(frame),frame),delivery=record["prints"][1])
+            if not exposure["motion"]["shutter"]:
+                require(digest(negative_print(frame))==exposure["delivery"],"Outgoing frame must use its original print")
             require(json.loads(path.read_text())==exposure,"The shutter or its source changed after post")
         if "matte" in record["grade"]:
             require(record["matte"]==digest(STORE/"masks"/shot(frame)/f"{frame:05d}.png"),

@@ -211,6 +211,41 @@ class PlateChecks(unittest.TestCase):
             path.with_suffix(".json").write_text(json.dumps(receipt))
             self.assertRaisesRegex(ValueError,"shutter",manifest.read_post,f)
 
+    def test_no_vectors_across_cut(self):
+        camera="F07_Barracks"
+        end=manifest.PLAN["markers"][camera][1]
+        self.assertGreater(manifest.exposure_for(camera,end-1)["shutter"],0)
+        self.assertEqual(manifest.exposure_for(camera,end)["shutter"],0)
+        with ExitStack() as stack:
+            store=Path(stack.enter_context(TemporaryDirectory()))
+            grades=store/"finish"
+            shutter=store/"shutter"/camera
+            for folder in (store/"master",store/"delivery",shutter,grades):
+                folder.mkdir(parents=True)
+            stack.enter_context(patch.multiple(manifest,STORE=store,GRADES=grades))
+            master,original=manifest.plate(end)
+            master.write_bytes(passes())
+            original.write_bytes(image(b"raw"))
+            path=shutter/original.name
+            path.write_bytes(original.read_bytes())
+            (shutter/manifest.plate(end-1)[1].name).write_bytes(image(b"vec"))
+            final=grades/original.name
+            final.write_bytes(image(b"end"))
+            grade=manifest.post_record(end,final)
+            self.assertEqual(grade["prints"][1:],[manifest.digest(path)]*2)
+            final.with_suffix(".json").write_text(json.dumps(grade))
+            receipt=dict(frame=end,camera=camera,source=grade["source"],
+                         motion=manifest.exposure_for(camera,end),delivery=manifest.digest(path))
+            path.with_suffix(".json").write_text(json.dumps(receipt))
+            self.assertEqual(manifest.read_post(end),grade)
+            backup=store/"before-lens"/original.name
+            backup.parent.mkdir()
+            original.replace(backup)
+            original.write_bytes(final.read_bytes())
+            self.assertEqual(manifest.read_post(end),grade)
+            backup.write_bytes(image(b"bad"))
+            self.assertRaisesRegex(ValueError,"original print",manifest.read_post,end)
+
     def test_passes(self):
         data=passes()
         dimensions,layers=exr(data)

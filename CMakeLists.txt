@@ -52,8 +52,9 @@ endif()
 # ./dev passes the renderer that raysynapse.json pins. In an IDE set RAYSYNAPSE_ROOT to
 # the folder ./dev doctor prints.
 set(RAYSYNAPSE_ROOT "" CACHE PATH "Folder of the RaySynapse renderer")
-set(engine "${RAYSYNAPSE_ROOT}")
-cmake_path(ABSOLUTE_PATH engine BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" NORMALIZE)
+# Node resolves import.meta.url to the real path. Pass that same path to the
+# starter's import and publish scripts, even under a symlink such as macOS /tmp.
+file(REAL_PATH "${RAYSYNAPSE_ROOT}" engine BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 if(RAYSYNAPSE_USE_PACKAGE)
     if(NOT RAYSYNAPSE_ROOT OR NOT EXISTS "${engine}/examples/starter/import.mjs" OR
        NOT EXISTS "${engine}/examples/starter/publish.mjs")

@@ -1,0 +1,28 @@
+{
+  "fps": 60,
+  "size": [1280, 720],
+  "steps": [
+    { "wait": 1 },
+    { "shot": "level" },
+    { "hold": "shift", "seconds": 2 },
+    { "shot": "boost" },
+    { "hold": "d", "seconds": 2.5 },
+    { "shot": "right" },
+    { "wait": 1 },
+    { "hold": "s", "seconds": 0.75 },
+    { "shot": "climb" },
+    { "wait": 1.75 },
+    { "hold": ["a", "shift"], "seconds": 3 },
+    { "shot": "left" },
+    { "wait": 1 },
+    { "hold": "w", "seconds": 0.75 },
+    { "shot": "dive" },
+    { "wait": 2.25 },
+    { "hold": ["q", "space"], "seconds": 1 },
+    { "shot": "nudge" },
+    { "press": "digit2" },
+    { "shot": "flaps" },
+    { "wait": true, "frames": 179 },
+    { "shot": "return" }
+  ]
+}

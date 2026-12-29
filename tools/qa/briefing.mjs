@@ -23,7 +23,7 @@ export async function record({probeMs,flightMs}) {
       busy=true
       game.snapshot().then(({game:s})=>{
         busy=false
-        label=s.mode==='briefing'?s.scene:s.mode
+        label=s.mode==='briefing'?(s.briefPreparing?'preflight':s.scene):s.mode
         if(!landed&&s.mode==='easy'&&s.viewReady)landed=performance.now()-start
         states.push({at:performance.now()-start,label,seconds:s.sceneSeconds,ticks:s.ticks,
           ready:s.viewReady,tier:s.tier,guesses:s.guesses,misses:s.misses,commit:s.commit})
@@ -44,7 +44,8 @@ export function report({rows,states}){
   for(let i=1;i<rows.length;i++){
     const [t,f,label]=rows[i]
     const [time,frame]=rows[i-1]
-    const keys=label.startsWith('B0')?[label,'briefing']:[label]
+    const keys=label.startsWith('B0')?[label,'briefing','briefingTotal']:
+      label==='preflight'?[label,'briefingTotal']:[label]
     for(const key of keys){
       const s=groups[key]??={ms:[],draws:0}
       s.ms.push(t-time)
@@ -59,7 +60,12 @@ export function report({rows,states}){
       fps:+(1000*draws/elapsed).toFixed(2),repeats:ms.length-draws,
       median:pct(.5),p95:pct(.95),p99:pct(.99),max:pct(1)}
   }
-  return {groups,resolutions:states.filter(x=>x.resolution).map(({at,resolution:r})=>
+  // Preserve the whole wait from New Campaign. The first observed moving
+  // frame is an upper bound with the snapshot probe's sampling interval.
+  const firstMotion=states.find(s=>s.label?.startsWith('B0')&&s.seconds>0)
+  const firstPose=states.find(s=>s.label==='preflight')
+  return {groups,firstPoseMs:firstPose?Math.round(firstPose.at):null,
+    firstMotionMs:firstMotion?Math.round(firstMotion.at):null,resolutions:states.filter(x=>x.resolution).map(({at,resolution:r})=>
     [Math.round(at),r.mode,r.tier,r.width,r.height,r.reason])}
 }
 
@@ -90,25 +96,41 @@ if(import.meta.main){
     const titleMs=Date.now()-start
     console.log('title',titleMs,setup.resolution)
     await select('Campaign')
-    assert.equal((await state()).selected,'New Campaign')
+    const campaign=await state()
+    assert.equal(campaign.selected,'New Campaign')
     const trace=page.evaluate(record,{probeMs,flightMs})
     await page.keyboard.down('Enter')
     await frames(3)
     await page.keyboard.up('Enter')
+    if(campaign.filmReady){
+      // Exercise the normal hold-to-skip path. Some players have no H.264
+      // decoder and go straight to the live scene.
+      const movie=page.locator('#opening-film')
+      if(await movie.count()){
+        await page.keyboard.down('q')
+        try{await movie.waitFor({state:'detached',timeout:45000})}
+        finally{await page.keyboard.up('q')}
+      }
+    }
     const samples=await trace
     samples.titleMs=titleMs
     const summary=report(samples)
     console.log(samples.ua,samples.viewport)
+    console.log('First pose and first motion from New Campaign (ms)',summary.firstPoseMs,summary.firstMotionMs)
     console.table(summary.groups)
     console.log(summary.resolutions)
     writeFileSync(join(folder,'briefing.json'),JSON.stringify({summary,...samples}))
     for(const key of ['B01_Step','B02_Call','B03_Name','easy'])assert.ok(summary.groups[key],key)
     for(const s of samples.states.filter(s=>s.label)){
+      if(s.label==='preflight')assert.equal(s.seconds,0,'Dialogue clock ran during preparation')
       assert.equal(s.guesses,0)
       assert.equal(s.misses,0)
     }
     await shot('runway')
-    assert.deepEqual(errors,[])
+    // A deliberately skipped movie can cancel its in-flight range request.
+    const canceled=e=>campaign.filmReady&&Array.isArray(e)&&/\/bath-times-over\.mp4$/.test(e[0])&&
+      /^(?:net::ERR_ABORTED|NS_BINDING_ABORTED|Load request cancelled)$/.test(e[1])
+    assert.deepEqual(errors.filter(e=>!canceled(e)),[])
   } finally {
     await browser.close()
     local?.server.close()

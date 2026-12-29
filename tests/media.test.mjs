@@ -3,6 +3,22 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {media,interval} from '../tools/mac/range.cjs'
 import {sampleDisplay} from '../tools/qa/scenario.mjs'
+import {report} from '../tools/qa/briefing.mjs'
+
+test('Briefing report retains preparation cost and time from the initial command',()=>{
+  const {groups,firstPoseMs,firstMotionMs}=report({
+    rows:[[0,0,'menu'],[500,4,'opening'],[1500,5,'preflight'],[1520,6,'B01_Step'],[1540,7,'B02_Call'],[1560,8,'easy']],
+    states:[{at:520,label:'preflight',seconds:0},{at:1510,label:'B01_Step',seconds:.01}]
+  })
+  assert.equal(firstPoseMs,520)
+  assert.equal(firstMotionMs,1510)
+  assert.equal(groups.preflight.max,1000)
+  assert.equal(groups.briefing.fps,50)
+  assert.equal(groups.briefingTotal.max,1000)
+  assert.equal(groups.briefingTotal.seconds,1.04)
+  assert.equal(groups.briefingTotal.frames,3)
+  assert.equal(groups.easy.frames,1)
+})
 
 test('Display cadence and submitted game frames share one timing window',async()=>{
   let index=0,t=0

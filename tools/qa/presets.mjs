@@ -6,6 +6,7 @@ import {resolve} from 'node:path'
 import {chromium} from 'playwright'
 import {serve} from '../site/serve.mjs'
 import {controls,events} from './scenario.mjs'
+import {watchDisplay} from './compositor.mjs'
 
 const remote=process.argv[2]
 const local=remote?null:await serve()
@@ -70,11 +71,13 @@ try {
   }
   console.log('Starting',start.resolution)
   await enter()
+  const title=await watchDisplay(page,folder,'title')
   for(const p of [1,2,3,4,0])await adjust('Preset','ArrowRight',p,p===4?4:1)
   // Preserve a manual setting across a restart. The adapter can still
   // prefer High when the stored manual selection was Performance.
   await adjust('Preset','ArrowRight',1,1,true)
   await frames(20)
+  await title()
   await page.reload()
   const saved=await ready()
   assert.equal(saved.resolution.mode,'manual')
@@ -89,11 +92,16 @@ try {
   await key('Escape')
   await enter()
   const paused=(await state()).ticks
+  const switches=await watchDisplay(page,folder,'paused')
   for(const p of [4,3,2,1,0])await adjust('Preset','ArrowLeft',p,p===4?4:1)
   assert.equal((await state()).ticks,paused)
-  await key('ArrowDown')
+  await page.keyboard.down('ArrowDown')
+  await frames(1)
+  await page.keyboard.up('ArrowDown')
+  await frames(2)
   await adjust('4x MSAA','ArrowRight',0,4,true)
   await adjust('4x MSAA','ArrowLeft',0,1)
+  await switches()
   await back()
   await select('Resume flight')
   await frames(45)

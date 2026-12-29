@@ -27,6 +27,12 @@ The [lighting test](../../tools/qa/lighting.mjs) compares 100 consecutive frames
 
 One press now advances graphics settings once, including when a slow switch to 4× MSAA holds up the release of the key. The preset test holds the key for 40 frames and checks the selected setting and the finished view.
 
+## Changing quality in flight
+
+A canvas readback can miss a change that the player sees. On two automatic changes during a flight the browser compositor displayed the solid page background for 1.55 s and 0.68 s while the new view was compiling. Build `81c3c7d` keeps the last completed picture visible through that wait. It releases the spare canvas when the pilot leaves graphics settings and Auto can no longer lower the tier. The same two changes produced zero blank pictures in 318 frames of compositor output. A held frame still counts as a pause when measuring play.
+
+The test uses the browser compositor in [presets.mjs](../../tools/qa/presets.mjs) because the player’s own frame count can stop during a resize. Camera tests continue to inspect the actual flight images between changes.
+
 ## Mac playthrough
 
 Build `7bea12e95624` entered New Campaign, played the boarding sequence, took the runway, saved, reloaded and continued the mission. Cancelling the quit prompt left the campaign active. On the range I checked lock, missile, orange, peel, target selection, sustained fire and a reset. A chart jump away from Fort Loofah changed the origin. Coming back through Extras restored the menu and title music.

@@ -1,0 +1,8 @@
+{
+  "_source": "Tangent glTF named bones, tools/art/tangent.py axes and control travel. Engine hair recipe for fibre parameters. Visible travel, clock hands, idle frequencies and blink timings are design values.",
+  "hair_ior": 1.55, "fibre_width": 0.004, "across": 0.3, "fur_roughness": 0.35, "hide": 0.01,
+  "flap_deg": 38, "brake_deg": 48, "doors_deg": 60, "stick_deg": 20,
+  "lever_deg": 35, "pedals_deg": 16, "nozzle_min": 0.77, "needle_span_deg": 265,
+  "airspeed_max": 380, "altitude_lap_m": 1000, "blink_interval": 4.4, "blink_time": 0.085,
+  "breaths_rad_s": 1.6, "nod_deg": 2, "scan_deg": 8, "scan_rad_s": 0.47, "look_bank": 0.16
+}

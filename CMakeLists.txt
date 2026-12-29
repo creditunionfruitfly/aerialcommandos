@@ -96,7 +96,7 @@ set(GAME_VIRTUAL_GEOMETRY ON)
 set(GAME_STREAM_MODELS ON)
 # Models without clips keep their skeleton, for faces, swinging parts and poses of your own. Avatars and models with
 # shape keys on a skeleton keep it anyway.
-set(GAME_KEEP_SKELETONS OFF)
+set(GAME_KEEP_SKELETONS ON)
 
 # Optional upscaling menus. OFF keeps the existing renderer and shader payload unchanged.
 option(GAME_UPSCALING "Prepare the upscaling mode and technique menus" ON)
@@ -162,6 +162,7 @@ add_executable(game main.cpp ${core_sources} ${game_sources})
 target_include_directories(game PRIVATE . src "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(game PRIVATE cxx_std_23)
 capy_settings(loofah data/loofah.json)
+capy_settings(rig_settings data/art/rig.json)
 capy_settings(site_center data/pois.json theaters 0 center)
 capy_settings(display data/hud.json)
 capy_settings(clipping data/cameras.json range)
@@ -345,7 +346,7 @@ set(publisher "${engine}/examples/starter/publish.mjs")
 # player.actions in game.json, and the build says so before the game can stop on a missing one.
 # Change this list together with main.cpp. game.json can hold more actions than these, and a
 # player without clips needs none.
-set(GAME_ACTIONS "")
+set(GAME_ACTIONS "idle")
 list(JOIN GAME_ACTIONS "," actions)
 # Let the live editor run the same importer without reconfiguring the graphics toolchain.
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/live-actions.txt" CONTENT "${actions}")

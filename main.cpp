@@ -1,3 +1,6 @@
+#include "art/controls.hpp"
+#include "world/florida.hpp"
+#include "world/geo.hpp"
 #include "actions.hpp"
 #include "art/tangent.hpp"
 #include "host/game.hpp"
@@ -21,7 +24,10 @@ class Commandos final : public host::Game {
     gpu::Config config;
     std::filesystem::path content;
     host::World world;
-    stage::Object airframe, ocean;
+    stage::Object ocean;
+    ::world::Florida scenery;
+    std::shared_ptr<art::Controls> rig;
+    glm::vec3 origin{};
     input::Actions player{*host::devices, actions()};
     ui::FlightHud hud;
     sound::Mixer sounds;
@@ -31,25 +37,22 @@ class Commandos final : public host::Game {
     render::OpenSky morning;
     std::unique_ptr<gpu::Pipeline> pipeline;
     Views views;
-    sim::State previous, current, shown;
+    sim::State current = sim::airStart(sim::Mode::easy, {0,easy::start_height_m,0}), previous = current, shown = current;
     double behind = 0, shownTime = 0;
     bool title = !host::quiet, paused = false;
 
-    void place() {
-        using glm::vec3;
-        const auto pose = jetPose(shown);
-        (void)world.stage.move(airframe, pose);
-        const auto& canopy = world.models.front();
-        (void)world.stage.move(canopy.object, glm::translate(pose, loofah::canopy) * canopy.fit);
-        (void)world.stage.move(ocean, glm::translate(glm::mat4(1), vec3(shown.position.x, easy::sea_m, shown.position.z)));
+    void place(float elapsed = 0.f) {
+        rig->jet = shown;
+        rig->time = float(shownTime);
+        (void)world.stage.move(world.models.front().object, jetPose(shown));
+        (void)world.stage.move(ocean, glm::translate(glm::mat4(1), glm::vec3(shown.position.x, easy::sea_m, shown.position.z)));
+        scenery.place(world.stage, shown.position + origin, origin);
+        if (auto report = world.animate(elapsed); !report) problem = report.message();
     }
 
     void prepare() {
         (void)world.stage.show(world.ground, false);
-        for (auto& material : world.materials(world.models.front())) {
-            material.base = {loofah::glass, 1};
-            material.roughness = loofah::glass_roughness;
-        }
+        rig = art::bind(world);
         place();
     }
 
@@ -66,14 +69,15 @@ class Commandos final : public host::Game {
         if (title || paused)
             return;
         previous = current;
-        sim::step(current, input);
+        const auto p = current.position + origin;
+        sim::step(current, input, {.ground = ::world::height(p.x,p.z), .runwayCenter = runway::center-origin});
     }
 
   public:
     Commandos(const gpu::Config& device, const std::filesystem::path& root)
         : config(device), content(root), world(root), hud(root),
           sounds(root / "sounds", {.volume = host::quiet ? 0.f : 1.f}) {
-        airframe = world.stage.spawn(world.stage.load(art::tangent(), "Tangent"));
+        scenery.load(world.stage);
         ocean = world.stage.spawn(world.stage.load(art::sea(), "Sea"));
         prepare();
         render::placeSky(morning, {.latitude = site_center::lat, .longitude = site_center::lon},
@@ -121,7 +125,7 @@ class Commandos final : public host::Game {
             const float fraction = float(behind / sim::tick);
             const double time = double(previous.ticks) * sim::tick + behind;
             shown = sim::interpolate(previous, current, fraction);
-            place();
+            place(float(time - shownTime));
             if (time > shownTime || wasTitle)
                 views.update(shown, false, float(time - shownTime));
             shownTime = time;
@@ -136,6 +140,7 @@ class Commandos final : public host::Game {
                        host::preset == host::Preset::medium ? render::SkyTier::medium : render::SkyTier::high;
         morning.time = float(shownTime);
         effects.openSky = morning;
+        effects.packedMotion = true;
         const render::ViewInput view{.camera = shot.camera, .width = width, .height = height, .time = float(shownTime),
                                      .sampling = render::Sampling::temporal, .shot = shot.number};
         pipeline->resize(width, height);

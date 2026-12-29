@@ -147,7 +147,11 @@ struct Grove {
     void understory() {
         for (int i = 0; i < int(f::reed_groups); ++i) {
             const auto shore = loofah::shore(turn*random.unit());
-            const auto origin = shore * random.range(a::sand-a::shore_width,c::bank_limit);
+            const auto sheltered = bank::at(shore, a::water).shell < littoral::exposure_limit;
+            const auto radius = sheltered && random.unit() < littoral::wet_reeds ?
+                                random.range(littoral::reed_edge,littoral::strand) :
+                                random.range(a::sand-a::shore_width,c::bank_limit);
+            const auto origin = shore * radius;
             for (int j = 0; j < int(f::group_density); ++j) {
                 const auto ray = circle(turn*random.unit());
                 const auto q = origin + ray*(random.unit()*f::group_extent_m);

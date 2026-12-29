@@ -29,7 +29,8 @@ void terrain(Batch& bed) {
         radii.push_back(a::plateau * float(i) / a::row_count);
     for (int i = 1; i <= int(loofah_cover::rim_loops); ++i)
         radii.push_back(std::lerp(a::plateau, a::sand, float(i) / loofah_cover::rim_loops));
-    radii.insert(radii.end(), {a::sand + a::shore_width, a::water - a::shore_width, a::water});
+    for (int i = 1; i <= int(littoral::loops); ++i)
+        radii.push_back(std::lerp(a::sand, a::water, float(i) / littoral::loops));
     const auto point = [&](vec2 p, float r) {
         const auto uv = grass::uv(p);
         const auto v = horizontal(p, loofah::elevation(r));

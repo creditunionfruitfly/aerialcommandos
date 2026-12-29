@@ -52,6 +52,12 @@ The [foliage plan](../../data/world/foliage.json) concentrates broadleaf trees i
 
 The island, runway and training apron use the project's original analytic terrain. The surrounding lake and shore use the state map's land cover. Real elevation samples at the training island yield to the runway profile so the airplane and picture share a contact surface.
 
+### Shoreline
+
+The M1 departure view showed one pale ring around the island. Its [profile](../../src/world/bank.hpp) now uses the wind-facing edge, headlands and shelter to vary the breadth of shell banks, darker peat and reed cover. The grass and the lake bed read the same profile. Outside this narrow margin the regional tile supplies the depth again. The [route test](../../tests/world/route.cpp) samples each degree around the island, compares rendered and queried floor heights and checks for variation at the shore and 50 m into the lake.
+
+The shape and sediments here are [original design values](../../data/world/littoral.json). The USGS photographs guide the contrast. The lake has no simulated tides, sediment transport or seasonal plant changes. For review, approach from the south at 165 m, then depart at 320 m and look across both banks. Compare the broken wet margin with the tan vegetation in the first reference.
+
 ## Exclusions
 
 - No signs of real units, insignia, recognizable facilities or real-world incidents.

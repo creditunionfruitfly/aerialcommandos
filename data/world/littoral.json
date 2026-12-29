@@ -1,0 +1,13 @@
+{
+  "_source": "Original design for the fictional Fort Loofah shoreline. The clear-morning wind in data/sea/style.json moves toward the northeast on the local grid, so long shell banks favor exposed southwest shores. Sheltered inlets use a darker wetland margin inspired by the Florida habitat references in docs/references/fort-loofah.md. Field lengths and depths in metres. Linear material colors. No soundings are asserted for this island.",
+  "loops": 8,
+  "coarse_m": 264, "fine_m": 91, "margin_m": 36,
+  "windward": [-0.821, 0, 0.571], "wind_factor": 0.082, "point_factor": 2.41,
+  "coarse_gain": 0.83, "fine_gain": 0.29, "exposed_low": 0.015, "exposed_high": 0.249,
+  "silt": [0.076, 0.085, 0.042], "reed": [0.113, 0.167, 0.051],
+  "peat": [0.052, 0.061, 0.036], "weed": [0.088, 0.131, 0.043],
+  "coarse_weed": 0.39, "darken": 0.51, "wet_reeds": 0.78,
+  "reed_edge": 0.975, "strand": 0.999, "exposure_limit": 0.51,
+  "microbed_m": 46, "mud_depth_m": 0.39, "shelf_min_m": 68, "shelf_max_m": 192,
+  "width_scatter_m": 54, "taper_m": 87, "slope_gain": 0.38, "shoal_strength": 0.53
+}

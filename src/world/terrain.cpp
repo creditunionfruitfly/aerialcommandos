@@ -1,5 +1,6 @@
 #include "terrain.hpp"
 #include "airfield.hpp"
+#include "bank.hpp"
 #include "ground_palette.hpp"
 #include "tile_encoding.hpp"
 #include "tile_lod.hpp"
@@ -97,7 +98,12 @@ Ground lookup(const Tile& tile, std::size_t i, float u, float v) {
                 if (sample) {
                     const auto rgb = vec3(float(sample >> 11), float((sample >> 5) & 63), float(sample & 31)) /
                                      vec3(31, 63, 31);
-                    point.tint = glm::mix(point.tint, rgb * rgb * ink::color_gain, ink::color_mix);
+                    // Aerial water has its own photographed reflections.
+                    // Retain some bottom variation without doubling that light.
+                    const bool submerged = point.elevation < 0;
+                    if (submerged) point.tint = cover(250, -point.elevation);
+                    point.tint = glm::mix(point.tint, rgb * rgb * ink::color_gain,
+                                          submerged ? ink::floor_mix : ink::color_mix);
                 }
             }
         }
@@ -318,17 +324,27 @@ Ground Atlas::query(Projected position) const {
         blend(lookup<tint>(entry.tile, i, col - float(left), row - float(top)), w);
     }
 #endif
-    // Fort Loofah is fictional. Feather the shell beach into the measured
-    // lake bed rather than letting the water drop straight to full depth.
+    // Fort Loofah is fictional. Shell banks reach farther into the lake
+    // than the sheltered peat margins. Outside this shelf use the tile bed.
     const auto home = fort();
     const auto eastM = float(position.east - home.east);
     if (std::abs(eastM) < airfield::island_east_m * 2) {
         const auto southM = float(home.north - position.north);
         if (std::abs(southM) < airfield::island_south_m * 2) {
             const auto radius = loofah::radius(eastM, southM);
-            const auto w = glm::smoothstep(airfield::water, airfield::shelf_radius, radius);
-            result.elevation = std::lerp(airfield::shelf_top_m, result.elevation, w);
-            if constexpr (tint) result.tint = glm::mix(airfield::shelf_hue, result.tint, w);
+            if (radius <= airfield::plateau) {
+                result.elevation = airfield::shelf_top_m;
+            } else {
+                const glm::vec2 at{eastM, southM};
+                const auto profile = detail::bank::at(at, radius);
+                if (profile.distance < profile.span) {
+                    const float weeds = detail::bank::field(at / littoral::microbed_m);
+                    const float start = std::lerp(-littoral::mud_depth_m, airfield::shelf_top_m, profile.shell);
+                    const float weight = glm::smoothstep(0.f, profile.span, profile.distance);
+                    const float scallop = weight * (1 - weight) * weeds * littoral::slope_gain;
+                    blend({start, profile.distance, detail::bank::bottom(profile, weeds)}, 1 - weight - scallop);
+                }
+            }
         }
     }
     return result;

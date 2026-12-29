@@ -1,15 +1,15 @@
 {
-  "_source": "Original clear-morning sea state. Design values, not a forecast. Wavelengths and headings align to the 4096 m phase lattice in data/sea/style.json. Heights are trough to crest. Headings run clockwise from grid north toward travel. Color targets follow owner direction and docs/references/tampa-bay.md. Linear RGB per data/sea/geography.json.",
+  "_source": "Original clear-morning sea state. Design values, not a forecast. Wavelengths and headings align to the 4096 m phase lattice in data/sea/style.json. Heights are trough to crest. Headings run clockwise from grid north toward travel. Color targets follow owner direction and docs/references/tampa-bay.md. Linear RGB per data/sea/geography.json. Brightness adjusted after the M1 Skyway approach at 780 m, per the owner’s coastal color direction.",
   "depth_m": 22,
   "deep": [
-    0.008,
-    0.18,
-    0.245
+    0.009,
+    0.244,
+    0.325
   ],
   "shelf": [
-    0.042,
-    0.482,
-    0.448
+    0.053,
+    0.561,
+    0.531
   ],
   "absorption": [
     0.403,

@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <numbers>
 #include <stdexcept>
 #include <thread>
 #include <glm/geometric.hpp>
@@ -49,6 +50,34 @@ void queries() {
     const auto roof = airfield::tower_base + glm::vec3(0, airfield::tower_height_m, 0);
     require(world::blocked(roof + glm::vec3(-50,0,0), roof + glm::vec3(50,0,0), 2), "Tower missed");
     require(!world::blocked({0, 8, -1000}, {0, 8, 1000}, 1), "Runway obstructed");
+}
+
+// Regression for the continuous light band seen from the departure camera.
+// The original 360 samples were all the same tint at the shore and the
+// floor varied by only 0.35 m at a distance of 50 m from the island.
+void shoreline() {
+    constexpr int samples = 360;
+    float shallow = 100, deep = 0, dark = 1, light = 0;
+    for (int i = 0; i < samples; ++i) {
+        const auto edge = world::loofah::shore(float(i) * 2 * std::numbers::pi_v<float> / samples);
+        const auto direction = glm::normalize(edge);
+        for (float offset : {0.f, 15.f, 50.f, 80.f, 140.f, 226.f}) {
+            const auto p = edge + direction * offset;
+            const auto place = world::projected({p.x, 0, p.y}, world::fort());
+            const auto ground = world::atlas().sample(place);
+            require(ground.elevation < 0 && std::abs(world::atlas().floor(place) - ground.elevation) < .001f,
+                    "Fort shelf mismatch or exposed lake floor");
+            if (offset == 0) {
+                dark = std::min(dark, ground.tint.r);
+                light = std::max(light, ground.tint.r);
+            } else if (offset == 50) {
+                shallow = std::min(shallow, -ground.elevation);
+                deep = std::max(deep, -ground.elevation);
+            }
+        }
+    }
+    require(light > 2 * dark && deep - shallow > 1.5f, "Continuous beach band around the island");
+    std::cout << "Fort bottom at 50 m offshore ranges from " << shallow << " to " << deep << " m\n";
 }
 
 // Simulate a pilot changing the chart destination before the native read
@@ -161,6 +190,7 @@ int main() {
     if (!world::test::available()) return 0;
     world::Stream stream;
     stream.load(world::test::directory());
+    shoreline();
     dynamicDetail();
 #if CAPY_WORLD_PAGES
     delivery();

@@ -1,6 +1,6 @@
 #pragma once
 #include "airfield.hpp"
-#include "scatter.hpp"
+#include "bank.hpp"
 #include "loofah_cover.hpp"
 #include "surface.hpp"
 #include <glm/common.hpp>
@@ -10,13 +10,7 @@
 namespace world::detail::grass {
 namespace turf = loofah_cover;
 
-inline float field(vec2 p) {
-    const auto cell = glm::floor(p);
-    const int i = int(cell.x), j = int(cell.y);
-    const auto w = glm::smoothstep(vec2(0), vec2(1), p - cell);
-    return std::lerp(std::lerp(noise(i,j), noise(i+1,j), w.x),
-                     std::lerp(noise(i,j+1), noise(i+1,j+1), w.x), w.y);
-}
+using bank::field;
 
 inline vec2 warp(vec2 p) {
     const auto d = p / turf::drift_m;
@@ -47,8 +41,13 @@ inline vec3 tint(vec2 p, float radius) {
     const float stripe = std::sin(p.x / turf::lane_pitch_m * turn) * turf::rough + border;
     const auto mown = glm::mix(turf::mown, turf::dry, glm::clamp(stripe, 0.f, 1.f));
     const auto patch = glm::mix(natural, mown, cleared);
-    const auto sandy = glm::mix(glm::mix(patch, turf::silt, mud), airfield::shell_sand, shell);
-    return glm::mix(sandy, airfield::wet_sand, salt) * grain;
+    if (mud == 0 && salt == 0) return patch * grain;
+    const auto shore = bank::at(p, radius);
+    const auto rim = glm::mix(littoral::reed, turf::silt, shore.shell);
+    const auto beach = glm::mix(rim, airfield::shell_sand, shore.shell);
+    const auto sandy = glm::mix(glm::mix(patch, rim, mud), beach, shell);
+    const float strand = 1 - glm::smoothstep(0.f, littoral::margin_m, -shore.distance);
+    return glm::mix(sandy, bank::wet(shore), std::max(strand, salt)) * grain;
 }
 
 inline vec2 uv(vec2 p) {

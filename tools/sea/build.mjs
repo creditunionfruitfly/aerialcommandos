@@ -8,6 +8,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const source = name => JSON.parse(readFileSync(resolve(root, 'data/sea/' + name + '.json'), 'utf8'))
 const lake = source('fort-loofah'), gulf = source('tampa-bay')
 const { field, mesh, surface } = source('style')
+for (const axis of [surface.broad, surface.gust, surface.fleck]) {
+  if (axis.length !== 3 || !axis.every(Number.isInteger) || !(axis[0] || axis[1]) || axis[2] < 1) {
+    throw Error('Surface patches must wrap through an integral number of cells on both world axes')
+  }
+}
 const turn = Math.PI * 2
 const num = n => Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toPrecision(11)))
 const commit = (path, value) => {

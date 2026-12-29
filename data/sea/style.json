@@ -1,5 +1,5 @@
 {
-  "_source": "Original art direction for a clear morning. Metres, seconds and linear color. Deep-water hues and shelf contrast from docs/references/fort-loofah.md and docs/references/tampa-bay.md. Gravity follows the standard value in data/flight. Gerstner dispersion follows README Water, sky and effects. Refractive index is a design approximation consistent with RaySynapse docs/recipes/clear-water.md. Angular filtering and distant planar-refraction ranges are design values for the high-DPI flight camera.",
+  "_source": "Original art direction for a clear morning. Metres, seconds and linear color. Deep-water hues and shelf contrast from docs/references/fort-loofah.md and docs/references/tampa-bay.md. Gravity follows the standard value in data/flight. Gerstner dispersion follows README Water, sky and effects. Refractive index is a design approximation consistent with RaySynapse docs/recipes/clear-water.md. Angular filtering and distant planar-refraction ranges are design values for the high-DPI flight camera. Broad, gust and fleck contain two integer axis components and the patch count per 4096 m displacement period. Their strengths set optical normals and do not displace floating bodies.",
   "mesh": {
     "segments": 192, "rings": 176, "inner_rings": 72, "near_m": 0.65,
     "horizon_m": 450000, "anchor_step_m": 24, "shader_slot": 0,
@@ -11,10 +11,12 @@
   },
   "surface": {
     "index": 1.333, "refraction_m": 13.5, "roughness": 0.097, "foam_roughness": 0.71,
-    "foam": [0.605, 0.677, 0.624], "foam_m": 0.063, "spray_m": 0.71, "foam_gain": 0.64,
+    "foam": [0.605, 0.677, 0.624], "foam_m": 0.063, "spray_m": 0.71, "foam_gain": 0.51,
     "ripple_speed": 1.31, "ripple_frequency": 4.82, "ripple_strength": 0.072,
     "detail_cutoff": 0.124, "shore_color_m": 2.7, "facet_gain": 1.74, "shelf_grain": 0.21,
-    "cells": [17, 93, 465], "gust_gain": 0.42, "mosaic": 0.24,
+    "broad": [1,1,13], "gust": [2,-1,43], "fleck": [1,2,211], "chop": [0.028,0.068,0.099],
+    "gust_gain": 0.42, "mosaic": 0.24, "wind_shear": 1.23, "distant_facets": 0.82,
+    "trace_taper": 0.79, "strand_froth": 0.36,
     "ripple_cross": [0.867, 1.491, 0.747], "sun_glint": 0.37,
     "breakup": 1.84, "reflection_gain": 0.78,
     "trace_start_m": 360, "trace_end_m": 850, "trace_wide_m": 0.7, "trace_fade_m": 2.3,

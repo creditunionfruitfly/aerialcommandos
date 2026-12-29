@@ -78,6 +78,12 @@ Run `pnpm map` to verify files or Git LFS pointer identities. To rebake from the
 
 The stored grids are little-endian signed decimetres. Each file starts with a 32-byte `FLA1` header, followed by length-prefixed independent [zlib streams](https://www.rfc-editor.org/rfc/rfc1950.html) using [DEFLATE](https://www.rfc-editor.org/rfc/rfc1951.html). Strips reset the height predictor at each row. This permits a bounded amount of decompression per frame.
 
+### Water review
+
+The owner’s [coastal direction](../canon.md#addendum-b-florida-coastal-water) sets the [sea palette](../../data/sea/tampa-bay.json). At 780 m, look for a blue channel beneath the Skyway, turquoise shoals and darker strips beside the low islands. The response to depth should still be visible when turning across the sun. Photographed water already contains reflected light, so [submerged ground](../../data/world/ground.json) uses less NAIP tint than dry land. Ground elevation and channel soundings are unchanged.
+
+The [surface shader](../../shaders/sea.slang) uses the same transmission length for light leaving the bottom and light scattered by the water. At medium quality and above it traces a near refracted ray. At longer distances, or when that ray is smaller than a pixel, it uses the visible depth and a locally flat bottom. Offscreen objects and steep ledges can therefore differ from a path-traced view. Three rotated, periodic wind fields vary the highlights. Only the finite-depth waves move floating objects. The [CPU tests](../../tests/world/swell.cpp) check dispersion, displacement, shoreline colors, geographic transitions and wakes separately from the frame-time review.
+
 ## Exclusions
 
 - Nothing falls or ejects from or near the Skyway. No accident, joke, distressed craft or damage is staged there. The bridge is permanent scenery.

@@ -5,7 +5,7 @@ namespace world::sea::region {
 inline constexpr float sea_extent_m = 819200.0f;
 inline constexpr glm::vec2 sea_chart = glm::vec2(717079.3f, 487886.3f);
 inline constexpr glm::vec2 sea_eola = glm::vec2(-60557.6f, -175628.9f);
-inline constexpr Medium sea_gulf = {glm::vec3(0.008f, 0.18f, 0.245f), glm::vec3(0.042f, 0.482f, 0.448f), glm::vec3(0.403f, 0.116f, 0.085f), glm::vec3(0.837f, 0.977f, 1.0f)};
+inline constexpr Medium sea_gulf = {glm::vec3(0.009f, 0.244f, 0.325f), glm::vec3(0.053f, 0.561f, 0.531f), glm::vec3(0.403f, 0.116f, 0.085f), glm::vec3(0.837f, 0.977f, 1.0f)};
 inline constexpr Medium sea_lake = {glm::vec3(0.019f, 0.083f, 0.06f), glm::vec3(0.11f, 0.208f, 0.11f), glm::vec3(0.837f, 0.371f, 0.484f), glm::vec3(0.937f, 1.0f, 0.897f)};
 inline constexpr Medium sea_atlantic = {glm::vec3(0.113f, 0.064f, 0.029f), glm::vec3(0.31f, 0.169f, 0.067f), glm::vec3(0.608f, 0.382f, 0.46f), glm::vec3(1.0f, 0.912f, 0.748f)};
 inline constexpr Medium sea_bath = {glm::vec3(0.012f, 0.217f, 0.18f), glm::vec3(0.163f, 0.629f, 0.488f), glm::vec3(0.267f, 0.088f, 0.076f), glm::vec3(0.882f, 1.0f, 0.978f)};

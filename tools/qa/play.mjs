@@ -42,6 +42,7 @@ for(const target of targets) {
       const name=shot.name??shot.shot??basename(shot.screenshot,'.png')
       const image=shot.screenshot??shot.png
       console.log(name,image)
+      assert.equal(shot.game?.viewReady,true,'Captured before rendering was ready at '+id+'/'+name)
       assert.equal(shot.game?.guesses,0,'Camera discontinuity at '+name)
       assert.equal(shot.game?.misses,0,'Streaming failure at '+name)
       const master=resolve('tests','approved',target,id,name+'.png')
@@ -103,6 +104,7 @@ for(const target of targets) {
       assert.ok(moments.clear.ticks>moments.across.ticks)
     }
     if(id==='wet-feet') {
+      assert.ok(moments.runway.grounded&&moments.runway.speed_mps>0)
       assert.equal(moments.debrief.result,1,'The mission did not complete')
       assert.equal(moments.debrief.pops,3)
       assert.equal(moments.debrief.medals,3)

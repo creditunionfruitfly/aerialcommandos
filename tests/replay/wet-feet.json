@@ -3,8 +3,9 @@
   "size": [1280, 720],
   "steps": [
     { "press": "enter" },
+    { "hold": ["shift", "s"], "frames": 240 },
     { "shot": "runway" },
-    { "hold": ["shift", "s"], "frames": 600 },
+    { "hold": ["shift", "s"], "frames": 360 },
     { "shot": "rotate" },
     { "hold": ["shift", "s"], "frames": 285 },
     { "wait": true, "frames": 615 },

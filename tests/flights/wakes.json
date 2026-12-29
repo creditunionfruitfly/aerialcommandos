@@ -4,8 +4,8 @@
   "quality": "medium",
   "steps": [
     {"hold": ["enter", "right"], "frames": 1},
-    {"shot": "range"},
     {"wait": true, "frames": 480},
+    {"shot": "range"},
     {"hold": ["w", "space"], "frames": 58},
     {"hold": "space", "frames": 292},
     {"shot": "bow"},

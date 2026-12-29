@@ -105,7 +105,8 @@ def shell(g):
         g.tube("Shadow",(side*.733,3.38,.14),(side*.733,3.41,.14),.064,12)
 
 
-def wing(g,side,s):
+def wing(g,side,s,detail=None):
+    badge=detail.badge if detail else winged_slice
     # Airfoil stations run from the centre out. Chord and taper at the crank are independent.
     raw = T["wings"]
     def section(x):
@@ -163,14 +164,14 @@ def wing(g,side,s):
     # An orange segment on the port wing, the painted flight number on starboard.
     start = len(g.verts)
     if side < 0:
-        winged_slice(g,V((-2.657,-1.49,.188)),X,Y,.516)
+        badge(g,V((-2.657,-1.49,.188)),X,Y,.516)
     else:
         g.label("Midnight",T["wing_number"],(2.667,-1.55,.174),1.06,X,(0,1,.03))
         for i in range(4):
             c=V((2.433+i*.144,-2.072,.176))
             g.poly("Tangerine",[c+rot(Z,-.48)@V((x,y,0)) for x,y in
                                 ((-.0415,-.068),(.0415,-.068),(.0415,.068),(-.0415,.068))])
-    project(g,start,surface,Z)
+    project(g,start,surface,Z,detail)
     # Fin-roots carry a pronounced three-axis dogleg so their silhouettes differ from the main wing.
     g.oval("Pine",(side*1.07,-3.15,.275),(.55,2.154,.39),16,10,power=.87)
     g.oval("Porcelain",(side*1.07,-3.47,.466),(.38,1.61,.265),14,9,power=.84)
@@ -191,8 +192,8 @@ def wing(g,side,s):
         normal = V((sideface,0,-sideface*side*.301)).normalized()
         up = V((side*.301,0,1)).normalized()
         center = V((side*1.45+sideface*.131,-3.62,1.424))
-        winged_slice(g,center,sideface*Y,up,.265)
-        project(g,start,surface,normal)
+        badge(g,center,sideface*Y,up,.265)
+        project(g,start,surface,normal,detail)
     g.bone="rudder_"+s
     g.rows(lambda i,j: "Tangerine" if i==2 else "Midnight",
            [vertical(z,rear-.04,rear-.54+.07*z,w*.62) for z,_,rear,w in [fin[i] for i in (0,2,4,6)]],
@@ -206,14 +207,14 @@ def wing(g,side,s):
            caps=("Titanium","Tangerine"),flip=side<0,smooth=False,uv=lambda j,i,p:(p[0]/M,p[1]/M))
 
 
-def project(g, start, surface, outward):
+def project(g, start, surface, outward, detail=None):
     # Decals ride a few millimetres above the exact triangulated surface.
     base=V(g.verts[start])
     for i in range(start,len(g.verts)):
         p=V(g.verts[i])
         pos,_,_,_=surface.ray_cast(p+outward,-outward,2.0)
         if pos is not None:
-            h=.004+.20*(p-base).dot(outward)
+            h=detail.F['skin_offset_m'] if detail else .004+.20*(p-base).dot(outward)
             g.verts[i]=tuple(pos+outward*max(.001,h))
 
 
@@ -319,20 +320,25 @@ def stores(g):
     g.bone="root"
 
 
-def hood(g):
+def hood(g,detail=None):
     # A double-curvature, single tinted skin. The opaque frame has a separate inside edge.
     curves = samples(T["canopy"], 2)
     def arch(values,t,expand=0):
         y,w,low,high=values
         return V(((w+expand)*sin(t),y,low+(high-low+expand)*cos(t)))
     g.bone="canopy"
-    rows = [[arch(sec,pi*(i/24-.5)) for i in range(25)] for sec in curves]
+    count=detail.F["canopy"]["segments"] if detail else 24
+    rows = [[arch(sec,pi*(i/count-.5)) for i in range(count+1)] for sec in curves]
     g.rows("Canopy", rows, closed=False)
     for end in (0,-1):
         g.poly("Midnight",rows[end],flip=end==0)
     for x in (0,4,13,20,22):
-        g.line("Graphite",rows[x],.043 if x!=13 else .031,n=8)
-        g.line("Titanium",[arch(curves[x],pi*(i/24-.5),.030) for i in range(25)],.018 if x!=13 else .009,n=6)
+        # The tiny nose arch has a smaller radius of curvature than the overhead bow.
+        width=.0197 if detail and x==22 else .031 if x==13 else .043
+        reveal=.014 if detail and x==22 else .030
+        bead=.0084 if detail and x==22 else .009 if x==13 else .018
+        g.line("Graphite",rows[x],width,n=8)
+        g.line("Titanium",[arch(curves[x],pi*(i/count-.5),reveal) for i in range(count+1)],bead,n=6)
     for side,s in SIDES:
         g.line("Midnight",[arch(sec,side*1.522) for sec in curves],.065,n=10)
         g.line("Titanium",[arch(sec,side*1.455) for sec in curves],.018,n=6)
@@ -341,10 +347,12 @@ def hood(g):
             a = arch(sec,side*1.501)
             g.tube("Titanium",a+side*X*.040,a+side*X*.072,.016,6)
             g.tube("Chrome",a-side*X*.040,a-side*X*.072,.016,6)
+    if detail:
+        detail.canopy(g,curves,arch)
     g.bone="root"
 
 
-def coaming(g):
+def coaming(g,detail=None):
     """Pressed ventilation slots, sunshade, captive screws and a dim annunciator row."""
     g.box("Cabin",(0,3.057,.975),(.932,.337,.039),bevel=.018)
     g.box("Harness",(0,2.858,.979),(.967,.052,.037),bevel=.018)
@@ -361,6 +369,8 @@ def coaming(g):
     g.box("Shadow",p+Z*.033,(.155,.124,.012),bevel=.004)
     g.tube("Titanium",p+Z*.037,p+Z*.041,.047,20)
     g.tube("Radar",p+Z*.042,p+Z*.045,.041,20)
+    if detail:
+        detail.place(g,-1,5,p,"xy")
     g.ring("Trim legend",p+Z*.046,Z,.031,.00142,22,4)
     for sign in (-1,1):
         q=V((.273*sign,3.105,.996))
@@ -396,7 +406,7 @@ def coaming(g):
                           (.492*sign,2.756,.909),(.518*sign,2.954,.841)],.011,7,steps=3)
 
 
-def cockpit(g):
+def cockpit(g,detail=None):
     # The cockpit is inset between the chin inlet and turtleback.
     g.box("Graphite",(0,2.344,.468),(1.29,1.933,.089),bevel=.042)
     g.box("Graphite",(0,1.858,.839),(.81,.21,.93),bevel=.092,orient=rot(X,.103))
@@ -421,26 +431,33 @@ def cockpit(g):
     g.box("Cabin",(0,3.145,.729),(.988,.361,.415),bevel=.059)
     g.box("Graphite",(0,3.058,.932),(1.048,.468,.104),bevel=.047)
     g.box("Cabin",(0,2.957,.808),(.893,.026,.201),bevel=.01)
-    coaming(g)
+    coaming(g,detail)
     # Analog gauges with a separate simulated needle per dial.
     for i,(name,p) in enumerate(gauges().items()):
         p=V(p)
         g.tube("Titanium",p,p-Y*.016,.065,24)
         g.tube("Gauge face",p-Y*.014,p-Y*.021,.055,24)
+        if detail:
+            detail.place(g,-1,i,p)
         g.ring("Blacksteel",p-Y*.017,Y,.059,.006,24,6)
         g.ring("Chrome",p-Y*.022,Y,.055,.0015,24,5)
         title=("KTS","ALT","HDG","RPM")[i]
-        g.label("Dial legend",title,p-Y*.0224-Z*.019,.034)
+        if detail:
+            label=p-Y*.012-Z*.077
+            g.box("Blacksteel",label,(.084,.014,.023),bevel=.004)
+            g.label("Dial legend",title,label-Y*.008,.049)
+        else:
+            g.label("Dial legend",title,p-Y*.0224-Z*.019,.034)
         for dx,dz in ((1,1),(-1,1),(1,-1),(-1,-1)):
             c=p+V((dx*.055,-.012,dz*.054))
             g.tube("Titanium",c+Y*.008,c-Y*.009,.0051,7)
             g.box("Graphite",c-Y*.0096,(.007,.0013,.0016),orient=rot(Y,.49*dz))
-        for k in range(12):
+        for k in range(0 if detail else 12):
             a = k*pi/6
             r = X*sin(a)+Z*cos(a)
             g.box("Dial legend" if k%3 else "Trim legend",p+r*.046-Y*.023,(.003,.003,.008 if k%3 else .013),
                   orient=rot(Y,a))
-        for k in range(12):
+        for k in range(0 if detail else 12):
             a=(k+.5)*pi/6
             r=X*sin(a)+Z*cos(a)
             g.box("Dial legend",p+r*.048-Y*.023,(.0015,.003,.004),orient=rot(Y,a))
@@ -452,6 +469,8 @@ def cockpit(g):
     c = V((0,2.918,.812))
     g.box("Cabin", c, (.208,.092,.195),bevel=.012)
     g.box("Radar",c-Y*.049,(.181,.013,.157))
+    if detail:
+        detail.place(g,-3,4,c)
     for sign in (-1,1):
         for k in range(4):
             g.box("Trim legend" if k==2 else "Gauge face",
@@ -472,14 +491,20 @@ def cockpit(g):
     g.bone = "root"
 
 
-def airframe():
+def airframe(detail=None):
     g=Mesh("Tangent.Airframe")
     shell(g)
     for side,s in SIDES:
-        wing(g,side,s)
+        wing(g,side,s,detail)
     exhaust(g)
+    if detail:
+        detail.tail(g)
     landing(g)
     stores(g)
-    cockpit(g)
-    hood(g)
+    cockpit(g,detail)
+    if detail:
+        detail.cabin(g)
+    hood(g,detail)
+    if detail:
+        detail.trim(g)
     return g

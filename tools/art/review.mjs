@@ -1,6 +1,6 @@
 // Read the very same bytes that will be copied to models/. No Blender install needed.
 import { strict as assert } from 'node:assert'
-import { inspectFlight } from './geometry.mjs'
+import { inspectFlight, inspectInstruments } from './geometry.mjs'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
 const { Tangent: expected, palette } = json('data/art/design.json')
 const head = json('data/art/head.json')
+const finish = json('data/art/finish.json')
 const pilotKeys = [...head.face, ...Object.keys(head.visemes).map(v => 'viseme_' + v), ...head.special]
 
 function parse(bytes) {
@@ -29,7 +30,10 @@ function parse(bytes) {
 
 export function review(bytes) {
   const { gltf: g, binary } = parse(bytes)
+  assert.ok(bytes.length <= finish.limit.bytes, 'Tangent transfer budget')
+  assert.ok(g.images.length <= finish.limit.textures, 'Tangent texture budget')
   const vertices = inspectFlight({ gltf: g, binary })
+  inspectInstruments({ gltf: g, binary }, finish.instruments)
   const joints = g.skins[0].joints.map(i => g.nodes[i].name)
   const paired = ['elevon', 'rudder', 'flap', 'eye', 'cheek', 'upperarm', 'forearm', 'hand', 'thigh', 'shin', 'foot']
   const names = ['root', 'gear', 'gear_doors', 'nozzle', 'airbrake', 'belt', 'canopy', 'stick', 'pedals',
@@ -52,7 +56,7 @@ export function review(bytes) {
   assert.equal(alpha.alphaMode, 'BLEND')
   assert.ok(alpha.doubleSided)
   assert.ok(Math.abs(alpha.pbrMetallicRoughness.baseColorFactor[3] - palette.Canopy[4]) < 1e-5)
-  for (const name of ['Porcelain', 'Tangerine', 'Flight', 'Patina', 'Ginger', 'Flyaway']) {
+  for (const name of ['Porcelain', 'Tangerine', 'Flight', 'Patina', 'Ginger', 'Flyaway', ...Object.keys(finish.maps)]) {
     const material = g.materials.find(m => m.name === name)
     const pbr = material.pbrMetallicRoughness
     assert.ok(material.normalTexture && pbr.baseColorTexture && pbr.metallicRoughnessTexture,

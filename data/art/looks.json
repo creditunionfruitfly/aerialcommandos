@@ -1,7 +1,7 @@
 {
-  "_source": "Fort Loofah. The flight look is sampled from the WebGPU sun at 2026-06-21 13:30 UTC in a 1280 by 720 briefing. Other lights and backdrop are design values. The five marks come from tests/flights/briefing.json and the director's comparison times. The live reach samples are game::gestureAt with preflight true at those times minus 3.5 s, with quiet voice levels from data/audio/briefing.json. Units are engine metres, WXYZ quaternions in glTF joint space and radians for the jaw. The shoulder and pilot lenses, motion, spine travel and tape cover are from rig_view, rig_settings, gesture and cinema data at 51a0baf. The flip hinge and lettering audit are design measurements agreed with the Master after that cut.",
+  "_source": "Fort Loofah. The flight look is sampled from the WebGPU sun at 2026-06-21 13:30 UTC in a 1280 by 720 briefing. Other lights and backdrop are design values. The five marks come from tests/flights/briefing.json and the director's comparison times. The live reach samples are game::gestureAt with preflight true at those times minus 3.5 s, with quiet voice levels from data/audio/briefing.json. Units are engine metres, WXYZ quaternions in glTF joint space and radians for the jaw. The lens fields, pilot eye, shoulder aim, motion, spine travel and tape cover are from rig_view, rig_settings, gesture and cinema data at 51a0baf. The revised shoulder eye is a design measurement from the M2 263-pose clip test with the recessed headset. The flip hinge and lettering audit are design measurements agreed with the Master after that cut. Camera tests sweep the full roll with the bank contribution from data/art/rig.json, load shift and canopy margin from data/play.json and the widest user field of view from data/cameras.json. Pose grid spacing and guard-band widths are design values.",
   "size":[1280,720], "samples":8, "sensor":36, "near":0.1,
-  "shoulder":[[0.378,1.19,-2.16],[-0.04,0.75,-6.5],60],
+  "shoulder":[[0.505,1.166,-2.017],[-0.04,0.75,-6.5],60],
   "pilot":[[0.246,1.163,-3.175],[0,1.064,-2.32],49.3],
   "lights":{
     "morning":{"sky":["afcde6",1.15], "sun":[[0.784243703,0.604724228,-0.13881819],[3.05845666,2.91249824,2.59832668],0.025]},
@@ -19,5 +19,6 @@
          "nod_deg":2,"breaths_rad_s":1.6,"scan_deg":8,"scan_rad_s":0.47,"salute":8.25,
          "cover":[-0.026,0.808,-2.41],"patch_size":[0.157,0.031,0.001],"patch_tint":[0.013,0.026,0.042],
          "jaw_speech_deg":8,"head_shift_deg":4,"idle_frames":120},
+  "coverage":{"look_bank":0.16,"lean_m":0.018, "bank_step_deg":45, "idle_step":6,"widest_deg":110,"guard_m":0.006,"canopy_margin_m":0.014},
   "print":{"audit":[4.32,4.92],"near_tolerance":0.00024,"minimum_height_px":18}
 }

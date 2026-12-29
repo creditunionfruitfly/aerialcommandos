@@ -107,11 +107,12 @@ def texture(tree, im, p):
     return node.outputs['Color']
 
 
-def library():
+def library(finishes=None,patterns=None):
     shared = {}
     for name, params in DESIGN['palette'].items():
         color, metal, rough, *special = params
         kind = "guard" if name in ("Flyaway","Rush","Scruff") else (special[0] if special else None)
+        kind = (finishes or {}).get(name,kind)
         rgb = srgb(color)
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
@@ -131,7 +132,7 @@ def library():
             bs.inputs['Emission Strength'].default_value = special[1]
         elif kind:
             if kind not in shared:
-                albedo, gloss, normal = pattern(kind)
+                albedo, gloss, normal = (patterns or {}).get(kind,pattern)(kind)
                 texture_colour = bitmap(kind + "_wear", albedo*.87)
                 texture_normal = bitmap(kind + "_normal", normal, True)
                 orm = np.stack((np.ones_like(gloss), np.clip( .80*(gloss / np.mean(gloss)), 0, 1),

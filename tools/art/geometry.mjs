@@ -137,3 +137,43 @@ export function inspectFlight ({ gltf: g, binary }, officer = false) {
   }
   return count
 }
+
+// Project the atlas back into metres on the exported instrument faces.
+// This detects a vertical flip, a swapped tile, and a detached moving pivot.
+export function inspectInstruments ({ gltf: g, binary }, dials) {
+  const index = g.materials.findIndex(m => m.name === 'Card')
+  assert.ok(index >= 0, 'Missing instrument inserts')
+  const card = g.materials[index]
+  const ink = g.textures[card.pbrMetallicRoughness.baseColorTexture.index].source
+  assert.equal(g.images[ink].name, 'Instruments')
+  assert.equal(g.textures[card.emissiveTexture.index].source, ink)
+  assert.ok(card.emissiveFactor.every(v => Math.abs(v - dials.emission) < limits.normal_squared))
+  const mesh = g.meshes.find(m => m.name === 'Tangent.Airframe')
+  const faces = mesh.primitives.filter(p => p.material === index)
+  assert.equal(faces.length, 1)
+  const { POSITION, NORMAL, TEXCOORD_0 } = faces[0].attributes
+  const positions = decode(g, binary, POSITION)
+  const normals = decode(g, binary, NORMAL)
+  const coordinates = decode(g, binary, TEXCOORD_0)
+  const axes = ['speed', 'height', 'heading', 'rpm'].map(name =>
+    g.nodes.find(n => n.name === 'needle_' + name).translation.slice(0, 2))
+  axes.push(dials.scan_center_m, dials.repeater_center_m)
+  const seen = new Set()
+  const fraction = 1 - 2 * dials.padding / dials.size
+  for (const [i, [u, v]] of coordinates.entries()) {
+    const x = u * dials.columns, y = (1 - v) * dials.rows
+    const id = Math.floor(x) + dials.columns * Math.floor(y)
+    const face = id === 5 ? 1 : 2
+    assert.ok(normals[i][face] > 1 - limits.normal_squared, 'Instrument facing ' + id)
+    const r = id === 5 ? dials.repeater_radius_m : dials.card_radius_m
+    const [w, h] = id === 4 ? dials.radar_m : [2 * r, 2 * r]
+    const [a, b] = axes[id]
+    const [right, up, rear] = positions[i]
+    const dx = x % 1 - 0.5, dy = y % 1 - 0.5
+    assert.ok(Math.max(Math.abs(dx), Math.abs(dy)) <= 0.5 * fraction + limits.normal_squared, 'Atlas bleed')
+    assert.ok(Math.abs(a + w * dx / fraction - right) < dials.projection_tolerance_m, 'Instrument X ' + id)
+    assert.ok(Math.abs(b + h * dy / fraction - (id === 5 ? -rear : up)) < dials.projection_tolerance_m, 'Instrument Y ' + id)
+    seen.add(id)
+  }
+  assert.deepEqual(seen, new Set([0, 1, 2, 3, 4, 5]))
+}

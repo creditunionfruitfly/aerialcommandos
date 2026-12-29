@@ -191,6 +191,23 @@ def set_dressing(officer):
     return stairs,ground.build()
 
 
+def one_sided_glass():
+    """The renderer culls canopy backs. Make inside rays identical in Cycles."""
+    for mat in bpy.data.materials:
+        if mat.name.split(".")[0]!="Canopy":
+            continue
+        tree=mat.node_tree
+        output=tree.nodes.get("Material Output")
+        outer=output.inputs["Surface"].links[0].from_socket
+        side=tree.nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"]
+        clear=tree.nodes.new("ShaderNodeBsdfTransparent").outputs[0]
+        mix=tree.nodes.new("ShaderNodeMixShader")
+        tree.links.new(side,mix.inputs[0])
+        tree.links.new(outer,mix.inputs[1])
+        tree.links.new(clear,mix.inputs[2])
+        tree.links.new(mix.outputs[0],output.inputs["Surface"])
+
+
 def cover():
     mat=materials.studio_material("Cadet","1d3140")
     mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(*R["patch_tint"],1)
@@ -225,6 +242,7 @@ def setup(args):
         build.aircraft()
     rig=bpy.data.objects["Tangent"]
     scene=review.settings(args.width,round(args.width*9/16),args.samples)
+    one_sided_glass()
     action=rig.animation_data.action
     action.use_fake_user=True
     stage=set_dressing(officer)

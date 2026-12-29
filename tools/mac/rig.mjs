@@ -63,7 +63,8 @@ try {
     mkdirSync(join(folder,name),{recursive:true})
     if(control)await page.keyboard.down(control)
     const shots=await page.evaluate(async ([count,small])=>{
-      const canvas=document.querySelector('#view')
+      const view=document.querySelector('#view')
+      const held=document.querySelector('#held-view')
       const pixels=[]
       // The display can refresh while an Auto change prepares the next
       // view. Only copy newly submitted frames, before the image is retired.
@@ -75,17 +76,20 @@ try {
         if(performance.now()-start>90000)throw Error('Stopped at frame '+last)
         if(game.frames===last)continue
         last=game.frames
+        // Measure the same surface the compositor shows through an Auto switch.
+        const canvas=held&&!held.hidden?held:view
         const image=document.createElement('canvas')
         image.width=small?Math.min(canvas.width,960):canvas.width
         image.height=Math.round(image.width*canvas.height/canvas.width)
         image.getContext('2d').drawImage(canvas,0,0,image.width,image.height)
-        pixels.push([game.frames,image])
+        pixels.push([game.frames,image,canvas===held])
       }
-      return pixels.map(([tick,c])=>[tick,c.toDataURL('image/png').split(',')[1]])
+      return pixels.map(([tick,c,held])=>[tick,c.toDataURL('image/png').split(',')[1],held])
     },[n,sweep])
     if(control)await page.keyboard.up(control)
     const numbers=[]
-    for(const [n,png] of shots){
+    for(const [n,png,held] of shots){
+      if(held)console.log(name,'held during rebuild',n)
       numbers.push(n)
       writeFileSync(join(folder,name,String(n).padStart(6,'0')+'.png'),Buffer.from(png,'base64'))
     }

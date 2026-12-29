@@ -8,6 +8,9 @@ import {events} from './scenario.mjs'
 
 const read=name=>JSON.parse(readFileSync('data/art/'+name+'.json'))
 const run=read('continuity').pilot_run
+const tier=process.env.TIER??'medium'
+const expected=['low','medium','high'].indexOf(tier)
+assert.ok(expected>=0,'Unknown quality '+tier)
 const limit=read('fit').motion.max_average_step
 const local=process.argv[2]?null:await serve()
 const browser=await chromium.launch({channel:'chromium'})
@@ -16,7 +19,7 @@ try {
   const page=await browser.newPage({viewport:{width,height}})
   const errors=events(page)
   const url=new URL(process.argv[2]??local.url)
-  url.search=new URLSearchParams({script:1,locale:'en-US',quality:process.env.TIER??'medium'})
+  url.search=new URLSearchParams({script:1,locale:'en-US',quality:tier})
   await page.goto(url.href)
   await page.waitForFunction(()=>['script','failed'].includes(window.game?.state),null,{timeout:120000})
   const {samples,images}=await page.evaluate(async r=>{
@@ -72,6 +75,8 @@ try {
   assert.equal(samples.length,run.frames)
   for(const [i,s] of samples.entries()) {
     assert.match(s.camera,/^Pilot/)
+    assert.equal(s.tier,expected)
+    assert.equal(s.guesses,0)
     assert.ok(s.mean>0 && s.mean<255,'Empty or saturated image')
     if(i)assert.ok(s.ticks>samples[i-1].ticks,'Simulation stalled')
   }

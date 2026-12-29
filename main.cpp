@@ -281,6 +281,7 @@ class Commandos final : public host::Game {
     gpu::Pipeline& renderer() override {return *pipeline;}
     bool escape() override {return true;}
     void choose() override {
+        platform::holdView();
 #ifdef __EMSCRIPTEN__
         // The alpha.13 WebGPU scene-copy binding can outlive a replaced
         // reflection texture. Recreate the view for manual and Auto changes.
@@ -380,6 +381,7 @@ class Commandos final : public host::Game {
         // the scene. A real-time briefing waits for the first completed view.
         if(intro.decoded()||(!flying&&!intro.active()&&viewReady)) {
             pipeline->present(canvas.hud);
+            if(viewReady)platform::submitted(menu.page==Page::video);
             return;
         }
         const bool closeUp=views.inside()||views.photo||brief.active()||portrait;
@@ -411,6 +413,7 @@ class Commandos final : public host::Game {
                 viewReady=state.outputWidth!=0&&!state.preparing;
             }
         }
+        if(viewReady)platform::submitted(menu.page==Page::video);
         if(views.snap) {
             views.snap=false; platform::photograph(*pipeline);
             deck.camera();

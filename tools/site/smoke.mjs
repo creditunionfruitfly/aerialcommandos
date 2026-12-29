@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { hosting, serve } from './serve.mjs'
 
@@ -48,6 +49,19 @@ try {
     assert.equal(response.status(), 200, file)
     assert.ok(Number(response.headers()['content-length']) > 0, file + ' is empty')
     if (file === 'game.wasm') assert.match(response.headers()['content-type'], /application\/wasm/)
+  }
+  if (JSON.parse(readFileSync('data/flags.json')).defaults.opening_film) {
+    // The title does not download the movie. Verify delivery and seeking
+    // separately, including on a runner that cannot create a WebGPU device.
+    const vtt = await page.request.get(new URL('bath-times-over.en.vtt', url).href)
+    assert.equal(vtt.status(), 200)
+    assert.match(vtt.headers()['content-type'], /text\/vtt/)
+    assert.match(await vtt.text(), /^WEBVTT/)
+    const movie = await page.request.get(new URL('bath-times-over.mp4', url).href, { headers: { Range: 'bytes=0-31' } })
+    assert.equal(movie.status(), 206)
+    assert.match(movie.headers()['content-type'], /video\/mp4/)
+    assert.match(movie.headers()['content-range'], /^bytes 0-31\/\d+$/)
+    assert.equal((await movie.body()).toString('ascii',4,8),'ftyp')
   }
   if (process.env.EVIDENCE_DIR) await page.screenshot({ path: process.env.EVIDENCE_DIR + '/flight.png' })
   assert.deepEqual(failures, [])

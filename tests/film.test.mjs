@@ -11,6 +11,17 @@ const timeline=json('data/art/opening-tracks.json')
 const stage=json('data/art/previs.json')
 const screen=json('data/cinema.json').screen
 
+test('The full film fits the playtest transfer budget at the delivery bitrate',()=>{
+  const plan=json('data/art/opening.json')
+  const delivery=json('data/delivery.json')
+  assert.deepEqual(plan.delivery,[screen.width,screen.height])
+  assert.equal(plan.end/plan.fps,screen.seconds)
+  assert.ok(delivery.video_kbps<=delivery.max_kbps)
+  assert.ok((delivery.video_kbps+delivery.audio_kbps)*1000*screen.seconds/8<delivery.maximum_bytes)
+  assert.ok(screen.seconds-screen.title_s<=delivery.proof_seconds)
+  assert.equal(json('data/audio/opening.json').seconds,screen.seconds)
+})
+
 test('Only the reviewed cut can ship in a production build',()=>{
   const release=json('data/film-release.json')
   if(!json('data/flags.json').defaults.opening_film) {
@@ -24,6 +35,14 @@ test('Only the reviewed cut can ship in a production build',()=>{
   assert.equal(master.frameCount,plan.end)
   assert.equal(master.frames.length,plan.end)
   assert.equal(master.fps,plan.fps)
+  assert.deepEqual(master.shots,plan.markers)
+  assert.equal(master.render.engine,'CYCLES')
+  assert.equal(master.render.denoise,true)
+  assert.ok(master.render.samples>=plan.render.samples)
+  assert.deepEqual(master.master.target,plan.master)
+  const source=readFileSync('film/bath-times-over.blend')
+  const sourcePointer=/^version https:\/\/git-lfs.github.com\/spec\/v1\r?\noid sha256:([a-f0-9]{64})\r?\nsize \d+\s*$/.exec(source.subarray(0,256).toString())
+  assert.equal(master.sceneSha256,sourcePointer?.[1]??createHash('sha256').update(source).digest('hex'))
   assert.equal(master.frameCount,screen.seconds*master.fps)
   assert.deepEqual(master.delivery.size,[screen.width,screen.height])
   for(const [i,[frame,linear,graded]] of master.frames.entries()) {

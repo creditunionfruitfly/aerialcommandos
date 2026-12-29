@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "_source": "Beats, bottle and radio line: docs/canon.md, the owner's words of 29 December 2026. Every number is a design value, tuned in Milestone 2.",
+  "vitamin_c": {
+    "modes": [
+      "campaign"
+    ],
+    "changes_simulation": false,
+    "rattle": {
+      "_means": "seconds of sound and of silence, in turn: short, short, long",
+      "pattern_s": [
+        0.15,
+        0.08,
+        0.15,
+        0.08,
+        0.4
+      ],
+      "lead_before_picture_s": 0.5,
+      "caption": "[vitamin bottle rattles]"
+    },
+    "beats": {
+      "preflight": {
+        "where": "every briefing",
+        "fill": [
+          1.0,
+          0.9
+        ],
+        "seconds": 3.0
+      },
+      "dogfight": {
+        "where": "in the air",
+        "fill": [
+          0.75,
+          0.5,
+          0.25
+        ],
+        "seconds": 2.6,
+        "pellets": [
+          3,
+          8
+        ],
+        "most_per_mission": 2,
+        "apart_s": 180,
+        "never_while": {
+          "missile_chasing": true,
+          "since_hit_s": 8,
+          "height_below_m": 150,
+          "load_above_g": 3,
+          "order_on_radio": true,
+          "gear_down": true
+        },
+        "put_away_s": 0.2,
+        "floating_paths_below_g": 0
+      },
+      "boss": {
+        "where": "the reveal",
+        "missions": [
+          "going-bananas",
+          "sunset-squeeze",
+          "anchors-a-peel",
+          "storm-the-summit"
+        ],
+        "fill": [
+          1.0,
+          0.0
+        ],
+        "seconds": 5.0
+      },
+      "idle": {
+        "where": [
+          "hangar",
+          "ramp"
+        ],
+        "after_s": 20,
+        "fill": [
+          0.0,
+          0.0
+        ],
+        "seconds": 6.0,
+        "variants": 3
+      }
+    },
+    "radio": {
+      "first": "call.vitamins.01",
+      "speaker": "satsuma",
+      "when": "the first dogfight mouthful of a mission"
+    },
+    "pilot_picture": {
+      "size": [
+        640,
+        360
+      ],
+      "size_on_performance": [
+        320,
+        180
+      ],
+      "removed_by": "reduced effects"
+    }
+  }
+}

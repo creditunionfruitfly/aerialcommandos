@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "_source": "Keys from docs/reference/keymap.svg (the owner's diagram, laptop keyboard without a number pad). Entries under \"added\" and every pad binding are additions.",
+  "names": "Keys use KeyboardEvent.code, which RaySynapse's input module uses in saved controls. Pads use the names of its Pad enum.",
+  "unused": {
+    "CapsLock": "a toggle that systems report differently"
+  },
+  "feel": {
+    "_source": "design values, tuned in Milestone 1",
+    "key_attack_s": 0.15,
+    "key_release_s": 0.1,
+    "invert_pitch": false,
+    "rumble": 1.0
+  },
+  "actions": [
+    {
+      "id": "pitch",
+      "label": "Pitch",
+      "kind": "axis",
+      "keys": {
+        "-": "KeyW",
+        "+": "KeyS"
+      },
+      "means": "minus is nose down, plus is nose up",
+      "pad": "leftStick.y"
+    },
+    {
+      "id": "roll",
+      "label": "Roll",
+      "kind": "axis",
+      "keys": {
+        "-": "KeyA",
+        "+": "KeyD"
+      },
+      "means": "minus is left, plus is right",
+      "pad": "leftStick.x"
+    },
+    {
+      "id": "yaw",
+      "label": "Yaw",
+      "kind": "axis",
+      "keys": {
+        "-": "KeyQ",
+        "+": "KeyE"
+      },
+      "means": "minus is left, plus is right",
+      "pad": [
+        "leftBumper",
+        "rightBumper"
+      ]
+    },
+    {
+      "id": "throttle",
+      "label": "Throttle",
+      "kind": "axis",
+      "keys": {
+        "-": [
+          "ControlLeft",
+          "KeyX"
+        ],
+        "+": "ShiftLeft"
+      },
+      "added": [
+        "KeyX"
+      ],
+      "why_added": "Ctrl + W and Ctrl + T belong to the browser outside fullscreen, and Ctrl + Space switches the input language on some Macs",
+      "pad": [
+        "leftTrigger",
+        "rightTrigger"
+      ]
+    },
+    {
+      "id": "guns",
+      "label": "Carrot guns",
+      "kind": "hold",
+      "keys": [
+        "Space"
+      ],
+      "pad": "south"
+    },
+    {
+      "id": "missile",
+      "label": "CARROT-MSL",
+      "kind": "press",
+      "keys": [
+        "KeyV"
+      ],
+      "pad": "east"
+    },
+    {
+      "id": "orange",
+      "label": "Drop orange",
+      "kind": "press",
+      "keys": [
+        "KeyG"
+      ],
+      "pad": "west"
+    },
+    {
+      "id": "flares",
+      "label": "Flares",
+      "kind": "press",
+      "keys": [
+        "KeyF"
+      ],
+      "pad": "down"
+    },
+    {
+      "id": "lock",
+      "label": "Target lock",
+      "kind": "press_or_hold",
+      "keys": [
+        "KeyT"
+      ],
+      "means": "tap picks the next target, hold keeps jet and target in frame",
+      "pad": "north"
+    },
+    {
+      "id": "free_look",
+      "label": "Free look",
+      "kind": "hold",
+      "keys": [
+        "KeyC"
+      ],
+      "means": "the mouse turns the view while held",
+      "pad": "rightStick"
+    },
+    {
+      "id": "camera",
+      "label": "Camera",
+      "kind": "press_or_hold",
+      "keys": [
+        "KeyZ"
+      ],
+      "means": "tap changes the view, hold after a launch rides the carrot",
+      "pad": "up"
+    },
+    {
+      "id": "reset",
+      "label": "Reset",
+      "kind": "press_or_hold",
+      "keys": [
+        "KeyR"
+      ],
+      "means": "tap centers trim and view, hold for one second returns to the last checkpoint outside versus",
+      "pad": null
+    },
+    {
+      "id": "gear",
+      "label": "Landing gear",
+      "kind": "press",
+      "keys": [
+        "KeyL"
+      ],
+      "pad": "left"
+    },
+    {
+      "id": "brakes",
+      "label": "Brakes",
+      "kind": "hold",
+      "keys": [
+        "KeyB"
+      ],
+      "means": "air brake in flight, wheel brakes on the ground",
+      "pad": "right"
+    },
+    {
+      "id": "flaps",
+      "label": "Flaps",
+      "kind": "step",
+      "keys": {
+        "-": "Digit1",
+        "+": "Digit2"
+      },
+      "means": "minus is up, plus is down",
+      "pad": null
+    },
+    {
+      "id": "trim",
+      "label": "Trim",
+      "kind": "step",
+      "keys": {
+        "-": "Digit3",
+        "+": "Digit4"
+      },
+      "means": "minus is nose down, plus is nose up",
+      "pad": null
+    },
+    {
+      "id": "pause",
+      "label": "Pause",
+      "kind": "press",
+      "keys": [
+        "Escape"
+      ],
+      "added": [
+        "Escape"
+      ],
+      "why_added": "the diagram draws Esc without an action",
+      "pad": "start"
+    },
+    {
+      "id": "squad",
+      "label": "Squad board",
+      "kind": "hold",
+      "keys": [
+        "Tab"
+      ],
+      "added": [
+        "Tab"
+      ],
+      "why_added": "the diagram draws Tab without an action",
+      "pad": "select"
+    }
+  ]
+}

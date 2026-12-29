@@ -1,0 +1,185 @@
+{
+  "version": 2,
+  "_source": "README, The campaign; docs/canon.md for the hero and the interlude",
+  "hero": {
+    "id": "commando",
+    "name": "Commando",
+    "before_call_sign": "Cadet Yuzu",
+    "call_sign_given_in": "wet-feet"
+  },
+  "opening_film": "bath-times-over",
+  "interludes": [
+    {
+      "id": "meanwhile-in-the-keys",
+      "title": "Meanwhile, in the Florida Keys…",
+      "after": "pier-pressure",
+      "before": "neon-peel",
+      "film": "meanwhile-in-the-keys",
+      "seconds": 44
+    }
+  ],
+  "acts": {
+    "1": "Boot camp and the Gulf",
+    "2": "The south and the Keys",
+    "3": "The Space Coast to the summit"
+  },
+  "missions": [
+    {
+      "number": 1,
+      "act": 1,
+      "id": "wet-feet",
+      "title": "Wet Feet",
+      "theater": "fort-loofah",
+      "pois": [],
+      "light": "morning",
+      "what_happens": "First take-off, landing and carrots, at giant rubber ducks",
+      "shows": "Teaches both flight modes"
+    },
+    {
+      "number": 2,
+      "act": 1,
+      "id": "swan-song",
+      "title": "Swan Song",
+      "theater": "orlando",
+      "pois": [
+        "orlando-lake-eola"
+      ],
+      "light": "dusk",
+      "what_happens": "Inflatable swans blockade the lake",
+      "shows": "Target lock, city reflections"
+    },
+    {
+      "number": 3,
+      "act": 1,
+      "id": "high-tide",
+      "title": "High Tide",
+      "theater": "tampa-bay",
+      "pois": [
+        "tampa"
+      ],
+      "light": "noon",
+      "what_happens": "A barge flotilla fills the ship channels",
+      "shows": "Oranges on moving ships"
+    },
+    {
+      "number": 4,
+      "act": 1,
+      "id": "thread-the-needle",
+      "title": "Thread the Needle",
+      "theater": "tampa-bay",
+      "pois": [
+        "sunshine-skyway"
+      ],
+      "light": "golden hour",
+      "what_happens": "A chase under the main span, 55 m above the water",
+      "shows": "Precision, dolly passes"
+    },
+    {
+      "number": 5,
+      "act": 1,
+      "id": "going-bananas",
+      "title": "Going Bananas",
+      "theater": "green-banana",
+      "pois": [
+        "green-banana-hole"
+      ],
+      "light": "afternoon",
+      "what_happens": "The submarine Big Peel surfaces 80 km offshore",
+      "shows": "Open sea and spray"
+    },
+    {
+      "number": 6,
+      "act": 2,
+      "id": "pier-pressure",
+      "title": "Pier Pressure",
+      "theater": "naples",
+      "pois": [
+        "naples-pier"
+      ],
+      "light": "sunset",
+      "what_happens": "Guard the pier builders",
+      "shows": "Defense, low sun on water"
+    },
+    {
+      "number": 7,
+      "act": 2,
+      "id": "neon-peel",
+      "title": "Neon Peel",
+      "theater": "miami",
+      "pois": [
+        "miami-brickell"
+      ],
+      "light": "night",
+      "what_happens": "A blimp hides among the towers",
+      "shows": "City light, glass, path tracing"
+    },
+    {
+      "number": 8,
+      "act": 2,
+      "id": "seven-mile-dash",
+      "title": "Seven Mile Dash",
+      "theater": "seven-mile",
+      "pois": [
+        "seven-mile-bridge"
+      ],
+      "light": "storm",
+      "what_happens": "Escort an orange convoy through a squall line",
+      "shows": "Clear shallows, storm"
+    },
+    {
+      "number": 9,
+      "act": 2,
+      "id": "sunset-squeeze",
+      "title": "Sunset Squeeze",
+      "theater": "key-west",
+      "pois": [
+        "key-west"
+      ],
+      "light": "sunset",
+      "what_happens": "The fleet battle; Rind slips away",
+      "shows": "Every weapon at once"
+    },
+    {
+      "number": 10,
+      "act": 3,
+      "id": "t-minus-juice",
+      "title": "T-Minus Juice",
+      "theater": "space-coast",
+      "pois": [
+        "kennedy-vab",
+        "cape-canaveral",
+        "patrick"
+      ],
+      "light": "before dawn",
+      "what_happens": "A grapefruit rocket inflates on a barge offshore",
+      "shows": "A climb above the clouds"
+    },
+    {
+      "number": 11,
+      "act": 3,
+      "id": "anchors-a-peel",
+      "title": "Anchors A-Peel",
+      "theater": "jacksonville",
+      "pois": [
+        "mayport",
+        "nas-jacksonville"
+      ],
+      "light": "fog",
+      "what_happens": "The armada corks the St. Johns River mouth",
+      "shows": "Ships in sea fog"
+    },
+    {
+      "number": 12,
+      "act": 3,
+      "id": "storm-the-summit",
+      "title": "Storm the Summit",
+      "theater": "britton-hill",
+      "pois": [
+        "britton-hill"
+      ],
+      "light": "sunrise",
+      "what_happens": "Rind's inflatable citadel stands on Florida's highest point",
+      "shows": "The finale, at 345 ft"
+    }
+  ]
+}

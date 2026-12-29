@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "_source": "Coordinates from the owner's bundle, corrected where noted; projected with PROJ to EPSG:3086 (NAD83 / Florida GDL Albers, metres). Theater centers and sizes are design choices.",
+  "projection": {
+    "epsg": 3086,
+    "proj": "+proj=aea +lat_0=24 +lon_0=-84 +lat_1=24 +lat_2=31.5 +x_0=400000 +y_0=0 +datum=NAD83 +units=m +no_defs",
+    "state_bounds_m": {
+      "east": [
+        32031,
+        808503
+      ],
+      "north": [
+        45422,
+        784567
+      ]
+    },
+    "game_axes": "x = east - theater.east, y = height above NAVD88 zero, z = -(north - theater.north)"
+  },
+  "theaters": [
+    {
+      "id": "fort-loofah",
+      "name": "Fort Loofah",
+      "center": {
+        "lat": 26.95,
+        "lon": -80.8,
+        "east_m": 717079.3,
+        "north_m": 331313.7
+      },
+      "size_km": 32,
+      "pois": [],
+      "notes": "Invented training island in Lake Okeechobee"
+    },
+    {
+      "id": "orlando",
+      "name": "Orlando",
+      "center": {
+        "lat": 28.544,
+        "lon": -81.3732,
+        "east_m": 656521.7,
+        "north_m": 506942.6
+      },
+      "size_km": 32,
+      "pois": [
+        "orlando-lake-eola"
+      ]
+    },
+    {
+      "id": "tampa-bay",
+      "name": "Tampa Bay",
+      "center": {
+        "lat": 27.78,
+        "lon": -82.56,
+        "east_m": 541622.2,
+        "north_m": 420190.7
+      },
+      "size_km": 64,
+      "pois": [
+        "sunshine-skyway",
+        "tampa"
+      ],
+      "notes": "Holds downtown Tampa and the Sunshine Skyway"
+    },
+    {
+      "id": "green-banana",
+      "name": "Green Banana Hole",
+      "center": {
+        "lat": 26.801192,
+        "lon": -83.08198,
+        "east_m": 491096.5,
+        "north_m": 311017.3
+      },
+      "size_km": 32,
+      "pois": [
+        "green-banana-hole"
+      ],
+      "notes": "Open Gulf: sea and sky only"
+    },
+    {
+      "id": "naples",
+      "name": "Naples",
+      "center": {
+        "lat": 26.1318,
+        "lon": -81.8065,
+        "east_m": 618976.4,
+        "north_m": 238322.7
+      },
+      "size_km": 32,
+      "pois": [
+        "naples-pier"
+      ]
+    },
+    {
+      "id": "miami",
+      "name": "Miami",
+      "center": {
+        "lat": 25.7617,
+        "lon": -80.1918,
+        "east_m": 781399.0,
+        "north_m": 201196.3
+      },
+      "size_km": 32,
+      "pois": [
+        "miami-brickell"
+      ]
+    },
+    {
+      "id": "seven-mile",
+      "name": "Seven Mile Bridge",
+      "center": {
+        "lat": 24.7001,
+        "lon": -81.1481,
+        "east_m": 688366.1,
+        "north_m": 80908.2
+      },
+      "size_km": 32,
+      "pois": [
+        "seven-mile-bridge"
+      ]
+    },
+    {
+      "id": "key-west",
+      "name": "Key West",
+      "center": {
+        "lat": 24.5465,
+        "lon": -81.7975,
+        "east_m": 623015.0,
+        "north_m": 62540.6
+      },
+      "size_km": 32,
+      "pois": [
+        "key-west"
+      ]
+    },
+    {
+      "id": "space-coast",
+      "name": "Space Coast",
+      "center": {
+        "lat": 28.41,
+        "lon": -80.58,
+        "east_m": 734377.2,
+        "north_m": 493965.9
+      },
+      "size_km": 64,
+      "pois": [
+        "kennedy-vab",
+        "cape-canaveral",
+        "patrick"
+      ],
+      "notes": "Holds Kennedy, Cape Canaveral and Patrick"
+    },
+    {
+      "id": "jacksonville",
+      "name": "Jacksonville",
+      "center": {
+        "lat": 30.32,
+        "lon": -81.52,
+        "east_m": 638222.4,
+        "north_m": 703795.7
+      },
+      "size_km": 48,
+      "pois": [
+        "mayport",
+        "nas-jacksonville"
+      ],
+      "notes": "Holds Mayport and NAS Jacksonville"
+    },
+    {
+      "id": "britton-hill",
+      "name": "Britton Hill",
+      "center": {
+        "lat": 30.9874,
+        "lon": -86.282,
+        "east_m": 182165.1,
+        "north_m": 777470.6
+      },
+      "size_km": 32,
+      "pois": [
+        "britton-hill"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "id": "britton-hill",
+      "name": "Britton Hill",
+      "lat": 30.9874,
+      "lon": -86.282,
+      "east_m": 182165.1,
+      "north_m": 777470.6,
+      "theater": "britton-hill",
+      "mission": 12,
+      "facts": {
+        "elevation_m": 105,
+        "elevation_ft": 345
+      },
+      "notes": [
+        "Florida's highest natural point and the lowest state high point in the United States"
+      ],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)",
+        "https://en.wikipedia.org/wiki/Britton_Hill"
+      ]
+    },
+    {
+      "id": "miami-brickell",
+      "name": "Miami and Brickell skyline",
+      "lat": 25.7617,
+      "lon": -80.1918,
+      "east_m": 781399.0,
+      "north_m": 201196.3,
+      "theater": "miami",
+      "mission": 7,
+      "facts": {
+        "tallest_m": 320,
+        "tallest_ft": 1049
+      },
+      "notes": [
+        "The Waldorf Astoria Miami topped out in December 2026 as Florida's tallest building"
+      ],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)",
+        "https://www.dezeen.com/2026/12/17/waldorf-astoria-miami-supertall-tops-out"
+      ]
+    },
+    {
+      "id": "sunshine-skyway",
+      "name": "Sunshine Skyway Bridge",
+      "lat": 27.6206,
+      "lon": -82.6558,
+      "east_m": 532393.8,
+      "north_m": 402383.9,
+      "theater": "tampa-bay",
+      "mission": 4,
+      "facts": {
+        "height_m": 131,
+        "height_ft": 430,
+        "main_span_m": 366,
+        "clearance_m": 55
+      },
+      "notes": [
+        "Two pylons with yellow cables",
+        "Sensitive site: the bridge is indestructible, nobody falls from it, no jokes about it (README, Content rules)"
+      ],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)",
+        "https://en.wikipedia.org/wiki/Sunshine_Skyway_Bridge"
+      ]
+    },
+    {
+      "id": "orlando-lake-eola",
+      "name": "Downtown Orlando and Lake Eola",
+      "lat": 28.544,
+      "lon": -81.3732,
+      "east_m": 656521.7,
+      "north_m": 506942.6,
+      "theater": "orlando",
+      "mission": 2,
+      "facts": {
+        "tallest_ft": 441
+      },
+      "notes": [],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)"
+      ]
+    },
+    {
+      "id": "green-banana-hole",
+      "name": "Green Banana Hole",
+      "lat": 26.801192,
+      "lon": -83.08198,
+      "east_m": 491096.5,
+      "north_m": 311017.3,
+      "theater": "green-banana",
+      "mission": 5,
+      "facts": {
+        "rim_depth_m": 47,
+        "depth_below_rim_m": 130,
+        "offshore_km": 80
+      },
+      "notes": [
+        "Position corrected: the bundle gave 27.08, -83.14, about 31 km too far north",
+        "Nothing shows from the air: the rim is 47 m under water",
+        "The bundle's image link names Belize's Great Blue Hole, a different place"
+      ],
+      "_source": [
+        "https://en.wikipedia.org/wiki/Green_Banana_Hole"
+      ]
+    },
+    {
+      "id": "kennedy-vab",
+      "name": "Kennedy Space Center, Vehicle Assembly Building",
+      "lat": 28.5862,
+      "lon": -80.6508,
+      "east_m": 726925.3,
+      "north_m": 513336.8,
+      "theater": "space-coast",
+      "mission": 10,
+      "facts": {
+        "height_m": 160,
+        "height_ft": 526,
+        "footprint_m": [
+          218,
+          158
+        ]
+      },
+      "notes": [
+        "Modeled without NASA's insignia, logotype or seal"
+      ],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)",
+        "https://en.wikipedia.org/wiki/Vehicle_Assembly_Building"
+      ]
+    },
+    {
+      "id": "cape-canaveral",
+      "name": "Cape Canaveral Space Force Station",
+      "lat": 28.4889,
+      "lon": -80.5778,
+      "east_m": 734349.1,
+      "north_m": 502730.9,
+      "theater": "space-coast",
+      "mission": 10,
+      "facts": {},
+      "notes": [
+        "Scenery only: never a target, no real insignia"
+      ],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)"
+      ]
+    },
+    {
+      "id": "patrick",
+      "name": "Patrick Space Force Base",
+      "lat": 28.2349,
+      "lon": -80.6101,
+      "east_m": 731969.5,
+      "north_m": 474446.0,
+      "theater": "space-coast",
+      "mission": 10,
+      "facts": {},
+      "notes": [
+        "Scenery only: never a target, no real insignia"
+      ],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)"
+      ]
+    },
+    {
+      "id": "mayport",
+      "name": "Naval Station Mayport",
+      "lat": 30.391,
+      "lon": -81.4046,
+      "east_m": 649139.9,
+      "north_m": 711901.9,
+      "theater": "jacksonville",
+      "mission": 11,
+      "facts": {},
+      "notes": [
+        "Scenery only: never a target, no real insignia"
+      ],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)"
+      ]
+    },
+    {
+      "id": "nas-jacksonville",
+      "name": "Naval Air Station Jacksonville",
+      "lat": 30.2358,
+      "lon": -81.6806,
+      "east_m": 622973.2,
+      "north_m": 694151.8,
+      "theater": "jacksonville",
+      "mission": 11,
+      "facts": {
+        "airfield_ft": 22
+      },
+      "notes": [
+        "Scenery only: never a target, no real insignia"
+      ],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)"
+      ]
+    },
+    {
+      "id": "tampa",
+      "name": "Downtown Tampa skyline",
+      "lat": 27.9475,
+      "lon": -82.4584,
+      "east_m": 551381.4,
+      "north_m": 438911.5,
+      "theater": "tampa-bay",
+      "mission": 3,
+      "facts": {
+        "tallest_ft": 579
+      },
+      "notes": [],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)"
+      ]
+    },
+    {
+      "id": "naples-pier",
+      "name": "Naples Pier and Gulf coast",
+      "lat": 26.1318,
+      "lon": -81.8065,
+      "east_m": 618976.4,
+      "north_m": 238322.7,
+      "theater": "naples",
+      "mission": 6,
+      "facts": {},
+      "notes": [
+        "The old pier is gone. Rebuilding began in January 2026 and could finish as early as July 2027, so the mission shows a pier under construction"
+      ],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)",
+        "https://www.fox4now.com/naples/naples-pier-rebuild-officially-begins-more-than-three-years-after-hurricane-ian"
+      ]
+    },
+    {
+      "id": "seven-mile-bridge",
+      "name": "Seven Mile Bridge",
+      "lat": 24.7001,
+      "lon": -81.1481,
+      "east_m": 688366.1,
+      "north_m": 80908.2,
+      "theater": "seven-mile",
+      "mission": 8,
+      "facts": {
+        "clearance_m": 20,
+        "clearance_ft": 65
+      },
+      "notes": [
+        "The old bridge beside it is open to walkers and cyclists only, up to Pigeon Key"
+      ],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)",
+        "https://en.wikipedia.org/wiki/Seven_Mile_Bridge"
+      ]
+    },
+    {
+      "id": "key-west",
+      "name": "Key West",
+      "lat": 24.5465,
+      "lon": -81.7975,
+      "east_m": 623015.0,
+      "north_m": 62540.6,
+      "theater": "key-west",
+      "mission": 9,
+      "facts": {
+        "high_point_ft": 18
+      },
+      "notes": [],
+      "_source": [
+        "docs/reference/florida_aerial_pois.md (owner's bundle, 29 December 2026)"
+      ]
+    }
+  ]
+}

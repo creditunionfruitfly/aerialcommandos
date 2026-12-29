@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "_source": "J. A. Grauer and E. A. Morelli, A Generic Nonlinear Aerodynamic Model for Aircraft, NASA Langley, 2014, equation 17 and tables 1 to 4: https://ntrs.nasa.gov/api/citations/20140011902/downloads/20140011902.pdf . Transcribed on 29 December 2026; compare every value with the PDF before Milestone 1 closes.",
+  "use": "Starting values for original jets. The column names say where the numbers came from; no jet in the game is, looks like or is named after these aircraft.",
+  "angles": "radians",
+  "rates": "p~ = p b / 2V, q~ = q c / 2V, r~ = r b / 2V",
+  "signs": "Read off the coefficients: positive elevator pitches the nose down, positive aileron rolls left, positive rudder yaws left. The paper does not state them.",
+  "valid": {
+    "alpha_deg": [
+      -4,
+      30
+    ],
+    "beta_deg": [
+      0,
+      20
+    ],
+    "mach": 0.1,
+    "note": "Side force and moments are odd in sideslip, so negative sideslip mirrors positive. The game adds drag rise, stall beyond 30 degrees and thrust."
+  },
+  "geometry": {
+    "f16c": {
+      "weight_lbf": 20500,
+      "mass_kg": 9298.6,
+      "S_ft2": 300,
+      "S_m2": 27.871,
+      "chord_ft": 11.32,
+      "chord_m": 3.4503,
+      "span_ft": 30,
+      "span_m": 9.144,
+      "Ixx_kgm2": 12875,
+      "Iyy_kgm2": 75674,
+      "Izz_kgm2": 85552,
+      "Ixz_kgm2": 1331,
+      "x_cg_chord": 0.25
+    }
+  },
+  "coefficients": [
+    {
+      "theta": 1,
+      "name": "C_D0",
+      "f16c": 0.034,
+      "f106b": 0.052
+    },
+    {
+      "theta": 2,
+      "name": "C_D_alpha",
+      "f16c": -0.005,
+      "f106b": -0.202
+    },
+    {
+      "theta": 3,
+      "name": "C_D_alpha_q",
+      "f16c": 20.77,
+      "f106b": -9.298
+    },
+    {
+      "theta": 4,
+      "name": "C_D_alpha_de",
+      "f16c": 0.177,
+      "f106b": 0.396
+    },
+    {
+      "theta": 5,
+      "name": "C_D_alpha2",
+      "f16c": 1.285,
+      "f106b": -0.858
+    },
+    {
+      "theta": 6,
+      "name": "C_D_alpha2_q",
+      "f16c": -19.97,
+      "f106b": -13.89
+    },
+    {
+      "theta": 7,
+      "name": "C_D_alpha2_de",
+      "f16c": 0.756,
+      "f106b": 0.911
+    },
+    {
+      "theta": 8,
+      "name": "C_D_alpha3",
+      "f16c": 5.887,
+      "f106b": 14.62
+    },
+    {
+      "theta": 9,
+      "name": "C_D_alpha3_q",
+      "f16c": 55.59,
+      "f106b": 70.04
+    },
+    {
+      "theta": 10,
+      "name": "C_D_alpha4",
+      "f16c": -5.155,
+      "f106b": -15.41
+    },
+    {
+      "theta": 11,
+      "name": "C_Y_beta",
+      "f16c": -1.146,
+      "f106b": -0.573
+    },
+    {
+      "theta": 12,
+      "name": "C_Y_p",
+      "f16c": -0.188,
+      "f106b": -0.1
+    },
+    {
+      "theta": 13,
+      "name": "C_Y_r",
+      "f16c": 0.876,
+      "f106b": 0.5
+    },
+    {
+      "theta": 14,
+      "name": "C_Y_da",
+      "f16c": 0.06,
+      "f106b": 0
+    },
+    {
+      "theta": 15,
+      "name": "C_Y_dr",
+      "f16c": 0.164,
+      "f106b": 0
+    },
+    {
+      "theta": 16,
+      "name": "C_L0",
+      "f16c": 0.074,
+      "f106b": -0.017
+    },
+    {
+      "theta": 17,
+      "name": "C_L_alpha",
+      "f16c": 4.458,
+      "f106b": 1.888
+    },
+    {
+      "theta": 18,
+      "name": "C_L_q",
+      "f16c": 29.9,
+      "f106b": -9.226
+    },
+    {
+      "theta": 19,
+      "name": "C_L_de",
+      "f16c": 0.412,
+      "f106b": 0.774
+    },
+    {
+      "theta": 20,
+      "name": "C_L_alpha_q",
+      "f16c": -5.538,
+      "f106b": 14.52
+    },
+    {
+      "theta": 21,
+      "name": "C_L_alpha2",
+      "f16c": -2.477,
+      "f106b": -9.438
+    },
+    {
+      "theta": 22,
+      "name": "C_L_alpha3",
+      "f16c": -1.101,
+      "f106b": 48.71
+    },
+    {
+      "theta": 23,
+      "name": "C_L_alpha4",
+      "f16c": 1.906,
+      "f106b": -53.62
+    },
+    {
+      "theta": 24,
+      "name": "C_l_beta",
+      "f16c": -0.071,
+      "f106b": 0
+    },
+    {
+      "theta": 25,
+      "name": "C_l_p",
+      "f16c": -0.445,
+      "f106b": -0.3
+    },
+    {
+      "theta": 26,
+      "name": "C_l_r",
+      "f16c": 0.058,
+      "f106b": 0
+    },
+    {
+      "theta": 27,
+      "name": "C_l_da",
+      "f16c": -0.143,
+      "f106b": -0.147
+    },
+    {
+      "theta": 28,
+      "name": "C_l_dr",
+      "f16c": 0.023,
+      "f106b": 0.009
+    },
+    {
+      "theta": 29,
+      "name": "C_m0",
+      "f16c": -0.024,
+      "f106b": 0.02
+    },
+    {
+      "theta": 30,
+      "name": "C_m_alpha",
+      "f16c": -0.288,
+      "f106b": -0.267
+    },
+    {
+      "theta": 31,
+      "name": "C_m_q",
+      "f16c": -8.267,
+      "f106b": -0.497
+    },
+    {
+      "theta": 32,
+      "name": "C_m_de",
+      "f16c": -0.563,
+      "f106b": -0.378
+    },
+    {
+      "theta": 33,
+      "name": "C_m_alpha_q",
+      "f16c": -5.513,
+      "f106b": 0.313
+    },
+    {
+      "theta": 34,
+      "name": "C_m_alpha2_q",
+      "f16c": 9.793,
+      "f106b": -11.72
+    },
+    {
+      "theta": 35,
+      "name": "C_m_alpha2_de",
+      "f16c": -1.057,
+      "f106b": -0.644
+    },
+    {
+      "theta": 36,
+      "name": "C_m_alpha3_q",
+      "f16c": -2.018,
+      "f106b": 19.6
+    },
+    {
+      "theta": 37,
+      "name": "C_m_alpha3_de",
+      "f16c": 1.897,
+      "f106b": 1.443
+    },
+    {
+      "theta": 38,
+      "name": "C_m_alpha4",
+      "f16c": -0.094,
+      "f106b": -0.048
+    },
+    {
+      "theta": 39,
+      "name": "C_n_beta",
+      "f16c": 0.234,
+      "f106b": 0.152
+    },
+    {
+      "theta": 40,
+      "name": "C_n_p",
+      "f16c": 0.056,
+      "f106b": 0.002
+    },
+    {
+      "theta": 41,
+      "name": "C_n_r",
+      "f16c": -0.418,
+      "f106b": -0.308
+    },
+    {
+      "theta": 42,
+      "name": "C_n_da",
+      "f16c": -0.034,
+      "f106b": -0.09
+    },
+    {
+      "theta": 43,
+      "name": "C_n_dr",
+      "f16c": -0.085,
+      "f106b": -0.044
+    },
+    {
+      "theta": 44,
+      "name": "C_n_beta2",
+      "f16c": 0.372,
+      "f106b": 0
+    },
+    {
+      "theta": 45,
+      "name": "C_n_beta3",
+      "f16c": -0.725,
+      "f106b": 0
+    }
+  ],
+  "checks": {
+    "_source": "Solved from the f16c column with the U.S. Standard Atmosphere, 1976, on 29 December 2026. Tests compare the game's solver with these.",
+    "level_flight": [
+      {
+        "speed_mps": 100,
+        "height_m": 0,
+        "alpha_deg": 6.84,
+        "elevator_deg": -5.82,
+        "C_L": 0.527,
+        "C_D": 0.0574,
+        "thrust_over_weight": 0.108
+      },
+      {
+        "speed_mps": 150,
+        "height_m": 0,
+        "alpha_deg": 2.48,
+        "elevator_deg": -3.7,
+        "C_L": 0.236,
+        "C_D": 0.0361,
+        "thrust_over_weight": 0.152
+      },
+      {
+        "speed_mps": 200,
+        "height_m": 0,
+        "alpha_deg": 1.04,
+        "elevator_deg": -2.97,
+        "C_L": 0.133,
+        "C_D": 0.0342,
+        "thrust_over_weight": 0.256
+      },
+      {
+        "speed_mps": 250,
+        "height_m": 0,
+        "alpha_deg": 0.39,
+        "elevator_deg": -2.64,
+        "C_L": 0.085,
+        "C_D": 0.034,
+        "thrust_over_weight": 0.397
+      }
+    ],
+    "steady_turns": [
+      {
+        "speed_mps": 150,
+        "load_factor": 5,
+        "turn_deg_s": 18.4,
+        "radius_m": 468
+      },
+      {
+        "speed_mps": 200,
+        "load_factor": 7,
+        "turn_deg_s": 19.5,
+        "radius_m": 589
+      },
+      {
+        "speed_mps": 250,
+        "load_factor": 7,
+        "turn_deg_s": 15.6,
+        "radius_m": 920
+      }
+    ]
+  }
+}

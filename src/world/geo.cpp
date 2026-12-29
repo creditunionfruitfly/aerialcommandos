@@ -5,7 +5,8 @@
 #include "cladding.hpp"
 #include "runway.hpp"
 #include "terrain.hpp"
-#include "crossing.hpp"
+#include "boardwalk.hpp"
+#include "bayside.hpp"
 #include "skyline.hpp"
 #include "spring.hpp"
 #include "bridge_details.hpp"
@@ -161,7 +162,8 @@ float height(float east, float south) {
         const auto deck = spring::height(glm::vec2(east,south) - detail::xz(coasts::spring));
         if (deck > 0) return deck;
     }
-    return std::max(0.f, atlas().floor(projected({east, 0, south}, fort())));
+    const auto ground = atlas().floor(projected({east, 0, south}, fort()));
+    return std::max(0.f, tampa::approach::grade({east,south},ground,false));
 }
 
 glm::vec3 normal(float east, float south) {
@@ -267,6 +269,27 @@ const std::vector<Solid>& bridgeParts() {
             const float depth = tampa::deckDepth((a.s+z.s)*.5f);
             const float offset = (b::rail_m - depth) * .5f;
             shapes.push_back(Solid::beam(a.point(0, offset), z.point(0, offset), b::width_m, b::rail_m + depth));
+        }
+        for (const auto& path : tampa::boardwalks()) {
+            namespace f = fishing;
+            for (std::size_t i = 0; i < path.size(); ++i) {
+                const auto& stop = path[i];
+                const auto& frame = stop.frame;
+                const auto support = [&](float offset, float width, float low, float high) {
+                    shapes.push_back({frame.site(offset, (low+high)*.5f),
+                                      vec3(width, high-low, f::crosshead_m)*.5f,
+                                      {frame.right, vec3(0,1,0), frame.along}});
+                };
+                const float top = frame.at.y - f::slab_m;
+                const float sill = top - f::crosshead_height_m;
+                support(0, stop.width, sill, top);
+                for (const float side : {-1.f, 1.f}) support(stop.pile(side), f::pile_m, 0, sill);
+                if (!i) continue;
+                const auto& prev = path[i-1];
+                const float offset = .5f * (f::rail_m - f::slab_m);
+                shapes.push_back(Solid::beam(prev.frame.point(0, offset), frame.point(0, offset),
+                                             std::max(prev.width, stop.width), f::rail_m + f::slab_m));
+            }
         }
         tampa::piers([&](const tampa::Section& f, bool main, bool split) {
             const auto column = [&](float x, float w, float length, float floor, float high) {
@@ -405,6 +428,16 @@ std::optional<Hit> scenery(vec3 start, vec3 direction, float range, float radius
     trace(eola::reference,central::reserve_m,cityParts<urban::lakefront>);
     trace(coasts::spring, bath::end_m+bath::width_m, bathParts);
     trace(eola::center,eola_site::extent_m,landingParts);
+    const auto groveStart = start-tampa::groveCenter();
+    const vec3 shoreBox(bay_grove::reserve_m+radius);
+    if (segmentBox(groveStart,groveStart+direction*range,-shoreBox,shoreBox)) {
+        static const woodland::Grid grove(tampa::shadeTrees());
+        if (auto hit = grove.trace(groveStart,direction,range,radius)) {
+            hit->position += tampa::groveCenter();
+            range = hit->distance;
+            closest = hit;
+        }
+    }
     const vec3 box(central::reserve_m+radius);
     const auto districtStart = start-eola::center;
     if (segmentBox(districtStart,districtStart+direction*range,-box,box)) {
@@ -478,12 +511,13 @@ std::optional<Hit> raycast(vec3 start, vec3 direction, float range) {
     const auto landmark = scenery(start, direction, range, 0);
     const auto limit = landmark ? landmark->distance : range;
 #if CAPY_WORLD_PAGES
-    // Keep analytic queries near the island and the elevated park lake.
+    // Keep analytic queries near the island, causeways and elevated park lake.
     // Elsewhere the engine walks the exact cells of all resident levels.
     const vec3 half(airfield::island_east_m * 2, ground_palette::safe_height_m, airfield::island_south_m * 2);
     const auto end = start+direction*limit;
     if (atlas().size() && !segmentBox(start,end,-half,half) &&
         !segmentBox(start,end,eola::center-eola_site::extent_m,eola::center+eola_site::extent_m) &&
+        !segmentBox(start,end,tampa::bridge()-bridge_layout::reserve_m,tampa::bridge()+bridge_layout::reserve_m) &&
         start.y > height(start.x, start.z)) {
         const auto crosses = direction.y < 0 && -direction.y * limit >= start.y;
         const float dryRange = crosses ? -start.y / direction.y : limit;

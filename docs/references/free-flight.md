@@ -13,7 +13,7 @@ Free Flight starts at Fort Loofah 320 m above the map datum. The other starts ar
 | [Fort Loofah](fort-loofah.md) | 40 m | 5.0 m | Original island profile, marked runway, apron, tower, hangars, vegetation and sheltered spring |
 | Britton Hill | 200 m | 101.9 m | Rolling terrain only. The relief softens the summit. |
 | Miami and Brickell | 200 m | 1.2 m | Coast and developed ground. The skyline remains to be built. |
-| [Sunshine Skyway](tampa-bay.md) | 10 m | 60.8 m | Modeled stay fans, pylons, piers and curved approaches. The channel below the pin is 16.8 m deep. |
+| [Sunshine Skyway](tampa-bay.md) | 10 m | 60.8 m | Stay fans, pylons, curved low approaches and both fishing piers. The channel below the pin is 16.8 m deep. |
 | [Downtown Orlando and Lake Eola](orlando.md) | 200 m | 26.6 m | The statewide base is corrected at the pin with elevated water, a measured shore, timber landing, promenade and canopy. The western skyline and road markings follow local references. |
 | Green Banana Hole | 200 m | 0.0 m | Open water, as intended from the air. The game floor at the pin is 17.9 m below the surface and does not resolve the deeper rim. |
 | Vehicle Assembly Building | 200 m | 2.3 m | Ground and surrounding wetlands only. No building or lettering. |
@@ -28,7 +28,7 @@ Free Flight starts at Fort Loofah 320 m above the map datum. The other starts ar
 
 ## Review priorities
 
-1. On the Loofah to Skyway route, compare the two wetland margins, shoreline resolution and continuity of the channel against the [Tampa reference views](tampa-bay.md#reference-photos). Review the gateway from both directions. The main crossing is modeled. The two neighboring fishing piers would help distinguish the low approaches.
+1. On the Loofah to Skyway route, compare the two wetland margins, shoreline resolution and continuity of the channel against the [Tampa reference views](tampa-bay.md#reference-photos). Review the gateway from both directions. The two [fishing piers](tampa-bay.md#low-approaches) outside the main crossing mark the low approaches. Check where they meet the shore, particularly during a change in terrain detail.
 2. At downtown Tampa, check how the towers meet the water from the south. The strongest missing depth cue is foreground waterfront construction between the low urban ground and the tower cluster.
 3. Before calling another pin a finished theater, establish its dossier. Miami needs a measured skyline, and Seven Mile Bridge its characteristic two spans. None of the real facilities or crossings is a target.
 

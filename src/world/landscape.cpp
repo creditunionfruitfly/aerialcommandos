@@ -1,4 +1,5 @@
 #include "landscape.hpp"
+#include "approach.hpp"
 #include "chart_settings.hpp"
 #include "detail.hpp"
 #include "cover.hpp"
@@ -63,7 +64,9 @@ cover::Surface surfaceAt(Patch p, int i, int j) {
         const Projected at{double(east),double(north-south)};
         const auto sample = atlas().sample(at);
         auto finish = cover::paint(sample,east,north-south);
-        const auto delta = float(at.east-base.east)-eola::pin.x;
+        const vec2 localAt(float(at.east-base.east),float(base.north-at.north));
+        finish.height = tampa::approach::grade(localAt,finish.height,true);
+        const auto delta = localAt.x-eola::pin.x;
         if (std::abs(delta)<-urban_tint::west_m) {
             const vec2 place(delta,float(base.north-at.north)-eola::pin.y);
             const float edge=eola::cityEdge(place);

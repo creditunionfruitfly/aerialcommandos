@@ -4,7 +4,7 @@
 #include "coasts.hpp"
 #include "detail.hpp"
 #include "runway.hpp"
-#include "tampa.hpp"
+#include "bayside.hpp"
 #include "bridge_layout.hpp"
 #include "district.hpp"
 #include "park.hpp"
@@ -25,6 +25,7 @@ void Florida::load(engine::stage::Stage& stage, const std::filesystem::path& con
     const auto center = glm::translate(glm::mat4(1), tampa::bridge());
     bridge_ = stage.spawn(stage.load(detail::bridge(), "Skyway"), center);
     fittings_ = stage.spawn(stage.load(detail::bridgeFinish(), "Road furniture"), center);
+    shade_ = stage.spawn(stage.load(detail::vegetation(tampa::shadeTrees()), "Causeway trees"));
     const auto urban = glm::translate(glm::mat4(1), tampa::city());
     towers_ = stage.spawn(stage.load(detail::downtown(), "Downtown Tampa"), urban);
     roofs_ = stage.spawn(stage.load(detail::rooftops(), "Roof fittings"), urban);
@@ -32,11 +33,11 @@ void Florida::load(engine::stage::Stage& stage, const std::filesystem::path& con
     grove_ = stage.spawn(stage.load(detail::vegetation(eola::trees()), "Park canopy"));
     lakefront_ = stage.spawn(stage.load(detail::lakefront(), "Lakefront towers"));
     lakefrontRoofs_ = stage.spawn(stage.load(detail::lakefrontRoofs(), "Lakefront details"));
-    for (const auto object : {bridge_, fittings_, towers_, roofs_, bath_, garden_, park_, grove_,
+    for (const auto object : {bridge_, fittings_, shade_, towers_, roofs_, bath_, garden_, park_, grove_,
                               lakefront_, lakefrontRoofs_})
         (void)stage.show(object, false);
     parkVisible_ = groveVisible_ = quartersVisible_ = rooflineVisible_ = false;
-    spanVisible_ = fittingsVisible_ = towersVisible_ = roofsVisible_ = false;
+    spanVisible_ = fittingsVisible_ = shadeVisible_ = towersVisible_ = roofsVisible_ = false;
     origin_ = {};
     baseVisible_ = nearVisible_ = true;
 }
@@ -54,6 +55,7 @@ void Florida::place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 o
     };
     show(tampa::bridge(), bridge_layout::hysteresis_m, bridge_, spanVisible_, bridge_layout::distance_m);
     show(tampa::bridge(), bridge_layout::hysteresis_m, fittings_, fittingsVisible_, bridge_layout::detail_m);
+    show(tampa::groveCenter(), bridge_layout::hysteresis_m, shade_, shadeVisible_, bay_grove::distance_m);
     show(tampa::city(), district::hysteresis_m, towers_, towersVisible_, district::distance_m);
     show(tampa::city(), district::hysteresis_m, roofs_, roofsVisible_, district::detail_m);
     show(coasts::spring, bath::hysteresis_m, bath_, bathVisible_, bath::visible_m);

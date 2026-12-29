@@ -5,7 +5,8 @@
 #include "cladding.hpp"
 #include "runway.hpp"
 #include "skyway.hpp"
-#include "world/crossing.hpp"
+#include "world/boardwalk.hpp"
+#include "world/bayside.hpp"
 #include "world/skyline.hpp"
 #include "world/eola.hpp"
 #include "world/grove.hpp"
@@ -18,6 +19,85 @@
 namespace {
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
+}
+void fishingPiers(glm::vec3 center) {
+    const auto up = glm::vec3(0,1,0);
+    const auto& paths = world::tampa::boardwalks();
+    check(paths.size() == 2, "Expected a fishing pier on each approach");
+    for (const auto& path : paths) {
+        check(path.size() > 1, "Missing landing stations");
+        const bool north = path.front().frame.s < 0;
+        const auto& tip = north ? path.back() : path.front();
+        const auto& foot = north ? path.front() : path.back();
+        check(tip.width > fishing::width_m && foot.width == fishing::width_m, "Fishing pier overlooks");
+        const auto landing = center + foot.frame.at;
+        check(std::abs(world::height(landing.x,landing.z) - landing.y) < .03f, "Fishing pier misses shore");
+        check(std::abs(tip.frame.at.y - fishing::level_m) < .01f, "Pier tip elevation");
+        for (std::size_t i = 0; i < path.size(); ++i) {
+            const auto& point = path[i];
+            const auto& frame = point.frame;
+            const auto p = frame.at + center;
+            check(world::protectedFlight(p.x,p.z), "Fishing pier outside the quiet region");
+            const auto lane = world::tampa::section(frame.s);
+            const auto clear = glm::dot(lane.at-frame.at,lane.right);
+            check(clear > (point.width + bridge_layout::width_m)*.5f, "Fishing pier intrudes on road");
+            for (const float side : {-1.f,1.f}) {
+                const auto q = center + frame.site(point.pile(side), fishing::tide_m*.5f);
+                check(world::obstacle(q - frame.along, q + frame.along), "Fishing pier pile missed");
+            }
+            if (i == 0) continue;
+            const auto mid = center + (path[i-1].frame.at+frame.at)*.5f;
+            const auto hit = world::raycast(mid + up*fishing::level_m, -up, fishing::level_m);
+            check(hit && std::abs(hit->position.y - mid.y - fishing::rail_m) < .05f, "Fishing pier deck sweep");
+            const auto over = mid + up*(fishing::rail_m + 1);
+            check(!world::obstacle(over - frame.along, over + frame.along), "Fishing pier approach obstructed");
+        }
+    }
+}
+void causeways(glm::vec3 center) {
+    namespace a = world::tampa::approach;
+    for (const auto key : a::keys) {
+        for (const auto knot : key) {
+            const auto s = glm::clamp(knot.x, key.front().x + causeway::open_m, key.back().x - causeway::open_m);
+            const auto width = a::limits(key,s);
+            check(width.y - width.x > 4*causeway::open_m, "Too little room for beach shoulder");
+            const auto point = [&](float x) {
+                return a::position(s,x) + glm::vec2(center.x,center.z);
+            };
+            const auto inland = point((width.x + width.y)*.5f);
+            check(world::protectedFlight(inland.x, inland.y), "Unprotected causeway");
+            check(std::abs(world::height(inland.x, inland.y) - causeway::crown_m) < .03f, "Missing causeway");
+            for (const float side : {-1.f,1.f}) {
+                const float edge = side < 0 ? width.x : width.y;
+                const auto outer = point(edge + side*causeway::shelf_m);
+                const auto inner = point(edge - side*causeway::foreshore_m);
+                check(world::height(outer.x,outer.y) == 0, "Causeway extends past the measured shore");
+                check(world::height(inner.x,inner.y) >= causeway::base_m-.03f, "Missing dry edge");
+            }
+        }
+    }
+    const auto grove = world::tampa::groveCenter();
+    const auto& planting = world::tampa::shadeTrees();
+    check(!planting.trees.empty() && !planting.palms.empty(), "Empty shade planting");
+    const auto survey = [&](glm::vec3 base, glm::vec3 crown) {
+        check(glm::length(base)<bay_grove::reserve_m, "Tree outside sweep radius");
+        const auto q = a::localPoint({grove.x+base.x,grove.z+base.z});
+        check(std::abs(q.y-world::tampa::lateral(q.x))>bay_grove::safe_m-.05f, "Planting on road");
+        check(world::height(grove.x+base.x,grove.z+base.z)>=causeway::crown_m-.03f, "Tree at waterline");
+        const auto p = grove+crown;
+        const auto half = glm::vec3(1,0,0);
+        check(world::obstacle(p-half,p+half), "Tree crown missing from sweep");
+    };
+    for (const auto& tree : planting.trees)
+        survey(tree.base,tree.base+glm::vec3(0,tree.height*canopy::shoulder,0));
+    for (const auto& palm : planting.palms) survey(palm.base,palm.crown());
+    for (const auto s : {causeway::north_cut_m, causeway::south_cut_m}) {
+        const auto q = world::tampa::section(s);
+        const auto across = q.right*bridge_layout::width_m;
+        const auto p = center + q.site(0,1);
+        check(!world::blocked(p-across,p+across), "Tidal cut is obstructed at midspan");
+        check(world::height(p.x,p.z) == 0, "Tidal cut is dry");
+    }
 }
 void skyline(glm::vec3 city, std::span<const world::urban::Building> lots, float reserve, float reference) {
     for (std::size_t i=0; i<lots.size(); ++i) {
@@ -101,6 +181,8 @@ int main() {
         check(world::protectedFlight(p.x, p.z), "Unprotected approach");
         check(std::abs(glm::dot(field.right, field.along)) < 1e-5f, "Invalid deck frame");
     }
+    fishingPiers(bridge);
+    causeways(bridge);
     const auto city = world::tampa::city();
     const auto& lots = world::urban::downtown();
     skyline(city,lots,district::reserve_m,tampa_facts::tallest_ft);

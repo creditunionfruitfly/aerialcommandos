@@ -52,6 +52,26 @@ The [FDOT field report](https://fdotwww.blob.core.windows.net/sitefinity/docs/de
 
 The deck, towers, pier columns and 84 stays share their structure with the CPU sweep test. A 10 km quiet radius covers every station. The open space beneath the center span remains navigable.
 
+### Low approaches
+
+Look west of the roadway. From the north one pale fishing deck runs almost parallel to the low viaduct, then ends in a broad rectangle. Across the channel a longer deck curves west from the south causeway. Both sit below the roadway. Check from 650 m for the unequal curves, then from 110 m for the railings, widening overlooks and the pairs of pilings. The two paths and all their supports stay inside the quiet area. They have no characters, traffic, signage or game markers.
+
+I measured the primary paths on orthophotos from the USDA National Agriculture Imagery Program through the National Map. All five exports are 1,640 pixels square, in longitude and latitude. Reproject to EPSG:3086, sample perpendicular to the main span every 100 m, and follow the continuous bright deck on the Gulf side. The [pier data](../../data/world/skyway.json) preserves the offsets relative to the crossing. Shoreward knots ease toward the game's causeways, and deck level, support spacing and rail details are design choices.
+
+| Reference | Extent west, south, east, north | SHA-256 of GeoTIFF |
+| --- | --- | --- |
+| North pier | −82.67716, 27.62276, −82.65195, 27.64881 | `24c981f86eea47912c112b3a1a42d65197e13b7d1e868c2ad3df3f1e3b0ee715` |
+| South pier | −82.65301, 27.58579, −82.62781, 27.61184 | `a4e0296f5f3460fc898fa4c56448b324bc483535d3c6ae568ce2ca1142cb004f` |
+| North causeway | −82.68418, 27.63632, −82.65896, 27.66236 | `0aafa35360cc1ea33ae2b97e8b745fbbef18f9786d42e50cb0b8085952ea5cb7` |
+| North outer shore | −82.69073, 27.65441, −82.66551, 27.68045 | `35f5b97e310505bb87f33914b1c3aca1d7d412eb6cc10fc0fe62a0b412154987` |
+| South causeway | −82.63314, 27.57227, −82.60794, 27.59831 | `40966953ef44501aeb8afe100631779a552e6f6f0d3fed5a1bc71b9b699f0d91` |
+
+[FDOT's project description](https://www.fdottampabay.com/project/1224/456297-2-52-01-456297-1-52-01-and-412596-1-72-04) distinguishes rehabilitation on the north side from replacement on the south side. This scene reflects the photographed primary paths. It omits secondary strips, construction and proposed additions. The approach geometry cannot establish access conditions on the real piers.
+
+The [causeways](../../src/world/approach.hpp) use measured cross sections for the two low islands and the strips beyond their tidal cuts. In the first views from 110 m the regional tiles left the north pier in open water. At station −2,850 m the regional dry strip was about 89 to 159 m east of the reference axis, while the photographed strip spanned roughly −24 to +70 m. Within these approaches the player lowers the underlying terrain and uses one continuous surveyed outline for the visible shore and flight surface. This local adjustment leaves the main navigation channel and original elevation files unchanged.
+
+The gravel shoulders, short access lanes and planted groups follow the large shapes visible on the north island. The individual trees, abutment profiles and reach of the shore slopes are interpretations. The 10 m ground and coarser regional rings still supply the outer shoals. At distance those shoals, small breakwaters and side islands can blend together or disappear.
+
 ## Downtown
 
 From the bay, look north along the channel. A blue-green ridge roof should stand to the right of two narrow slabs and a round tower. From overhead, the river should wrap the western edge of the cluster and the low roofs should step away to the northeast.
@@ -82,7 +102,7 @@ The stored grids are little-endian signed decimetres. Each file starts with a 32
 
 [Annual NLCD classes](../../data/world/map.json) select four surface families. Shell sand and sediment, grass and scrub, wetlands, and built ground have separate tint and texture variation in [the material data](../../data/world/ground.json). The player blends these weights across grid cells and tile margins. Where a fine edge meets a coarse edge the material follows the same straight segment as the geometry. All four finishes share one grain and normal map. Tampa retains the USDA aerial color underneath.
 
-A 10 m theater sample is the finest terrain source here, not the size of every rendered triangle. At low altitude the ground near the camera can use that full spacing. Spacing doubles with distance and increasing height. A narrow spit viewed a kilometer away can appear stepped or disappear between samples. The island outline, Skyway structure and downtown silhouettes have their own geometry.
+The finest terrain source here uses 10 m samples. At low altitude the ground near the camera can use that full spacing. Spacing doubles with distance and increasing height. A narrow spit viewed a kilometer away can appear stepped or disappear between samples. The island outline, Skyway structure and downtown silhouettes have their own geometry.
 
 ### Water review
 

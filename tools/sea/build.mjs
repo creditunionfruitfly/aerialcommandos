@@ -85,6 +85,10 @@ for (const cpu of [false, true]) {
     emit(cpu ? 'Medium' : 'SeaMedium', key, '{' + colors.join(', ') + '}')
   }
   if (!cpu) {
+    emit('uint', 'material_slot', String(mesh.shader_slot) + 'u')
+    emit('float', 'medium_roughness', literal(surface.roughness))
+    emit('float', 'medium_shelf_m', literal(surface.shore_color_m))
+    emit('float', 'medium_filter', literal(surface.reflection_gain))
     for (const [key, value] of Object.entries(geography.map)) {
       if (Array.isArray(value)) emit(kind(value.length), key, vector(value))
       else emit('float', key, literal(value))

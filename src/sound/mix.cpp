@@ -57,8 +57,9 @@ void Deck::playTitle() {
     // first spoken line and the burst of engine voices at the runway.
     if(!primed) {
         primed=true;
+        for(const auto name:radio::flight_cues)if(name.starts_with("fx/fx_menu_"))(void)sounds.load(name);
         for(const auto& line:radio::lines)if(!line.id.starts_with("film."))(void)sounds.load(line.file);
-        for(const auto name:radio::flight_cues)(void)sounds.load(name);
+        for(const auto name:radio::flight_cues)if(!name.starts_with("fx/fx_menu_"))(void)sounds.load(name);
     }
 }
 void Deck::music(int index) {

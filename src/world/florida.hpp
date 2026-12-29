@@ -11,6 +11,9 @@ namespace world {
 class Florida {
   public:
     void load(engine::stage::Stage& stage, const std::filesystem::path& content = "content");
+    // Terrain batches advance over several frames after a tile arrives. Use
+    // this value after place(), together with camera and time, for Photo.
+    std::uint64_t revision() const noexcept { return ground_.displayedRevision; }
     void resetWater(double matchSeconds = 0) { water_.reset(matchSeconds); }
     void waterStep(float elapsed) { water_.step(elapsed); }
     void impact(glm::vec3 at, float speed, bool orange) { water_.impact({at, speed, orange}); }

@@ -152,6 +152,7 @@ void TerrainSurface::load(engine::stage::Stage& stage, const std::filesystem::pa
     object = stage.spawn(model);
     displayed.assign(patches.begin(), patches.end());
     revisions.assign(patches.size(), atlas().revision());
+    ++displayedRevision;
     scratch.resize(count);
     for (std::size_t i = 0; i < patches.size(); ++i)
         if (!patches[i].step) (void)stage.show(object, unsigned(i), false);
@@ -160,7 +161,8 @@ void TerrainSurface::load(engine::stage::Stage& stage, const std::filesystem::pa
 void TerrainSurface::place(engine::stage::Stage& stage, vec3 position, vec3 origin) {
     const auto eye = projected(position, fort());
     stream.update(eye);
-    if (origin != shift) {
+    bool dirty = origin != shift;
+    if (dirty) {
         (void)stage.move(object, glm::translate(glm::mat4(1), -origin), engine::stage::Motion::teleport);
         shift = origin;
     }
@@ -176,10 +178,15 @@ void TerrainSurface::place(engine::stage::Stage& stage, vec3 position, vec3 orig
             if (!stage.reshape(model, std::uint32_t(i * count), scratch))
                 throw std::runtime_error("Terrain pool is no longer on stage");
             revisions[i] = atlas().revision();
+            dirty = true;
             if (left) --left;
         }
-        if (bool(displayed[i].step) != bool(next.step)) (void)stage.show(object, unsigned(i), bool(next.step));
+        if (bool(displayed[i].step) != bool(next.step)) {
+            (void)stage.show(object, unsigned(i), bool(next.step));
+            dirty = true;
+        }
         displayed[i] = next;
     }
+    if (dirty) ++displayedRevision;
 }
 } // namespace world

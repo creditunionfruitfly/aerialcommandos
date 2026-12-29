@@ -8,6 +8,7 @@
 #include "world/boardwalk.hpp"
 #include "world/bayside.hpp"
 #include "world/skyline.hpp"
+#include "world/shoretrees.hpp"
 #include "world/eola.hpp"
 #include "world/grove.hpp"
 
@@ -99,6 +100,81 @@ void causeways(glm::vec3 center) {
         check(world::height(p.x,p.z) == 0, "Tidal cut is dry");
     }
 }
+void waterfront(glm::vec3 city) {
+    namespace h = world::tampa::river;
+    namespace r = riverfront;
+    const auto point = [&](glm::vec2 p) { return city+h::horizontal(p); };
+    unsigned wet=0;
+    for (unsigned z=0; z<h::side; ++z) {
+        for (unsigned x=0; x<h::side; ++x) {
+            const auto q=h::cell(x,z);
+            wet+=q.wet();
+            const auto local=h::position(x,z);
+            if (h::margin(local)<river_grid::edge_m) continue;
+            const auto p=point(local);
+            const auto low=h::grade(h::xz(p),q.height(),true);
+            check(q.wet() ? low<0 : low>0,"Regional bank changes shoreline at distance");
+            check(std::abs(world::height(p.x,p.z)-std::max(0.f,q.height()))<.03f,
+                  "Surveyed river bank disagrees with flight terrain");
+        }
+    }
+    check(wet==unsigned(river_grid::wet_samples), "River coverage changed");
+    check(std::abs(h::surface({})-4.9f)<.01f, "Unexpected surveyed grade at Tampa pin");
+    check(std::size(world::urban::crossings)==9, "Missing low crossing");
+    for (const auto& road : world::urban::crossings) {
+        const h::Span span(road);
+        check(span.low>0 && span.high>0, "Bridge does not meet land");
+        check(span.length>2*road.ramp, "No level section");
+        const auto mid=span.frame(span.length*.5f);
+        for (int i=0; i<road.decks; ++i) {
+            const auto p=city+mid.at(span.lane(i),0);
+            check(world::obstacle(p-h::up*r::deck_m,p+h::up*r::barrier_m), "Missing road deck");
+        }
+        bool open=false;
+        for (unsigned i=0;i<span.bays;++i) {
+            const auto q=span.frame(span.length*(float(i)+.5f)/float(span.bays));
+            const auto p=point(h::xz(q.center))+h::up;
+            if (world::height(p.x,p.z)!=0) continue;
+            if (!world::obstacle(p-q.across,p+q.across)) open=true;
+        }
+        check(open, "No clear water below span");
+        if (road.house) {
+            const auto roof=city+span.house().at(0,r::hut_m.y);
+            check(world::obstacle(roof-h::up,roof+h::up), "Missing mechanism house");
+        }
+    }
+    unsigned covered=0;
+    for (const auto& bank : h::walks()) {
+        const auto a=bank.start.at(bank.center(),0), b=bank.end.at(bank.center(),0);
+        const auto middle=city+(a+b)*.5f;
+        check(world::obstacle(middle-h::up,middle+h::up), "Walking route detached");
+        if (!bank.covered) continue;
+        ++covered;
+        check(world::obstacle(middle+h::up*r::height_m,middle+h::up*(r::height_m+r::arch_m)),
+              "Missing promenade shade");
+        for (const auto& deck : world::urban::crossings) {
+            const auto path=deck.approach();
+            for (int i=0; i<=16; ++i) {
+                const auto p=glm::mix(a,b,float(i)/16);
+                check(path.gap(h::xz(p))>r::shelter_m*.5f,"Promenade shade meets a roadway");
+            }
+        }
+    }
+    check(covered==std::size(h::shelters),"Missing shade sections");
+    const auto& plants=h::gardens();
+    check(!plants.trees.empty() && !plants.palms.empty(), "Empty riverfront planting");
+    const auto planted=[&](glm::vec3 root,glm::vec3 crown) {
+        const auto p=city+root;
+        check(world::height(p.x,p.z)>0,"Tree root in river");
+        for (const auto& road : world::urban::arteries)
+            check(road.gap(h::xz(root))>0, "Tree in street");
+        const auto limb=city+crown;
+        check(world::obstacle(limb-h::up,limb+h::up), "Canopy absent from sweep");
+    };
+    for (const auto& tree : plants.trees)
+        planted(tree.base,tree.base+h::up*(tree.height*canopy::shoulder));
+    for (const auto& palm : plants.palms) planted(palm.base,palm.crown());
+}
 void skyline(glm::vec3 city, std::span<const world::urban::Building> lots, float reserve, float reference) {
     for (std::size_t i=0; i<lots.size(); ++i) {
         for (std::size_t j=0; j<i; ++j)
@@ -184,6 +260,7 @@ int main() {
     fishingPiers(bridge);
     causeways(bridge);
     const auto city = world::tampa::city();
+    waterfront(city);
     const auto& lots = world::urban::downtown();
     skyline(city,lots,district::reserve_m,tampa_facts::tallest_ft);
     const auto& lake = world::urban::lakefront();

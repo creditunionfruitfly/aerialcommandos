@@ -115,6 +115,7 @@ Scene steam();
 Scene spray();
 Scene bridge();
 Scene bridgeFinish();
+Scene waterfront();
 Scene downtown();
 Scene rooftops();
 } // namespace world::detail

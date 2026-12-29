@@ -93,6 +93,10 @@ From the downtown arrival at 780 m, look north along the widening channel. A thi
 
 The [riverfront bake](../../tools/map/harbor.py) projects the two public grids into EPSG:3086 and stores 256 by 256 samples on a 10 m lattice. The connected low channel covers 7,805 samples. A dry sample carries a decimetre height, one of sixteen color classes and its approximate distance to the shore. The [input record](../../data/world/riverfront.json) includes the export bounds and digests. Run `python tools/map/harbor.py --rebuild` in the map environment to reproduce [the packed field](../../data/world/tampa.tint). This adds 128 KiB before compression, without another flight-time request.
 
+The elevated geometry includes nine crossings, two with paired decks. The main low spans have small machinery houses. A continuous chain of quay sections runs along each bank with four covered stretches on the east. Street paths, lots and plantings share a clearance test. The original visual interpretation stops at 24 tower forms, anonymous low blocks and planted public space. The [survey tests](../../tests/world/geo.cpp) compare dry and wet samples to the pilot’s ground query, check for a clear opening under every span and sweep the elevated decks, canopies and plantings.
+
+For a repeatable scale check, use the downtown pin as the origin and metres east, up and south. At (45, 122, 683), look towards (−80, 48, 0) across the expressway. Then at (−187, 105, 280), look northwest towards (−420, 12, −65). The first sightline should separate the low deck from the stepped skyline. The second should follow the bend and show the pale curved roofs between the trees. Both are daylight reviews. Check the real render for flicker along the edges, broken road alignment and a change in water color when crossing a tile boundary.
+
 The water classification, above-water edge and bridge clearances are for play. Narrow quays, slipways and the undersides of bridges require interpretation at this resolution. The west and south banks have no modeled campuses or medical buildings. There is no branded signage, artwork, traffic or target on a real structure.
 
 ## Map data

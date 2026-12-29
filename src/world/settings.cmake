@@ -180,3 +180,27 @@ file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/orlando_surface.inc"
     "inline constexpr vec3 palette[] = ${rgb};\ninline constexpr std::uint16_t codes[] = {\n${tones}};\n")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/orlando_roads.inc" CONTENT
     "inline constexpr Road traces[] = ${lanes};\n")
+
+# The permanent downtown field packs two elevation and color pairs per word.
+# Byte order is decoded explicitly in terrain.cpp on both players.
+capy_settings(river_grid data/world/riverfront.json grid)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS data/world/tampa.tint)
+file(READ data/world/tampa.tint shoreline HEX)
+string(REGEX REPLACE "(........)" "0x\\1u,\n" shoreline "${shoreline}")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/river_samples.inc" CONTENT "${shoreline}")
+file(READ data/world/riverfront.json river)
+string(JSON tones GET "${river}" input colors)
+string(REPLACE "[" "{" tones "${tones}")
+string(REPLACE "]" "}" tones "${tones}")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/river_colors.inc" CONTENT
+    "inline constexpr glm::vec3 palette[] = ${tones};\n")
+capy_settings(riverfront data/world/riverfront.json structures)
+capy_settings(river_trees data/world/riverfront.json planting)
+capy_settings(river_paving data/world/riverfront.json paving)
+foreach(name IN ITEMS spans east west shade roads groves)
+    string(JSON trace GET "${river}" survey ${name})
+    string(REGEX REPLACE "([0-9]+[.][0-9]+)" "float(\\1)" trace "${trace}")
+    string(REPLACE "[" "{" trace "${trace}")
+    string(REPLACE "]" "}" trace "${trace}")
+    file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/river_${name}.inc" CONTENT "${trace}")
+endforeach()

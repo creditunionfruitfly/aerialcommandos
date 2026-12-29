@@ -21,7 +21,7 @@ Free Flight starts at Fort Loofah 320 m above the map datum. The other starts ar
 | Patrick | 200 m | 1.0 m | Barrier coast only. No facility models. |
 | Mayport | 200 m | 3.3 m | Coast and river mouth only. No facility models. |
 | Naval Air Station Jacksonville | 200 m | 4.9 m | Riverbank and land cover only. No facility models. |
-| [Downtown Tampa](tampa-bay.md) | 10 m | 22.2 m | Photographic ground tint, stepped skyline and roof details. The ground under the roof at the pin is 4.9 m. |
+| [Downtown Tampa](tampa-bay.md) | 10 m | 4.9 m | Surveyed channel and downtown grid. Quays, covered walk, low bridges and stepped skyline. The pin is at grade in a street gap. |
 | Naples Pier | 200 m | 0.4 m | Coast only. A future model needs the construction state in the current brief. |
 | Seven Mile Bridge | 200 m | 0.0 m | Sea and island relief. Neither bridge is modeled. |
 | Key West | 200 m | 0.5 m | Island outline and developed ground. No individual streets or waterfront buildings. |
@@ -29,7 +29,7 @@ Free Flight starts at Fort Loofah 320 m above the map datum. The other starts ar
 ## Review priorities
 
 1. On the Loofah to Skyway route, compare the two wetland margins, shoreline resolution and continuity of the channel against the [Tampa reference views](tampa-bay.md#reference-photos). Review the gateway from both directions. The two [fishing piers](tampa-bay.md#low-approaches) outside the main crossing mark the low approaches. Check where they meet the shore, particularly during a change in terrain detail.
-2. At downtown Tampa, check how the towers meet the water from the south. The strongest missing depth cue is foreground waterfront construction between the low urban ground and the tower cluster.
+2. At downtown Tampa, check how the towers meet the water from the south. Follow the [covered walk](tampa-bay.md#hillsborough-waterfront) past the round tower. The west shore has trees and paths. The farther blocks and the offshore lots still rely on color and grade.
 3. Before calling another pin a finished theater, establish its dossier. Miami needs a measured skyline, and Seven Mile Bridge its characteristic two spans. None of the real facilities or crossings is a target.
 
 Run `pnpm map` and `ctest --preset cpu -R destinations -V` after the CPU build with the Florida tiles fetched. A run that reports an LFS skip provides no terrain evidence. The separate [round-trip test](../../tests/world/route.cpp) checks coverage during movement. Neither CPU test measures presentation timing.

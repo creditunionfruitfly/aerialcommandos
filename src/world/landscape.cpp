@@ -1,5 +1,6 @@
 #include "landscape.hpp"
 #include "approach.hpp"
+#include "harbor.hpp"
 #include "chart_settings.hpp"
 #include "detail.hpp"
 #include "cover.hpp"
@@ -66,6 +67,7 @@ cover::Surface surfaceAt(Patch p, int i, int j) {
         auto finish = cover::paint(sample,east,north-south);
         const vec2 localAt(float(at.east-base.east),float(base.north-at.north));
         finish.height = tampa::approach::grade(localAt,finish.height,true);
+        finish.height = tampa::river::grade(localAt,finish.height,true);
         const auto delta = localAt.x-eola::pin.x;
         if (std::abs(delta)<-urban_tint::west_m) {
             const vec2 place(delta,float(base.north-at.north)-eola::pin.y);

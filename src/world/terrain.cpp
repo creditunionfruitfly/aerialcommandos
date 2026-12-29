@@ -1,4 +1,5 @@
 #include "terrain.hpp"
+#include "harbor.hpp"
 #include "airfield.hpp"
 #include "cover.hpp"
 #include "eola.hpp"
@@ -13,6 +14,16 @@
 #include <stdexcept>
 
 namespace world {
+tampa::river::Sample tampa::river::cell(unsigned column,unsigned row) {
+    static constexpr std::uint32_t field[] = {
+#include "river_samples.inc"
+    };
+    static_assert(std::size(field)*2==side*side);
+    const auto index=column+side*row;
+    const auto bits=field[index/2] >> ((index&1u) ? 0 : 16);
+    return {static_cast<std::uint16_t>(bits&0xffffu)};
+}
+
 namespace {
 namespace ink = ground_palette;
 namespace code = tile_encoding;

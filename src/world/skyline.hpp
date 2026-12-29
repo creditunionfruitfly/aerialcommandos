@@ -74,6 +74,25 @@ struct Road {
 };
 #include "orlando_roads.inc"
 
+struct Overpass {
+    float x0,z0,x1,z1,width,level,ramp;
+    int decks,house;
+    constexpr Road approach() const { return {width,x0,z0,x1,z1}; }
+};
+inline constexpr Overpass crossings[] =
+#include "river_spans.inc"
+;
+inline constexpr Road aisles[] =
+#include "river_roads.inc"
+;
+inline constexpr auto arteries=[] {
+    std::array<Road,std::size(aisles)+std::size(crossings)> roads{};
+    std::size_t i=0;
+    for (const auto& path : aisles) roads[i++]=path;
+    for (const auto& deck : crossings) roads[i++]=deck.approach();
+    return roads;
+}();
+
 // The high-rise silhouettes are hand placed. Fill the surrounding commercial
 // grid only where marked, keeping an alley clear of every high-rise footprint.
 struct Plan {
@@ -88,7 +107,7 @@ struct Plan {
 };
 
 inline constexpr Plan bayPlan{bay::skyline,bay::streetPlan,district::seed,district::street_degrees,
-                              district::west_m,district::north_m,district::base_m,tampa_facts::tallest_ft};
+                              district::west_m,district::north_m,district::base_m,tampa_facts::tallest_ft,arteries};
 inline constexpr Plan lakePlan{inland::skyline,inland::streetPlan,central::seed,central::street_degrees,
                                central::west_m,central::north_m,central::base_m,orlando_facts::tallest_ft,traces};
 

@@ -28,7 +28,7 @@ class Florida {
     TerrainSurface ground_;
     WaterSurface water_;
     engine::stage::Object island_, buildings_, vegetation_;
-    engine::stage::Object bridge_, fittings_, shade_, towers_, roofs_;
+    engine::stage::Object bridge_, fittings_, shade_, harbor_, boulevard_, towers_, roofs_;
     engine::stage::Object bath_, garden_;
     engine::stage::Object park_, grove_, lakefront_, lakefrontRoofs_;
     Steam steam_;
@@ -37,6 +37,7 @@ class Florida {
     bool bathVisible_ = false, gardenVisible_ = false;
     glm::vec3 origin_{};
     bool spanVisible_ = false, fittingsVisible_ = false, shadeVisible_ = false;
+    bool harborVisible_ = false, boulevardVisible_ = false;
     bool towersVisible_ = false, roofsVisible_ = false;
     bool baseVisible_ = true, nearVisible_ = true;
 };

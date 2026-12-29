@@ -10,7 +10,17 @@ Start at **Free Flight → Air start** for a first look. Space on the title scre
 4. Press **P** to stop time for a photograph. Move with **W A S D**, rise with **E**, descend with **Q**, aim with the mouse and hide the controls with **H**. **Enter** saves the picture. Press **P** to fly again. The [photo guide](perf/M3-photo.md) explains the lighting choices.
 5. Use **Esc → Save position**. Use **Esc → Return to title**, which also saves your latest position, then choose **Free Flight → Resume flight**. Check your aircraft, position and heading. **Landing practice** starts a separate approach to Fort Loofah.
 
-Try the same route in the Pulp Wagon and the Zephyr Peel. Compare the water near Naples and the Keys with the coast near Jacksonville. The change in color should follow geography through a turn.
+Try the same route in the Pulp Wagon and the Zephyr Peel.
+
+## Compare the sea
+
+Use the chart to start off the Skyway, Naples and the Keys, then try Jacksonville. Fly low enough to see the short ripples riding over larger crests. Bank through the reflected sunlight and look back across your path. Watch the swells move through rough and calm patches. Turning the camera should never move the pattern. Check the gradual color change toward Jacksonville from higher up.
+
+## Graphics and first launch
+
+Leave **Options → Graphics → Preset** on **Auto** for the first flight. The browser and Mac app use Performance lighting and adjust scene size while moving. Text at the title can be sharper. Enabling upscaling for the first time can pause the menu briefly while the renderer prepares it. Selecting 4× MSAA switches upscaling off.
+
+When reporting a slow start, give the browser and version. Separate the time to the title, the wait for the first line, any uneven motion while the Colonel speaks and the first few seconds on the runway. Mention whether you skipped the film and whether the next launch felt different.
 
 ## Wet Feet
 

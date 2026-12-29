@@ -1,0 +1,53 @@
+# New Campaign in the browser
+
+## Reproduce the first visit
+
+Start a new browser profile on a hardware WebGPU adapter. Use Auto at the title, choose Campaign immediately and then New Campaign. Compare Marmalade on the steps, the close-up of the bottle, the salute and the first six seconds on the runway. Play the whole film separately. Waiting at the title or watching the whole film gives the graphics compiler time that a pilot who skips will never see.
+
+```sh
+./dev package --web --pinned
+pnpm exec playwright install firefox webkit chromium
+VISIBLE_QA=1 BROWSER=firefox EVIDENCE_DIR=builds/qa/firefox node tools/qa/briefing.mjs
+BROWSER=webkit EVIDENCE_DIR=builds/qa/webkit node tools/qa/briefing.mjs
+BROWSER=chromium EVIDENCE_DIR=builds/qa/chromium node tools/qa/briefing.mjs
+```
+
+Each command can take a running site URL as its final argument. [The test](../../tools/qa/briefing.mjs) uses a fresh profile at 1440 × 900 CSS pixels and 2× display density. Keep the window visible for Firefox. The headless Firefox build on this Mac offered no WebGPU adapter. The WebKit run exercises Playwright's build of WebKit. A separate run in the installed Safari is valuable.
+
+The JSON includes the browser version, commit, drawing buffer changes and raw display times. FPS counts submitted game frames within those display intervals. The delay columns measure the intervals between display callbacks. A callback can repeat a picture. This diagnostic therefore complements the GPU timestamps from `./dev measure`. State probes occur at most once each [150 ms](../../data/measurement.json), so a transition can land in the adjacent interval. The first observed moving frame gives an upper bound on the wait after New Campaign. The combined `briefingTotal` includes the first-pose hold. Check `titleMs` and `firstMotionMs` as well as the moving dialogue.
+
+## What changed
+
+The reference was the owner's [HoldMyHand checkout](https://github.com/creditunionfruitfly/holdmyhand/tree/15f67cd49541c97fce8722da4961f2e47792ca3f). Its [moving trial](https://github.com/creditunionfruitfly/holdmyhand/commit/64ad7ff17bcc2edfd5735f74df9f0f9f80c64ad4) samples a real animated scene under the loading screen. Its [crowd update](https://github.com/creditunionfruitfly/holdmyhand/commit/e9d45ae5697795a17d514da91afff74059b9251e) excludes idle actors from expensive updates. Capy uses those two ideas in its own code. No media or game content was imported.
+
+- [Auto](../../src/platform/flight-size.mjs) runs Performance lighting. It can draw sharper menu text on a capable adapter. During movement it uses the starter's late-frame test to reduce the scene budget from 921,600 through 746,496 to 518,400 pixels. A slower adapter can start lower. [Manual, saved and scripted selections](../../tests/browser.test.mjs) retain their own settings.
+- [The crew and aircraft](../../src/art/sortie.cpp) are close together in the animation buffer. The range spanning the moving vertices in the Tangent briefing fell from 26,773,440 to 9,005,376 bytes. It is 7,493,760 bytes on the runway. These are logical pose ranges. The driver determines the actual traffic. [The replay](../../tools/qa/play.mjs) checks the extra cost of the Colonel against flight.
+- [The runway](../../src/world/landscape.cpp) can finish loading behind the menu. The game prepares the briefing sounds in advance. The browser [first pose](../../src/film/first-pose.hpp) keeps the story clock still while graphics settle. The skip control keeps its own clock.
+- The local web server streams the uncompressed asset archive to avoid constructing a second large Blob in WebKit. The release player loads the finished movie on demand. Separate movie stems stay out of the startup archive.
+
+## Investigation on Apple M5
+
+The following local runs were taken during film production on a 16 GB Mac. The player was served under `/aerialcommandos/`. Compiler caches, other GPU work and the window manager affect timing. These measurements show why a first-visit check matters. They do not qualify a reference machine.
+
+| Stage | Browser | Title in s | First shot FPS | Moving briefing FPS | Runway FPS | Briefing p95 in ms | Worst interval in ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original Auto, warmed | Firefox 162 | 10.68 | 18.13 | 21.91 | 20.85 | 83.34 | 316.68 |
+| Original Auto | WebKit 27.2 | 7.06 | 12.89 | 18.77 | 22.14 | 95 | 547 |
+| Performance Auto, warmed | Firefox 162 | 6.78 | 50.47 | 51.49 | 56.86 | 33.34 | 133.34 |
+| Performance Auto, warmed | WebKit 27.2 | 7.09 | 54.42 | 54.11 | 59.02 | 26 | 76 |
+| First visit at `264f9fd` | Firefox 162 | 55.85 | 5.52 | 15.57 | 59.18 | 50 | 4,116.68 |
+| First visit at `264f9fd` | WebKit 27.2 | 26.75 | 50.91 | 53.97 | 52.14 | 25 | 163 |
+| First visit at `264f9fd` | Chromium | 7.41 | 59.72 | 56.37 | 59.18 | 16.8 | 66.6 |
+
+The cold Firefox trace needed over 20 seconds to move one second into the first shot. A separate WebKit trace of the next build still found 22 asynchronous render programs starting at or after game frame 12. Several started after the first live cut. The [startup review](M3-web-startup.md) describes the change to the optional upscaler and how to check saved settings.
+
+### First check after deferring the upscaler
+
+Local test build `2e7e571` used the C++ and shaders from `66a957b`, RaySynapse `2c1621c` and fast texture import. Two fresh browser profiles timed graphics calls with the campaign movie disabled. Renderer caches could carry over between profiles. The measurements include ongoing Cycles work and are useful for locating startup stalls. Neither browser began a single optional upscaling pass.
+
+| Browser | Title in s | First motion in ms | First shot FPS | Moving briefing FPS | Including hold FPS | Runway FPS | Moving p95 in ms | Worst moving interval in ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Firefox 162 | 12.38 | 387 | 52.57 | 56.78 | 56.10 | 55.70 | 17.66 | 115.92 |
+| WebKit 27.2 | 10.70 | 188 | 34.08 | 42.13 | 41.92 | 48.23 | 43 | 90 |
+
+Firefox started three more scene programs after frame 11. All were complete within 36 ms of submission. In WebKit all pipeline creation calls had started by frame 11. WebKit still ran the steps shot slower than flight while the GPU was shared. The shot-by-shot numbers keep that gap visible.

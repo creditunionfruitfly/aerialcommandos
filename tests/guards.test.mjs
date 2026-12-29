@@ -4,7 +4,19 @@ import { blocked } from '../tools/check.mjs'
 import { checkRecord } from '../tools/provenance/assets.mjs'
 import { validateLog } from '../tools/engine/patches.mjs'
 import { ownersOf } from '../tools/roles.mjs'
+import { checkLinks } from '../tools/links.mjs'
 import { newest } from '../tools/site/versions.mjs'
+
+test('Starter credit links must exist in the checked revision of the fork', () => {
+  const credits = ['RAYSYNAPSE.md', 'fonts/OFL.txt']
+  const files = new Set(['LICENSE','examples/first-words/sources.json',
+    ...['first-words','sound-walk','physics-yard','toy-town'].map(name=>'examples/'+name+'/README.md')])
+  checkLinks(credits, files)
+  files.delete('examples/toy-town/README.md')
+  assert.throws(() => checkLinks(credits, files), /toy-town.*pinned renderer/)
+  assert.throws(() => checkLinks(credits), /fork check/)
+  assert.throws(() => checkLinks(['RAYSYNAPSE.md'], files), /fonts\/OFL.txt/)
+})
 
 test('Pages restores the newest numbered patch of each milestone', () => {
   assert.deepEqual(newest([]), [])

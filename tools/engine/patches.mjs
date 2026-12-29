@@ -21,17 +21,19 @@ export function checkPatches() {
   if (renderer.repository !== fork || !/^[a-f0-9]{40}$/.test(renderer.revision))
     throw Error('Use the declared fork and a full commit in raysynapse.json')
   const log = readFileSync('docs/engine/patches.md', 'utf8')
-  const tip = git('ls-remote', '--exit-code', fork, branch).split(/\s/)[0]
-  if (tip === base && renderer.revision === base) return
   // Compare the entire branch, including commits beyond the game's current pin.
   const repo = mkdtempSync(join(tmpdir(), 'aerial-patches-'))
   try {
     git('init', '--bare', '--quiet', repo)
     const run = (...args) => git('-C', repo, ...args)
-    run('fetch', '--quiet', '--no-tags', '--filter=tree:0', fork, branch)
+    // The starter credits have relative links into the pinned tree. Keep
+    // names and history in the same transfer, without downloading assets.
+    run('fetch', '--quiet', '--no-tags', '--filter=blob:none', fork, branch)
     run('merge-base', '--is-ancestor', base, renderer.revision)
     run('merge-base', '--is-ancestor', renderer.revision, 'FETCH_HEAD')
     validateLog(log, run('rev-list', base + '..FETCH_HEAD').split('\n').filter(Boolean))
+    const paths = run('ls-tree', '-rz', '--name-only', renderer.revision, '--', 'LICENSE', 'examples')
+    return new Set(paths.split('\0').filter(Boolean))
   } finally {
     rmSync(repo, { recursive: true, force: true })
   }

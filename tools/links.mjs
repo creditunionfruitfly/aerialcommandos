@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import GithubSlugger from 'github-slugger'
@@ -25,16 +25,7 @@ function page(file) {
   return { anchors, links }
 }
 
-// The unmodified starter credits also refer to examples and the license in the renderer's tree.
-async function checkRendererLink(path, revision) {
-  const local = '.raysynapse/renderer-' + revision.slice(0, 12) + '/' + path
-  if (existsSync(local)) return
-  const url = 'https://raw.githubusercontent.com/creditunionfruitfly/raysynapse/' + revision + '/' + path
-  const response = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(20000) })
-  if (!response.ok) throw Error('RAYSYNAPSE.md → ' + path + ' failed on the pinned renderer (' + response.status + ')')
-}
-
-export async function checkLinks(files, revision) {
+export function checkLinks(files, rendererFiles) {
   const pages = new Map(files.filter(f => f.endsWith('.md')).map(f => [f, page(f)]))
   const names = new Set(files)
   const inherited = new Set()
@@ -54,5 +45,8 @@ export async function checkLinks(files, revision) {
       if (fragment && pages.has(path) && !pages.get(path).anchors.has(decodeURIComponent(fragment))) error()
     }
   }
-  await Promise.all([...inherited].map(path => checkRendererLink(path, revision)))
+  for (const path of inherited) {
+    if (!rendererFiles) throw Error('Cannot verify the starter links until the fork check succeeds')
+    if (!rendererFiles.has(path)) throw Error('RAYSYNAPSE.md → ' + path + ' missing in the pinned renderer')
+  }
 }

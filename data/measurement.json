@@ -1,0 +1,10 @@
+{
+  "_source": "README Performance and testing, expressed in decimal bytes and milliseconds. RaySynapse docs/measure.md excludes 60 warm-up frames. The stream budget applies on the frame that accepts a verified tile. Report the 8 following frames as context for incremental mesh changes. The endpoint tolerance of 20 m includes one 20 Hz script step at 300 m/s and a simulation tick. Both are design values for tests/flights/skyway.json. The web heap is measured at its committed capacity, including unused space.",
+  "warmup_frames": 60,
+  "arrival_context_frames": 8,
+  "route_tolerance_m": 20,
+  "arrival_max_median_ratio": 2,
+  "gpu_p95_ms": 16.67,
+  "gpu_p99_ms": 20,
+  "wasm_limit_bytes": 1600000000
+}

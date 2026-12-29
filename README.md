@@ -758,7 +758,11 @@ pnpm check                   # data, provenance, patches, links, content rules, 
 pnpm art --check             # compare the Blender exports and imported models
 pnpm art                     # publish the exports to models/
 pnpm map                     # verify the baked Florida tiles and shared borders
+pnpm map --theater tampa-bay # verify the Bay and riverfront without network access
+pnpm map --theater tampa-bay --rebuild   # rebuild them from the local map cache
 pnpm map --help              # instructions for rebuilding from public data
+./dev measure --web --input tests/flights/skyway.json --runs 1 --budget 16.6 --timeout 2400 --json
+python3 tools/qa/route.py path/to/frames.csv   # use the table from the run under out/measure/
 pnpm sound:check             # formats, loudness, loops, names, logs
 pnpm sound:audition          # listen to each cue and check its loop locally
 pnpm rooms                   # reserved for local emulation after the network gate

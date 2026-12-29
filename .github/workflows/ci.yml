@@ -33,6 +33,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           player: web
+      - run: python3 tests/test_measurement.py
       - run: pnpm sound:check
       - run: pnpm art --check
       - run: ./dev package --web --pinned

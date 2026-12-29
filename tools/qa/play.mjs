@@ -50,6 +50,21 @@ for(const target of targets) {
     }
     const moments=Object.fromEntries(list.map(s=>[s.name,s.game]))
     if(id==='photo')checkPhoto(moments,target)
+    if(id==='skyway') {
+      const map=JSON.parse(readFileSync('data/pois.json'))
+      const limit=JSON.parse(readFileSync('data/measurement.json')).route_tolerance_m
+      const home=map.theaters.find(t=>t.id==='fort-loofah').center
+      const bridge=map.pois.find(p=>p.id==='sunshine-skyway')
+      for(const [name,point] of [['skyway',bridge],['loofah',home]]) {
+        const {position:[x,,z],range,acceptedTile}=moments[name]
+        const offset=Math.hypot(x-(point.east_m-home.east_m),z+(point.north_m-home.north_m))
+        console.log(name,offset.toFixed(1)+' m from pin, last accepted tile',acceptedTile)
+        assert.equal(range,false)
+        assert.ok(offset<=limit,'Missed '+name+' by '+offset.toFixed(1)+' m')
+        assert.ok(acceptedTile,'Missing verified grid at '+name)
+      }
+      assert.ok(moments.loofah.tileRevision>moments.skyway.tileRevision,'No tiles accepted on return leg')
+    }
     if(id==='shoulder') {
       for(const name of ['shoulder','return','jaw','clear','bank']) assert.match(moments[name].camera,/Cockpit/)
       for(const name of ['before','chin','after','portrait']) assert.match(moments[name].camera,/Pilot/)

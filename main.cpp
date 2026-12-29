@@ -7,6 +7,7 @@
 #include "host/state.hpp"
 #include "host/world.hpp"
 #include "moves.hpp"
+#include "platform/coverage.hpp"
 #include "platform/flight.hpp"
 #include "platform/fullscreen.hpp"
 #include "render/photograph.hpp"
@@ -444,6 +445,7 @@ class Commandos final : public host::Game {
         }
         photography::read(menu.photo,*pipeline,views.photo,still);
         if(viewReady)platform::submitted(menu.page==Page::video);
+        platform::recordCoverage(scenery.revision());
         if(views.snap) {
             views.snap=false;
             if(menu.photo.captureReady()) {
@@ -498,6 +500,8 @@ class Commandos final : public host::Game {
         const auto& cache=::world::streaming();
         out.integer("resident",cache.resident);out.integer("pending",cache.pending);
         out.integer("misses",cache.misses);out.text("lastMiss",cache.lastMiss);
+        out.integer("tileRevision",cache.tileRevision);out.text("acceptedTile",cache.acceptedTile);
+        out.text("activeTile",cache.activeTile);out.number("groundRevision",double(scenery.revision()));
         out.json("sound",deck.sounds.json());
     }
 };

@@ -34,7 +34,7 @@ def rider_bones():
     return bones
 
 
-def helmet(g, h, factor=1, hero=False):
+def helmet(g, h, factor=1, hero=False, stowed=False):
     """An aluminium pot with a parked visor, scuffed ear protection and a loose mask."""
     first = len(g.verts)
     g.bone="head"
@@ -97,7 +97,11 @@ def helmet(g, h, factor=1, hero=False):
     g.tube("Graphite",(.243,.255,-.206),(.243,.26,-.206),.033,14)
     for j in range(4):
         g.box("Patina",(.243,.262,-.222+j*.011),(.048,.003,.003))
-    cable=samples([(.209,.188,-.267),(.246,.201,-.302),(.244,.196,-.392),(.198,.177,-.423)],8)
+    hose=[(.209,.188,-.267),(.246,.201,-.302),(.244,.196,-.392),(.198,.177,-.423)]
+    if stowed:
+        hose=[(.209,.188,-.267),(.206,.145,-.302),(.174,.068,-.307),
+              (.158,-.042,-.263),(.154,-.08,-.174),(.177,-.052,-.063)]
+    cable=samples(hose,8)
     g.line("Graphite",cable,.021,n=8)
     for j in range(1,len(cable)-1,1 if hero else 2):
         g.ring("Titanium" if j<3 else "Leather",cable[j],V(cable[j+1])-V(cable[j-1]),.0218,.004,9,4)

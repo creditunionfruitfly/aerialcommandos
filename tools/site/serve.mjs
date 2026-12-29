@@ -12,11 +12,17 @@ export async function serve(port = 0, root = 'dist/web') {
   // Preserve the starter's range handling for streamed assets and seeking in the film.
   const types = {'.css':'text/css','.png':'image/png','.mp4':'video/mp4','.vtt':'text/vtt','.json':'application/json'}
   server.prependListener('request',(req,res) => {
-    const mime = types[extname(req.url.split('?')[0])]
-    if (!mime) return
+    const extension = extname(req.url.split('?')[0])
+    const mime = types[extension]
+    // Pages serves the asset archive compressed. For uncompressed local
+    // transfers use chunked delivery so the starter reads the response
+    // directly instead of assembling a second, very large Blob in WebKit.
+    const archive = extension === '.data' && req.method === 'GET' && !req.headers.range
+    if (!mime && !archive) return
     const write = res.writeHead
     res.writeHead = function(status, headers) {
-      if (status === 200 || status === 206) headers = {...headers, 'Content-Type':mime}
+      if (archive && status === 200) delete headers['Content-Length']
+      if (mime && (status === 200 || status === 206)) headers = {...headers, 'Content-Type':mime}
       return write.call(this,status,headers)
     }
   })

@@ -3,3 +3,8 @@ dist/
 node_modules/
 .raysynapse/
 raysynapse.local.json
+art/map/raw/
+film/**/frames/
+.env
+.env.*
+.DS_Store

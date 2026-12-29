@@ -56,6 +56,8 @@ export function review(bytes) {
     assert.ok(material.normalTexture && pbr.baseColorTexture && pbr.metallicRoughnessTexture,
       'Incomplete surface ' + name)
   }
+  const hide = g.materials.find(m => m.name === "Commando.Hide")
+  assert.ok(hide?.normalTexture && hide.pbrMetallicRoughness.baseColorTexture, "Missing muzzle maps")
   assert.ok(g.images.every(image => image.bufferView !== undefined && !image.uri), 'Textures must be packed')
 
   let triangles = 0

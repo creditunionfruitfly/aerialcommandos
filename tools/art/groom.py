@@ -12,7 +12,7 @@ from head import H
 
 C = DESIGN['characters']
 G = C['groom']
-COAT = ("Ginger", "Tanned", "Biscuit", "Soot")
+COAT = ("Ginger", "Tanned", "Biscuit", "Soot", "Commando.Hide", "Marmalade.Hide")
 
 
 def unit(v):
@@ -71,12 +71,16 @@ def guides(mask,count,offset,scale=1,wet=False,region='face'):
         cap=np.where(near_eye<2.4,.023,cap)
         lift=np.where(throat,.36,np.where(y>.19,.18,.30))
         keep=(near_eye>.92)&(near_muzzle>1.08)&(y<.331)
-        keep &= ~((z>.007)&(y>.258))
-        keep &= ~((z>-.026)&(y>.309)&(ax<.082))
+        keep &= ~((z>.007)&(y>.274-.061*abs(z)))
+        # A shorter comb line feathers into the leathery upper nose.
+        cap=np.where((y>.211)&(z>.015),.027*np.clip((.287-y)/.062,.19,1),cap)
+        cap=np.where((z>.105)&(y<-.035),.014,cap)
+        cap=np.where((z>.08)&(y<-.052)&(ax>.12),.006,cap)
+        keep &= ~((z>-.015)&(y>.314)&(ax<.065))
         keep &= ~((abs(z+.073)<.012)&(y>.184)&(ax<.08))
         keep &= ~((y>.18)&(z<-.059)&(z>-.075))
         # Short stubble covers the whisker pads right up to the cleft.
-        cap=np.where((y>.213)&(z<.015),.016,cap)
+        cap=np.where((y>.213)&(z<.015),.008+.009*np.exp(-((y-.245)/.046)**2),cap)
     elif region=='body':
         shade=z<-.065
         flow=np.stack((-sign*.08,-np.ones(n),-.39+.11*np.cos(9*y)),axis=1)
@@ -150,8 +154,8 @@ def strand_material(kind,wet=False):
     melanin,red=G["pigment"][kind]
     hair.inputs['Melanin'].default_value=melanin+(.122 if wet else 0)
     hair.inputs["Melanin Redness"].default_value=red
-    hair.inputs["Roughness"].default_value=.23 if wet else .39
-    hair.inputs["Radial Roughness"].default_value=.27 if wet else .37
+    hair.inputs["Roughness"].default_value=.314 if wet else .426
+    hair.inputs["Radial Roughness"].default_value=.337 if wet else .401
     hair.inputs["Coat"].default_value=.34 if wet else .04
     hair.inputs["Random Color"].default_value=.33
     hair.inputs["Random Roughness"].default_value=.17

@@ -1,5 +1,5 @@
 """A shared capybara head cage, eye rims, muzzle, expression library and helmet."""
-from collections import defaultdict
+from materials import face_finish
 from math import sin, cos, pi, exp, sqrt, tau
 from random import Random
 import json
@@ -46,6 +46,7 @@ def surface(t,a,lower=False):
 def face(character="Commando", helmet=False, dense=False):
     g=Mesh("Capybara.Face","head")
     patches = {}
+    pelt = face_finish(character,dense)
     coat = "Tanned" if character=="Marmalade" else "Ginger"
     n = 48 if dense else 32
     for lower,key in [(False,"skull"),(True,"chin")]:
@@ -54,13 +55,9 @@ def face(character="Commando", helmet=False, dense=False):
         first = len(g.verts)
         def surface_mat(i,j):
             edge = min(j,n-1-j)/n
-            t=(i+.5)/rows
             if lower:
                 return "Biscuit" if edge>.16 else "Tanned"
-            if t>.76 + .19*edge and edge<.258: return "Nose"
-            if t>.661 and edge<.152: return "Tanned"
-            if edge>.325: return "Biscuit" if t<.77 else "Ginger"
-            return coat
+            return pelt
         g.rows(surface_mat, [[surface(i/rows,j*tau/n,lower) for j in range(n)]
                            for i in range(rows+1)],caps=(coat,"Ginger" if lower else "Tanned"))
         patches[key]=(first,len(g.verts))
@@ -77,24 +74,29 @@ def face(character="Commando", helmet=False, dense=False):
     for side,s in SIDES:
         g.box("Teeth",(side*.013,.28,-.058),(.023,.016,.033),
               bevel=.005, orient=rot(X,-.19))
-    # The cleft divides the moustache into two pads below the leather.
-    g.line("Leather",[(0,.33,.016),(0,.3285,-.002),(0,.324,-.022),
-                      (0,.315,-.039),(0,.302,-.052)],[.003,.0029,.0024,.0023,.0012],n=5,steps=3)
     patches["palate"]=(first,len(g.verts))
     for side,s in SIDES:
         g.bone="head"
         # Compressed, moist nostrils near the top of the long blunt snout.
         first=len(g.verts)
-        p=V((side*.064,.301,.048))
-        normal=V((side*.412,.76,.55)).normalized()
-        h=V((side*.89,-.452,0)).normalized()
-        up=h.cross(normal).normalized()*side
-        q=Matrix((h,normal,up*side)).transposed().to_quaternion()
-        g.oval("Nose",p,(.040,.014,.026),20,8,orient=q)
-        g.oval("Lid",p+normal*.011,(.025,.005,.014),16,8,orient=q)
-        g.oval("Shadow",p+normal*.014,(.021,.003,.009),16,8,orient=q)
-        g.line("Leather",[p+normal*.011+h*(.027*cos(i*pi/7))+up*(.015*sin(i*pi/7))
-                          for i in range(8)],.0029,n=6)
+        folds=[]
+        stations=[(1.52,-.004),(1.32,.002),(1.11,.006),(.94,.0084),(.788,.007),
+                  (.611,.003),(.42,.001),(.145,.0013),(.006,.0014)]
+        count=32 if dense else 18
+        for radius,lift in stations:
+            ring=[]
+            for j in range(count):
+                u=cos(tau*j/count)*radius
+                v=sin(tau*j/count)*radius*(1-.23*u)-.087*u*u
+                t=.863-.030*u+.023*v
+                a=side*(.707+.221*u+.114*v)
+                centre=surface(t,a)
+                normal=(surface(t,a+.001)-centre).cross(surface(t+.001,a)-centre).normalized()
+                ring.append(centre+normal*lift)
+            folds.append(ring)
+        def lining(i,j):
+            return "Nose" if i<3 else ("Lid" if i<5 else "Shadow")
+        g.rows(lining,folds,flip=side<0,caps=(None,"Shadow"))
         patches["nostril_"+s]=(first,len(g.verts))
 
         # High lateral dark eyes. The eyelid border runs from the inside corner out.
@@ -152,9 +154,9 @@ def face(character="Commando", helmet=False, dense=False):
             p=surface(t,a)
             end=p+V((side*rng.uniform(.062,.125),rng.uniform(.058,.134),rng.uniform(-.074,.046)))
             mid=p.lerp(end,.46)+V((side*.008,.016,.006))
-            g.line("Butter" if j%3 else "Tanned",[p,mid,end],[.00092,.00052,.00008],4,steps=2 if dense else 1,caps=False)
+            g.line("Butter" if j%3 else "Tanned",[p,mid,end],[.00069,.00041,.00007],5,steps=4 if dense else 2,caps=False)
             if dense:
-                g.oval("Soot",p,(.0018,.002,.0019),6,4)
+                g.oval("Soot",p,(.0011,.0013,.0011),6,4)
         patches["whiskers_"+s]=(first,len(g.verts))
     # A single rounded dewlap deforms with the four travelling gulp keys.
     g.bone="head"

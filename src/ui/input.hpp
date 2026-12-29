@@ -1,15 +1,21 @@
 #pragma once
 #include "actions.hpp"
+#include "controls_data.hpp"
 #include "host/game.hpp"
 #include <array>
+#include <algorithm>
+#include <cmath>
 
 namespace ui {
 enum class Key { up, down, left, right, accept, back, quick, pick, scrollUp, scrollDown,
-                 look, chart, photo, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR, near, far, open, shut, faster, slower };
+                 look, chart, photo, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR, near, far, open, shut, faster, slower, fullscreen };
 inline std::vector<engine::input::Action> navigation() {
     using namespace engine::input;
     using K=engine::input::Key;
     return {
+#ifdef _WIN32
+        {Key::fullscreen,"fullscreen",Type::button,{K::f11}},
+#endif
         {Key::up,"up",Type::button,{K::up,K::w,Pad::up,Pad::leftStickUp}},
         {Key::down,"down",Type::button,{K::down,K::s,Pad::down,Pad::leftStickDown}},
         {Key::left,"left",Type::button,{K::left,K::a,Pad::left,Pad::leftStickLeft}},
@@ -61,6 +67,19 @@ struct BindingMenu {
     using Source=engine::input::Source;
     Source source=Source::keyboard;
     int pending=-1;
+    std::array<float,unsigned(controls_data::max_axes)> axes{};
+    std::array<bool,unsigned(controls_data::max_axes)> detected{};
+    void sample() {
+        using namespace engine::input;
+        for(const auto& e:host::devices->events()) {
+            if(e.type==Event::Type::lost||e.type==Event::Type::focusLost) {axes.fill(0);detected.fill(false);}
+            if(e.type!=Event::Type::control||e.control.kind!=Kind::joystick)continue;
+            const unsigned index=unsigned(e.control.code)-unsigned(joystickAxis(0).code);
+            if(index>=axes.size())continue;
+            axes[index]=std::clamp(e.value.x,-1.f,1.f);
+            if(std::abs(e.value.x)>controls_data::noise_floor)detected[index]=true;
+        }
+    }
     std::string note;
     std::string value(int n,const engine::input::Actions& actions) const {
         if(n==pending) return "Press a control";

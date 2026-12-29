@@ -124,7 +124,11 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             next(Page::bindings,"Edit bindings");
             add(Action::restore,"Restore bindings");
             next(Page::help,"Flight Manual"); backRow();
+#ifdef _WIN32
+            hint="F11 switches fullscreen. X slows down without using Ctrl.";
+#else
             hint="X slows down without using Ctrl. On a Mac this also avoids Ctrl + Space.";
+#endif
             break;
         case Page::bindings:
             header="BINDINGS";

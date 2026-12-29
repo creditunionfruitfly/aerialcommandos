@@ -6,6 +6,7 @@
 #include "host/world.hpp"
 #include "moves.hpp"
 #include "platform/flight.hpp"
+#include "platform/fullscreen.hpp"
 #include "raster.hpp"
 #include "site_center.hpp"
 #include "sound/mix.hpp"
@@ -24,6 +25,9 @@ using Command=ui::Action;
 
 class Commandos final : public host::Game {
     gpu::Config config;
+#ifdef _WIN32
+    platform::Fullscreen fullscreen;
+#endif
     std::filesystem::path content;
     host::World world;
     ::world::Florida scenery;
@@ -103,6 +107,13 @@ class Commandos final : public host::Game {
         place();
         hud.waypoint=what==Command::flyTo || (what==Command::resumeFree&&menu.destination!=0);
         hud.noticeLeft=0;
+#ifdef __EMSCRIPTEN__
+        if(!host::quiet&&EM_ASM_INT({return navigator.platform.startsWith('Win')?1:0;})&&
+           !host::settings().get("tips.shift",false)) {
+            hud.message("Hold Shift for power. Five taps may open Sticky Keys.");
+            host::settings().set("tips.shift",true);
+        }
+#endif
         flying=true;
         deck.launch(session.fight);
         if(session.fight.campaign && session.fight.beat==sim::Beat::departure)deck.say("m01.takeoff.01",true);
@@ -135,6 +146,9 @@ class Commandos final : public host::Game {
         }
     }
     void tick(const input::State& k,const input::State& nav) {
+#ifdef _WIN32
+        if(!host::quiet&&nav.pressed(ui::Key::fullscreen))fullscreen.toggle(config.window,content.parent_path());
+#endif
         auto& f=session.fight;
         if(menu.active()) {
             menuInput(nav);
@@ -228,6 +242,7 @@ class Commandos final : public host::Game {
     void update(const host::Input&,float seconds) override {
         player.update(); navigation.update();
         controls.output.seconds=seconds;
+        menu.sampleAxes();
         saves.advance(seconds,playing());
         reading=menu.hearing(player);
         behind+=seconds;

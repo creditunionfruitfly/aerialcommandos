@@ -131,6 +131,21 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
             c.label("The main title theme comes from the owner. Dialogue, sound effects and score made with Sound by OpenAI.",x,309,18,white,Canvas::Align::left,0,false,width);
             c.label("Geography from USGS, NOAA and USDA. Flight dynamics based on published NASA research.",x,412,18,white,Canvas::Align::left,0,false,width);
         }
+        if(page==Page::bindings&&bindings.source==BindingMenu::Source::joystick) {
+            const float start=x+width+32, cell=(sw-start-20)/2;
+            c.label("LIVE AXES",start,117,14,amber,Canvas::Align::left,1);
+            int index=0;
+            for(unsigned i=0;i<bindings.axes.size();++i)if(bindings.detected[i]) {
+                const float sx=start+cell*float(index/16),sy=156+float(index%16)*29;
+                const float range=(cell-60)*.5f, value=range*bindings.axes[i];
+                c.label(integer(float(i+1)),sx,sy,14,fog);
+                c.rect(sx+28,sy+9,range*2,3,ash);
+                c.rect(sx+27+range,sy+2,2,16,fog);
+                c.rect(sx+28+range+std::min(value,0.f),sy+7,std::abs(value),7,aqua);
+                ++index;
+            }
+            if(!index)c.label("Move a stick or pedal",start,156,16,fog,Canvas::Align::left,0,false,cell*2);
+        }
         if(chart())paintChart(c,jet,origin);
         if(page==Page::debrief) {
             c.label("WET FEET     /     "+std::to_string(points)+" POINTS",x,151,18,amber);

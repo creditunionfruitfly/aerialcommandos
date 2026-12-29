@@ -1,0 +1,9 @@
+{
+  "_source": "Microsoft's accessibility shortcut guidance at https://learn.microsoft.com/windows/win32/dxtecharts/disabling-shortcut-keys-in-games and README Keyboard traps. Polling interval, retry count and live axis display are design values. The number of axes is the limit of engine::input::joystickAxis.",
+  "controls": {
+    "shortcut_poll_ms": 100,
+    "restore_attempts": 5,
+    "max_axes": 32,
+    "noise_floor": 0.035
+  }
+}

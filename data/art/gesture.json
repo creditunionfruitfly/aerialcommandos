@@ -10,7 +10,7 @@
   "gulp_span": 0.14, "gulp_width": 0.066, "stow": 0.947, "grab": 0.087,
   "look_in": 0.35, "look_out": 0.6, "empty_fold": 0.83,
   "aim_variation": 0.017, "ear_arc_deg": 12, "peek_roll_deg": -53, "peek_pitch_deg": -13,
-  "rattle_hz": 5.3, "rattle_m": 0.022, "cap_twist_deg": 420, "cap_lift_m": 0.031,
+  "rattle_hz": 5.3, "rattle_m": 0.022, "hinge_m": [0,-0.008,0.034], "hinge_deg": 138,
   "pellets": 12, "pellet_diameter": 0.015, "cocoa": [0.27,0.084,0.029],
   "fly_from": 0.403, "fly_spread": 0.119, "fly_span": 0.091,
   "pellet_arch": [0.002,0.01,-0.009], "zero_g_arch": [-0.009,0.058,-0.041],

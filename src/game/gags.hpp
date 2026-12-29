@@ -6,7 +6,8 @@
 namespace game {
 // Jet-local metres and rotations from the bind pose. The flight model never reads a pose.
 struct Gesture {
-    glm::vec3 bottle{};
+    glm::vec3 bottle{},lidOffset{};
+    glm::quat lid{1,0,0,0};
     glm::quat twist{1,0,0,0}, shoulder{1,0,0,0}, elbow{1,0,0,0}, wrist{1,0,0,0}, head{1,0,0,0};
     float strength{},jaw{},cap{},fill=1,cheeks{},wink{},fold{},smile{};
     std::array<float,4> throat{};

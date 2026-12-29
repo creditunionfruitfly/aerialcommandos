@@ -57,9 +57,8 @@ class Controls final : public engine::animation::Finish {
             bottle.translation=action.bottle-bind_pose::spine;
             bottle.rotation=action.twist;
             auto& cap=bone("cap");
-            cap.translation.y+=gesture::cap_lift_m*action.cap;
-            cap.rotation=glm::angleAxis(glm::radians(gesture::cap_twist_deg)*action.cap,y);
-            cap.scale*=std::lerp(1.f,gesture::min_scale,action.cap);
+            cap.translation+=action.lidOffset;
+            cap.rotation=action.lid;
             auto& fill=bone("fill");
             fill.scale.y=std::max(gesture::min_scale,action.fill);
             if(action.fill<=0)fill.scale*=gesture::min_scale;

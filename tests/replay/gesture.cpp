@@ -26,6 +26,8 @@ int main() {
             const auto next=game::gestureAt(action,brief);
             const auto elbow=b::upperarm_L+next.shoulder*(b::forearm_L-b::upperarm_L);
             const auto hand=elbow+(next.shoulder*next.elbow)*(b::hand_L-b::forearm_L);
+            const auto tab=next.lidOffset+next.lid*g::hinge_m;
+            if(glm::distance(tab,g::hinge_m)>g::flex_tolerance)return 6;
             const auto delta=glm::distance(next.bottle,path.bottle);
             if(!std::isfinite(delta)||!std::isfinite(glm::length(hand)))return 1;
             if(next.strength>0)gap=std::max(gap,glm::distance(hand,next.bottle+next.twist*g::throttle_grip));

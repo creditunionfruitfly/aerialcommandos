@@ -103,6 +103,9 @@ Gesture gestureAt(const sim::Bottle& action,bool preflight,float answer) {
     pose.fill=action.fill;
     if(action.idle)empty(pose,t,action);
     else pour(pose,t,action,preflight,answer);
+    // Rotate about the moulded tab instead of the bone at the lid's centre.
+    pose.lid=glm::angleAxis(glm::radians(g::hinge_deg)*pose.cap,x);
+    pose.lidOffset=g::hinge_m-pose.lid*g::hinge_m;
     reach(pose,beat(t,0,g::grab,g::stow,1));
     return pose;
 }

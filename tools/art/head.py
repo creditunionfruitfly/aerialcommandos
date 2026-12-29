@@ -23,7 +23,7 @@ def head_bones(offset, scale=1):
     return poses
 
 
-def surface(t,a,lower=False):
+def surface(t,a,lower=False,flight=False):
     """Catmull-Rom profiles with recessed sockets, rising brow and cleft muzzle."""
     y,w,z0,z1,e = hermite(H["chin" if lower else "skull"],t)
     x = w*signed(sin(a),2/e)
@@ -39,7 +39,10 @@ def surface(t,a,lower=False):
         x *= 1-.10*socket+.068*brow+.054*cheek+.038*whiskers
         z += .007*brow-.006*socket-.006*whiskers
         if y>.21:
-            y -= .009*exp(-(ax/.012)**2-((z+.034)/.045)**2)*((y-.21)/.112)**2
+            y -= (H["flight"]["cleft"] if flight else .009)*exp(-(ax/.012)**2-((z+.034)/.045)**2)*((y-.21)/.112)**2
+    elif flight:
+        x*=H["flight"]["jaw_width"]
+        z+=H["flight"]["jaw_rise"]*min(1,max(0,(y-.04)/.103))
     return V((x,y,z))
 
 
@@ -48,17 +51,19 @@ def face(character="Commando", helmet=False, dense=False):
     patches = {}
     pelt = face_finish(character,dense)
     coat = "Tanned" if character=="Marmalade" else "Ginger"
-    n = 48 if dense else 32
+    flight=helmet and not dense
+    n = 48 if dense else H["flight"]["sections"]
     for lower,key in [(False,"skull"),(True,"chin")]:
-        rows = (len(H[key])-1)*(5 if dense else 3)
+        rows = (len(H[key])-1)*(5 if dense else H["flight"]["stations"])
         g.bone = "jaw" if lower else "head"
         first = len(g.verts)
         def surface_mat(i,j):
             edge = min(j,n-1-j)/n
             if lower:
+                if flight: return "Flyaway" if edge>.105 else "Scruff"
                 return "Biscuit" if edge>.16 else "Tanned"
             return pelt
-        g.rows(surface_mat, [[surface(i/rows,j*tau/n,lower) for j in range(n)]
+        g.rows(surface_mat, [[surface(i/rows,j*tau/n,lower,flight) for j in range(n)]
                            for i in range(rows+1)],caps=(coat,"Ginger" if lower else "Tanned"))
         patches[key]=(first,len(g.verts))
 
@@ -82,7 +87,10 @@ def face(character="Commando", helmet=False, dense=False):
         folds=[]
         stations=[(1.52,-.004),(1.32,.002),(1.11,.006),(.94,.0084),(.788,.007),
                   (.611,.003),(.42,.001),(.145,.0013),(.006,.0014)]
-        count=32 if dense else 18
+        if flight:
+            stations=[(1.83,-.0041),(1.54,.0007),(1.235,.0038),(.988,.0056),(.776,.0061),
+                      (.621,.0034),(.47,.0007),(.246,.0009),(.012,.0011)]
+        count=32 if dense else 22
         for radius,lift in stations:
             ring=[]
             for j in range(count):
@@ -90,9 +98,13 @@ def face(character="Commando", helmet=False, dense=False):
                 v=sin(tau*j/count)*radius*(1-.23*u)-.087*u*u
                 t=.863-.030*u+.023*v
                 a=side*(.707+.221*u+.114*v)
-                centre=surface(t,a)
-                normal=(surface(t,a+.001)-centre).cross(surface(t+.001,a)-centre).normalized()
-                ring.append(centre+normal*lift)
+                if flight:
+                    v=sin(tau*j/count)*radius*(1-.199*u)-.112*u*u
+                    t=.863-.0304*u+.0134*v
+                    a=side*(.723+.226*u+.119*v+.046*u*u)
+                centre=surface(t,a,flight=flight)
+                normal=(surface(t,a+.001,flight=flight)-centre).cross(surface(t+.001,a,flight=flight)-centre).normalized()
+                ring.append(centre+normal*lift*(1+.226*v if flight else 1))
             folds.append(ring)
         def lining(i,j):
             return "Nose" if i<3 else ("Lid" if i<5 else "Shadow")
@@ -109,7 +121,7 @@ def face(character="Commando", helmet=False, dense=False):
         first=len(g.verts)
         g.bone="eye_"+s
         orient=Matrix((across*side,out,up)).transposed().to_quaternion()
-        g.oval("Obsidian",eye,(.035,.020,.019),18,9,orient=orient)
+        g.oval("Obsidian",eye,(.031 if flight else .035,.020,.019),18,9,orient=orient)
         g.oval("Iris",eye+out*.015,(.017,.006,.013),14,8,orient=orient)
         g.oval("Obsidian",eye+out*.019,(.011,.004,.010),14,6,orient=orient)
         g.oval("Glint",eye+out*.022+up*.003-across*.006,(.0027,.0014,.0018),8,4,orient=orient)
@@ -119,7 +131,7 @@ def face(character="Commando", helmet=False, dense=False):
             first=len(g.verts)
             rim=[]
             sleeve=[]
-            segments=18 if dense else 11
+            segments=18 if dense else 14
             for i in range(segments+1):
                 c = 2*i/segments-1
                 w = sqrt(max(0,1-c*c))
@@ -129,6 +141,12 @@ def face(character="Commando", helmet=False, dense=False):
                 sleeve.append([p,p+out*.002+up*(sign*.006),
                                p-out*(.016*w+.005)+up*(sign*(.028*w+.006)),
                                p-out*(.043*w+.009)+up*(sign*(.039*w+.009))])
+                if flight:
+                    # The sleeve tapers into the skull and meets the opposing
+                    # sleeve on both sides of the cornea, with no loose flap.
+                    for j,(wide,high,rise) in enumerate(((0,0,0),(.003,-.006,-.001),
+                                                          (.013,-.006,-.001),(.021,-.009,-.014))):
+                        sleeve[-1][j]+=across*(c**3*wide)+up*sign*(c**4*high)+out*(c**2*rise)
             g.rows(lambda i,j:"Lid" if j==0 else coat,sleeve,closed=False,flip=(side*sign)<0)
             g.line("Lid",rim,[.0018+.0019*sin(pi*i/segments) for i in range(segments+1)],n=6)
             patches[name+"_"+s]=(first,len(g.verts))
@@ -148,20 +166,24 @@ def face(character="Commando", helmet=False, dense=False):
         first=len(g.verts)
         # Each whisker starts in a follicle and tapers past the outer cheek.
         rng=Random(DESIGN['seed']+side)
-        for j in range(21 if dense else 7):
+        for j in range(21 if dense else H["flight"]["whiskers"]):
             t=.615+.194*rng.random()
             a=side*(1.422+.71*rng.random())
-            p=surface(t,a)
+            p=surface(t,a,flight=flight)
             end=p+V((side*rng.uniform(.062,.125),rng.uniform(.058,.134),rng.uniform(-.074,.046)))
             mid=p.lerp(end,.46)+V((side*.008,.016,.006))
-            g.line("Butter" if j%3 else "Tanned",[p,mid,end],[.00069,.00041,.00007],5,steps=4 if dense else 2,caps=False)
+            if flight:
+                g.line("Kapok" if j%3 else "Tanned",[p,mid,end],
+                       [.00087,.00061,H["flight"]["tip_radius"]],6,steps=3,caps=True)
+            else:
+                g.line("Butter" if j%3 else "Tanned",[p,mid,end],[.00069,.00041,.00007],5,steps=4,caps=False)
             if dense:
                 g.oval("Soot",p,(.0011,.0013,.0011),6,4)
         patches["whiskers_"+s]=(first,len(g.verts))
     # A single rounded dewlap deforms with the four travelling gulp keys.
     g.bone="head"
     first=len(g.verts)
-    g.oval("Biscuit",(0,.006,-.157),(.145,.142,.133),24,18)
+    g.oval("Rush" if flight else "Biscuit",(0,.006,-.157),(.145,.142,.133),24,18)
     patches["throat"]=(first,len(g.verts))
     return g, patches
 

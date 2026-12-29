@@ -59,6 +59,12 @@ def pattern(kind):
         albedo = .98 + tile + grain*.014 + fine*.012 + grunge - stain - edge*.47 - pit*.34 - chip
         rough = .47 + tile*.48 + stain + grunge + grain*.026 + fine*.02 + chip
         relief = -.27*edge - .14*pit + .018*fine - .22*chip
+    elif kind == "guard":
+        from groom import card_field
+        shafts=card_field(size)
+        albedo=.925+.267*shafts+.063*grain+.031*fine
+        rough=.668+.061*shafts+.04*fine
+        relief=.051*grain+.108*shafts
     elif kind == "pelt":
         # Long, combed strokes with distinct guard hairs and darker roots.
         u = x + .005*noise(rng,size,6) + .002*noise(rng,size,25)
@@ -105,7 +111,7 @@ def library():
     shared = {}
     for name, params in DESIGN['palette'].items():
         color, metal, rough, *special = params
-        kind = special[0] if special else None
+        kind = "guard" if name in ("Flyaway","Rush","Scruff") else (special[0] if special else None)
         rgb = srgb(color)
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
@@ -115,7 +121,7 @@ def library():
         bs.inputs["Base Color"].default_value = (*rgb, 1)
         bs.inputs["Roughness"].default_value = rough
         bs.inputs["Metallic"].default_value = metal
-        mat.use_backface_culling = name not in ("Flyaway", "Scruff", "Rush")
+        mat.use_backface_culling = True
         if kind == 'glass':
             bs.inputs["Alpha"].default_value = special[1]
             mat.surface_render_method = 'BLENDED'
@@ -220,6 +226,12 @@ def face_finish(character,hero):
     rim=patch(.065,.301,.056,.029,.016,.021)
     color=mix(color,tone("Leather"),rim)
     shafts=noise(rng,size,63,7)
+    if not hero:
+        from groom import card_field
+        shafts=card_field(size)*1.96+.21*shafts
+        mask=smooth(.024,.128,row)*smooth(.988,.888,row)
+        shafts*=mask
+        color*=.84+.16*nose[...,None]
     detail=(.16*shafts+.048*grain+.05*fleck)*(1-nose)
     color*=np.maximum(.28,1+.071*coarse+.082*grain+.13*fleck+detail+.145*(pores-.5))[...,None]
     height=(.035*coarse+.053*grain+.082*fleck+.18*(pores-.5)+.11*shafts*(1-nose))*(.9 if hero else .55)

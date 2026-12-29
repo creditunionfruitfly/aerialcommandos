@@ -70,6 +70,9 @@ def rot(axis, angle):
 
 class Mesh:
     """Author multiple surfaces with shared materials and named armature weights."""
+    # Flight props use a wider last latitude ring for subpixel stability.
+    tip_spacing=.002
+
     def __init__(self, name, bone="root"):
         self.name = name
         self.verts, self.faces, self.uv, self.shaders, self.smooth, self.weights = [], [], [], [], [], []
@@ -154,7 +157,7 @@ class Mesh:
         center, r = V(center), V(radii)
         def evaluate(i, j):
             angle = tau * j / n
-            t = max(-pi/2+.002, min(pi/2-.002, arc[0] + (arc[1]-arc[0])*i/m))
+            t = max(-pi/2+self.tip_spacing, min(pi/2-self.tip_spacing, arc[0] + (arc[1]-arc[0])*i/m))
             p = V((signed(cos(t)*cos(angle), power), signed(cos(t)*sin(angle), power), signed(sin(t), power)))
             if deform:
                 p = V(deform(*p))

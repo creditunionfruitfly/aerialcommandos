@@ -167,7 +167,9 @@ def wing(g,side,s):
     else:
         g.label("Midnight",T["wing_number"],(2.667,-1.55,.174),1.06,X,(0,1,.03))
         for i in range(4):
-            g.box("Tangerine",(2.433+i*.144,-2.072,.136),(.083,.136,.009),orient=rot(Z,-.48))
+            c=V((2.433+i*.144,-2.072,.176))
+            g.poly("Tangerine",[c+rot(Z,-.48)@V((x,y,0)) for x,y in
+                                ((-.0415,-.068),(.0415,-.068),(.0415,.068),(-.0415,.068))])
     project(g,start,surface,Z)
     # Fin-roots carry a pronounced three-axis dogleg so their silhouettes differ from the main wing.
     g.oval("Pine",(side*1.07,-3.15,.275),(.55,2.154,.39),16,10,power=.87)
@@ -342,6 +344,58 @@ def hood(g):
     g.bone="root"
 
 
+def coaming(g):
+    """Pressed ventilation slots, sunshade, captive screws and a dim annunciator row."""
+    g.box("Cabin",(0,3.057,.975),(.932,.337,.039),bevel=.018)
+    g.box("Harness",(0,2.858,.979),(.967,.052,.037),bevel=.018)
+    g.box("Radar",(0,2.827,.953),(.202,.022,.058),bevel=.009)
+    for i in range(6):
+        p=V(((i-2.5)*.031,2.812,.949))
+        g.box("Blacksteel",p,(.027,.01,.024))
+        g.box("Trim legend" if i==1 else "Dial legend" if i in (2,3) else "Gauge face",
+              p-Y*.007,(.021,.006,.013))
+    # Shallow daylight shield between two fabric-covered demister vents.
+    p=V((0,3.013,1.002))
+    g.box("Graphite",p,(.209,.191,.043),bevel=.016)
+    g.box("Midnight",p+Z*.023,(.171,.148,.019),bevel=.007)
+    g.box("Shadow",p+Z*.033,(.155,.124,.012),bevel=.004)
+    g.tube("Titanium",p+Z*.037,p+Z*.041,.047,20)
+    g.tube("Radar",p+Z*.042,p+Z*.045,.041,20)
+    g.ring("Trim legend",p+Z*.046,Z,.031,.00142,22,4)
+    for sign in (-1,1):
+        q=V((.273*sign,3.105,.996))
+        g.box("Graphite",q,(.294,.145,.022),bevel=.008)
+        g.box("Shadow",q+Z*.014,(.275,.117,.011),bevel=.004)
+        for k in range(11):
+            x=(k-5)*.023
+            g.box("Blacksteel",q+V((x,0,.022)),(.009,.114,.013),orient=rot(Y,.31*sign))
+        g.box("Harness",(.279*sign,2.944,.994),(.32,.101,.013),bevel=.005)
+        for k in range(12):
+            x=(.151+k*.022)*sign
+            g.box("Kapok",(x,2.908,1.001),(.011,.0016,.002))
+        # A fitted placard on the passenger side of the glare shield.
+        q=V((.253*sign,2.946,1.005))
+        g.box("Blacksteel",q,(.121,.052,.009),bevel=.004)
+        g.label("Dial legend","PORT" if sign<0 else "STBD",q+Z*.005,.079,X,Y)
+        for x in (.153,.405):
+            q=V((x*sign,2.948,1.002))
+            g.tube("Titanium",q-Z*.003,q+Z*.003,.009,9)
+            g.box("Shadow",q+Z*.004,(.012,.002,.0015),orient=rot(Z,.76*sign))
+        for k in range(3):
+            x=(.174+.091*k)*sign
+            g.box("Blacksteel",(x,2.824,.944),(.079,.023,.037),bevel=.006)
+            g.box("Gauge face",(x,2.81,.945),(.061,.008,.023))
+            for j in range(5):
+                g.box("Trim legend" if j==4 else "Dial legend" if j<=k else "Midnight",
+                      (x+.0095*(j-2),2.804,.945),(.005,.003,.013))
+        for y in (2.892,3.106,3.192):
+            g.tube("Graphite",(.467*sign,y,.971),(.467*sign,y,.999),.012,10)
+            g.tube("Titanium",(.467*sign,y,.998),(.467*sign,y,1.002),.007,8)
+        # Raised cable conduit beside the lower instrument tray.
+        g.line("Harness",[(.441*sign,2.885,.649),(.421*sign,2.73,.787),
+                          (.492*sign,2.756,.909),(.518*sign,2.954,.841)],.011,7,steps=3)
+
+
 def cockpit(g):
     # The cockpit is inset between the chin inlet and turtleback.
     g.box("Graphite",(0,2.344,.468),(1.29,1.933,.089),bevel=.042)
@@ -366,17 +420,30 @@ def cockpit(g):
         g.bone = "root"
     g.box("Cabin",(0,3.145,.729),(.988,.361,.415),bevel=.059)
     g.box("Graphite",(0,3.058,.932),(1.048,.468,.104),bevel=.047)
-    g.box("Shadow",(0,2.956,.808),(.893,.022,.201))
+    g.box("Cabin",(0,2.957,.808),(.893,.026,.201),bevel=.01)
+    coaming(g)
     # Analog gauges with a separate simulated needle per dial.
     for i,(name,p) in enumerate(gauges().items()):
         p=V(p)
-        g.tube("Titanium",p,p-Y*.016,.065,20)
-        g.tube("Shadow",p-Y*.014,p-Y*.021,.055,20)
+        g.tube("Titanium",p,p-Y*.016,.065,24)
+        g.tube("Gauge face",p-Y*.014,p-Y*.021,.055,24)
+        g.ring("Blacksteel",p-Y*.017,Y,.059,.006,24,6)
+        g.ring("Chrome",p-Y*.022,Y,.055,.0015,24,5)
+        title=("KTS","ALT","HDG","RPM")[i]
+        g.label("Dial legend",title,p-Y*.0224-Z*.019,.034)
+        for dx,dz in ((1,1),(-1,1),(1,-1),(-1,-1)):
+            c=p+V((dx*.055,-.012,dz*.054))
+            g.tube("Titanium",c+Y*.008,c-Y*.009,.0051,7)
+            g.box("Graphite",c-Y*.0096,(.007,.0013,.0016),orient=rot(Y,.49*dz))
         for k in range(12):
             a = k*pi/6
             r = X*sin(a)+Z*cos(a)
-            g.box("Cream" if k%3 else "Tangerine",p+r*.044-Y*.023,(.003,.003,.008 if k%3 else .013),
+            g.box("Dial legend" if k%3 else "Trim legend",p+r*.046-Y*.023,(.003,.003,.008 if k%3 else .013),
                   orient=rot(Y,a))
+        for k in range(12):
+            a=(k+.5)*pi/6
+            r=X*sin(a)+Z*cos(a)
+            g.box("Dial legend",p+r*.048-Y*.023,(.0015,.003,.004),orient=rot(Y,a))
         g.bone="needle_"+name
         g.box("Phosphor",p-Y*.026+Z*.019,(.004,.004,.041))
         g.bone="root"
@@ -385,6 +452,11 @@ def cockpit(g):
     c = V((0,2.918,.812))
     g.box("Cabin", c, (.208,.092,.195),bevel=.012)
     g.box("Radar",c-Y*.049,(.181,.013,.157))
+    for sign in (-1,1):
+        for k in range(4):
+            g.box("Trim legend" if k==2 else "Gauge face",
+                  c+V((.095*sign,-.056,k*.037-.056)),(.012,.017,.021))
+        g.box("Titanium",c+V((.039*sign,-.054,-.088)),(.077,.009,.005))
     for radius in (.033,.064):
         g.ring("Phosphor",c-Y*.056,Y,radius,.0012,24,4)
     for d in (X,Z):

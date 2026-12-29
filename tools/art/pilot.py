@@ -2,7 +2,7 @@
 from math import sin, cos, pi, tau, radians, sqrt, asin
 from random import Random
 from mesh import DESIGN, Mesh, V, X,Y,Z, samples, rot, signed
-from head import head_bones
+from head import head_bones, H
 from tangent import winged_slice, SIDES, T
 
 S=V(T["seat"])
@@ -57,6 +57,18 @@ def helmet(g, h, factor=1, hero=False, stowed=False):
         return "Patina"
     # Longitude ascends clockwise for this dome.
     g.rows(finish,hrows,caps=(None,"Patina"),flip=True)
+    if not hero:
+        # The front lip sits above the skull. Close the underside with a sewn
+        # leather roll over a solid foam liner. Looking up from either shoulder
+        # must reveal the dark liner even when back faces are culled.
+        ring=hrows[0]
+        target=[v*H["flight"]["rim_liner"]-Y*.028-Z*.018 for v in ring]
+        rows=[ring]
+        for t,fall in ((.067,.013),(.219,.016),(.627,.009),(1,0)):
+            rows.append([a.lerp(b,t)-Z*fall for a,b in zip(ring,target)])
+        g.rows(lambda i,j:"Leather" if i==0 else "Harness",rows,caps=(None,"Harness"))
+        g.line("Leather",rows[2],.009,n=7,loop=True)
+        g.line("Kapok",rows[1],.0017,n=5,loop=True)
     for t,w,mat in [(0,.014,"Leather"),(.070,.007,"Titanium"),(.088,.004,"Graphite")]:
         g.line(mat,[position(i*tau/n,t,.003) for i in range(n)],w,n=6,loop=True)
     def glass(a,t):
@@ -66,6 +78,13 @@ def helmet(g, h, factor=1, hero=False, stowed=False):
         return p
     visor = [[glass((i/24*2-1)*1.254,j/8) for i in range(25)] for j in range(9)]
     g.rows("Visor",visor,closed=False,flip=True)
+    if not hero:
+        # Opaque raised shield, with a return along the exposed bottom edge.
+        lip=[position((i/24*2-1)*1.254,.062,-.015) for i in range(25)]
+        g.rows("Graphite",[visor[0],lip],closed=False)
+        for index in (0,-1):
+            edge=[row[index] for row in visor]
+            g.line("Blacksteel",edge,.0049,n=6)
     g.line("Blacksteel",visor[0],.008,n=6)
     g.line("Graphite",visor[-1],.008,n=6)
     for side,s in SIDES:
@@ -104,7 +123,7 @@ def helmet(g, h, factor=1, hero=False, stowed=False):
     cable=samples(hose,8)
     g.line("Graphite",cable,.021,n=8)
     for j in range(1,len(cable)-1,1 if hero else 2):
-        g.ring("Titanium" if j<3 else "Leather",cable[j],V(cable[j+1])-V(cable[j-1]),.0218,.004,9,4)
+        g.ring("Titanium" if j<3 else "Leather",cable[j],V(cable[j+1])-V(cable[j-1]),.0218,.004,12,6)
     g.verts[first:]=[tuple(V(h)+V(p)*factor) for p in g.verts[first:]]
 
 

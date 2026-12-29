@@ -1,13 +1,14 @@
 """A shared, seeded groom. Coarse guard hairs only, swept back from the nose.
 
-Strands and runtime cards are distributed by actual triangle area on the continuous
-loft. Their bend, lift, length and split lines all come from the same guide field.
+Film strands grow on the continuous loft. The cockpit uses the combed guard
+hair field as a surface bake to keep subpixel cards out of the pilot camera.
 """
 import bpy
+from math import tau
 import numpy as np
 from mathutils import Matrix
 
-from mesh import DESIGN, Mesh, V
+from mesh import DESIGN
 from head import H
 
 C = DESIGN['characters']
@@ -143,26 +144,31 @@ def guides(mask,count,offset,scale=1,wet=False,region='face',portrait=None):
 
 
 
-def cards(mask,rig,offset,scale=1):
-    strands,across,width,shade,*_=guides(mask,G['cards'],offset,scale)
-    g=Mesh("Tangent.Groom","head")
-    rng=np.random.default_rng(C['groom_seed']+2)
-    for pts,w,h,light in zip(strands,across,width,shade):
-        q=(pts[0]-np.array(offset))/scale
-        if q[1]<-.036 and q[2]>-.109:
-            continue
-        if q[1]>.105 and q[2]<-.069:
-            g.bone="jaw"
-        elif q[1]>.08 and q[2]<.028 and abs(q[0])>.105:
-            g.bone="cheek_R" if q[0]>0 else "cheek_L"
-        else:
-            g.bone="head"
-        u=G['card_width']*.5*w*h
-        color=rng.random() + (.27 if light else 0)
-        name="Flyaway" if .24<color<.84 else ("Rush" if color>=.84 else "Scruff")
-        g.poly(name,[tuple(pts[0]-u),tuple(pts[0]+u),tuple(pts[3]),tuple(pts[2]-u*.61)],
-               uv=[(0,0),(.24,0),(.125,1),(.028,.66)])
-    return g.build(rig)
+def card_field(size):
+    """Combed streaks in the cage UV chart. No detached, edge-on triangles."""
+    rng=np.random.default_rng(H["flight"]["seed"])
+    strokes=G['cards']*11
+    x=rng.random((strokes,1))*size
+    y=rng.random((strokes,1))*size
+    # Crown and jaw comb in different directions around each eye.
+    side=np.sin(tau*x/size)
+    flow=.286*side*np.cos(9*y/size)+.103*np.sin(34*x/size)
+    brow=np.exp(-((y/size-.441)/.088)**2)
+    flow-=side*brow*.46
+    flow+=rng.normal(0,.068,size=(strokes,1))
+    u=np.arange(45,dtype=float)[None,:]
+    t=u/(rng.uniform(.025,.089,(strokes,1))*size)
+    v=(y-u).astype(int)
+    keep=(v>=0)&(v<size)&(t<1)
+    sign=rng.normal(.043,.413,size=(strokes,1))
+    stroke=sign*np.minimum(1,t*5)*np.maximum(0,1-t)**.46
+    h=x+flow*u+.69*np.sin(y*.12+t*2.61)
+    lo=np.floor(h)
+    out=np.zeros((size,size))
+    for offset,w in ((0,1-h+lo),(1,h-lo)):
+        col=(lo.astype(int)+offset)%size
+        np.add.at(out,(v[keep],col[keep]),(stroke*w)[keep])
+    return np.clip(out,-1.2,1.2)
 
 
 def strand_material(kind,wet=False):

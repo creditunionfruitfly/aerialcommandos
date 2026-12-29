@@ -1,0 +1,119 @@
+// Test the exported data after the GLB exporter has split corners at seams.
+import { strict as assert } from 'node:assert'
+import { readFileSync } from 'node:fs'
+
+const { limits, aircraft, local } = JSON.parse(readFileSync('data/art/fit.json', 'utf8'))
+
+function decode (g, bytes, index) {
+  const a = g.accessors[index]
+  const components = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type]
+  const result = Array.from({ length: a.count }, () => Array(components).fill(0))
+  function field (spec, type, count, width) {
+    const view = g.bufferViews[spec.bufferView]
+    const size = { 5121: 1, 5123: 2, 5125: 4, 5126: 4 }[type]
+    assert.ok(size && count && width, 'Unexpected accessor type or size')
+    const step = view.byteStride ?? width * size
+    const first = spec.byteOffset ?? 0
+    assert.ok(first + (count - 1) * step + width * size <= view.byteLength, 'Accessor outside buffer view')
+    return (i, j) => {
+      const p = (view.byteOffset ?? 0) + first + step * i + size * j
+      const value = type === 5126 ? bytes.readFloatLE(p) : bytes.readUIntLE(p, size)
+      assert.ok(Number.isFinite(value), 'Nonfinite data in accessor ' + index)
+      return value
+    }
+  }
+  if (a.bufferView !== undefined) {
+    const read = field(a, a.componentType, a.count, components)
+    for (let i = 0; i < a.count; i++) for (let j = 0; j < components; j++) result[i][j] = read(i, j)
+  }
+  if (a.sparse) {
+    const { count, indices, values } = a.sparse
+    const slot = field(indices, indices.componentType, count, 1)
+    const read = field(values, a.componentType, count, components)
+    let previous = -1
+    for (let i = 0; i < count; i++) {
+      const k = slot(i, 0)
+      assert.ok(k > previous && k < a.count, 'Invalid sparse index on accessor ' + index)
+      for (let j = 0; j < components; j++) result[k][j] = read(i, j)
+      previous = k
+    }
+  }
+  return result
+}
+
+function minus (a, b) {
+  return a.map((v, i) => v - b[i])
+}
+
+function cross (a, b) {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+}
+
+function dot (a, b) {
+  return a.reduce((sum, value, i) => sum + value * b[i], 0)
+}
+
+// Every component of the flight model follows a single joint per face.
+// Reject detached cards and nearly collapsed wedges even when indices differ.
+export function inspectFlight ({ gltf: g, binary }) {
+  const read = i => decode(g, binary, i)
+  const seen = new Set()
+  let count = 0
+  for (const skin of g.skins) {
+    const bind = read(skin.inverseBindMatrices)
+    assert.equal(bind.length, skin.joints.length)
+    assert.ok(skin.joints.every(index => g.nodes[index]))
+    for (const [name, pivot] of Object.entries(aircraft)) {
+      const id = skin.joints.findIndex(index => g.nodes[index].name === name)
+      assert.ok(id >= 0, 'Missing joint ' + name)
+      const offset = g.nodes[skin.joints[id]].translation
+      assert.ok(pivot.every((v, axis) => Math.abs(v + bind[id][12 + axis]) < limits.bind_m), name + ' pivot')
+      if (local[name]) assert.ok(local[name].every((v, axis) => Math.abs(v - offset[axis]) < limits.bind_m), name + ' local')
+    }
+  }
+  for (const node of g.nodes.filter(n => n.mesh !== undefined)) {
+    const mesh = g.meshes[node.mesh]
+    assert.notEqual(mesh.name, 'Tangent.Groom', 'Cockpit fur belongs in the surface bake')
+    const bones = g.skins[node.skin].joints.length
+    for (const primitive of mesh.primitives) {
+      const { POSITION, NORMAL, TEXCOORD_0, JOINTS_0, WEIGHTS_0 } = primitive.attributes
+      const p = read(POSITION), n = read(NORMAL), uv = read(TEXCOORD_0)
+      const joints = read(JOINTS_0), weights = read(WEIGHTS_0)
+      const info = mesh.name + ' / ' + g.materials[primitive.material].name
+      assert.equal(primitive.mode ?? 4, 4, info)
+      assert.ok([n, uv, joints, weights].every(a => a.length === p.length), info)
+      count += p.length
+      const key = []
+      for (let i = 0; i < p.length; i++) {
+        assert.ok(Math.abs(dot(n[i], n[i]) - 1) < limits.normal_squared, info + ' normal ' + i)
+        assert.ok(joints[i].every(j => Number.isInteger(j) && j >= 0 && j < bones), info + ' joint ' + i)
+        assert.ok(weights[i].every(w => w >= 0 && w <= 1), info + ' weight ' + i)
+        assert.ok(Math.abs(weights[i].reduce((a, b) => a + b) - 1) < limits.weight_sum, info + ' weight sum ' + i)
+        assert.equal(weights[i][0], 1, info + ' rigid binding ' + i)
+        key.push(p[i].map(v => Math.round(v / limits.duplicate_quantization_m)).join(':'))
+      }
+      for (const target of primitive.targets ?? []) {
+        assert.equal(read(target.POSITION).length, p.length, info + ' morph count')
+      }
+      const index = read(primitive.indices).flat()
+      assert.equal(index.length % 3, 0)
+      for (let i = 0; i < index.length; i += 3) {
+        const ids = index.slice(i, i + 3)
+        const message = info + ' triangle ' + (i / 3)
+        assert.ok(ids.every(v => Number.isInteger(v) && v >= 0 && v < p.length), message + ' index')
+        const [a, b, c] = ids.map(id => p[id])
+        const ab = minus(b, a), ac = minus(c, a), bc = minus(c, b)
+        const face = cross(ab, ac)
+        const longestSquared = Math.max(dot(ab, ab), dot(ac, ac), dot(bc, bc))
+        const doubleArea = Math.hypot(...face)
+        assert.ok(doubleArea > limits.minimum_double_area_m2 && doubleArea >= limits.minimum_altitude_to_side * longestSquared, message + ' sliver')
+        assert.ok(ids.every(v => dot(face, n[v]) >= 0), message + ' winding')
+        assert.ok(ids.every(v => joints[v][0] === joints[ids[0]][0]), message + ' split binding')
+        const outline = ids.map(v => key[v]).sort().join('|')
+        assert.ok(!seen.has(outline), message + ' duplicate surface')
+        seen.add(outline)
+      }
+    }
+  }
+  return count
+}

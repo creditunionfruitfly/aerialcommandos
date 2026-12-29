@@ -1,5 +1,6 @@
 // Read the very same bytes that will be copied to models/. No Blender install needed.
 import { strict as assert } from 'node:assert'
+import { inspectFlight } from './geometry.mjs'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -28,6 +29,7 @@ function parse(bytes) {
 
 export function review(bytes) {
   const { gltf: g, binary } = parse(bytes)
+  const vertices = inspectFlight({ gltf: g, binary })
   const joints = g.skins[0].joints.map(i => g.nodes[i].name)
   const paired = ['elevon', 'rudder', 'flap', 'eye', 'cheek', 'upperarm', 'forearm', 'hand', 'thigh', 'shin', 'foot']
   const names = ['root', 'gear', 'gear_doors', 'nozzle', 'airbrake', 'belt', 'canopy', 'stick', 'pedals',
@@ -90,7 +92,7 @@ export function review(bytes) {
   assert.ok(Math.abs(span(0) - expected.span) < .01)
   assert.ok(Math.abs(span(2) - expected.length) < .01)
   assert.ok(Math.abs(Math.min(...xyz[1]) - expected.gear_ground) < .0001, 'Wheel contact changed')
-  return { triangles, controls: joints.length, expressions: pilotKeys.length, maps: g.images.length }
+  return { triangles, vertices, controls: joints.length, expressions: pilotKeys.length, maps: g.images.length }
 }
 
 const fleet = json('data/art/vessels.json')

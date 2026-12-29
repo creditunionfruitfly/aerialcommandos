@@ -18,6 +18,7 @@ import tangent
 
 def aircraft(hero=False):
     mesh.reset()
+    mesh.Mesh.tip_spacing=.002 if hero else head.H["flight"]["tip_spacing"]
     bpy.context.scene.collection.children.link(bpy.data.collections.new("Tangent"))
     bpy.context.view_layer.active_layer_collection=bpy.context.view_layer.layer_collection.children["Tangent"]
     materials.library()
@@ -31,7 +32,7 @@ def aircraft(hero=False):
     if hero:
         groom.plant(rig,mask,pilot.HEAD)
     else:
-        groom.cards(mask,rig,pilot.HEAD)
+        mask["groom"]="Card field baked into the continuous muzzle, cheek and throat surfaces"
     rig['notes']="World metres. Nose +Y. The game drives controls in pose space, which coincides with exported axes."
     bpy.context.scene.frame_end=121
     for frame, pitch, yaw, tilt, lean in ((1,0,0,0,0),(21,.012,.033,.01,.003),

@@ -1,0 +1,65 @@
+# Fort Loofah
+
+Theater `fort-loofah` • Mission 1, Wet Feet • World Artist • 29 December 2026
+
+A warm morning on a fictional training island, where sun catches the worn concrete before it reaches the reeds.
+
+## From the air
+
+At 500 m the strongest marks are white runway blocks, dark wheel wear, orange hangar doors, the glazed lookout and the apron's looping taxi stripe. From 3,000 m the island reads as a pale crescent rim round a very straight north–south runway. Against the subdued lake the player's aircraft keeps the strongest moving highlight. No real facility is depicted.
+
+## Measurements
+
+| Item | Design | Source |
+| --- | --- | --- |
+| Origin | 26.95° N, 80.80° W. EPSG 3086 at 717079.3 E, 331313.7 N | [Owner's location table](../../data/pois.json) |
+| Runway | 2,400 × 64 m. Center 5 m above sea level. Heading 000° on the grid | `data/flight/runway.json`, fictional design agreed with Flight |
+| Approach | 4,100 m south of center, altitude 165 m | Same runway data |
+| Island | About 1.8 × 3.6 km. Shoreline varies around an ellipse | `data/world/airfield.json`, design values |
+| Lake datum | Calm water at 0 m in the game | [Florida](../../README.md#florida). The training lake is deliberately simplified for continuity with the sea plane. |
+
+## Ground, water and plants
+
+| Material | Visual target | Origin |
+| --- | --- | --- |
+| Asphalt and concrete | Blue-gray aggregate, patched seams, rubber streaks, dirt along edges. Wet areas darker with tighter highlights | Original procedural textures |
+| Hangars | Faded sage corrugated metal, cream fascias, galvanized trusses, weathered citrus orange accents | Original |
+| Low ground | Silty sand sloping into olive teal, marsh grass clumps, scattered palms and broad crowns | Original, reference palette below |
+| Water | Dark in depth and warm in shallow sun near the shore | Original |
+
+## Light and weather
+
+The training sky uses [21 June 2026 at 13:30 UTC](../../data/loofah.json). At 09:30 local daylight time the sun is 37.2° high at bearing 80.0° according to the pinned renderer's `placeSky`. Clear air, a little humidity near the horizon and cool shadows under the roofs.
+
+## Sound
+
+Proposed for sound review. A bed of wind on grass and water, the high buzz of insects near the reeds and a single canvas flap from the windsock. Keep the engine and spoken orders clear.
+
+## Reference photos
+
+| Page | Detail | Author and terms | Use |
+| --- | --- | --- | --- |
+| [Aerial view of Lake Okeechobee](https://www.usgs.gov/media/images/aerial-view-lake-okeechobee) | The bank forms a strip of tan and pale vegetation against deep olive open water | Nicholas Aumen, USGS, federal photograph. Reference only | Marsh and water palette. Omit the photographed bloom. |
+| [Lake Okeechobee from above](https://www.usgs.gov/media/images/lake-okeechobee-fl-algal-bloom-july-2016) | Color transitions along the shore | USGS, public domain | Compare light and dark values only |
+
+## Map data
+
+The island, runway and training apron use the project's original analytic terrain. The surrounding lake and shore use the state map's land cover. Real elevation samples at the training island yield to the runway profile so the airplane and picture share a contact surface.
+
+## Exclusions
+
+- No signs of real units, insignia, recognizable facilities or real-world incidents.
+- Keep schools, places of worship, hospitals, cemeteries and memorials out of the set.
+- The only targets float offshore. Keep the road and barracks clear of the practice area.
+
+## Dolly rails proposed for Cinematics
+
+| Name | Local start and end in metres | Lens | Picture |
+| --- | --- | --- | --- |
+| `rail.loofah_roll` | (54, 8, 980) to (54, 12, 400) | 45° | Wheel contact into rotation |
+| `rail.loofah_final` | (−52, 18, 1420) to (−52, 12, 970) | 52° | Threshold lights and touchdown |
+
+## Acceptance
+
+- [ ] High and Cinematic frames reviewed beside the photographs
+- [ ] Scripted takeoff and approach recorded on both players

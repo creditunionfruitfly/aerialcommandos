@@ -1,0 +1,2125 @@
+{
+  "_source": "EPSG 3086, NAVD88. USGS 3DEP, Annual NLCD 2024, NOAA CUDEM, USDA NAIP. Fictional waterline and fallback depths in data/world/stream.json.",
+  "version": 1,
+  "tiles": [
+    {
+      "id": "florida",
+      "ring": "base",
+      "grid": "florida",
+      "west": 32200,
+      "north": 784600,
+      "cols": 3881,
+      "rows": 3697,
+      "step_m": 200,
+      "bytes": 5816707,
+      "sha256": "d74e960ffe9cae227a7b202c45d7d5e9a5ed1fc94fe5b727fa3e67d09979a954",
+      "crc32": 3192676265,
+      "aerial": false,
+      "waterSamples": 10332848,
+      "soundingSamples": 620933,
+      "edges": {
+        "west": "4380dee81b54a744b545d512d1a623442998bc3d93b80237bed353508b40bccd",
+        "east": "dae14865ac4c581a91bf5bf501fd1cc632f55fdfb7e825f49c141d3dd6fecc31",
+        "north": "62d82eee7a40bfffea0797ad84f56100c67a7a3ed11293fb1d95072c041c353a",
+        "south": "adfa965b865ee735c23bd080ecb2522fccc933ce1c1c5d7191602e96b1405b29"
+      }
+    },
+    {
+      "id": "region-16-11",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 512000,
+      "north": 384000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 207529,
+      "sha256": "2f8b89fceab6463e1e24063ddbbe0209e32bc4119eb8014564c819fe26202b0f",
+      "crc32": 2449473607,
+      "aerial": false,
+      "waterSamples": 591170,
+      "soundingSamples": 358034,
+      "edges": {
+        "west": "7f26c2c764a12d03dff24cc3be130496daa4765320069ec7d0f4349713bd3f77",
+        "east": "32d23849519f85d91c14ab72c082bc6e26e0bd22b006c67d7fc5593fe4a0914a",
+        "north": "8fa2fbf60f3d51dbcd6278d9ada5eaca55092d97dbc54f039029785255f998ad",
+        "south": "7e7c168ed1e72f7ed9fd2101e90ee9c86d99e40d63674cc29832e297f6c872e8"
+      }
+    },
+    {
+      "id": "region-16-12",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 512000,
+      "north": 416000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 388598,
+      "sha256": "16f3f82d4345136694654fef22c0bd85bc7b313b81bcd958934a3739bbb6df19",
+      "crc32": 605396127,
+      "aerial": false,
+      "waterSamples": 505635,
+      "soundingSamples": 459544,
+      "edges": {
+        "west": "c6818fc5afff58eb0aea95be6cc2b690723e9358676e58161018c1c018c420df",
+        "east": "8599184bb62f58f9cd39255ff51385fe525418fe2af2afd9652fbe212ed60417",
+        "north": "2e78aaebccf4aea6c08cadd8c371946df7000dcdf88d9dc00f7af7b3367ee26a",
+        "south": "8fa2fbf60f3d51dbcd6278d9ada5eaca55092d97dbc54f039029785255f998ad"
+      }
+    },
+    {
+      "id": "region-16-13",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 512000,
+      "north": 448000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 525093,
+      "sha256": "55bcd9adc9b1e48068fa5578dd04914aba3a51cf0b947d2f60fb3af01c04f8fd",
+      "crc32": 685301025,
+      "aerial": false,
+      "waterSamples": 289145,
+      "soundingSamples": 269234,
+      "edges": {
+        "west": "f297c75dff7a2bfe0eee3f740d26db349b4adb1edfb043dd9c83bb49d5b99586",
+        "east": "c337b879fff3c8905d17c24960e4f7704553bd34d4db90ebada42900f75d00fd",
+        "north": "16c3da8a7ccd34c6068f80fa4488171acd90b21e43e2b076320b97f088931ad2",
+        "south": "2e78aaebccf4aea6c08cadd8c371946df7000dcdf88d9dc00f7af7b3367ee26a"
+      }
+    },
+    {
+      "id": "region-17-11",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 544000,
+      "north": 384000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 594183,
+      "sha256": "01a8e77b9643a67efdaedd8340b9be0824387b095a6cc858aa8ff790eb9b7848",
+      "crc32": 3318593318,
+      "aerial": false,
+      "waterSamples": 37430,
+      "soundingSamples": 23644,
+      "edges": {
+        "west": "32d23849519f85d91c14ab72c082bc6e26e0bd22b006c67d7fc5593fe4a0914a",
+        "east": "de91e37fd160767d31448abf06a31914d93d41ddd73f14bc92014c5064167787",
+        "north": "1736a536c0f2134fe3580ef20ef6aa5f9e540e2f9c8f607902c90946107631b2",
+        "south": "0fba7693d5b5e50165e11a477ee998670706736ca80c8b7bd3788df8b653fc12"
+      }
+    },
+    {
+      "id": "region-17-12",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 544000,
+      "north": 416000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 584779,
+      "sha256": "17c00ac4e21a07bb7f750163a8d0287e718a18ad4aa53ab10d6da85a14f37096",
+      "crc32": 4271133499,
+      "aerial": false,
+      "waterSamples": 49561,
+      "soundingSamples": 25772,
+      "edges": {
+        "west": "8599184bb62f58f9cd39255ff51385fe525418fe2af2afd9652fbe212ed60417",
+        "east": "c27d7c35c87f4d89316fed46dcc7a0c0733b6f2c56865a3e8e407986ec979a18",
+        "north": "7f4a40be86fcb7dc8ee9eed57ed67b1fcc08e936f7086540773b758f132124b7",
+        "south": "1736a536c0f2134fe3580ef20ef6aa5f9e540e2f9c8f607902c90946107631b2"
+      }
+    },
+    {
+      "id": "region-17-13",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 544000,
+      "north": 448000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 612996,
+      "sha256": "5083e8af57888ac1c5f9f18aa3b1b64145d3cfab521d82317c1bad448904f3c4",
+      "crc32": 2921907708,
+      "aerial": false,
+      "waterSamples": 128649,
+      "soundingSamples": 112072,
+      "edges": {
+        "west": "c337b879fff3c8905d17c24960e4f7704553bd34d4db90ebada42900f75d00fd",
+        "east": "b3e296644e57ec1529d88d39e36b6b25285c5b6e470bb8537e9fd76469acd912",
+        "north": "eab89731aac0576e0230209d708abe656eb8b3b640ef341d2d1b4c2438127a55",
+        "south": "7f4a40be86fcb7dc8ee9eed57ed67b1fcc08e936f7086540773b758f132124b7"
+      }
+    },
+    {
+      "id": "region-18-10",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 576000,
+      "north": 352000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 523858,
+      "sha256": "af9d701572c0d72a7eb722b93199ffba09e7bdb8e2bc60c43c69a369005e608a",
+      "crc32": 408879768,
+      "aerial": false,
+      "waterSamples": 80226,
+      "soundingSamples": 62572,
+      "edges": {
+        "west": "8d0c952d06a426a7ef9174e22143ac39547ad01ddebd032ee059bf60c1d09b6f",
+        "east": "b3cf67a9c6e5cf68585fb07338e1057258cef81719e606930be7f57d52f2aef7",
+        "north": "deb362e1d274e17949025d872fa10122380e428af5b258f325812974af5ee5b4",
+        "south": "0cf78286c9103fd31acf5b10d57561a6d028fd95e3c7a4ff57a6373ff7604980"
+      }
+    },
+    {
+      "id": "region-18-11",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 576000,
+      "north": 384000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 407392,
+      "sha256": "e4906f10fdd7b5ef39cfb998608e482fc73c616c0cdf7d76960220afbe49a15f",
+      "crc32": 3357452270,
+      "aerial": false,
+      "waterSamples": 314,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "de91e37fd160767d31448abf06a31914d93d41ddd73f14bc92014c5064167787",
+        "east": "24bbecb9e6f91f54f61e5bfcd88c1bbe47fcb75bbc692189d37a242705e698da",
+        "north": "8dd2a01e42ef13dcd4e300c42db6258da8addb3a9414b3c69672efabeb6a58a0",
+        "south": "deb362e1d274e17949025d872fa10122380e428af5b258f325812974af5ee5b4"
+      }
+    },
+    {
+      "id": "region-18-12",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 576000,
+      "north": 416000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 575810,
+      "sha256": "1e88c33a78c7c101520a1e2d23976f636b5a6084258d142602d8da8265b003be",
+      "crc32": 2206843115,
+      "aerial": false,
+      "waterSamples": 31870,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "c27d7c35c87f4d89316fed46dcc7a0c0733b6f2c56865a3e8e407986ec979a18",
+        "east": "9cd67148911577faa32d5280fd35627ff714184da11130b4e67c560686d0d0ac",
+        "north": "b0d7a2bcb1a2f294b00f764554e4c4449721b34cd31538ffb95dfd503c2238ef",
+        "south": "8dd2a01e42ef13dcd4e300c42db6258da8addb3a9414b3c69672efabeb6a58a0"
+      }
+    },
+    {
+      "id": "region-18-13",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 576000,
+      "north": 448000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 693166,
+      "sha256": "6477861d5355032963ba82c96d15abda15fa3b241db03e401ca67f477a0f4fec",
+      "crc32": 2378674954,
+      "aerial": false,
+      "waterSamples": 28409,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "b3e296644e57ec1529d88d39e36b6b25285c5b6e470bb8537e9fd76469acd912",
+        "east": "5fafdb203a0a1e868aeda315c040dc86ba619c42e92904f601bda6bfe954ca62",
+        "north": "6bdfd41e325821691691565bbe3d3b8cc225b02f85d64ebb77eff64359a6b71d",
+        "south": "b0d7a2bcb1a2f294b00f764554e4c4449721b34cd31538ffb95dfd503c2238ef"
+      }
+    },
+    {
+      "id": "region-19-10",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 608000,
+      "north": 352000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 342245,
+      "sha256": "81e50c9494fbd5d6ebbe0a264ab5308fca76d9628cc314a1a26de505286a8d4c",
+      "crc32": 669354411,
+      "aerial": false,
+      "waterSamples": 3114,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "b3cf67a9c6e5cf68585fb07338e1057258cef81719e606930be7f57d52f2aef7",
+        "east": "fae01e0cdd60021af9d5eeba5e3f9834da95bf6b24a5eb1bd33947cfb8ad659f",
+        "north": "50bf32dc4a428b1b83f55ab4e5420c1120a9314b2da2c9056993e956156d3232",
+        "south": "3fd9c9553898bf6fb839a38fe95ec39ef7880ca7122d6b7d8fc30b23305d6a95"
+      }
+    },
+    {
+      "id": "region-19-11",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 608000,
+      "north": 384000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 380540,
+      "sha256": "fcef8aa8d5b8242fecd802f659774b7830569af29241a4aeeec42ce29134852a",
+      "crc32": 495896147,
+      "aerial": false,
+      "waterSamples": 1004,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "24bbecb9e6f91f54f61e5bfcd88c1bbe47fcb75bbc692189d37a242705e698da",
+        "east": "a533c2e517de4dc44362165fad315bac2d6df5d30a5416cc58af524de33f92f8",
+        "north": "f110641cca53b58a04e408b81f13e7724237231c40b18cec5fa0647551acade1",
+        "south": "50bf32dc4a428b1b83f55ab4e5420c1120a9314b2da2c9056993e956156d3232"
+      }
+    },
+    {
+      "id": "region-19-12",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 608000,
+      "north": 416000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 508412,
+      "sha256": "c1916d76e68efa281606a66484f8554ddac2e287e57e6e8ed0df6d3650d655f2",
+      "crc32": 2150142403,
+      "aerial": false,
+      "waterSamples": 11170,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "9cd67148911577faa32d5280fd35627ff714184da11130b4e67c560686d0d0ac",
+        "east": "d6440956cdf13256b906cb2a9fb04898213c27ad48aff80ac94f08d4a4df64fd",
+        "north": "e33e278e8153b1697fb268a3bfc4c9c106bdb09c3b4ccc01943f4087f133e1df",
+        "south": "f110641cca53b58a04e408b81f13e7724237231c40b18cec5fa0647551acade1"
+      }
+    },
+    {
+      "id": "region-19-13",
+      "ring": "region",
+      "grid": "regions-512000",
+      "west": 608000,
+      "north": 448000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 622902,
+      "sha256": "9c993ddb9d447e1286f4cf77ec963c6f1a6fba8a5f8a1b82eacee2671f947f51",
+      "crc32": 3674962810,
+      "aerial": false,
+      "waterSamples": 60086,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "5fafdb203a0a1e868aeda315c040dc86ba619c42e92904f601bda6bfe954ca62",
+        "east": "33e77387e8b9fef2b325bef0cbf4a8f4522558eafea58e63c3deb9f675cfe57f",
+        "north": "23d22ac8e842555c6a4b7109addb655a853100ac435f4de60b55f054da21099f",
+        "south": "e33e278e8153b1697fb268a3bfc4c9c106bdb09c3b4ccc01943f4087f133e1df"
+      }
+    },
+    {
+      "id": "region-20-10",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 640000,
+      "north": 352000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 367524,
+      "sha256": "b76bc79508a2c3b254a62f5a1ea50b8fbc1f3fc7315042969ab5cd96d45db2d6",
+      "crc32": 1541690426,
+      "aerial": false,
+      "waterSamples": 873,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "fae01e0cdd60021af9d5eeba5e3f9834da95bf6b24a5eb1bd33947cfb8ad659f",
+        "east": "8060165e41aaf55f0fe8a149645f6714e11efa3d455a868af7161c55c2f4a7bb",
+        "north": "ec426e3def89a076a98908f2bdd49448ad766a2ce9abeafcdd109a68c22d50b0",
+        "south": "65cf2316d6ad2aa3005936e14d45163c5266034642da12097b900f768a1ffde8"
+      }
+    },
+    {
+      "id": "region-20-11",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 640000,
+      "north": 384000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 467720,
+      "sha256": "28c0b9c5b0475bfd97422b80feb9e90f847bf3041cc82ab9e37ba4947038434c",
+      "crc32": 2085137442,
+      "aerial": false,
+      "waterSamples": 84110,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "a533c2e517de4dc44362165fad315bac2d6df5d30a5416cc58af524de33f92f8",
+        "east": "6d7594114d6b1fb36c9205d00b998af9a2dfab3fd1e6e69d63f2c2b8ce4f30de",
+        "north": "e5b8515ea78ea64ea60dfb19cebfa679ac9b5e4b598f29680d13a4fd7c2375b7",
+        "south": "ec426e3def89a076a98908f2bdd49448ad766a2ce9abeafcdd109a68c22d50b0"
+      }
+    },
+    {
+      "id": "region-20-12",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 640000,
+      "north": 416000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 496936,
+      "sha256": "0686983de481059748b7f913876b61a8a29ff2a787ef76f7a46579dabe24ec98",
+      "crc32": 3235205245,
+      "aerial": false,
+      "waterSamples": 35475,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "d6440956cdf13256b906cb2a9fb04898213c27ad48aff80ac94f08d4a4df64fd",
+        "east": "9f5cb116d737f92b838159632315e21372a20e784cdacce4271b9f8bf90d1839",
+        "north": "6895b9a29583573aa3add0a0d5610197700a2ee17b6b5f1e215509d3317d7429",
+        "south": "e5b8515ea78ea64ea60dfb19cebfa679ac9b5e4b598f29680d13a4fd7c2375b7"
+      }
+    },
+    {
+      "id": "region-21-10",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 672000,
+      "north": 352000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 365497,
+      "sha256": "b015b86a5ed51f693625f2cecc9c545f88c4c22aa4fffbb7ffd41ff5a7380849",
+      "crc32": 719060757,
+      "aerial": false,
+      "waterSamples": 80761,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "8060165e41aaf55f0fe8a149645f6714e11efa3d455a868af7161c55c2f4a7bb",
+        "east": "0bc69bea9973e4bad1ad55be8ada5cb2eaa5a4dc1962567f35f365dd6a3b1ab4",
+        "north": "5ed6ab001f03a9bf4ac27e93f86ad81df836beb37c06b02c2093d2ca69fd8834",
+        "south": "9967529f77371e9fbd21e20b7526018e6cf316ebaeebf653f594d285b456b36d"
+      }
+    },
+    {
+      "id": "region-21-11",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 672000,
+      "north": 384000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 372752,
+      "sha256": "836693e2f9604159159aada35d59680d2e4e6529aa05600ca70b725b26e39d4b",
+      "crc32": 2888120881,
+      "aerial": false,
+      "waterSamples": 8562,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "6d7594114d6b1fb36c9205d00b998af9a2dfab3fd1e6e69d63f2c2b8ce4f30de",
+        "east": "937dd6e46240e2229d2d5cf82ee6572b645f40acd0328bc3581aa2d818779bd9",
+        "north": "33b8bf86b5a9b3504f78e33f23521b878b9ad7057fb8acc5ff8aebf7a91a4560",
+        "south": "5ed6ab001f03a9bf4ac27e93f86ad81df836beb37c06b02c2093d2ca69fd8834"
+      }
+    },
+    {
+      "id": "region-21-12",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 672000,
+      "north": 416000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 382211,
+      "sha256": "2bc7c90ab8fd06874ba4481cdfbf28b48e483b166ab08198e4e058e6779f05bb",
+      "crc32": 932601916,
+      "aerial": false,
+      "waterSamples": 999,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "9f5cb116d737f92b838159632315e21372a20e784cdacce4271b9f8bf90d1839",
+        "east": "697b23eb51b33084a4b9c3aaba2a98bcb932aa206aa20e4129626039a9fc21e4",
+        "north": "0dbb2aacf4c68969540d588a1ae6e6683bdca1095b86280567c3a99302cc09a0",
+        "south": "33b8bf86b5a9b3504f78e33f23521b878b9ad7057fb8acc5ff8aebf7a91a4560"
+      }
+    },
+    {
+      "id": "region-22-10",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 704000,
+      "north": 352000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 106431,
+      "sha256": "409b8eb0275321f66fdee5c49e652bad9ca703d90710a3d01c97d449dae64add",
+      "crc32": 153288241,
+      "aerial": false,
+      "waterSamples": 548300,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "0bc69bea9973e4bad1ad55be8ada5cb2eaa5a4dc1962567f35f365dd6a3b1ab4",
+        "east": "dec3d2bbf28426a48390d1f54ba3b53c6cbe3570f75830ce1720a94982ea733e",
+        "north": "39326a498e3ac5d2f2f425be2c3058881f52783cebbfd57f80997ada4ef657ee",
+        "south": "8024e34db8308bc8a10713a06c6e9494a81b2046caa2f1f905e8bc111ab58818"
+      }
+    },
+    {
+      "id": "region-22-11",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 704000,
+      "north": 384000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 395592,
+      "sha256": "ec8e30e4098273b53f83467d9e196fac3d369fd483ebaa76ca7b78e6a4373db7",
+      "crc32": 4161029158,
+      "aerial": false,
+      "waterSamples": 56590,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "937dd6e46240e2229d2d5cf82ee6572b645f40acd0328bc3581aa2d818779bd9",
+        "east": "5ebc1df2b1df730ac9c8eb7c8e4c0b32d2d37d3d94d05760ae63f2afca79cd16",
+        "north": "582b306e362bfdce49f40471f91969e0775f6c8157d54c749b632c42722a3cd0",
+        "south": "39326a498e3ac5d2f2f425be2c3058881f52783cebbfd57f80997ada4ef657ee"
+      }
+    },
+    {
+      "id": "region-22-12",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 704000,
+      "north": 416000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 373519,
+      "sha256": "73fbcabb19df714d31b0a151486b3ba042e67287841c08b907983b0412db1afc",
+      "crc32": 1819342037,
+      "aerial": false,
+      "waterSamples": 13539,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "697b23eb51b33084a4b9c3aaba2a98bcb932aa206aa20e4129626039a9fc21e4",
+        "east": "b26a1f2eca00789d59a9d78d4cef7ac05f10ae708e59e723e5ab80273e03e5f3",
+        "north": "6df8372a3a6de7698642fd549b051a37ed4ff562258cb273d867474f349906f2",
+        "south": "582b306e362bfdce49f40471f91969e0775f6c8157d54c749b632c42722a3cd0"
+      }
+    },
+    {
+      "id": "region-23-10",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 736000,
+      "north": 352000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 383928,
+      "sha256": "b3a7a87d9476022c3c98ca39db4d441b9b25a8de09a75d1a18dbd752652798a2",
+      "crc32": 2071662163,
+      "aerial": false,
+      "waterSamples": 30521,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "dec3d2bbf28426a48390d1f54ba3b53c6cbe3570f75830ce1720a94982ea733e",
+        "east": "6c6aca3251abab986751735dac794d41488faf26ade1826c1f7d7398a2d213c7",
+        "north": "e4bade246751f9a7b0c8ff0a160e6bb71d4992e96a326329860f02952cb1acf1",
+        "south": "fb8cb00ba452a4ffeb723daf95cfcefa9c13b2eca20d6f4613551db7cc34a4fc"
+      }
+    },
+    {
+      "id": "region-23-11",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 736000,
+      "north": 384000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 492196,
+      "sha256": "f7014e0609a2da300e514b8748afbd9c0efa452956aa73ad24ae45c5b78f0269",
+      "crc32": 4044106968,
+      "aerial": false,
+      "waterSamples": 23340,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "5ebc1df2b1df730ac9c8eb7c8e4c0b32d2d37d3d94d05760ae63f2afca79cd16",
+        "east": "e2b6d074dd9ff6d391755b3aaf518abcda0b9a13b380f164dbd1a2b8cf690c27",
+        "north": "beec6f57e1ff8e6aa6a2cf52bb159f018f2fec247f9ce899b9555cd234ca19fc",
+        "south": "e4bade246751f9a7b0c8ff0a160e6bb71d4992e96a326329860f02952cb1acf1"
+      }
+    },
+    {
+      "id": "skyway",
+      "ring": "theater",
+      "grid": "skyway",
+      "west": 524400,
+      "north": 410400,
+      "cols": 1601,
+      "rows": 1601,
+      "step_m": 10,
+      "bytes": 1258326,
+      "sha256": "d0b648294b76ead695364c05acbd6de4dfab23ade850b277402d5fdcd2d3ff28",
+      "crc32": 4047998121,
+      "aerial": true,
+      "waterSamples": 2235945,
+      "soundingSamples": 2168654,
+      "edges": {
+        "west": "2794261e6b86375191a095f3f887621a8bab122715a8f19505259f4246e6536a",
+        "east": "80dff2adc7aac5ed8a3d5a00864c93139133432f066eda88c1dc8cb5f14c63b8",
+        "north": "8d154058279d10496ede2c1efd2004008645f24781f29a58d647459f1ea1cc13",
+        "south": "95353679a8651b334ddfb37374b079ae5bacf56336c6293a49dc6db0bfa3bc95"
+      }
+    },
+    {
+      "id": "lower-bay",
+      "ring": "theater",
+      "grid": "lower-bay",
+      "west": 540400,
+      "north": 410400,
+      "cols": 1601,
+      "rows": 1601,
+      "step_m": 10,
+      "bytes": 4508843,
+      "sha256": "70cd7d5d61a91037f93c09eb99953e7ee1dc45a6a8d47e5bfc8c99175cbc8e03",
+      "crc32": 2842756014,
+      "aerial": true,
+      "waterSamples": 366409,
+      "soundingSamples": 260381,
+      "edges": {
+        "west": "80dff2adc7aac5ed8a3d5a00864c93139133432f066eda88c1dc8cb5f14c63b8",
+        "east": "8f16ed2cc7f1b6c24e975121bd66fe2859d657b363bcfac6c2c2252e5b3b8cab",
+        "north": "14643c0e5d86254291ada767b2b64441cf911df526ab8177e47b3a4380bddcd2",
+        "south": "bcf5618f2d100cee3c735dbca7b9fbb0c87d96996e31f4c980a2456329620fad"
+      }
+    },
+    {
+      "id": "tampa",
+      "ring": "theater",
+      "grid": "tampa",
+      "west": 543400,
+      "north": 443000,
+      "cols": 1601,
+      "rows": 1601,
+      "step_m": 10,
+      "bytes": 4010882,
+      "sha256": "9b4e2068210569fa439c78c1362c0f15dc837eff5e29f9b832d53e2dcd1449d4",
+      "crc32": 2099187028,
+      "aerial": true,
+      "waterSamples": 792609,
+      "soundingSamples": 725960,
+      "edges": {
+        "west": "b941dd3d1ed0ab1afbd48e5e2b787aefc4b39db5af7724bd558d0c02c45b3072",
+        "east": "fe52b0626d10cc90e6c424489f2ceab08a086a603745c1a7a23f6d9052053403",
+        "north": "b4923ac62f9bb4ffb5a80902d7871ce7f266caaab4bbfb1d0e8272cab5e353db",
+        "south": "1c6751da424d8e39f2a57ffc76cbec2fe1e8b5341412e5dcabb3f70378ac6045"
+      }
+    }
+  ],
+  "grids": {
+    "florida": {
+      "inputs": [
+        "nlcd/state.tif",
+        "3dep/1/4x/USGS_1_n25w081.tif",
+        "3dep/1/USGS_1_n25w081.xml",
+        "3dep/1/4x/USGS_1_n25w082.tif",
+        "3dep/1/USGS_1_n25w082.xml",
+        "3dep/1/4x/USGS_1_n25w083.tif",
+        "3dep/1/USGS_1_n25w083.xml",
+        "3dep/1/4x/USGS_1_n26w081.tif",
+        "3dep/1/USGS_1_n26w081.xml",
+        "3dep/1/4x/USGS_1_n26w082.tif",
+        "3dep/1/USGS_1_n26w082.xml",
+        "3dep/1/4x/USGS_1_n27w081.tif",
+        "3dep/1/USGS_1_n27w081.xml",
+        "3dep/1/4x/USGS_1_n27w082.tif",
+        "3dep/1/USGS_1_n27w082.xml",
+        "3dep/1/4x/USGS_1_n27w083.tif",
+        "3dep/1/USGS_1_n27w083.xml",
+        "3dep/1/4x/USGS_1_n28w081.tif",
+        "3dep/1/USGS_1_n28w081.xml",
+        "3dep/1/4x/USGS_1_n28w082.tif",
+        "3dep/1/USGS_1_n28w082.xml",
+        "3dep/1/4x/USGS_1_n28w083.tif",
+        "3dep/1/USGS_1_n28w083.xml",
+        "3dep/1/4x/USGS_1_n29w081.tif",
+        "3dep/1/USGS_1_n29w081.xml",
+        "3dep/1/4x/USGS_1_n29w082.tif",
+        "3dep/1/USGS_1_n29w082.xml",
+        "3dep/1/4x/USGS_1_n29w083.tif",
+        "3dep/1/USGS_1_n29w083.xml",
+        "3dep/1/4x/USGS_1_n30w081.tif",
+        "3dep/1/USGS_1_n30w081.xml",
+        "3dep/1/4x/USGS_1_n30w082.tif",
+        "3dep/1/USGS_1_n30w082.xml",
+        "3dep/1/4x/USGS_1_n30w083.tif",
+        "3dep/1/USGS_1_n30w083.xml",
+        "3dep/1/4x/USGS_1_n30w084.tif",
+        "3dep/1/USGS_1_n30w084.xml",
+        "3dep/1/4x/USGS_1_n30w085.tif",
+        "3dep/1/USGS_1_n30w085.xml",
+        "3dep/1/4x/USGS_1_n30w086.tif",
+        "3dep/1/USGS_1_n30w086.xml",
+        "3dep/1/4x/USGS_1_n31w082.tif",
+        "3dep/1/USGS_1_n31w082.xml",
+        "3dep/1/4x/USGS_1_n31w083.tif",
+        "3dep/1/USGS_1_n31w083.xml",
+        "3dep/1/4x/USGS_1_n31w084.tif",
+        "3dep/1/USGS_1_n31w084.xml",
+        "3dep/1/4x/USGS_1_n31w085.tif",
+        "3dep/1/USGS_1_n31w085.xml",
+        "3dep/1/4x/USGS_1_n31w086.tif",
+        "3dep/1/USGS_1_n31w086.xml",
+        "3dep/1/4x/USGS_1_n31w087.tif",
+        "3dep/1/USGS_1_n31w087.xml",
+        "3dep/1/4x/USGS_1_n31w088.tif",
+        "3dep/1/USGS_1_n31w088.xml",
+        "3dep/1/4x/USGS_1_n32w082.tif",
+        "3dep/1/USGS_1_n32w082.xml",
+        "3dep/1/4x/USGS_1_n32w083.tif",
+        "3dep/1/USGS_1_n32w083.xml",
+        "3dep/1/4x/USGS_1_n32w084.tif",
+        "3dep/1/USGS_1_n32w084.xml",
+        "3dep/1/4x/USGS_1_n32w085.tif",
+        "3dep/1/USGS_1_n32w085.xml",
+        "3dep/1/4x/USGS_1_n32w086.tif",
+        "3dep/1/USGS_1_n32w086.xml",
+        "3dep/1/4x/USGS_1_n32w087.tif",
+        "3dep/1/USGS_1_n32w087.xml",
+        "3dep/1/4x/USGS_1_n32w088.tif",
+        "3dep/1/USGS_1_n32w088.xml",
+        "cudem/index.xml",
+        "cudem/16x/ncei19_n24x75_w081x00_2022v2.tif",
+        "cudem/16x/ncei19_n24x75_w081x25_2022v2.tif",
+        "cudem/16x/ncei19_n24x75_w081x50_2022v2.tif",
+        "cudem/16x/ncei19_n24x75_w081x75_2022v1.tif",
+        "cudem/16x/ncei19_n24x75_w082x00_2022v1.tif",
+        "cudem/16x/ncei19_n24x75_w082x25_2022v1.tif",
+        "cudem/16x/ncei19_n25x00_w080x75_2022v2.tif",
+        "cudem/16x/ncei19_n25x00_w081x00_2022v2.tif",
+        "cudem/16x/ncei19_n25x00_w081x25_2022v2.tif",
+        "cudem/16x/ncei19_n25x00_w081x50_2022v2.tif",
+        "cudem/16x/ncei19_n25x00_w081x75_2022v1.tif",
+        "cudem/32x/ncei19_n25x25_w080x50_2016v1.tif",
+        "cudem/16x/ncei19_n25x25_w080x75_2022v2.tif",
+        "cudem/16x/ncei19_n25x25_w081x00_2022v2.tif",
+        "cudem/16x/ncei19_n25x25_w081x25_2022v2.tif",
+        "cudem/32x/ncei19_n25x50_w080x25_2016v1.tif",
+        "cudem/32x/ncei19_n25x50_w080x50_2016v1.tif",
+        "cudem/16x/ncei19_n25x50_w080x75_2022v1.tif",
+        "cudem/16x/ncei19_n25x50_w081x00_2022v1.tif",
+        "cudem/16x/ncei19_n25x50_w081x25_2022v2.tif",
+        "cudem/16x/ncei19_n25x75_w080x75_2022v1.tif",
+        "cudem/16x/ncei19_n25x75_w081x00_2022v1.tif",
+        "cudem/16x/ncei19_n25x75_w081x25_2022v2.tif",
+        "cudem/16x/ncei19_n25x75_w081x50_2022v2.tif",
+        "cudem/16x/ncei19_n26x00_w080x75_2022v1.tif",
+        "cudem/16x/ncei19_n26x00_w081x00_2022v1.tif",
+        "cudem/16x/ncei19_n26x00_w081x25_2022v1.tif",
+        "cudem/16x/ncei19_n26x00_w081x50_2022v2.tif",
+        "cudem/16x/ncei19_n26x00_w081x75_2022v2.tif",
+        "cudem/16x/ncei19_n26x00_w082x00_2022v2.tif",
+        "cudem/32x/ncei19_n26x25_w081x75_2017v1.tif",
+        "cudem/32x/ncei19_n26x25_w082x00_2017v1.tif",
+        "cudem/32x/ncei19_n26x50_w082x00_2017v1.tif",
+        "cudem/32x/ncei19_n26x50_w082x25_2017v1.tif",
+        "cudem/32x/ncei19_n26x75_w082x00_2017v1.tif",
+        "cudem/32x/ncei19_n26x75_w082x25_2017v1.tif",
+        "cudem/32x/ncei19_n26x75_w082x50_2017v1.tif",
+        "cudem/32x/ncei19_n27X50_w082X00_2020v1.tif",
+        "cudem/32x/ncei19_n27X50_w082X25_2020v1.tif",
+        "cudem/32x/ncei19_n27X50_w082X50_2020v1.tif",
+        "cudem/32x/ncei19_n27X50_w082X75_2020v1.tif",
+        "cudem/32x/ncei19_n27X75_w082X50_2020v1.tif",
+        "cudem/32x/ncei19_n27X75_w082X75_2020v1.tif",
+        "cudem/32x/ncei19_n27X75_w083X00_2020v1.tif",
+        "cudem/32x/ncei19_n27x00_w082x25_2017v1.tif",
+        "cudem/32x/ncei19_n27x00_w082x50_2017v1.tif",
+        "cudem/32x/ncei19_n27x25_w082x25_2017v1.tif",
+        "cudem/32x/ncei19_n27x25_w082x50_2017v1.tif",
+        "cudem/32x/ncei19_n27x25_w082x75_2017v1.tif",
+        "cudem/32x/ncei19_n28X00_w082X25_2020v1.tif",
+        "cudem/32x/ncei19_n28X00_w082X50_2020v1.tif",
+        "cudem/32x/ncei19_n28X00_w082X75_2020v1.tif",
+        "cudem/32x/ncei19_n28X00_w083X00_2020v1.tif",
+        "cudem/32x/ncei19_n28X25_w082X50_2020v1.tif",
+        "cudem/32x/ncei19_n28X25_w082X75_2020v1.tif",
+        "cudem/32x/ncei19_n28X25_w083X00_2020v1.tif",
+        "cudem/32x/ncei19_n28X50_w082X75_2020v1.tif",
+        "cudem/32x/ncei19_n28X50_w083X00_2020v1.tif",
+        "cudem/32x/ncei19_n28X75_w082X50_2020v1.tif",
+        "cudem/32x/ncei19_n28X75_w082X75_2020v1.tif",
+        "cudem/32x/ncei19_n29X00_w082X50_2020v1.tif",
+        "cudem/32x/ncei19_n29X00_w082X75_2020v1.tif",
+        "cudem/32x/ncei19_n29X00_w083X00_2020v1.tif",
+        "cudem/32x/ncei19_n29X25_w082X50_2020v1.tif",
+        "cudem/32x/ncei19_n29X25_w082X75_2020v1.tif",
+        "cudem/32x/ncei19_n29X25_w083X00_2020v1.tif",
+        "cudem/32x/ncei19_n29X25_w083X25_2020v1.tif",
+        "cudem/32x/ncei19_n29X50_w082X75_2020v1.tif",
+        "cudem/32x/ncei19_n29X50_w083X00_2020v1.tif",
+        "cudem/32x/ncei19_n29X50_w083X25_2020v1.tif",
+        "cudem/32x/ncei19_n29X50_w083X50_2020v1.tif",
+        "cudem/32x/ncei19_n29X75_w083X00_2020v1.tif",
+        "cudem/32x/ncei19_n29X75_w083X25_2020v1.tif",
+        "cudem/32x/ncei19_n29X75_w083X50_2020v1.tif",
+        "cudem/32x/ncei19_n29X75_w083X75_2020v1.tif",
+        "cudem/32x/ncei19_n30X00_w083X00_2020v1.tif",
+        "cudem/32x/ncei19_n30X00_w083X25_2020v1.tif",
+        "cudem/32x/ncei19_n30X00_w083X50_2020v1.tif",
+        "cudem/32x/ncei19_n30X00_w083X75_2020v1.tif",
+        "cudem/32x/ncei19_n30X00_w084X00_2020v1.tif",
+        "cudem/32x/ncei19_n30X25_w083X75_2020v1.tif",
+        "cudem/32x/ncei19_n30X25_w084X00_2020v1.tif",
+        "cudem/32x/ncei19_n30X50_w084X00_2020v1.tif"
+      ],
+      "excludedNoDatum": [
+        "ncei19_n25X75_w080X25_2018v1.tif",
+        "ncei19_n25X75_w080X50_2018v1.tif",
+        "ncei19_n26X00_w080X25_2018v1.tif",
+        "ncei19_n26X00_w080X50_2018v1.tif",
+        "ncei19_n26X25_w080X25_2018v1.tif",
+        "ncei19_n26X50_w080X25_2018v1.tif",
+        "ncei19_n26X75_w080X25_2018v1.tif",
+        "ncei19_n27X00_w080X25_2018v1.tif",
+        "ncei19_n27X25_w080X25_2018v1.tif",
+        "ncei19_n27X25_w080X50_2018v1.tif",
+        "ncei19_n27X50_w080X25_2018v1.tif",
+        "ncei19_n27X50_w080X50_2018v1.tif",
+        "ncei19_n27X75_w080X50_2018v1.tif",
+        "ncei19_n27X75_w080X75_2018v1.tif",
+        "ncei19_n28X00_w080X50_2018v1.tif",
+        "ncei19_n28X00_w080X75_2018v1.tif",
+        "ncei19_n28X25_w080X75_2018v1.tif",
+        "ncei19_n28X50_w080X75_2018v1.tif",
+        "ncei19_n28X50_w081X00_2018v1.tif",
+        "ncei19_n28X75_w080X75_2018v1.tif",
+        "ncei19_n28X75_w081X00_2018v1.tif",
+        "ncei19_n29X00_w080X75_2018v1.tif",
+        "ncei19_n29X00_w081X00_2018v1.tif",
+        "ncei19_n29X25_w081X00_2018v1.tif",
+        "ncei19_n29X25_w081X25_2018v1.tif",
+        "ncei19_n29X25_w081X50_2018v1.tif",
+        "ncei19_n29X25_w081X75_2018v1.tif",
+        "ncei19_n29X50_w081X25_2018v1.tif",
+        "ncei19_n29X50_w081X50_2018v1.tif",
+        "ncei19_n29X50_w081X75_2018v1.tif",
+        "ncei19_n29X75_w081X25_2018v1.tif",
+        "ncei19_n29X75_w081X50_2018v1.tif",
+        "ncei19_n29X75_w081X75_2018v1.tif",
+        "ncei19_n30X00_w081X25_2018v1.tif",
+        "ncei19_n30X00_w081X50_2018v1.tif",
+        "ncei19_n30X00_w081X75_2018v1.tif",
+        "ncei19_n30X25_w081X50_2018v1.tif",
+        "ncei19_n30X25_w081X75_2018v1.tif",
+        "ncei19_n30X25_w082X00_2018v1.tif",
+        "ncei19_n30X50_w081X50_2018v1.tif",
+        "ncei19_n30X50_w081X75_2018v1.tif",
+        "ncei19_n30X50_w082X00_2018v1.tif",
+        "ncei19_n30X75_w081X50_2018v1.tif",
+        "ncei19_n30X75_w081X75_2018v1.tif",
+        "ncei19_n30X75_w082X00_2018v1.tif",
+        "ncei19_n31X00_w081X50_2018v1.tif",
+        "ncei19_n31X00_w081X75_2018v1.tif",
+        "ncei19_n31X00_w082X00_2018v1.tif"
+      ]
+    },
+    "regions-512000": {
+      "inputs": [
+        "nlcd/regions-512000.tif",
+        "3dep/1/1x/USGS_1_n27w082.tif",
+        "3dep/1/USGS_1_n27w082.xml",
+        "3dep/1/1x/USGS_1_n27w083.tif",
+        "3dep/1/USGS_1_n27w083.xml",
+        "3dep/1/1x/USGS_1_n28w082.tif",
+        "3dep/1/USGS_1_n28w082.xml",
+        "3dep/1/1x/USGS_1_n28w083.tif",
+        "3dep/1/USGS_1_n28w083.xml",
+        "3dep/1/1x/USGS_1_n29w082.tif",
+        "3dep/1/USGS_1_n29w082.xml",
+        "3dep/1/1x/USGS_1_n29w083.tif",
+        "3dep/1/USGS_1_n29w083.xml",
+        "cudem/index.xml",
+        "cudem/8x/ncei19_n27X50_w082X00_2020v1.tif",
+        "cudem/8x/ncei19_n27X50_w082X25_2020v1.tif",
+        "cudem/8x/ncei19_n27X50_w082X50_2020v1.tif",
+        "cudem/8x/ncei19_n27X50_w082X75_2020v1.tif",
+        "cudem/8x/ncei19_n27X75_w082X50_2020v1.tif",
+        "cudem/8x/ncei19_n27X75_w082X75_2020v1.tif",
+        "cudem/8x/ncei19_n27X75_w083X00_2020v1.tif",
+        "cudem/8x/ncei19_n27x00_w082x25_2017v1.tif",
+        "cudem/8x/ncei19_n27x00_w082x50_2017v1.tif",
+        "cudem/8x/ncei19_n27x25_w082x25_2017v1.tif",
+        "cudem/8x/ncei19_n27x25_w082x50_2017v1.tif",
+        "cudem/8x/ncei19_n27x25_w082x75_2017v1.tif",
+        "cudem/8x/ncei19_n28X00_w082X25_2020v1.tif",
+        "cudem/8x/ncei19_n28X00_w082X50_2020v1.tif",
+        "cudem/8x/ncei19_n28X00_w082X75_2020v1.tif",
+        "cudem/8x/ncei19_n28X00_w083X00_2020v1.tif",
+        "cudem/8x/ncei19_n28X25_w082X50_2020v1.tif",
+        "cudem/8x/ncei19_n28X25_w082X75_2020v1.tif",
+        "cudem/8x/ncei19_n28X25_w083X00_2020v1.tif"
+      ],
+      "excludedNoDatum": []
+    },
+    "regions-640000": {
+      "inputs": [
+        "nlcd/regions-640000.tif",
+        "3dep/1/1x/USGS_1_n27w081.tif",
+        "3dep/1/USGS_1_n27w081.xml",
+        "3dep/1/1x/USGS_1_n27w082.tif",
+        "3dep/1/USGS_1_n27w082.xml",
+        "3dep/1/1x/USGS_1_n28w081.tif",
+        "3dep/1/USGS_1_n28w081.xml",
+        "3dep/1/1x/USGS_1_n28w082.tif",
+        "3dep/1/USGS_1_n28w082.xml",
+        "3dep/1/1x/USGS_1_n29w081.tif",
+        "3dep/1/USGS_1_n29w081.xml",
+        "3dep/1/1x/USGS_1_n29w082.tif",
+        "3dep/1/USGS_1_n29w082.xml",
+        "cudem/index.xml"
+      ],
+      "excludedNoDatum": [
+        "ncei19_n27X25_w080X50_2018v1.tif",
+        "ncei19_n27X50_w080X50_2018v1.tif",
+        "ncei19_n27X75_w080X50_2018v1.tif",
+        "ncei19_n27X75_w080X75_2018v1.tif",
+        "ncei19_n28X00_w080X50_2018v1.tif",
+        "ncei19_n28X00_w080X75_2018v1.tif",
+        "ncei19_n28X25_w080X75_2018v1.tif"
+      ]
+    },
+    "skyway": {
+      "inputs": [
+        "nlcd/skyway.tif",
+        "3dep/13/1x/USGS_13_n28w083.tif",
+        "3dep/13/USGS_13_n28w083.xml",
+        "cudem/index.xml",
+        "cudem/4x/ncei19_n27X75_w082X75_2020v1.tif",
+        "naip/skyway.tif"
+      ],
+      "excludedNoDatum": []
+    },
+    "lower-bay": {
+      "inputs": [
+        "nlcd/lower-bay.tif",
+        "3dep/13/1x/USGS_13_n28w083.tif",
+        "3dep/13/USGS_13_n28w083.xml",
+        "cudem/index.xml",
+        "cudem/4x/ncei19_n27X75_w082X50_2020v1.tif",
+        "cudem/4x/ncei19_n27X75_w082X75_2020v1.tif",
+        "naip/lower-bay.tif"
+      ],
+      "excludedNoDatum": []
+    },
+    "tampa": {
+      "inputs": [
+        "nlcd/tampa.tif",
+        "3dep/13/1x/USGS_13_n28w083.tif",
+        "3dep/13/USGS_13_n28w083.xml",
+        "cudem/index.xml",
+        "cudem/4x/ncei19_n28X00_w082X50_2020v1.tif",
+        "cudem/4x/ncei19_n28X00_w082X75_2020v1.tif",
+        "naip/tampa.tif"
+      ],
+      "excludedNoDatum": []
+    }
+  },
+  "inputs": [
+    {
+      "file": "3dep/1/1x/USGS_1_n27w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w081/USGS_1_n27w081.tif",
+      "prefix_bytes": null,
+      "sha256": "063ea3a79954d3c4af0528ae5eb4312b66764ca98bf42eda2357d008ab4c1e7a"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n27w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w082/USGS_1_n27w082.tif",
+      "prefix_bytes": null,
+      "sha256": "658bef4b8ac5452deaaf954481899f69fb247b50cc4bb1e685b695c34b86ea59"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n27w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w083/USGS_1_n27w083.tif",
+      "prefix_bytes": null,
+      "sha256": "5a9f1112b2d60f9b19facf225892bba202791066923b034d5690007147a9b9ca"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n28w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w081/USGS_1_n28w081.tif",
+      "prefix_bytes": null,
+      "sha256": "e7963db3058737b3bce9a1f95afc2a8f30b2ff49b0a64ff057a89adc9d5a0c8b"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n28w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w082/USGS_1_n28w082.tif",
+      "prefix_bytes": null,
+      "sha256": "d4f1db132167710de67b57ca2c7b8cbc72c3856c3fd37eecdfc8cb0c8e510f8e"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n28w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w083/USGS_1_n28w083.tif",
+      "prefix_bytes": null,
+      "sha256": "6899e59db61329daa7cfc03e8b57f8d65a03cbdaac3944248b2e48b978da7e2e"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n29w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w081/USGS_1_n29w081.tif",
+      "prefix_bytes": null,
+      "sha256": "acda0b9d764517e9a44b0694bc222033a253880d962c234d81d38ddad8fb5578"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n29w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w082/USGS_1_n29w082.tif",
+      "prefix_bytes": null,
+      "sha256": "4c561bf2a10faacfab481f761ed1d67b787ead55a0a08559aa4dffa1e995a7f5"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n29w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w083/USGS_1_n29w083.tif",
+      "prefix_bytes": null,
+      "sha256": "338be3d3cf249f9b0c31700761ee909aecba832cf9027c1cd58fb34333e27309"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n25w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w081/USGS_1_n25w081.tif",
+      "prefix_bytes": 83860,
+      "sha256": "6349a676172d60761b250587fb5bebf1e35dcc27a951c80d8c44802262ac71ef"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n25w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w082/USGS_1_n25w082.tif",
+      "prefix_bytes": 322164,
+      "sha256": "a2507c424d1e4b9f9069b9fd3b3ac4b12ce8151cde2e90089bef100d70838141"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n25w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w083/USGS_1_n25w083.tif",
+      "prefix_bytes": 71944,
+      "sha256": "e540401412770175cca0a30d6dd29bbb1fbe56e3ad18e4b4dff12554682009d7"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n26w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n26w081/USGS_1_n26w081.tif",
+      "prefix_bytes": 2729000,
+      "sha256": "6b3e4d101f70420de7b14fcc08ac910e752b341983d78cf56a194450319465c5"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n26w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n26w082/USGS_1_n26w082.tif",
+      "prefix_bytes": 1285289,
+      "sha256": "942400ee4c605927a4e2385c7dabb2960a1cf8d353b5e26fe7471a3740c0fccc"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n27w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w081/USGS_1_n27w081.tif",
+      "prefix_bytes": 3319250,
+      "sha256": "7e65f051dde3d4de5070bfa5810876fce4d03c79dafcef286fe6abd8f2ea8269"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n27w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w082/USGS_1_n27w082.tif",
+      "prefix_bytes": 3483181,
+      "sha256": "636af2fe108388d7bb589be3b101c01fdf6e24925d7cc279305908a9182dd6d6"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n27w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w083/USGS_1_n27w083.tif",
+      "prefix_bytes": 577515,
+      "sha256": "e5c9a45690806aa48958960d3200ec2eff046bb1c5423d8e3cf3ef6120d5284f"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n28w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w081/USGS_1_n28w081.tif",
+      "prefix_bytes": 2542298,
+      "sha256": "684807934478d4db19e361646971884f147c7aa0aeab6eb8ab18c9a38827b122"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n28w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w082/USGS_1_n28w082.tif",
+      "prefix_bytes": 3543047,
+      "sha256": "403d2eaaef0f7484a12bcc47d83ad85cd250e2c8b3cd43053800483b208ba7fa"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n28w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w083/USGS_1_n28w083.tif",
+      "prefix_bytes": 2498363,
+      "sha256": "91e2dfbff2b5f6f94a5f0393cea8f8d6c078fdeb8bee44b62d345951e91eae0e"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n29w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w081/USGS_1_n29w081.tif",
+      "prefix_bytes": 1404178,
+      "sha256": "b70dc0628712bf9244e96df4bf227713881ba1e6dcf59d84933d35dc7950669e"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n29w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w082/USGS_1_n29w082.tif",
+      "prefix_bytes": 3633164,
+      "sha256": "da039b91d9b662917e8696b7b42eb25e927e2af1c479ffc64c4de7562f5c9172"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n29w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w083/USGS_1_n29w083.tif",
+      "prefix_bytes": 2988097,
+      "sha256": "40f7b6192fd26e4757ffe0f4fd0c680a18628875cd9278d8dec10cd5b297d594"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w081/USGS_1_n30w081.tif",
+      "prefix_bytes": 96082,
+      "sha256": "3079b31abab70db3e8db7e058db6c53d0dac117b3daa23e258284f2e86b72a0a"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w082/USGS_1_n30w082.tif",
+      "prefix_bytes": 3391090,
+      "sha256": "fe3ea316c8e951c68284ec7cd7e1e0d8ceb60efc803e3bc8023d3dec2a264c20"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w083/USGS_1_n30w083.tif",
+      "prefix_bytes": 3765267,
+      "sha256": "753d311ab63c4ff2146755c528f4b9e1fd27c94b2e633522dee2cc4061be8073"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w084.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w084/USGS_1_n30w084.tif",
+      "prefix_bytes": 1403655,
+      "sha256": "d22314915eb84c0e9c5c5ad5cca72af69e4c2598ae6118a9dbf0b47caedfce62"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w085.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w085/USGS_1_n30w085.tif",
+      "prefix_bytes": 660134,
+      "sha256": "5fecfce4343e5a337ac67a71223631e52edf4516ab60b4f062f149fb11e9d37b"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n30w086.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w086/USGS_1_n30w086.tif",
+      "prefix_bytes": 611645,
+      "sha256": "94210113930d2b1122bdea4f9d6f08ec7e591737bdd580157db30bb889d75ff9"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w082/USGS_1_n31w082.tif",
+      "prefix_bytes": 2494139,
+      "sha256": "7e93bc335224fd1ac17fba8d39870a24b30f822c74d675241e2ddc7c19b8c0dc"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w083/USGS_1_n31w083.tif",
+      "prefix_bytes": 3479052,
+      "sha256": "90863fcb6402f4f3ab6e5cae2d71c08147ba1b13343382900ef15e0aafbfadd8"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w084.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w084/USGS_1_n31w084.tif",
+      "prefix_bytes": 3784455,
+      "sha256": "de0debe2e8b14631826cc89deb0853efbae4a65fc6b63da457241cab44599bb1"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w085.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w085/USGS_1_n31w085.tif",
+      "prefix_bytes": 3821960,
+      "sha256": "d856628fcc598537f51bdf33a88f6cbc89f1816da4dc111bd29444991d7fdb08"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w086.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w086/USGS_1_n31w086.tif",
+      "prefix_bytes": 3656290,
+      "sha256": "3fe7e215860c8a99a733b1b0fa0a557d51942911a47a51b3d8b1352b09b97081"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w087.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w087/USGS_1_n31w087.tif",
+      "prefix_bytes": 2495749,
+      "sha256": "09635d1aac2e913dbb477a71b0522c513e18cacc292b5dae64df8e7cabf85ea4"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n31w088.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w088/USGS_1_n31w088.tif",
+      "prefix_bytes": 2683649,
+      "sha256": "3b47313e6f73813196feb4afbdac9a477a1161eeb96b08a75da79556e666f8f5"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w082/USGS_1_n32w082.tif",
+      "prefix_bytes": 3318332,
+      "sha256": "ee92b8ff93224930fe72360d2dd36cb79df14367382a63bf9ca561b7c408f346"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w083/USGS_1_n32w083.tif",
+      "prefix_bytes": 3610992,
+      "sha256": "afaaaf52a18c22b34adf1becaa24270748e794a53ae2f45806e5667e0eb55f52"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w084.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w084/USGS_1_n32w084.tif",
+      "prefix_bytes": 3624365,
+      "sha256": "1348f184d2536528355f577dd1302e659070977b797ef274455a48f505f9045b"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w085.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w085/USGS_1_n32w085.tif",
+      "prefix_bytes": 3683994,
+      "sha256": "2fe58b5e25fb16b34b191dd184f79b3c879837a8eed78ea3396efbf36a7e07cf"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w086.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w086/USGS_1_n32w086.tif",
+      "prefix_bytes": 3865897,
+      "sha256": "b342a888538ac4e80724a57609f645566c3acd28ce5c521f5de39bb4cd228909"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w087.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w087/USGS_1_n32w087.tif",
+      "prefix_bytes": 3866643,
+      "sha256": "4a30a2856e807596609fa2e2ad31e56f6d96606efc48f377d046ce36737a6e8b"
+    },
+    {
+      "file": "3dep/1/4x/USGS_1_n32w088.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w088/USGS_1_n32w088.tif",
+      "prefix_bytes": 4017959,
+      "sha256": "e42ee110458fe5303293e089c48fc2c473751fb77645ccf908878a26da46aa96"
+    },
+    {
+      "file": "3dep/1/USGS_1_n25w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w081/USGS_1_n25w081.xml",
+      "prefix_bytes": null,
+      "sha256": "0458c8f4e579b4508ef96b3d07911fbe22bc0cb159f9d2e7ce74a7d7b888ff09"
+    },
+    {
+      "file": "3dep/1/USGS_1_n25w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w082/USGS_1_n25w082.xml",
+      "prefix_bytes": null,
+      "sha256": "c3da317bc5cc183ba0304c7a875f2a2bed07c2127bf218ee9b1605adaf82b913"
+    },
+    {
+      "file": "3dep/1/USGS_1_n25w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w083/USGS_1_n25w083.xml",
+      "prefix_bytes": null,
+      "sha256": "a907a1ad7e19e47f588cd4a31a62bc80d664ac55e7e9c8de2af91726500b1e20"
+    },
+    {
+      "file": "3dep/1/USGS_1_n26w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n26w081/USGS_1_n26w081.xml",
+      "prefix_bytes": null,
+      "sha256": "df773d34cfd308d48a97f029228980c514c5812d9c67f6a71b4b0c3b80e887f1"
+    },
+    {
+      "file": "3dep/1/USGS_1_n26w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n26w082/USGS_1_n26w082.xml",
+      "prefix_bytes": null,
+      "sha256": "ab36238fc37550c22425537255a198ed012e904dc4fc2b03a93f99843b73a216"
+    },
+    {
+      "file": "3dep/1/USGS_1_n27w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w081/USGS_1_n27w081.xml",
+      "prefix_bytes": null,
+      "sha256": "4cbd3b3b95c0434aac074bdcd59e68f670cb6408e4c110b17f7b20e787eacf94"
+    },
+    {
+      "file": "3dep/1/USGS_1_n27w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w082/USGS_1_n27w082.xml",
+      "prefix_bytes": null,
+      "sha256": "4ca90d3b46266b080e492c31c7865acb9af6b35e20f9eec73005f90fb839dd9c"
+    },
+    {
+      "file": "3dep/1/USGS_1_n27w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w083/USGS_1_n27w083.xml",
+      "prefix_bytes": null,
+      "sha256": "c324dfca8d868ea15287c7b4b7ac38e4f5218873931bd323e52e0464d9e7e8fe"
+    },
+    {
+      "file": "3dep/1/USGS_1_n28w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w081/USGS_1_n28w081.xml",
+      "prefix_bytes": null,
+      "sha256": "ea5d2ffcfb7c3540f3abe08ae6805a0b039a76d91241e7d217b733476e5399d7"
+    },
+    {
+      "file": "3dep/1/USGS_1_n28w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w082/USGS_1_n28w082.xml",
+      "prefix_bytes": null,
+      "sha256": "81ade0ae9d53ab38874b97c1214af3a9de7d544b1db37665a8682bdbcddde902"
+    },
+    {
+      "file": "3dep/1/USGS_1_n28w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n28w083/USGS_1_n28w083.xml",
+      "prefix_bytes": null,
+      "sha256": "ade1be44b6f20bd9eec5a7162a6618a6e4bcb39dc59281a46c63b94220955106"
+    },
+    {
+      "file": "3dep/1/USGS_1_n29w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w081/USGS_1_n29w081.xml",
+      "prefix_bytes": null,
+      "sha256": "efa94a2d05fe0eaa559c4d4bb7bae76bc17272d4ade6e7c6c994bbee9d23f66c"
+    },
+    {
+      "file": "3dep/1/USGS_1_n29w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w082/USGS_1_n29w082.xml",
+      "prefix_bytes": null,
+      "sha256": "5678db708e9de5830f2bb2094a07c613fcbce36cd2933bfc6159423291e54eea"
+    },
+    {
+      "file": "3dep/1/USGS_1_n29w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w083/USGS_1_n29w083.xml",
+      "prefix_bytes": null,
+      "sha256": "69027f6e79b463741bc0c611377343cf03adc16fec26d0a3d7dc94205bfbc62c"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w081.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w081/USGS_1_n30w081.xml",
+      "prefix_bytes": null,
+      "sha256": "abc7ed153a4a7ccc8f4726900c95ae52845f604180d575ab065415155f0c435d"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w082/USGS_1_n30w082.xml",
+      "prefix_bytes": null,
+      "sha256": "b32802ecf3752334a3cc972b8d4a64f10ff8202d5bd3e9393e8574eda659192d"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w083/USGS_1_n30w083.xml",
+      "prefix_bytes": null,
+      "sha256": "cabd47b3b19ea5ee8a89dcb7ee283f6a3baa166a1756fcd627e346e2f5457bb4"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w084.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w084/USGS_1_n30w084.xml",
+      "prefix_bytes": null,
+      "sha256": "68cb7b122e302c9671d0e7b7870300ba406d77a22e6a107f1fa5a4078296dd0d"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w085.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w085/USGS_1_n30w085.xml",
+      "prefix_bytes": null,
+      "sha256": "e0b18e18f59f71cdf98a5f02c7a5e59d7c3ce2a7c2fa6c89c03d4d49f1a96979"
+    },
+    {
+      "file": "3dep/1/USGS_1_n30w086.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n30w086/USGS_1_n30w086.xml",
+      "prefix_bytes": null,
+      "sha256": "2e1c3be401512f3257320541e67543c8a0598306e0cf42986afa925ccb6de771"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w082/USGS_1_n31w082.xml",
+      "prefix_bytes": null,
+      "sha256": "91a74c10b1d503d9256f0180f992fcd04f5fc3a92f12c66320cdae8293cb86c5"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w083/USGS_1_n31w083.xml",
+      "prefix_bytes": null,
+      "sha256": "82297e7f214b94d0a75194fde1a49ed4097961dc47fbb8b19948e63ff4a125ab"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w084.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w084/USGS_1_n31w084.xml",
+      "prefix_bytes": null,
+      "sha256": "e3983d2a0ec69a01d0ad8ee987621e96e12130ba5e1d3a8f86328aef1a3e85d7"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w085.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w085/USGS_1_n31w085.xml",
+      "prefix_bytes": null,
+      "sha256": "e2679be38b0d6e3d4965491eeb36cd0cffa70be5c8a8d6076e6d995870ccd45b"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w086.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w086/USGS_1_n31w086.xml",
+      "prefix_bytes": null,
+      "sha256": "5ccb52a62a988263aa59ed3ff1582ee36409d14cbba57e64ba357bf6f2c371e8"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w087.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w087/USGS_1_n31w087.xml",
+      "prefix_bytes": null,
+      "sha256": "ac0190f9fe0f864de1275fb2e81290ec29dd11478f328a6d4ef6fc066cc6455d"
+    },
+    {
+      "file": "3dep/1/USGS_1_n31w088.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w088/USGS_1_n31w088.xml",
+      "prefix_bytes": null,
+      "sha256": "3c72fb8a8c02f7dcb14c62a13490b139804cbc92c283e5e941af67015fc53ff9"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w082/USGS_1_n32w082.xml",
+      "prefix_bytes": null,
+      "sha256": "27c66e85a594dcec92fbb5b34d634812e2e58e856622b88c1cd7532c8db8dafc"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w083/USGS_1_n32w083.xml",
+      "prefix_bytes": null,
+      "sha256": "c06a2b719b1119d47f7560528a1c01c26d4b5da0e8afbadf38bbdba190e24bfc"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w084.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w084/USGS_1_n32w084.xml",
+      "prefix_bytes": null,
+      "sha256": "89b7630faacf2c107b7d9c4295c9b41199ea5dc6f9c868e35de31aa866c9fa83"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w085.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w085/USGS_1_n32w085.xml",
+      "prefix_bytes": null,
+      "sha256": "41e23eafe1f9de8260f566e26b0baa3575bd5fbe3298f58a3dd916750fca3f93"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w086.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w086/USGS_1_n32w086.xml",
+      "prefix_bytes": null,
+      "sha256": "0df1f500eaf20dae695f58eb446ce663769d2d4095202abe11dfec17401429b8"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w087.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w087/USGS_1_n32w087.xml",
+      "prefix_bytes": null,
+      "sha256": "c9b266a907a7e8de687cade4cf33a8b70a321de420dace539d4c21ef109e4fe1"
+    },
+    {
+      "file": "3dep/1/USGS_1_n32w088.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n32w088/USGS_1_n32w088.xml",
+      "prefix_bytes": null,
+      "sha256": "1741c99709e64b12953d9815996904752b56e63e45673d9b9ac0f5701e9d858d"
+    },
+    {
+      "file": "3dep/13/1x/USGS_13_n28w083.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n28w083/USGS_13_n28w083.tif",
+      "prefix_bytes": null,
+      "sha256": "41c125802586c9d8a8f5133765c21907d762655f6f5a2ca3741d68c0c295b05d"
+    },
+    {
+      "file": "3dep/13/USGS_13_n28w083.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n28w083/USGS_13_n28w083.xml",
+      "prefix_bytes": null,
+      "sha256": "f747c112badd9eba3fa1c467a47256e0dfce918fcf43159943b35869c469eca7"
+    },
+    {
+      "file": "cudem/16x/ncei19_n24x75_w081x00_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w081x00_2022v2.tif",
+      "prefix_bytes": 1096803,
+      "sha256": "52348ce9764efcbb40421b626a5a408d106ebb4a958119deb7b7524e05df08b6"
+    },
+    {
+      "file": "cudem/16x/ncei19_n24x75_w081x25_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w081x25_2022v2.tif",
+      "prefix_bytes": 1133040,
+      "sha256": "1f33aa0ef290670f26c0cc0b2f2fb8a3630324328f067a6088b05fd9852b7182"
+    },
+    {
+      "file": "cudem/16x/ncei19_n24x75_w081x50_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w081x50_2022v2.tif",
+      "prefix_bytes": 1181861,
+      "sha256": "da8bda585658f5111ee406a09384f7921ca2406390f6d86a7ed0265a1e45427d"
+    },
+    {
+      "file": "cudem/16x/ncei19_n24x75_w081x75_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w081x75_2022v1.tif",
+      "prefix_bytes": 1180382,
+      "sha256": "4327686aa55052d6000d76b47fd841659de1b8d32ebdda5839b867f1ff9e4fce"
+    },
+    {
+      "file": "cudem/16x/ncei19_n24x75_w082x00_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w082x00_2022v1.tif",
+      "prefix_bytes": 1139223,
+      "sha256": "4ae29e20ec0f63f34e8eef4c71732272a439d24da321f600ad2a2378cf50aa17"
+    },
+    {
+      "file": "cudem/16x/ncei19_n24x75_w082x25_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w082x25_2022v1.tif",
+      "prefix_bytes": 1104600,
+      "sha256": "7c18dd33bef38f811d3e3a8e07399757b7fafa23aa0357787a2ea63afb44de81"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x00_w080x75_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x00_w080x75_2022v2.tif",
+      "prefix_bytes": 1170471,
+      "sha256": "0968d72a7010ce5af2a766e9a352f8e6d0414ba0cd08bb608994cb454797d026"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x00_w081x00_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x00_w081x00_2022v2.tif",
+      "prefix_bytes": 1130962,
+      "sha256": "9118e8f5de890fb2f920eb0e1a3db4a840e83813a6cb6dcee89d980eea1158c6"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x00_w081x25_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x00_w081x25_2022v2.tif",
+      "prefix_bytes": 1090515,
+      "sha256": "168d71f76a5aeb581f9dc9fd9d433f6f5fa977dd46c7e46006bebe2b3159f304"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x00_w081x50_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x00_w081x50_2022v2.tif",
+      "prefix_bytes": 1126022,
+      "sha256": "0913da0c7e5a6f16fa76b72a6735d7efdd42aa00eae6e7456383dc5f3511aa44"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x00_w081x75_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x00_w081x75_2022v1.tif",
+      "prefix_bytes": 1104243,
+      "sha256": "1e0e4ff3755d1370b0c9d2e46efa52662547e350437b9b6df3af4dee01199bad"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x25_w080x75_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x25_w080x75_2022v2.tif",
+      "prefix_bytes": 1171883,
+      "sha256": "232d169ce8b7cb5e6836b57ff3cb905c82c91c120ada602d3a0c09a82823b8f8"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x25_w081x00_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x25_w081x00_2022v2.tif",
+      "prefix_bytes": 1183376,
+      "sha256": "8b5d9883037ac0a75d18397f4138b1c262d702264af7024c34b3b9b8672037c4"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x25_w081x25_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x25_w081x25_2022v2.tif",
+      "prefix_bytes": 1163159,
+      "sha256": "69694be7474236bc1fa94e54e7b6b1c49a5171d9d0867fa94536a4386a1aadb5"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x50_w080x75_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x50_w080x75_2022v1.tif",
+      "prefix_bytes": 1158378,
+      "sha256": "a688638ce6f8bbef37c41da6892129f8f8e2eccd6138e8b005684f75d669cf04"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x50_w081x00_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x50_w081x00_2022v1.tif",
+      "prefix_bytes": 1236432,
+      "sha256": "9c8dda1c75dd2c2a9ad0f633e2e21c0cc285d16e740af2d2b0697f8d4e7cf032"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x50_w081x25_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x50_w081x25_2022v2.tif",
+      "prefix_bytes": 1203189,
+      "sha256": "3e1b49e6f8afb760b57e11f4ac455fe4bca675ec1ac168ca50129eb0d081ce80"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x75_w080x75_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x75_w080x75_2022v1.tif",
+      "prefix_bytes": 1101930,
+      "sha256": "75767eb5f7e73193cf9b408e22e767291888dfa526406bec233d1e74cbc6e764"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x75_w081x00_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x75_w081x00_2022v1.tif",
+      "prefix_bytes": 1148479,
+      "sha256": "3cba78277caf2f5b405c63effb1f59ef693f5633d2b141534ca9ce245eedf672"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x75_w081x25_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x75_w081x25_2022v2.tif",
+      "prefix_bytes": 1233332,
+      "sha256": "95e243dffe1a90ee1cd71ee58c6e27e414b13bfba39dcb31e52056264895cba6"
+    },
+    {
+      "file": "cudem/16x/ncei19_n25x75_w081x50_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x75_w081x50_2022v2.tif",
+      "prefix_bytes": 1143046,
+      "sha256": "a512c074bb40feaf5418606c0cf31c578f7d474e707e9d3c3a85bea2bfe4c14c"
+    },
+    {
+      "file": "cudem/16x/ncei19_n26x00_w080x75_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x00_w080x75_2022v1.tif",
+      "prefix_bytes": 1082441,
+      "sha256": "c739512abf9e1197f118053251f6f90704aa5be41e62d63e30b2ab04a793f551"
+    },
+    {
+      "file": "cudem/16x/ncei19_n26x00_w081x00_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x00_w081x00_2022v1.tif",
+      "prefix_bytes": 1074886,
+      "sha256": "87f986ae2a6632c404ea3d401773d82061ec9aaf8022f65717fd21aee68c5626"
+    },
+    {
+      "file": "cudem/16x/ncei19_n26x00_w081x25_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x00_w081x25_2022v1.tif",
+      "prefix_bytes": 1145267,
+      "sha256": "69f808e0bd4945270ae519e2c9b7d270158542f495bb49e1055581ccd3c2b648"
+    },
+    {
+      "file": "cudem/16x/ncei19_n26x00_w081x50_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x00_w081x50_2022v2.tif",
+      "prefix_bytes": 1203364,
+      "sha256": "838c0342abd331ffd43a3f8cd97d7dda3326f963abd3555879e0dfb1888361b3"
+    },
+    {
+      "file": "cudem/16x/ncei19_n26x00_w081x75_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x00_w081x75_2022v2.tif",
+      "prefix_bytes": 1185470,
+      "sha256": "c017e89cab17dfc569c878e56ff7d5d911f7cf2fc307d3357d8da88d12ac5eed"
+    },
+    {
+      "file": "cudem/16x/ncei19_n26x00_w082x00_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x00_w082x00_2022v2.tif",
+      "prefix_bytes": 1109384,
+      "sha256": "5127d93b4c344f55bd2abe3a00931c69674293b3cc84a696c810fac97db2ea9c"
+    },
+    {
+      "file": "cudem/32x/ncei19_n25x25_w080x50_2016v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x25_w080x50_2016v1.tif",
+      "prefix_bytes": 204675,
+      "sha256": "227919005247bfda72f4a8c69f431831ad8b8bab11fa4e6880d7ffb9c2361b5e"
+    },
+    {
+      "file": "cudem/32x/ncei19_n25x50_w080x25_2016v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x50_w080x25_2016v1.tif",
+      "prefix_bytes": 188809,
+      "sha256": "6267b9ade4d0631e921766b583580bc81b09a19e834c6428732e8121451dbc92"
+    },
+    {
+      "file": "cudem/32x/ncei19_n25x50_w080x50_2016v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x50_w080x50_2016v1.tif",
+      "prefix_bytes": 218241,
+      "sha256": "f8adaf0d0b55cc0a123f35040a638230e3804a9e2366288ff452f73f15a779fd"
+    },
+    {
+      "file": "cudem/32x/ncei19_n26x25_w081x75_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x25_w081x75_2017v1.tif",
+      "prefix_bytes": 203629,
+      "sha256": "48121736adbb46a8f99a97cde015781606a8c03c0be7225883832938594b8272"
+    },
+    {
+      "file": "cudem/32x/ncei19_n26x25_w082x00_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x25_w082x00_2017v1.tif",
+      "prefix_bytes": 185578,
+      "sha256": "2fffd8f73271b32f43320d8a09873a8107e5e03ee235e182b9c74b9eba6f3c2b"
+    },
+    {
+      "file": "cudem/32x/ncei19_n26x50_w082x00_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x50_w082x00_2017v1.tif",
+      "prefix_bytes": 200855,
+      "sha256": "c7a28721183f66636667012cbf60c8cdb0ab848ab9f594f6d67d159c6f9e77ac"
+    },
+    {
+      "file": "cudem/32x/ncei19_n26x50_w082x25_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x50_w082x25_2017v1.tif",
+      "prefix_bytes": 184738,
+      "sha256": "358998c4dded8aaa9851a6f72681798e1fe81331829ff4ea6c6ccabe6b755b85"
+    },
+    {
+      "file": "cudem/32x/ncei19_n26x75_w082x00_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x75_w082x00_2017v1.tif",
+      "prefix_bytes": 206767,
+      "sha256": "c64141990d06a5d797f13b69d71436338fd1798b81059536513d6e3dcad7ccc3"
+    },
+    {
+      "file": "cudem/32x/ncei19_n26x75_w082x25_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x75_w082x25_2017v1.tif",
+      "prefix_bytes": 215486,
+      "sha256": "8b65baa75dab03299b0081551d22db450ba0679bd811921bfdc2469b033d6a02"
+    },
+    {
+      "file": "cudem/32x/ncei19_n26x75_w082x50_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x75_w082x50_2017v1.tif",
+      "prefix_bytes": 179637,
+      "sha256": "6e69bfd6ba4cb4574dc8f756be531e9681976bada69d27970daee080f81567b1"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27X50_w082X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X50_w082X00_2020v1.tif",
+      "prefix_bytes": 189430,
+      "sha256": "afcac81ab219f978f7e05c582d6f339ef813e58aecc4ac6f1072afb140a3a2bf"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27X50_w082X25_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X50_w082X25_2020v1.tif",
+      "prefix_bytes": 188483,
+      "sha256": "2281553438ff129015b032a3a29d59b7ca944a65bc77bc2263c063c910016546"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27X50_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X50_w082X50_2020v1.tif",
+      "prefix_bytes": 198004,
+      "sha256": "8cced559801ba5f961bdfc515d636c817249aef4c4d5f34bb60b9744f15a56e5"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27X50_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X50_w082X75_2020v1.tif",
+      "prefix_bytes": 202994,
+      "sha256": "4a5e85c4fd6c5163107095132090042d8ddf56fb52c651fa6d4638cce2393d8c"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27X75_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X75_w082X50_2020v1.tif",
+      "prefix_bytes": 202013,
+      "sha256": "d349375f78978a69454a07c6d668f78b36ac880c8dc2cb468ab95481e4cc50ec"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27X75_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X75_w082X75_2020v1.tif",
+      "prefix_bytes": 213731,
+      "sha256": "81dbfcaba29dbd3cc6c2d73d026da927aa795b8a53914f6d6836a4b270e8d006"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27X75_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X75_w083X00_2020v1.tif",
+      "prefix_bytes": 189595,
+      "sha256": "09e1d00c781f3b4bd3fe0c98605464ff0f4aace241727d234ee8435243cb598c"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27x00_w082x25_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27x00_w082x25_2017v1.tif",
+      "prefix_bytes": 212880,
+      "sha256": "4101851211c8842a2ab4cf51c9c3bf320253d1602f28f403340fc43de1a41e68"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27x00_w082x50_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27x00_w082x50_2017v1.tif",
+      "prefix_bytes": 197038,
+      "sha256": "aa0b7b09c1591fd374ed42fd646d941ec5e19307c38d1d1367fbf2760b311063"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27x25_w082x25_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27x25_w082x25_2017v1.tif",
+      "prefix_bytes": 197822,
+      "sha256": "e7f123cf6a88fc67dbaa80e703a606096637a73db45a5dbad029e5365cea01b8"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27x25_w082x50_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27x25_w082x50_2017v1.tif",
+      "prefix_bytes": 205631,
+      "sha256": "233170f67db5a4753e0cccad400da6b18f88082f3f411ff523a07e9f1a5ab63c"
+    },
+    {
+      "file": "cudem/32x/ncei19_n27x25_w082x75_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27x25_w082x75_2017v1.tif",
+      "prefix_bytes": 177691,
+      "sha256": "5a4124391a078b150219c3989631f692ede227782ceb1e74fe0d6f396398232c"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X00_w082X25_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X00_w082X25_2020v1.tif",
+      "prefix_bytes": 196989,
+      "sha256": "991e7eb01d82d3d52140393b23cb2d753e35db53f14f2599c722a91373645d62"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X00_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X00_w082X50_2020v1.tif",
+      "prefix_bytes": 209096,
+      "sha256": "f1a9291d4bc28d2831159efa51e73fe214af4787f3d3ecabc16117163a9988ab"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X00_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X00_w082X75_2020v1.tif",
+      "prefix_bytes": 211045,
+      "sha256": "77bbc77b39a5657c723808eee8a5eab5aa84fa8d309ce095f161acff31737727"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X00_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X00_w083X00_2020v1.tif",
+      "prefix_bytes": 203046,
+      "sha256": "8b8e050127c01a8064711ca57ddb4ceba2d09b87f39edbbb0d160c45c4ac55e1"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X25_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X25_w082X50_2020v1.tif",
+      "prefix_bytes": 197688,
+      "sha256": "fab5c76dba42d4cb4a372a5e33353818bd23ace900e24cb6bfa7003b444648b9"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X25_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X25_w082X75_2020v1.tif",
+      "prefix_bytes": 203347,
+      "sha256": "5223aafcdb2e0c36858c66a001cc8338da41fd9ac60e41300853148d97152cdb"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X25_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X25_w083X00_2020v1.tif",
+      "prefix_bytes": 203442,
+      "sha256": "e1792467b349a53186e9c31b3242441e1b5eee239fb44ad3d44e07b2393da1ce"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X50_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X50_w082X75_2020v1.tif",
+      "prefix_bytes": 207516,
+      "sha256": "c6f195f11bffffc6775561130d3ec1454ccf5e824d7ccce08f8c97f1df1c276d"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X50_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X50_w083X00_2020v1.tif",
+      "prefix_bytes": 185753,
+      "sha256": "e44aa7198a6e8bef3ec0f36b670a19eeb1f8bab6b39731156e43e11b5b38207b"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X75_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X75_w082X50_2020v1.tif",
+      "prefix_bytes": 207356,
+      "sha256": "81e2529f89e4c72e7fd55a7aadbac8549b5798e58f253b08ea123d59733dd9a6"
+    },
+    {
+      "file": "cudem/32x/ncei19_n28X75_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X75_w082X75_2020v1.tif",
+      "prefix_bytes": 210495,
+      "sha256": "742a4cc9fe703074b4dbf3e0561f7bf544a3488f2a413db7fe708af0c8495ffa"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X00_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X00_w082X50_2020v1.tif",
+      "prefix_bytes": 204288,
+      "sha256": "40f140125b4183a4825fde8dede13e0e7304917599dee8fee212c502fd97e0cb"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X00_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X00_w082X75_2020v1.tif",
+      "prefix_bytes": 214321,
+      "sha256": "58d5ee88e3452e50fe13f976b5f7b5ac28bee9856c0c355965e64aa561bcba60"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X00_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X00_w083X00_2020v1.tif",
+      "prefix_bytes": 185728,
+      "sha256": "0863db706d1ec996c6b7a67a52899f3cd69d68ba41eab268983398d2316e4efe"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X25_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X25_w082X50_2020v1.tif",
+      "prefix_bytes": 202742,
+      "sha256": "61bc2fb9ce027a71a9dbf2f1b5a479baea31b2aafe3804d067da8dbc26ac7fc2"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X25_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X25_w082X75_2020v1.tif",
+      "prefix_bytes": 202906,
+      "sha256": "4e4f193263c2d005637913e3cb1eb5d40fa11f1fb1d203cdf54ca4d9242a5656"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X25_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X25_w083X00_2020v1.tif",
+      "prefix_bytes": 206021,
+      "sha256": "51c3439733d4eb01ea5bdcbfd0220f51b2fa9fbac720f0c19932e2c1c322070a"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X25_w083X25_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X25_w083X25_2020v1.tif",
+      "prefix_bytes": 200036,
+      "sha256": "8de90d13e72dd5aefdd55f7b2d57ea6b6b94267c7bbe2a0523535cae08f49ca8"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X50_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X50_w082X75_2020v1.tif",
+      "prefix_bytes": 198732,
+      "sha256": "862313008e38fdbcd2ac680eb5a29c892c32bfb853a4768c18d5a0f4a267b89e"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X50_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X50_w083X00_2020v1.tif",
+      "prefix_bytes": 200886,
+      "sha256": "4e3684b2c8de79c28a91a6704e4a1945cb68269dd293ad79351bf3a657001c99"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X50_w083X25_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X50_w083X25_2020v1.tif",
+      "prefix_bytes": 211583,
+      "sha256": "79839d5c5809468a8ecfd3ccc6509ee4403e0a7d3f342dfedb0255c40363019c"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X50_w083X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X50_w083X50_2020v1.tif",
+      "prefix_bytes": 192355,
+      "sha256": "7a0662b76c28b069ad553f3e4041b325f7946f1307fe86ff5b6d84be2a99a7f3"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X75_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X75_w083X00_2020v1.tif",
+      "prefix_bytes": 200989,
+      "sha256": "4b4831f2afb7d21d2ee2db1fb06d7dd571f5714d7804b635114889ece085647f"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X75_w083X25_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X75_w083X25_2020v1.tif",
+      "prefix_bytes": 192089,
+      "sha256": "d43c4d6e1e37b1394938db9c68eec9cb6cc139a6edaa452012a644fe7b9019d8"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X75_w083X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X75_w083X50_2020v1.tif",
+      "prefix_bytes": 203718,
+      "sha256": "9205a66d5462d670cd939b862b5205a4a82502390857a08e0a26343a3e5e3b18"
+    },
+    {
+      "file": "cudem/32x/ncei19_n29X75_w083X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n29X75_w083X75_2020v1.tif",
+      "prefix_bytes": 185958,
+      "sha256": "8074660fb4d7dbcc3780efb7cab894b13dc9fc1c888446a37a528d7defd4550e"
+    },
+    {
+      "file": "cudem/32x/ncei19_n30X00_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n30X00_w083X00_2020v1.tif",
+      "prefix_bytes": 201175,
+      "sha256": "8c69559d08ed13ca336bd73a42be335c8791fb001b9db0bf1ca5b0007c99fad8"
+    },
+    {
+      "file": "cudem/32x/ncei19_n30X00_w083X25_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n30X00_w083X25_2020v1.tif",
+      "prefix_bytes": 176548,
+      "sha256": "0cdf2bd8cf3f07399580c4f7db85436d578e623bdedeb9a110ae9100f3c256de"
+    },
+    {
+      "file": "cudem/32x/ncei19_n30X00_w083X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n30X00_w083X50_2020v1.tif",
+      "prefix_bytes": 188332,
+      "sha256": "15f16d65d8f2af1c26f0d5955a87edff135f359774575d5cb28be934f26877fa"
+    },
+    {
+      "file": "cudem/32x/ncei19_n30X00_w083X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n30X00_w083X75_2020v1.tif",
+      "prefix_bytes": 200748,
+      "sha256": "611d0139327b0fb81ff73371e29cc1b9bd16f79d583556b65adffb343c60e72f"
+    },
+    {
+      "file": "cudem/32x/ncei19_n30X00_w084X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n30X00_w084X00_2020v1.tif",
+      "prefix_bytes": 186803,
+      "sha256": "e63e34fed22b3f7ff6457e55919f2963cfd2568b2a56b15a4d276692be5eff36"
+    },
+    {
+      "file": "cudem/32x/ncei19_n30X25_w083X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n30X25_w083X75_2020v1.tif",
+      "prefix_bytes": 194176,
+      "sha256": "1940a7cdbc301f71650d0bc78e1166ff45c66707d7f5bc75b1f6e54b8ea0bb42"
+    },
+    {
+      "file": "cudem/32x/ncei19_n30X25_w084X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n30X25_w084X00_2020v1.tif",
+      "prefix_bytes": 203545,
+      "sha256": "e4aa80d900ade1a4231a25bf1d1cfe7bae854b8e6c5651a075f4b7b94d3446e8"
+    },
+    {
+      "file": "cudem/32x/ncei19_n30X50_w084X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n30X50_w084X00_2020v1.tif",
+      "prefix_bytes": 198307,
+      "sha256": "b688f60630b510d6d906faff4053618437bd954c8a2bf37312bd2b775d0a6efe"
+    },
+    {
+      "file": "cudem/4x/ncei19_n27X75_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X75_w082X50_2020v1.tif",
+      "prefix_bytes": 14805924,
+      "sha256": "a28f30095f859205e71a8b77197355c64a00734d81de4ad5f217ae8837f0e8e9"
+    },
+    {
+      "file": "cudem/4x/ncei19_n27X75_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X75_w082X75_2020v1.tif",
+      "prefix_bytes": 15321877,
+      "sha256": "5030f1f1fe116e0ff9256840bcd737fe51970f46d007beb2c9a95146158e337d"
+    },
+    {
+      "file": "cudem/4x/ncei19_n28X00_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X00_w082X50_2020v1.tif",
+      "prefix_bytes": 15238423,
+      "sha256": "a85c1f91d43867974ab026911625c4685b7271b7befaff313ae8e1ce6ba664fb"
+    },
+    {
+      "file": "cudem/4x/ncei19_n28X00_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X00_w082X75_2020v1.tif",
+      "prefix_bytes": 15341536,
+      "sha256": "eb34a87e0dc4d6e529e10777b4dc4282cc6cfb90423491d08d7d33d9cccbd862"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27X50_w082X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X50_w082X00_2020v1.tif",
+      "prefix_bytes": 3533098,
+      "sha256": "2d21484bf86536373f32d4e1938f4866bd3b1c6605933c104ecf7d4edd45b4a4"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27X50_w082X25_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X50_w082X25_2020v1.tif",
+      "prefix_bytes": 3513750,
+      "sha256": "7f59e082a4d8a30f68e6300f5c59d89f7695f42d17982ab58af9a9c6b690dc1d"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27X50_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X50_w082X50_2020v1.tif",
+      "prefix_bytes": 3754377,
+      "sha256": "793a55777c76990c44c6b922e11a047ee7dde5c494296a2fd8dec11c058b0f14"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27X50_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X50_w082X75_2020v1.tif",
+      "prefix_bytes": 3755722,
+      "sha256": "cf0ddc56efa0c44e68f3e6115b156a5ff977f816b1ea945f8bb1a97457c4f82a"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27X75_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X75_w082X50_2020v1.tif",
+      "prefix_bytes": 3792420,
+      "sha256": "855881b264dbe00da38e6ebb13e734570237d8267ebf2bb75e12a179f32b1890"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27X75_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X75_w082X75_2020v1.tif",
+      "prefix_bytes": 3990933,
+      "sha256": "01079d5ea3e89220b3124e4debcac115296efa6b2052c02f9f4a55a6829a9f5e"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27X75_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X75_w083X00_2020v1.tif",
+      "prefix_bytes": 3423259,
+      "sha256": "0abe78236bc7dbd7040b0afbc8b47405addc991b0814856cccd70e0618dfcb49"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27x00_w082x25_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27x00_w082x25_2017v1.tif",
+      "prefix_bytes": 4050755,
+      "sha256": "bda47c0b23e99d755f3988ed660bb429d24727d7177c9af94dcd4d7f4a50540a"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27x00_w082x50_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27x00_w082x50_2017v1.tif",
+      "prefix_bytes": 3634654,
+      "sha256": "8c72bd55f4bba420a2dca368cf27b62b536bc97f6f409096fcd32dc847e94e2c"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27x25_w082x25_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27x25_w082x25_2017v1.tif",
+      "prefix_bytes": 3816471,
+      "sha256": "7107fbf06dc1ad43fa307f6086092033d45e4811f0a2a2bf554c2bd7db6392c6"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27x25_w082x50_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27x25_w082x50_2017v1.tif",
+      "prefix_bytes": 3969553,
+      "sha256": "a28baceb3622a352c2191f3c30c0e67a56faae3345c00578399ef1924f43b9eb"
+    },
+    {
+      "file": "cudem/8x/ncei19_n27x25_w082x75_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27x25_w082x75_2017v1.tif",
+      "prefix_bytes": 3217642,
+      "sha256": "48393efa9862077bba7f1c3eabfc148f1bbe79af4a152f08c2c991a89fdfb653"
+    },
+    {
+      "file": "cudem/8x/ncei19_n28X00_w082X25_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X00_w082X25_2020v1.tif",
+      "prefix_bytes": 3637227,
+      "sha256": "f5fe3f30f45c730fcd4b6793c391e04d1d04292dfb8a1d8c96b28c1c1dbb90d4"
+    },
+    {
+      "file": "cudem/8x/ncei19_n28X00_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X00_w082X50_2020v1.tif",
+      "prefix_bytes": 3937309,
+      "sha256": "0f72dec80fc1105d0b74f28d465da7349ff1388153b76216e39e5a7a3edcbc62"
+    },
+    {
+      "file": "cudem/8x/ncei19_n28X00_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X00_w082X75_2020v1.tif",
+      "prefix_bytes": 3973556,
+      "sha256": "73a6fd6be432cb365ebfc99510ec6d6afe0a8e146f9a12fa18ca506b03d3d062"
+    },
+    {
+      "file": "cudem/8x/ncei19_n28X00_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X00_w083X00_2020v1.tif",
+      "prefix_bytes": 3713346,
+      "sha256": "0e6207d3574633efeb80c8156a58b0d0e895507064b54d3e2096caf7cdbf24c8"
+    },
+    {
+      "file": "cudem/8x/ncei19_n28X25_w082X50_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X25_w082X50_2020v1.tif",
+      "prefix_bytes": 3771926,
+      "sha256": "be1b1d0b81c21aac734eaaea26b68d08a9467e88d837f00d069af69999dbc3be"
+    },
+    {
+      "file": "cudem/8x/ncei19_n28X25_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X25_w082X75_2020v1.tif",
+      "prefix_bytes": 3889856,
+      "sha256": "4297295a2e1cd83f2a3b08596b039a46260aa88dc9f63dac3007f4f4249562a1"
+    },
+    {
+      "file": "cudem/8x/ncei19_n28X25_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X25_w083X00_2020v1.tif",
+      "prefix_bytes": 3701655,
+      "sha256": "1d3bfc76b5a81ea6c371d0689447709bc6015561483051176271bc4f333600ff"
+    },
+    {
+      "file": "cudem/index.xml",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/?list-type=2&prefix=dem/NCEI_ninth_Topobathy_2014_8483/FL/",
+      "prefix_bytes": null,
+      "sha256": "0ef3aa2e3ffabf5e6c0fa51b70a7666bfcb4a5526102dca1bf89dbeda4903d89"
+    },
+    {
+      "file": "naip/lower-bay.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.579,27.533,-82.407,27.705&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image",
+      "prefix_bytes": null,
+      "sha256": "e420fb67e46733369c2558cde8637c69eb7cda82f2c12ddbf4300d536540d156"
+    },
+    {
+      "file": "naip/skyway.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.742,27.536,-82.570,27.708&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image",
+      "prefix_bytes": null,
+      "sha256": "c3b0c7b32c34328bc34f01c90b76f761955313adcb28a115b9183da9811331fa"
+    },
+    {
+      "file": "naip/tampa.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.546,27.824,-82.374,27.996&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image",
+      "prefix_bytes": null,
+      "sha256": "767b93703ac087c792059c9c8855d6076fd6dda91bae507de4f88bdc400d8940"
+    },
+    {
+      "file": "nlcd/lower-bay.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=540295.0,394295.0,556505.0,410505.0&width=1621&height=1621&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "459e8fcdd3d0d04478cbf425f5c0a5fafb7b5ff7b6139a40a44b2d18f0639300"
+    },
+    {
+      "file": "nlcd/regions-512000.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=511580.0,319580.0,640420.0,448420.0&width=3221&height=3221&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "32c86336dc8289fdb8f94e3e90fe38f0fa429fb88755f96e3b3dc327131836a3"
+    },
+    {
+      "file": "nlcd/regions-640000.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=639580.0,319580.0,768420.0,448420.0&width=3221&height=3221&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "596cc7c45729bb0c410dcbaba91455a8ffcba4b9e013fcd324a086260786edc0"
+    },
+    {
+      "file": "nlcd/skyway.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=524295.0,394295.0,540505.0,410505.0&width=1621&height=1621&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "2fce21e03cf98d82963b148c2e9d9f2558ed709e2e70d8cd82af4f45ee28222f"
+    },
+    {
+      "file": "nlcd/state.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=-4000,-4000,823200,823200&width=4100&height=4100&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "14eb8dcbc59604451342bebf83e94f7f30438569b5638176695a068dbe649d15"
+    },
+    {
+      "file": "nlcd/tampa.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=543295.0,426895.0,559505.0,443105.0&width=1621&height=1621&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "86f70daac6aa47e57b82ce8a3ab399e217731a96ded04cf0a021e4c0fa85fd3a"
+    }
+  ]
+}

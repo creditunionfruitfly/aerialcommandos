@@ -37,8 +37,9 @@ Suggested bed for the Sound Director. Broad open wind above the bay, a low dista
 | Page | Detail | Author and terms | Use |
 | --- | --- | --- | --- |
 | [The Bridges of Tampa Bay](https://esrs.jsc.nasa.gov/Collections/EarthObservatory/articles/TheBridgesofTampaBay.htm) | The modern crossing, dredged islands and a network of finer causeways around St. Petersburg | ISS Crew Earth Observations Facility, NASA Johnson Space Center, frame ISS064-E-26355 on 23 January 2021. NASA media guidance, viewed only | Channel contrast, span trajectory, shallow shelf color, beach width and the broad curve of urban streets |
+| [National Map NAIP imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer) | NW–SE deck trajectory over a dark channel, curved low approaches and the offset ends of two fishing piers. Reference extent 82.70° to 82.62° W, 27.598333° to 27.651667° N | USDA through USGS. U.S. public data | Check the alignment and palette of the current crossing |
 
-No reference photograph is redistributed.
+No reference photograph is redistributed. The theater separately resamples the public NAIP RGB bands into a low-resolution ground tint.
 
 ## Map data
 
@@ -49,6 +50,14 @@ Reproject into EPSG 3086. The pipeline records file identities, stations and che
 | [USGS 3DEP](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services) | National Map `USGS_13_n28w083` GeoTIFF and XML metadata | U.S. public data. Elevation metadata names North American Vertical Datum of 1988 |
 | [NOAA CUDEM](https://www.ncei.noaa.gov/products/coastal-elevation-models) | NOAA NCEI coastal tiles, including `ncei19_n27X75_w082X75_2020v1.tif` | U.S. public data. TIFF ImageDescription names NAVD88 |
 | [Annual NLCD](https://www.usgs.gov/centers/eros/science/annual-nlcd-data-access) | Conterminous U.S. land-cover classes | USGS, public domain. No elevations |
+
+### Map build and review
+
+[The tile manifest](../../theaters/florida/manifest.json) records the precise input URLs, requested byte ranges, checksums and exclusions. For the first playable map the 200 m statewide base stays resident. The 40 m coverage follows the training route and the 10 m tiles cover the Skyway, the lower bay east of it and central Tampa. Farther away the next coarser level remains visible. The land classification follows USGS Annual NLCD. NOAA soundings below the mean surface continue under roads on bridge decks. Unmeasured areas use the shallow-water profile in [the streaming settings](../../data/world/stream.json). This is a game landscape and unsuitable for navigation.
+
+Run `pnpm map` to verify files or Git LFS pointer identities. To rebake from the public sources, use Python 3.12 with [the artist dependencies](../../tools/map/requirements.txt) and run `pnpm map --rebuild --chart`. The sources and a review sheet stay under `art/map/raw/`. Adjacent tiles share the exact edge samples including RGB565 color. The CPU tests unpack every available file and compare those samples. File-level SHA-256 and edge hashes live in the manifest.
+
+The stored grids are little-endian signed decimetres. Each file starts with a 32-byte `FLA1` header, followed by length-prefixed independent [zlib streams](https://www.rfc-editor.org/rfc/rfc1950.html) using [DEFLATE](https://www.rfc-editor.org/rfc/rfc1951.html). Strips reset the height predictor at each row. This permits a bounded amount of decompression per frame.
 
 ## Exclusions
 

@@ -1,9 +1,12 @@
 // All stimuli are synthetic arrays held in memory. No flashing previews are produced.
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
-import { Scan } from './scan.mjs'
+import { Scan, decodeFilter } from './scan.mjs'
 
 const { frame: [w, h] } = JSON.parse(readFileSync('data/art/screening.json', 'utf8'))
+assert.equal(decodeFilter(false), 'scale=' + w + ':' + h + ':flags=area,format=rgb24')
+assert.match(decodeFilter(true), /transferin=709.*transfer=iec61966-2-1.*format=gbrp,/)
+assert.ok(decodeFilter(true).endsWith(decodeFilter(false)))
 const black = Buffer.alloc(w * h * 3)
 const gray = Buffer.alloc(w * h * 3, 128)
 const left = Buffer.from(black)

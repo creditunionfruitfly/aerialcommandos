@@ -193,9 +193,20 @@ export class Scan {
   }
 }
 
+// Camera PNGs are already in display sRGB. The delivery movie has a
+// limited-range 709 matrix and transfer. Convert it before the same area
+// average and luminance calculation, keeping the plain decoder available.
+export function decodeFilter (bt709) {
+  const transfer = bt709
+    ? 'zscale=matrixin=709:rangein=limited:transferin=709:primariesin=709:' +
+      'matrix=gbr:range=full:transfer=iec61966-2-1:primaries=709:dither=error_diffusion,format=gbrp,'
+    : ''
+  return transfer + 'scale=' + w + ':' + h + ':flags=area,format=rgb24'
+}
+
 async function run () {
   const { values } = parseArgs({ options: {
-    video: { type: 'string' }, sequence: { type: 'string' },
+    video: { type: 'string' }, sequence: { type: 'string' }, bt709: { type: 'boolean' },
     from: { type: 'string' }, through: { type: 'string' }
   } })
   const first = Number(values.from ?? 1)
@@ -203,10 +214,11 @@ async function run () {
   const frames = last - first + 1
   assert.ok(Number.isInteger(first) && Number.isInteger(last) && first >= 1 && frames > 0 && last <= film.end)
   assert.ok(!values.video || (!values.sequence && first === 1), 'Start at frame one for video')
+  assert.ok(!values.bt709 || values.video, 'Use --bt709 on a tagged delivery video only')
   const file = values.video ?? values.sequence ?? 'film/frames/delivery/%05d.png'
   const options = ['-nostdin', '-v', 'error', '-threads', '1', '-filter_threads', '1']
   if (!values.video) options.push('-framerate', String(film.fps), '-start_number', String(first), '-start_number_range', '1')
-  options.push('-i', file, '-map', '0:v:0', '-vf', 'scale=' + w + ':' + h + ':flags=area,format=rgb24',
+  options.push('-i', file, '-map', '0:v:0', '-vf', decodeFilter(values.bt709),
     '-threads', '1', '-fps_mode', 'passthrough', '-an')
   if (!values.video || values.through) options.push('-frames:v', String(frames))
   const proc = spawn(process.env.FFMPEG_PATH || 'ffmpeg', [...options, '-f', 'rawvideo', 'pipe:1'],
@@ -233,7 +245,7 @@ async function run () {
   assert.equal(offset, 0)
   assert.equal(scan.frames, frames, 'Unexpected number of frames')
   const report = scan.report()
-  console.log(JSON.stringify({ file, ...report }, null, 2))
+  console.log(JSON.stringify({ file, bt709: values.bt709, ...report }, null, 2))
   if (!report.ok) process.exitCode = 1
 }
 

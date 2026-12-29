@@ -361,6 +361,11 @@ foreach(model IN LISTS models)
         # clusters of the streamed barracks fail the pinned v2 reader.
         list(REMOVE_ITEM pack_options --stream)
         list(APPEND pack_options --no-virtual-geometry)
+    elseif(model MATCHES "^(tangent|pulp_wagon|zephyr_peel)[.]glb$")
+        # A camera cut can cancel a finer mip while a pilot is still on screen.
+        # These three rigs share identical material maps. Loading them whole lets
+        # Stage share one set and keeps cockpit and chase detail ready together.
+        list(REMOVE_ITEM pack_options --stream)
     endif()
     # Replacing a GLB from an archive can move its modification time backwards.
     file(SHA256 "${source}" digest)

@@ -1,6 +1,7 @@
 #pragma once
 #include "host/hud.hpp"
 #include "loofah.hpp"
+#include "render/materials.hpp"
 #include "world/water.hpp"
 #include "features.hpp"
 #include "sun_data.hpp"
@@ -206,7 +207,11 @@ inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, 
 }
 
 inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, const engine::render::Scene& scene) {
-    return prepared(sky, wantsLobes(scene), wantsReflections(scene), wantsScatter(scene));
+    auto q = prepared(sky, wantsLobes(scene), wantsReflections(scene), wantsScatter(scene));
+#ifdef __EMSCRIPTEN__
+    q.fixedMaterials = fixedMaterials(scene);
+#endif
+    return q;
 }
 
 inline void select(engine::gpu::Pipeline& pipeline) {

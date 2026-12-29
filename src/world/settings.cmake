@@ -31,3 +31,6 @@ file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/locations.inc" CONTE
 file(READ data/world/chart.rle words HEX)
 string(REGEX REPLACE "([0-9a-f][0-9a-f][0-9a-f][0-9a-f])" "0x\\1,\n" words "${words}")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/chart.inc" CONTENT "${words}")
+capy_settings(surface data/world/finish.json surface)
+capy_settings(structures data/world/finish.json structures)
+capy_settings(plants data/world/finish.json plants)

@@ -274,6 +274,7 @@ class Commandos final : public host::Game {
         hud.noticeLeft=std::max(0.f,hud.noticeLeft-sim::tick);
         const auto in=session.read(k,menu.options.invert);
         const auto buttons=session.triggers(k,deck.order());
+        views.beforeTick(f);
         session.simulate(in,buttons,saves,menu.destination);
         scenery.waterStep(sim::tick);
         for(const auto& splash:scenery.splashes())deck.splash(splash.at-session.origin);

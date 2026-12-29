@@ -134,7 +134,7 @@ class Session : public Snapshot {
         return elapsed;
     }
     void debrief(ui::Menu& menu,Saves& saves) const {
-        menu.show(ui::Page::debrief,true,true);
+        menu.show(ui::Page::debrief,true,fight.campaign,fight.sparring);
         menu.victory=fight.result==sim::Result::won;
         menu.medals=fight.medals; menu.points=fight.score;
         if(menu.victory) {

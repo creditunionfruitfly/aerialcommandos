@@ -1,4 +1,5 @@
 #include "ui/flight.hpp"
+#include "wet_flight.hpp"
 #include <numbers>
 
 namespace ui {
@@ -219,7 +220,9 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     } else if(waypoint)c.centerText(place.name,c.w*.5f,78,16,amber,1,true);
     if(menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)strip(c,c.h-91,tip(jet,f));
     if(menu.options.captions)strip(c,c.h-139,caption,aqua);
-    if(noticeLeft>0)strip(c,116,notice,amber);
+    if(armed&&sim::rangeMargin(jet.position+origin)<wet_flight::edge_warning_m)
+        strip(c,116,"Training boundary    /    Turn back toward Fort Loofah",amber);
+    else if(noticeLeft>0)strip(c,116,notice,amber);
     else if(saves.notice>0)strip(c,116,saves.note,aqua);
     c.rect(0,c.h-36,c.w,36,fade(ink,.75f));
     c.label(f.campaign?"01    /    WET FEET":f.sparring?"PRACTICE RANGE":"FREE FLIGHT",24,c.h-28,13,amber,Canvas::Align::left,1.2f);

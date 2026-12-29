@@ -108,7 +108,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             header="SOUND";
             for(std::size_t i=0;i<o.gains.size();++i) adjust(Action::slider,Options::names[i],percent(o.gains[i]),int(i));
             adjust(Action::captions,"Captions",toggle(o.captions)); backRow();
-            hint="Use left and right to adjust each level.";
+            hint="Left and right adjust levels. Master controls the opening film mix.";
             break;
         case Page::video:
             header="GRAPHICS";
@@ -154,6 +154,13 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             break;
         case Page::credits: header="CREDITS";backRow();break;
         case Page::debrief:
+            if(sparring) {
+                header="RANGE EXIT";
+                hint="The practice area ends here. Choose Free Flight to explore Florida.";
+                add(Action::range,"Restart practice");
+                add(Action::backToTitle,"Return to title");
+                break;
+            }
             header=victory?"CLEAR TO TAXI":"TRY AGAIN";
             hint=outcome;
             if(!victory)add(Action::checkpoint,"Retry checkpoint");

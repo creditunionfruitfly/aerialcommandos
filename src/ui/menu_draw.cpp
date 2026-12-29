@@ -40,7 +40,7 @@ void Menu::arrange(const Layout& view) {
     line=title ? 40.f : tall ? 42.f : 49.f;
     if(page==Page::help)y=512;
     if(page==Page::credits)y=532;
-    if(page==Page::debrief)y=327;
+    if(page==Page::debrief&&!sparring)y=327;
     if(chart()) {
         mapSize=std::min(view.h-102.f,view.w*.555f);
         mapX=view.w-x*.58f-mapSize;
@@ -147,7 +147,7 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
             if(!index)c.label("Move a stick or pedal",start,156,16,fog,Canvas::Align::left,0,false,cell*2);
         }
         if(chart())paintChart(c,jet,origin);
-        if(page==Page::debrief) {
+        if(page==Page::debrief&&!sparring) {
             c.label("WET FEET     /     "+std::to_string(points)+" POINTS",x,151,18,amber);
             constexpr std::array badges{"FINISH","CLEAN RUN","HIDDEN DUCK"};
             for (int i=0;i<3;++i) {

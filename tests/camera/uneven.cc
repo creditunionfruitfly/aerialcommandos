@@ -58,6 +58,43 @@ int main() {
         std::cout<<cuts<<" declared opening shots in "<<frames<<" frames, zero guessed cuts.\n";
     }
     const sim::Encounter fight{};
+#ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
+    // High at native Retina during film rendering. Reproduce the long frames
+    // and stick reversals that caused seven false cuts in each Easy camera.
+    constexpr std::array<float,12> slow{.1f,.1f,.0834f,.1f,.05f,.0167f,.1f,.0333f,.1f,.1f,.0833f,.0167f};
+    for(auto mode:{sim::Mode::easy,sim::Mode::sim})for(auto view:{View::chase,View::cockpit,View::portrait}) {
+        Rigs rigs;
+        rigs.view=view;
+        auto now=sim::airStart(mode,{0,1500,0},0,180);
+        auto previous=now;
+        double remainder=0,shownTime=0;
+        unsigned frames=0;
+        std::uint64_t first=0;
+        while(shownTime<14.) {
+            remainder+=slow[frames++%slow.size()];
+            while(remainder>=sim::tick) {
+                previous=now;
+                const auto phase=now.ticks%180;
+                sim::step(now,{.roll=phase<60?1.f:phase<120?-1.f:0.f});
+                remainder-=sim::tick;
+            }
+            const auto shown=sim::interpolate(previous,now,float(remainder/sim::tick));
+            const auto instant=double(previous.ticks)*sim::tick+remainder;
+            const auto dt=float(instant-shownTime);
+            shownTime=instant;
+            rigs.offer(shown,fight,dt,68,false,false);
+            rigs.step(dt);
+            const auto& camera=rigs.cameras.shown();
+            const auto number=rigs.cameras.frame(1280,720).number;
+            if(!first)first=number;
+            if(first!=number||rigs.guesses||camera.sight!=shown.position||camera.sightVelocity!=shown.velocity) {
+                std::cerr<<"Bank at "<<shownTime<<" seconds. "<<rigs.cameras.why()<<"\n";
+                return 6;
+            }
+        }
+        std::cout<<frames<<" bank frames. "<<rigs.cameras.why()<<". No guessed cuts.\n";
+    }
+#endif
     for (auto mode:{View::chase,View::cockpit,View::portrait}) {
         Rigs rigs;
         rigs.view=mode;

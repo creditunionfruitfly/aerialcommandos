@@ -19,10 +19,18 @@
 namespace flight_camera {
 namespace cam = engine::camera;
 enum class View { chase, cockpit, portrait, free, target, carrot, film, photo };
+// The director sees the same point and the same time as the drawn model.
+// Set these after placing any local camera in the aircraft's world frame.
+inline void followJet(cam::State& state,const sim::State& jet) {
+    state.sight=jet.position;
+#ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
+    state.sightVelocity=jet.velocity;
+#endif
+}
 inline cam::State pilot(const sim::State& jet) {
     const auto lens=cam::Lens{.focal=cam_pilot::lens_mm}.fov(glm::radians(rig_view::pilot_fov));
     auto s=cam::within(jetPose(jet),cam::look(rig_view::pilot,rig_view::pilot_aim,lens));
-    s.sight=jet.position;
+    followJet(s,jet);
     return s;
 }
 
@@ -57,7 +65,7 @@ class Rigs {
         const auto eye=jet.position-line*(chase_back_m+speed*chase_extra_m)+up*(chase_up_m+chase_up_speed_m*speed);
         bank=std::lerp(bank,std::sin(jet.bank)*chase_bank,1-std::exp(-chase_response*dt));
         auto chase=cam::look(eye,jet.position+up*chase_aim_m,lens.fov(glm::radians(lookAngle)),steady?0.f:bank);
-        chase.sight=jet.position;
+        followJet(chase,jet);
         chase.focus=jet.position;
         cam::State base=chase;
         if(view==View::chase) {
@@ -67,7 +75,7 @@ class Rigs {
             if(!steady) seat.y-=lean_m*std::tanh(jet.load-1);
             base=cam::within(jetPose(jet),cam::look(seat,shoulder_aim,lens.fov(glm::radians(fov))));
             if(steady)base.roll=0;
-            base.sight=jet.position;
+            followJet(base,jet);
             base.focus=jet.position+line*high_speed;
             cameras.offer(view,base,{int(cam_cockpit::priority),cam_cockpit::blend_s,cam_cockpit::blend_s,"Cockpit"});
         } else {
@@ -90,7 +98,7 @@ class Rigs {
             const auto sight=glm::normalize(path);
             auto target=cam::look(jet.position-sight*target_back_m+up*target_up_m,
                                   jet.position+path*.5f,chase.lens);
-            target.sight=jet.position;
+            followJet(target,jet);
             cameras.offer(View::target,target,{int(cam_target::priority),cam_target::blend_s,cam_target::blend_s,"Target"});
         }
         if(ride && fight.hud.ride>=0) {

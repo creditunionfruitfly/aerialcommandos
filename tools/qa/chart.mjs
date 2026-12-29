@@ -62,14 +62,19 @@ try {
     const chart=await wait('chart at '+p.id,s=>s.page==='map')
     assert.equal(chart.selected,'Destination')
     await key('ArrowRight')
-    assert.equal((await state()).destination,i)
+    const marker=await state()
+    assert.equal(marker.destination,i)
+    assert.equal(marker.chartID,p.id)
+    assert.ok(Number.isFinite(marker.chartElevation_m)&&marker.chartElevation_m>=0)
     if(i===1||i===0)await shot('map-'+p.id)
     await select('Fly from here')
     const jet=await wait('launch at '+p.id,s=>s.mode==='easy'&&s.viewReady)
     assert.equal(jet.destination,i)
     assert.ok(!jet.campaign&&!jet.range&&!jet.grounded)
     assert.ok(jet.speed_mps>0)
-    const expected=[p.east_m-home.east_m,i?arrival_height_m:start_height_m,
+    // Outside Fort Loofah an approach starts above the marker's terrain.
+    // The projected east and north still come directly from the owner map.
+    const expected=[p.east_m-home.east_m,i?marker.chartElevation_m+arrival_height_m:start_height_m,
       home.north_m-p.north_m+(i?approach_offset_m:0)-cruise_mps*jet.ticks/tick_hz]
     const error=Math.hypot(...jet.position.map((x,k)=>x-expected[k]))
     assert.ok(error<=route_tolerance_m,p.id+' start error '+error+' m')
@@ -88,7 +93,7 @@ try {
     assert.deepEqual(f.position,still.position)
     assert.equal(f.misses,0,f.lastMiss)
     assert.equal(f.guesses,0,p.id)
-    visits.push({id:p.id,position:f.position,error_m:error,resident:f.resident,
+    visits.push({id:p.id,position:f.position,elevation_m:marker.chartElevation_m,error_m:error,resident:f.resident,
       accepted:f.acceptedTile,revision:f.tileRevision,ground:f.groundRevision})
     await key('p')
     await wait('unfreeze '+p.id,s=>s.mode==='easy'&&s.ticks>still.ticks)

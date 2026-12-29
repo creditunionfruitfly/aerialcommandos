@@ -18,6 +18,7 @@
 #include "ui/inset.hpp"
 #include "views.hpp"
 #include "world/florida.hpp"
+#include "world/geo.hpp"
 #include "world/stream.hpp"
 #include <engine/render/open-sky.hpp>
 #if __has_include(<engine/render/origin.hpp>)
@@ -505,6 +506,11 @@ class Commandos final : public host::Game {
         out.number("gear",jet.gear); out.flag("grounded",jet.grounded);
         out.flag("landed",jet.landed);out.flag("bailed",jet.bailed);
         out.integer("destination",menu.destination);
+        if(menu.chart()) {
+            const auto& place=::world::places()[std::size_t(menu.destination)];
+            out.text("chartID",place.id);
+            out.number("chartElevation_m",place.position.y);
+        }
         out.flag("campaign",f.campaign&&flying);out.integer("beat",int(f.beat));
         out.flag("range",f.sparring&&flying);out.integer("target",f.hud.target);out.number("lock",f.stock.lock);
         out.integer("wakeRows",scenery.peakWakeRows());

@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { packager } from '@electron/packager'
-import { Resvg } from '@resvg/resvg-js'
+import { icon as drawIcon } from './icon.mjs'
 
 if (process.platform !== 'darwin') throw Error('Run the Mac packaging step on macOS')
 const milestone = process.argv[2] ?? 'local'
@@ -16,10 +16,8 @@ const dir = join(work, 'player')
 mkdirSync(dir)
 const iconset = join(work, 'Capy.iconset')
 mkdirSync(iconset)
-const logo = readFileSync('tools/mac/wing.svg')
 for (const size of [16,32,128,256,512]) for (const scale of [1,2]) {
-  const icon = new Resvg(logo, { fitTo: { mode:'width', value: size*scale } })
-  writeFileSync(join(iconset, 'icon_' + size + 'x' + size + (scale === 2 ? '@2x' : '') + '.png'), icon.render().asPng())
+  writeFileSync(join(iconset, 'icon_' + size + 'x' + size + (scale === 2 ? '@2x' : '') + '.png'), drawIcon(size*scale))
 }
 const icon = join(work, 'Capy.icns')
 execFileSync('iconutil', ['-c','icns',iconset,'-o',icon])

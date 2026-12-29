@@ -9,3 +9,5 @@ film/**/frames/
 .env.*
 .DS_Store
 builds/
+__pycache__/
+*.blend[0-9]

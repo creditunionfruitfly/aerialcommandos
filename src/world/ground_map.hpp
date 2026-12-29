@@ -54,59 +54,175 @@ struct Noise {
     }
 };
 
-// Aperiodic spacing within one wrap. The contrast map represents small
-// surfaces, not infrastructure, places or approaches on the flight chart.
-inline void developed(std::vector<std::uint8_t>& rgba) {
+// A material-scale impression of built cover. The green channel retains
+// the organic grain, red and blue carry small chroma differences, and the
+// alpha channel modulates light and shadow on developed land only.
+struct Parcels {
+    using Paint=glm::vec3;
+    std::vector<std::uint8_t>& pixels;
     detail::Random random{std::uint32_t(d::seed)};
-    const auto put=[&](int x,int y,float value) {
-        const int i=x&(width-1), j=y&(width-1);
-        rgba[4*(j*width+i)+3]=byte(value);
-    };
-    const auto band=[&](int line,int axis) {
+
+    static int index(int x,int y) { return 4*((y&(width-1))*width+(x&(width-1))); }
+    void ink(int x,int y,Paint paint,float light=0) {
+        const int i=index(x,y);
+        const float base=float(pixels[i+1])/255.f;
+        paint+=d::balance;
+        pixels[i]=byte(base+paint.y);
+        pixels[i+2]=byte(base+paint.z);
+        pixels[i+3]=byte(paint.x+light);
+    }
+    void fill(int left,int top,int right,int bottom,Paint paint) {
+        for (int y=top;y<bottom;++y)
+            for (int x=left;x<right;++x) ink(x,y,paint);
+    }
+    static int band(int line,int axis) {
         const float r=detail::noise(line%cells,axis);
         return line*block+int(2*d::jitter_px*r);
-    };
-    for (int j=0;j<cells;++j) {
-        const int first=band(j,1), last=band(j+1,1);
-        const auto offset=int(detail::noise(j,2)*block);
-        const int cross=random.unit()<d::arterial ? int(d::lane_px.z) : int(d::lane_px.y);
-        for (int i=0;i<cells;++i) {
-            const int left=band(i,0)+offset, right=band(i+1,0)+offset;
-            const int street=random.unit()<d::arterial ? int(d::lane_px.y) : int(d::lane_px.x);
-            const float lane=random.range(d::pavement.x,d::pavement.y);
-            for (int y=first;y<last;++y) {
-                for (int x=left;x<right;++x) {
-                    const int setback=std::min(y-first-cross,x-left-street);
-                    if (setback<=0) put(x,y,setback==0 ? d::pavement.z : lane);
-                }
-            }
-            const bool large=random.unit()<d::commercial;
-            const int pitch=int(random.range(d::lot_px.x,d::lot_px.y))*(large ? 2 : 1);
-            const int rows=std::max(1,(last-first-cross)/int(large ? d::lot_px.z*2 : d::lot_px.z));
-            const int count=std::max(1,(right-left-street)/pitch);
-            const int sx=left+street+1, sy=first+cross+1;
-            for (int z=0;z<rows;++z) {
-                for (int a=0;a<count;++a) {
-                    if (random.unit()<d::open_space) continue;
-                    const int x0=sx+(right-sx)*a/count, x1=sx+(right-sx)*(a+1)/count;
-                    const int y0=sy+(last-sy)*z/rows, y1=sy+(last-sy)*(z+1)/rows;
-                    const int mx=std::max(1,int((x1-x0)*random.range(d::inset_min,d::inset_max)));
-                    const int my=std::max(1,int((y1-y0)*random.range(d::inset_min,d::inset_max)));
-                    const float top=random.range(d::roof.x,d::roof.y);
-                    const float shade=random.range(d::shade.x,d::shade.y);
-                    const int eave=large ? int(d::shade.z) : 1;
-                    for (int y=y0+my;y<y1-my+eave;++y) {
-                        for (int x=x0+mx-eave;x<x1-mx;++x) {
-                            const bool side=x<x0+mx || y>=y1-my;
-                            const float tint=x<(x0+x1)/2 ? top : top*d::roof.z;
-                            put(x,y,side ? shade : tint);
-                        }
-                    }
-                }
+    }
+    // The morning light comes from the east. The crowns have an irregular
+    // silhouette and cast their shadows toward the west and slightly south.
+    void crown(int x,int y) {
+        const int r=int(random.range(d::crown_px.x,d::crown_px.y));
+        const int shift=int(float(r)*d::crown_px.z);
+        const float tone=random.range(-d::leaf_light.x,d::leaf_light.x);
+        const float inverse=1.f/float(r);
+        for (int v=-r;v<=r;++v) {
+            for (int u=-r;u<=r;++u) {
+                const auto edge=float(u*u+v*v)*inverse*inverse;
+                const float noise=detail::noise(x+u,y+v);
+                if (edge>1+noise*d::leaf_light.z) continue;
+                ink(x+u-shift,y+v+1,d::shadow);
+                ink(x+u,y+v,d::leaf,tone+d::leaf_light.y*(float(u)*inverse-edge+noise));
             }
         }
     }
-}
+    void lane(int left,int top,int right,int bottom,int across,int down) {
+        const bool main=across>=int(d::lane_px.z);
+        const int dash=int(d::stripe_px.x);
+        const float worn=random.range(-d::wear,d::wear);
+        for (int y=top;y<bottom;++y) {
+            for (int x=left;x<right;++x) {
+                const int u=x-left,v=y-top;
+                if (v>=across && u>=down) {
+                    if (v==across || u==down || x==right-1 || y==bottom-1) ink(x,y,d::walk);
+                    continue;
+                }
+                const bool line=(main && v==across/2 && u>down && (u%dash)<dash/2) ||
+                                (down>int(d::lane_px.x) && u==down/2 && v>across && v%dash<dash/2);
+                const bool stop=main && v==across+1 && u<down;
+                if (line || stop) ink(x,y,d::stripe);
+                else ink(x,y,d::pavement,worn+d::weather.y*detail::noise(x,y));
+            }
+        }
+    }
+    void roof(int left,int top,int right,int bottom,bool large) {
+        const int shade=int(random.range(d::shadow_px.x,large?d::shadow_px.z:d::shadow_px.y));
+        const int depth=std::max(1,int(shade*d::shadow_south));
+        fill(left-shade,top+depth,right-shade,bottom+depth,d::shadow);
+        // One age for the entire roof. A narrow bright lip and service
+        // units break up larger, flat roofs. Smaller roofs have hip ends.
+        const auto topcoat=large ? d::white : (random.unit()<d::tile_share ? d::tile : d::shingle);
+        const float age=random.range(-d::age.x,large?d::age.y:d::age.z);
+        const auto pitch=d::slope;
+        const bool north=random.unit()<.5f;
+        const int ridge=left+(right-left)/2;
+        const int ridgeY=top+(bottom-top)/2;
+        for (int y=top;y<bottom;++y) {
+            for (int x=left;x<right;++x) {
+                const int gable=std::min(y-top,bottom-1-y);
+                const int edge=std::min(x-left,right-1-x);
+                const auto side=(north ? 2*gable<edge : gable<2*edge) ?
+                    (y<ridgeY ? -pitch.y : pitch.y) : (x<ridge ? pitch.x : pitch.z);
+                const auto light=large ? (edge==0||gable==0 ? d::coping : 0.f) : side;
+                const auto joint=large && (y-top)%int(d::weather_px)==0 ? d::roof_joint : 0.f;
+                ink(x,y,topcoat,age+light-joint+d::weather.x*detail::noise(x,y));
+            }
+        }
+        if (large) {
+            const int pitchX=int(d::plant_px);
+            for (int y=top+pitchX;y<bottom-2;y+=pitchX)
+                for (int x=left+pitchX;x<right-2;x+=pitchX) {
+                    if (random.unit()>d::equipment) continue;
+                    const auto span=int(random.range(d::unit_px.x,d::unit_px.y));
+                    fill(x-1,y+1,x+span-1,y+2,d::diverter);
+                    fill(x,y,x+span,y+1,d::vent);
+                    ink(x,y,d::walk);
+                }
+        }
+    }
+    void lot(int x,int y,int end,int last,bool large,bool north) {
+        const int w=end-x,h=last-y;
+        const int mx=std::max(1,int(w*random.range(d::inset_min,d::inset_max)));
+        const int my=std::max(1,int(h*random.range(d::inset_min,d::inset_max)));
+        const int px=x+mx,py=y+my;
+        const auto plant=[&]() {
+            return int(random.range(float(x),float(end)));
+        };
+        const bool open=random.unit()<d::open_space;
+        if (large && !open) {
+            const int longSide=std::max(w,h);
+            for (int b=y;b<last;++b)
+                for (int a=x;a<end;++a)
+                    ink(a,b,d::concrete,(a-x+b-y)*d::weather.z/float(longSide));
+            // Pale parking bays, broken by shade trees on the verge.
+            for (int a=x;a<end-1;a+=int(d::stripe_px.y)) {
+                const int stop=north ? y : last-1;
+                const int sign=north ? 1 : -1;
+                const bool parked=random.unit()<d::loaded_bay;
+                for (int v=0;v<std::min(my-1,int(d::unit_px.y));++v) {
+                    ink(a,stop+sign*v,d::walk);
+                    if (parked) ink(a+1,stop+sign*v,v==0 ? d::diverter : d::van);
+                }
+            }
+        } else {
+            auto grass=d::lawn;
+            grass.x+=random.range(-d::yard,d::yard);
+            fill(x,y,end,last,grass);
+            if (!open) fill(px,y+(north?0:h-my),px+int(d::stripe_px.z),north?py:last,d::walk);
+        }
+        if (!open) {
+            roof(px,py,end-mx,last-my,large);
+            if (!large && my>1 && random.unit()<d::wing) {
+                const int w0=x+(end-x)/2;
+                const int front=north ? y+1 : last-my-1;
+                const int rear=north ? py+1 : last-1;
+                fill(w0-1,front,w0,rear,d::shadow);
+                fill(w0,front,end-mx,rear,d::shingle);
+                fill(end-mx-1,front,end-mx,rear,d::walk);
+            }
+        }
+        const auto limit=open ? d::trees.z : (large ? d::trees.x : d::trees.y);
+        const int trees=int(random.range(1,limit+1.f));
+        for (int k=0;k<trees;++k) {
+            const int u=plant();
+            const int inset=int(random.unit()*h*d::tree_band);
+            const int edge=random.unit()<.5f ? y+inset : last-1-inset;
+            const int v=open ? int(random.range(float(y),float(last))) : edge;
+            crown(u,v);
+        }
+    }
+    void paint() {
+        for (int j=0;j<cells;++j) {
+            const int first=band(j,1), last=band(j+1,1);
+            const int offset=int(detail::noise(j/int(d::runs),2)*block);
+            const int cross=random.unit()<d::arterial ? int(d::lane_px.z) : int(d::lane_px.y);
+            for (int i=0;i<cells;++i) {
+                const int left=band(i,0)+offset, right=band(i+1,0)+offset;
+                const int street=random.unit()<d::arterial ? int(d::lane_px.y) : int(d::lane_px.x);
+                lane(left,first,right,last,cross,street);
+                const bool large=random.unit()<d::commercial;
+                const int pitch=int(random.range(d::lot_px.x,d::lot_px.y))*(large ? 2 : 1);
+                const int sx=left+street+1,sy=first+cross+1,ex=right-1,ey=last-1;
+                const int rows=std::max(1,(ey-sy)/int(large ? d::lot_px.z*2 : d::lot_px.z));
+                const int count=std::max(1,(ex-sx)/pitch);
+                for (int z=0;z<rows;++z)
+                    for (int a=0;a<count;++a)
+                        lot(sx+(ex-sx)*a/count,sy+(ey-sy)*z/rows,
+                            sx+(ex-sx)*(a+1)/count,sy+(ey-sy)*(z+1)/rows,large,z*2<rows);
+            }
+        }
+    }
+};
 
 // One RGBA map. RGB carries multiscale organic detail. Alpha is signed
 // parcel contrast about the middle value, never surface transparency.
@@ -133,7 +249,7 @@ inline std::vector<std::uint8_t> texture() {
             rgba[i+3]=byte(.5f+d::yard*canopy);
         }
     }
-    developed(rgba);
+    Parcels{rgba}.paint();
     return rgba;
 }
 } // namespace field

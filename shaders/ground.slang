@@ -1,12 +1,16 @@
-// The ordinary RGB texture keeps canopy and field detail in all renderers.
-// Only developed NLCD cover carries parcel contrast in the raster pass.
-// readSurface has already multiplied the map by the vertex, including its
-// alpha. Removing the neutral value gives a weighted, zero-centred signal.
+// The sampled albedo already includes the vertex colour and its cover
+// weight. Recover the neutral grain from green. The signed differences
+// in red and blue tint individual roofs and groups of trees.
 void materialSurface(MaterialInput i, inout MaterialSurface s) {
     float dry = smoothstep(-i.parameters.y, 0, i.local.y);
-    float contrast = (s.alpha - i.parameters.w * i.color.a) * i.parameters.x;
-    s.color = lerp(i.color.rgb * i.parameters.z, saturate(s.color * (1 + contrast)), dry);
-    s.normal = lerp(i.normal, s.normal, dry);
+    float built = i.color.a;
+    float shade = (s.alpha - i.parameters.w * built) * i.parameters.x;
+    float3 ground = i.color.rgb * i.parameters.z;
+    float3 natural = i.color.rgb * (s.color.g / max(i.color.g, 1e-6));
+    float3 roofs = ground + (s.color - natural) * i.parameters.x;
+    float3 paint = lerp(natural, roofs, built) + ground * shade;
+    s.color = lerp(ground, saturate(paint), dry);
+    s.normal = lerp(i.normal, s.normal, dry * (1 - built));
     s.alpha = 1;
 }
 

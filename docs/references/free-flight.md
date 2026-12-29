@@ -34,6 +34,25 @@ The material uses projected metres throughout. A slow variation in local scale b
 
 Check the [surface test](../../tests/world/cover.cpp) with `ctest --preset cpu -R cover -V`. It compares the surveyed color at a district edge, the phase after a rebase, and contrast on each side of a full texture wrap. In flight, cross the west edge of each downtown district from 850 m and review the Miami shore from 120 m. The 200 m grid smooths coves and roofs remain flat on the unmodeled coast. Keep the ground texture continuous until mapped cover changes. Check the horizon again with distant detail reduced.
 
+### Developed ground at 2 m
+
+The [material settings](../../data/world/ground.json) use the [Tampa](tampa-bay.md#downtown) and [Orlando](orlando.md#downtown-approach) National Map aerial exports already in the map workflow. The images guide the balance of crown shade, pale paving, dark roofs and lighter commercial areas. The design represents the appearance of a neighborhood. The mapped streets and building positions inside each district still come from its own survey.
+
+To repeat the contrast check, use the 1,640 by 1,640 USDA NAIP exports [over Tampa](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.4745,27.9303,-82.4450,27.9598&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image) and [over Orlando](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-81.391,28.53,-81.36,28.557&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image). Read a 384 m square from each northwest corner below. Coordinates are metres east and south of the chart pin in EPSG 3086. Average the three color bands separately into 2 m cells. Estimate brightness with weights 0.2126, 0.7152 and 0.0722 for red, green and blue. At each spacing average square groups of these cells before dividing the population standard deviation by the mean.
+
+| Pin | Residential sample corners | Commercial sample corners |
+| --- | --- | --- |
+| Orlando, Lake Eola | (180, −800), (450, −340) | (−720, −370), (−630, 0) |
+| Tampa | (−1350, −830), (−1340, 1100) | (−80, −760), (0, −290) |
+
+| Brightness variation | 2 m | 16 m | 32 m |
+| --- | ---: | ---: | ---: |
+| Four residential samples | 29–37% | 18–23% | 13–17% |
+| Four commercial samples | 28–42% | 21–34% | 17–28% |
+| Developed material on a neutral surface | 31% | 18% | 12% |
+
+The [CPU test](../../tests/world/cover.cpp) uses the square root of the green-channel light factor as a brightness estimate. The measurements exclude direct sunlight, cloud shadows and color already carried by the terrain. The projected texture keeps one 1,024 by 1,024 RGBA image with the same normal and roughness maps. The raster material reads natural grain from green and adds chroma and shadow on developed land. The tracing fallback sees subtle tint through the standard RGB path. In the player, look for repeated bright commercial strips on the Miami approach and compare the same ground at the western edge of each district.
+
 ### Commercial edges
 
 The low outer blocks use the same public point clouds as the [Hillsborough skyline](tampa-bay.md#downtown) and the [Lake Eola approach](orlando.md#downtown-approach). Transform levels 3 to 7 from EPSG 3857 into 3086, measure east and south from the chart pin, then compare with the 10 m 3DEP, Annual NLCD and USDA NAIP samples for that city. The following thresholds are art direction choices for selecting anonymous masses and groups of trees. They give no information about a building’s use or occupants.

@@ -78,6 +78,50 @@ double repetition(const std::vector<double>& field,unsigned side,double mean) {
     return worst;
 }
 
+// Compare source-like brightness contrast on a neutral, fully developed
+// sample. Area average the 2 m pixels to the flight view, without the
+// unrelated color differences already supplied by the terrain survey.
+void developedLight(const std::vector<std::uint8_t>& rgba) {
+    constexpr unsigned step=unsigned(d::review_spacing_m/d::metres_per_pixel), side=width/step;
+    std::vector<double> wide(side*side);
+    glm::dvec3 mean{};
+    double sum=0, squares=0;
+    for (unsigned z=0;z<width;++z)
+        for (unsigned x=0;x<width;++x) {
+            const auto i=4*(z*width+x);
+            mean+=glm::dvec3(rgba[i],rgba[i+1],rgba[i+2]);
+            const double shade=1.+(rgba[i+3]/255.-d::neutral)*d::contrast;
+            const double brightness=std::sqrt(std::max(0.,shade));
+            wide[(z/step)*side+x/step]+=brightness/(step*step);
+            sum+=brightness;
+            squares+=brightness*brightness;
+        }
+    mean/=255.*width*width;
+    const auto drift=glm::abs(mean-glm::dvec3(d::reference_rgb));
+    if (std::max({drift.r,drift.g,drift.b})>1./255)
+        throw std::runtime_error("Map changed the mean aerial color");
+    const auto avg=sum/(width*width);
+    double variance=0;
+    for (const auto light:wide) variance+=(light-avg)*(light-avg);
+    double distant=0;
+    static_assert(side%2==0);
+    for (unsigned z=0;z<side;z+=2)
+        for (unsigned x=0;x<side;x+=2) {
+            const auto i=z*side+x;
+            const auto light=(wide[i]+wide[i+1]+wide[i+side]+wide[i+side+1])*.25;
+            distant+=(light-avg)*(light-avg);
+        }
+    const auto far=std::sqrt(4*distant/wide.size())/avg;
+    const auto local=std::sqrt(squares/(width*width)-avg*avg)/avg;
+    const auto flight=std::sqrt(variance/wide.size())/avg;
+    std::cout<<"Developed brightness variation at "<<d::metres_per_pixel<<" m "<<local<<", at "
+             <<d::review_spacing_m<<" m "<<flight<<", at "<<2*d::review_spacing_m<<" m "<<far<<'\n';
+    if (!(local>=d::relative_low.x && local<=d::relative_high.x &&
+          flight>=d::relative_low.y && flight<=d::relative_high.y &&
+          far>=d::relative_low.z && far<=d::relative_high.z))
+        throw std::runtime_error("Developed material outside reference contrast");
+}
+
 void inspect(const std::vector<std::uint8_t>& rgba,unsigned channel) {
     constexpr auto step=unsigned(d::review_spacing_m/d::metres_per_pixel);
     static_assert(step>0 && width%step==0);
@@ -116,6 +160,7 @@ int main() {
     projection();
     const auto map=world::cover::field::texture();
     if (map.size()!=4*width*width) throw std::runtime_error("Missing projected surface");
+    developedLight(map);
     inspect(map,1);
     inspect(map,3);
 }

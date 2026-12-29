@@ -17,7 +17,7 @@ Compare the same shots in each shipping player. The [round-trip test](../../test
 
 ## Detail in motion
 
-For each scenery class, record a continuous descent and climb through all three distances in [Addendum C](../canon.md). Use the same time, weather, speed and route on each comparison. Cross a detail boundary, bank while looking back at it, then cross it again. Pair each clip with the preset, frame times and the active and accepted tile keys. In the [stream report](../../src/world/stream.hpp), a change in `tileRevision` identifies an accepted tile even if an eviction leaves the resident count unchanged. A late read after a chart jump must keep the destination’s base visible until the finer terrain has loaded.
+For each scenery class, record a continuous descent and climb through all three distances in [Addendum C](../canon.md#addendum-c-scenery-at-flight-altitude). Use the same time, weather, speed and route on each comparison. Cross a detail boundary, bank while looking back at it, then cross it again. Pair each clip with the preset, frame times and the active and accepted tile keys. In the [stream report](../../src/world/stream.hpp), a change in `tileRevision` identifies an accepted tile even if an eviction leaves the resident count unchanged. A late read after a chart jump must keep the destination’s base visible until the finer terrain has loaded.
 
 | View | Inspect on both passes |
 | --- | --- |
@@ -27,7 +27,7 @@ For each scenery class, record a continuous descent and climb through all three 
 
 The preliminary M3 player uses [distance thresholds with hysteresis](../../src/world/florida.cpp) for groups of meshes. For example, the [downtown towers](../../data/world/downtown.json) enter at 93 km and their roof fittings at 11.2 km. [Waterfront geometry](../../data/world/riverfront.json) enters at 12.4 km and its trees at 7.5 km. Those distances measure slant range to the group origin. Groups can still appear in one frame. Much of the city ground beyond the modeled blocks uses color from above. Trees use cutout foliage, and buildings share families of materials. The owner’s later scenery review needs detailed meshes and material maps at all three distances, including for ordinary streets, buildings and trees. These static exports alone cannot establish that standard.
 
-Use the skydive and space station descent in the owner’s read-only HoldMyHand repository as visual references for a later cloud and mist comparison. Judge light, depth and movement through the layers. Keep all reference assets outside this project.
+For the cloud and mist review, study the skydive and space station drop only in the owner’s [HoldMyHand Git repository](https://github.com/creditunionfruitfly/holdmyhand). Keep the repository read-only. Compare the depth, light and motion of each layer during descent. Use the sequences for visual reference only and build the game’s effects with original assets.
 
 ## Static geometry in Blender
 

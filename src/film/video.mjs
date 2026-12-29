@@ -1,8 +1,9 @@
 // The only startup request for the movie is a new campaign or an Extras selection.
 // A decoder error returns control to the live briefing or Extras.
 export class FilmScreen {
-  constructor(dom) {
+  constructor(dom, labels) {
     this.dom = dom
+    this.labels = labels
     this.state = 'idle'
   }
   play(gain, captions) {
@@ -16,11 +17,11 @@ export class FilmScreen {
     movie.playsInline = true
     movie.preload = 'auto'
     movie.volume = Math.max(0, Math.min(1, gain))
-    movie.muted = !movie.volume
+    movie.muted = gain <= 0
     movie.controls = false
     movie.disablePictureInPicture = true
     movie.id = 'opening-film'
-    movie.setAttribute('aria-label', "Bath Time’s Over")
+    movie.setAttribute('aria-label', this.labels['opening.title'])
     track.kind = 'captions'
     track.srclang = 'en'
     track.label = 'English'
@@ -32,6 +33,7 @@ export class FilmScreen {
         if (this.movie !== movie || this.state === 'error') return
         if (Number.isFinite(movie.currentTime)) this.position = movie.currentTime
         this.state = state
+        this.dismiss?.()
       }
       movie.addEventListener(kind, set)
       return set
@@ -44,11 +46,66 @@ export class FilmScreen {
     this.dom.body.appendChild(movie)
     if (track.track) track.track.mode = captions ? 'showing' : 'disabled'
     this.skip(0)
-    try { movie.play().catch(fail) } catch { fail() }
+    this.start(movie, fail)
+  }
+  start(movie, fail) {
+    const leader = this.dom.createElement('div')
+    const title = this.dom.createElement('strong')
+    const status = this.dom.createElement('p')
+    const button = this.dom.createElement('button')
+    leader.id = 'film-leader'
+    title.textContent = this.labels['opening.title']
+    status.id = 'film-message'
+    status.setAttribute('role', 'status')
+    button.type = 'button'
+    button.textContent = this.labels['opening.play']
+    button.setAttribute('aria-describedby', status.id)
+    leader.appendChild(title)
+    leader.appendChild(status)
+    leader.appendChild(button)
+    this.dom.body.appendChild(leader)
+
+    // Only a browser permission rejection needs a gesture. Retry this same
+    // element inside the event itself, keeping the volume and caption track.
+    const retry = () => {
+      if (this.movie !== movie || this.state !== 'blocked') return
+      this.dom.removeEventListener('keydown', key, {capture:true})
+      attempt()
+    }
+    const key = event => {
+      if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return
+      if (event.key !== 'Enter' && !(event.key === ' ' && event.target === button)) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (!event.repeat) retry()
+    }
+    this.dismiss = () => {
+      this.dom.removeEventListener('keydown', key, {capture:true})
+      leader.remove()
+      this.dismiss = null
+    }
+    const rejected = error => {
+      if (this.movie !== movie || this.state !== 'loading') return
+      if (error?.name !== 'NotAllowedError') return fail()
+      this.state = 'blocked'
+      status.textContent = this.labels[movie.muted ? 'opening.muted' : 'opening.retry']
+      button.hidden = false
+      button.focus({preventScroll:true})
+      this.dom.addEventListener('keydown', key, {capture:true})
+    }
+    const attempt = () => {
+      this.state = 'loading'
+      button.hidden = true
+      status.textContent = this.labels['opening.loading']
+      try { movie.play().catch(rejected) } catch (error) { rejected(error) }
+    }
+    button.addEventListener('click', retry)
+    attempt()
   }
   time() {
     if (!this.movie || this.state === 'error') return -1
     if (this.state === 'ended') return -2
+    if (this.state === 'blocked') return -3
     const t = this.movie.currentTime
     if (Number.isFinite(t)) this.position = t
     return this.position
@@ -66,6 +123,7 @@ export class FilmScreen {
   stop() {
     const previous = this.movie
     this.movie = null
+    this.dismiss?.()
     this.notch?.remove()
     this.notch = null
     this.state = 'idle'

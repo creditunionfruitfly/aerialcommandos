@@ -123,14 +123,29 @@ class Element extends EventTarget {
   remove(){this.removed=true}
   removeAttribute(name){delete this[name]}
   play(){return Promise.resolve()}
+  focus(){this.focused=true}
   pause(){this.paused=true}
   load(){this.reset=true}
   emit(type){this.dispatchEvent(new Event(type))}
 }
 
+const labels=json('data/strings.json')
+class Document extends EventTarget {
+  body=new Element()
+  createElement(kind) {
+    const element=new Element()
+    if(kind==='video'&&this.play)element.play=this.play
+    return element
+  }
+  get leader(){return this.body.children.find(row=>row.id==='film-leader'&&!row.removed)}
+  press(key,repeat=false) {
+    return this.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key,repeat}))
+  }
+}
+
 test('A failed decoder releases the screen and cannot stop a fresh showing',async()=>{
-  const body=new Element()
-  const film=new FilmScreen({body,createElement:()=>new Element()})
+  const dom=new Document(),body=dom.body
+  const film=new FilmScreen(dom,labels)
   assert.equal(body.children.length,0)
   film.play(.8,true)
   const first=film.movie
@@ -138,6 +153,8 @@ test('A failed decoder releases the screen and cannot stop a fresh showing',asyn
   assert.equal(first.children[0].track.mode,'showing')
   first.currentTime=38
   first.emit('playing')
+  assert.equal(dom.leader,undefined)
+  assert.ok(dom.press('Enter'))
   assert.equal(film.time(),38)
   film.skip(.6)
   assert.match(film.notch.textContent,/60%/)
@@ -158,4 +175,61 @@ test('A failed decoder releases the screen and cannot stop a fresh showing',asyn
   assert.equal(film.movie,null)
   assert.equal(film.notch,null)
   assert.equal(film.state,'idle')
+})
+
+test('Autoplay retries in a gesture, keeps captions and leaves other keys for skip',async()=>{
+  const dom=new Document()
+  const denied=new DOMException('Needs a gesture','NotAllowedError')
+  let attempts=0
+  dom.play=()=>++attempts<3?Promise.reject(denied):Promise.resolve()
+  const film=new FilmScreen(dom,labels)
+  film.play(.6,true)
+  const movie=film.movie
+  const [,status,button]=dom.leader.children
+  assert.equal(status.textContent,labels['opening.loading'])
+  assert.ok(button.hidden&&dom.press('Enter'))
+  await Promise.resolve()
+  assert.equal(film.time(),-3)
+  assert.equal(status.textContent,labels['opening.retry'])
+  assert.equal(button['aria-describedby'],status.id)
+  assert.ok(button.focused&&!button.hidden)
+  assert.ok(dom.press('q'))
+  film.skip(.35)
+  assert.match(film.notch.textContent,/35%/)
+  dom.press('Enter',true)
+  assert.equal(attempts,1)
+  assert.equal(dom.press('Enter'),false)
+  assert.equal(attempts,2)
+  await Promise.resolve()
+  assert.equal(film.time(),-3)
+  button.emit('click')
+  assert.equal(attempts,3)
+  assert.equal(film.movie,movie)
+  assert.equal(movie.volume,.6)
+  assert.equal(movie.children[0].track.mode,'showing')
+  assert.ok(button.hidden&&dom.press('Enter'))
+  movie.emit('playing')
+  assert.equal(dom.leader,undefined)
+  assert.equal(film.time(),0)
+  assert.ok(dom.press('Enter'))
+  film.stop()
+})
+
+test('Skip during the permission prompt cleans up and real decoder errors still exit',async()=>{
+  const dom=new Document(),film=new FilmScreen(dom,labels)
+  dom.play=()=>{throw new DOMException('Needs a gesture','NotAllowedError')}
+  film.play(0,false)
+  assert.ok(film.movie.muted)
+  assert.equal(dom.leader.children[1].textContent,labels['opening.muted'])
+  assert.equal(film.time(),-3)
+  film.stop()
+  assert.equal(dom.leader,undefined)
+  assert.ok(dom.press('Enter'))
+  dom.play=()=>Promise.reject(new DOMException('No decoder','NotSupportedError'))
+  film.play(.5,true)
+  await Promise.resolve()
+  assert.equal(film.time(),-1)
+  assert.equal(dom.leader,undefined)
+  assert.ok(dom.press('Enter'))
+  film.stop()
 })

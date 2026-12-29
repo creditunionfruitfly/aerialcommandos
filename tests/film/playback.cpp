@@ -24,4 +24,9 @@ int main() {
     require(timeline.observe(interval,timeout_s)==unavailable);
     timeline={};
     require(timeline.observe(0,interval)==playing&&timeline.position==0);
+    require(timeline.observe(-3,timeout_s*2)==playing&&timeline.position==0);
+    require(timeline.observe(0,timeout_s-interval)==playing);
+    require(timeline.observe(-3,timeout_s)==playing);
+    require(timeline.observe(interval,interval)==playing);
+    require(timeline.observe(interval,timeout_s)==unavailable);
 }

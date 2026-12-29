@@ -36,7 +36,7 @@ def output(scene,args):
         directory.mkdir(parents=True,exist_ok=True)
     post.prepare(scene,staging,not proof)
     for f in range(first,last+1,args.step):
-        if (STORAGE/"pause").is_file():
+        if (STORAGE/"pause").is_file() or (proof and (STORAGE/"pause-proof").is_file()):
             print("Paused before frame",f,flush=True)
             return
         filename=f"{f:05d}"

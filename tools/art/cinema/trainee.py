@@ -182,7 +182,7 @@ def walk(rig,first,last,pace,phase=0):
             rig.keyframe_insert(data_path=fc.data_path,index=fc.array_index,frame=f)
 
 
-def cadet(grove=True):
+def cadet(grove=True,finish=None):
     first,last=(1009,1392) if grove else (1681,1920)
     rig,c=actor("Commando.Biped",(0,0,0),actions=("Commando.Biped.walk",))
     for ob in list(rig.children):
@@ -190,8 +190,11 @@ def cadet(grove=True):
             bpy.data.objects.remove(ob,do_unlink=True)
     face=next(o for o in rig.children if o.type=="MESH" and o.data.shape_keys)
     portrait.resculpt(rig,face,BIPED['head'],BIPED['scale'])
-    groom.plant(rig,face,BIPED["head"],BIPED["scale"],"Commando",wet=grove,
-                density=2.477,portrait=portrait.P)
+    if finish:
+        finish(rig,face,BIPED["head"],BIPED["scale"],"Commando",portrait.P)
+    else:
+        groom.plant(rig,face,BIPED["head"],BIPED["scale"],"Commando",wet=grove,
+                    density=2.477,portrait=portrait.P)
     dress(rig)
     if grove:
         walk(rig,first,last,rails.GROVE["pace"])

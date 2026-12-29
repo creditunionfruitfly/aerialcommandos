@@ -2,6 +2,7 @@
 from stage import *
 from math import floor
 import company
+import daylight
 import portrait
 import trainee
 import rails
@@ -265,7 +266,7 @@ def company_line():
 
 
 def whistle():
-    rig,c=portrait.marmalade(ST["officer"])
+    rig,c=portrait.marmalade(ST["officer"],daylight.plant)
     for f,turn,pitch in ((1681,-.044,-.031),(1691,.018,-.09),(1731,-.145,-.036),
                          (1803,.191,-.046),(1856,-.218,-.111),(1891,-.271,-.158),(1920,.025,-.011)):
         bone(rig,"head",f,(pitch,turn,.013))
@@ -333,7 +334,7 @@ def build():
     room()
     cots()
     fans()
-    trainee.cadet(False)
+    trainee.cadet(False,daylight.plant)
     company_line()
     whistle()
     rails.barracks()

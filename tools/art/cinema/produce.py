@@ -93,12 +93,18 @@ def main(argv):
     parser.add_argument("--draft",action="store_true")
     parser.add_argument("--publish",action="store_true",help="Write the complete editable scene and bake the camera export")
     parser.add_argument("--load",action="store_true")
+    parser.add_argument("--isolate",action="store_true",help="Keep only --stage in the loaded master scene")
     parser.add_argument("--folder",default="studies")
     parser.add_argument("--without",default="",help="Timing study exclusions, comma separated")
     parser.add_argument("--crop",type=float,nargs=4,metavar=("LEFT","BOTTOM","RIGHT","TOP"),
                         help="Blender render border for detailed lighting and lettering studies only")
     args=parser.parse_args(argv)
     start=perf_counter()
+    if args.isolate:
+        if not args.load or args.stage=="all":
+            raise ValueError("Use --load --isolate --stage with a single set")
+        from isolate import isolate
+        isolate(bpy.context.scene,args.stage)
     if not args.load:
         reset()
         settings(args.width,args.samples,args.device)

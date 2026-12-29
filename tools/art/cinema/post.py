@@ -1,5 +1,29 @@
 """Scene-linear master passes and an independently graded delivery image."""
 from stage import *
+from rails import ROAD
+
+
+def flyby_shutter(scene,picture,make,add):
+    """An optical shutter linked to the speed across the long lens.
+
+    Grade the image only. Preserve the unfiltered plate, motion vectors and
+    other passes for compositing. Zero the radius outside the coach cut.
+    """
+    name="F06_Causeway"
+    if name not in scene.objects:
+        return picture
+    start,end=FILM["markers"][name][:2]
+    settings=ROAD["shutter"]
+    scale=scene.render.resolution_x/settings["width"]
+    pan=make("CompositorNodeBlur",-743,435)
+    pan.label="Causeway travel"
+    add(picture,pan.inputs[0])
+    radius=pan.inputs["Size"]
+    scalar(radius,(0,0),start-1)
+    for f,x in settings["pan"]:
+        scalar(radius,(x*scale,settings["vertical"]*scale),f)
+    scalar(radius,(0,0),end+1)
+    return pan.outputs[0]
 
 
 def prepare(scene,folder,master=False,relative=False):
@@ -15,7 +39,7 @@ def prepare(scene,folder,master=False,relative=False):
         n=tree.nodes.new(kind)
         n.location=(x,y)
         return n
-    source=make("CompositorNodeRLayers",-770,193)
+    source=make("CompositorNodeRLayers",-1041,193)
     source.scene=scene
     add=tree.links.new
     glow=make("CompositorNodeGlare",-476,242)
@@ -24,7 +48,7 @@ def prepare(scene,folder,master=False,relative=False):
     settings=FILM["render"]
     for key,value in settings["glow"].items():
         glow.inputs[key.title()].default_value=value
-    add(source.outputs['Image'],glow.inputs[0])
+    add(flyby_shutter(scene,source.outputs['Image'],make,add),glow.inputs[0])
     picture=glow.outputs['Image']
     if master:
         path=folder/"master"

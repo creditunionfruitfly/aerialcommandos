@@ -4,6 +4,44 @@ from rails import BUS,ROAD,lead
 from math import atan2
 
 
+def dawn_glass():
+    """The three moving coaches have tinted glass on the sunlit side.
+
+    Each box has two glass faces. Use deterministic Cycles transmission and
+    a textured dawn reflection on each face. An alpha coin toss per ray made
+    the rising sun sparkle through the sash at short production exposures.
+    """
+    design=ROAD["windows"]
+    def pane(name,transmission,reflection):
+        material=node_material(name)
+        n=Nodes(material)
+        p=n.node("TexCoord",-996,214).outputs["Object"]
+        scale,detail,roughness=design["grain"]
+        low,high,lo,hi=design["roughness"]
+        film=n.node("TexNoise",-789,284,{"Vector":p,"Scale":scale,
+                          "Detail":detail,"Roughness":roughness}).outputs["Fac"]
+        variation=n.node("MapRange",-538,298,{"Value":film,"From Min":low,
+                             "From Max":high,"To Min":lo,"To Max":hi}).outputs[0]
+        tint=n.vec("SCALE",transmission,variation,-326,282)
+        clear=n.node("BsdfTransparent",-81,343,{"Color":tint})
+        light=n.vec("SCALE",rgb(design["dawn"])[:3],variation,-342,38)
+        scatter=n.node("Emission",66,44,{"Color":light,"Strength":reflection})
+        add=n.node("AddShader",327,210,{0:clear.outputs[0],1:scatter.outputs[0]})
+        n.material(add.outputs[0],516,209)
+        material.cycles.emission_sampling="NONE"
+    pane("Near glazing",design["tint"],design["reflect"])
+    pane("Tinted summer shade",design["shade"],design["veil"])
+    material=materials.studio_material("Dawn window bead",*design["bead"])
+    shader=skin(material.name,.178,design["bead"][1],.00145,71).node_tree.nodes["Principled BSDF"]
+    shader.inputs["Coat Weight"].default_value=design["coat"]
+
+
+def glass(moving,shade=False):
+    if not moving:
+        return "Glossy glass"
+    return "Tinted summer shade" if shade else "Near glazing"
+
+
 def emblem(g,p,u,v,size):
     axis=u.cross(v)
     g.tube("Vanilla",p-axis*.002,p+axis*.002,size,28)
@@ -52,7 +90,9 @@ def wheels(bus,moving):
                 linear(tire)
 
 
-def windows(g,sign,paint):
+def windows(g,sign,paint,moving):
+    pane=glass(moving,sign<0)
+    bead="Dawn window bead" if moving else "Vanilla"
     p=sign*X*1.153
     normal=sign*X
     for y in BUS['windows']:
@@ -60,12 +100,12 @@ def windows(g,sign,paint):
         g.box("Sidewall",a+1.462*Z,(.045,.923,.058),bevel=.009)
         for h in (1.504,2.255,2.601):
             g.box("Rim",a+Z*h,(.026,.924,.032),bevel=.004)
-        g.box("Glossy glass",a+Z*1.885,(.007,.873,.71),bevel=.002)
-        g.box("Glossy glass",a+Z*2.434,(.007,.873,.301))
-        g.box("Vanilla",a+.472*Y+2.02*Z,(.059,.074,1.229),bevel=.013)
+        g.box(pane,a+Z*1.885,(.007,.873,.71),bevel=.002)
+        g.box(pane,a+Z*2.434,(.007,.873,.301))
+        g.box(bead,a+.472*Y+2.02*Z,(.059,.074,1.229),bevel=.013)
         g.box("Sidewall",a+.424*Y+2.043*Z,(.048,.018,1.092))
         g.box("Rim",a+.407*Y+2.041*Z,(.033,.015,1.103))
-        g.box("Vanilla",a-.475*Y+2.018*Z,(.054,.064,1.17),bevel=.009)
+        g.box(bead,a-.475*Y+2.018*Z,(.054,.064,1.17),bevel=.009)
         for height in (.877,.985,1.274):
             for k in range(4):
                 pt=a+Y*(k*.221-.336)+Z*height
@@ -110,7 +150,7 @@ def body(bus,paint,moving):
         for i in range(6):
             g.box("Day steel",(0,y-.201+i*.081,2.999),(.508,.051,.02),bevel=.006)
     for s in (-1,1):
-        windows(g,s,paint)
+        windows(g,s,paint,moving)
         end=2.162 if s>0 else 3.998
         length=end+4.003
         g.box(paint,(s*1.118,end-.5*length,1.173),(.119,length,.514),bevel=.042)
@@ -125,12 +165,12 @@ def body(bus,paint,moving):
         for i in range(7):
             g.box("Day steel",(s*1.176,-3.469+.054*i,.745),(.021,.026,.246),bevel=.007)
         if s<0:
-            g.box("Glossy glass",(-1.141,2.871,2.009),(.013,1.558,1.139))
+            g.box(glass(moving,True),(-1.141,2.871,2.009),(.013,1.558,1.139))
             g.box("Rim",(-1.132,3.095,2.017),(.066,.061,1.127),bevel=.012)
     g.box(paint,(0,-4.026,1.007),(2.244,.121,.954),bevel=.052)
     g.box("Vanilla",(0,-4.036,2.039),(2.227,.091,1.237),bevel=.044)
     g.box("Sidewall",(0,-4.083,2.087),(1.871,.062,.891),bevel=.025)
-    g.box("Glossy glass",(0,-4.117,2.086),(1.823,.032,.847),bevel=.013)
+    g.box(glass(moving,True),(0,-4.117,2.086),(1.823,.032,.847),bevel=.013)
     g.box(paint,(0,4.017,.974),(2.223,.185,.911),bevel=.072)
     g.box("Vanilla",(0,4.038,1.39),(2.164,.189,.173),bevel=.038)
     g.box("Ink black",(0,4.111,.916),(1.033,.052,.539),bevel=.022)
@@ -139,7 +179,7 @@ def body(bus,paint,moving):
     emblem(g,V((0,4.184,1.164)),-X,Z,.139)
     for sign in (-1,1):
         x=.531*sign
-        g.box("Glossy glass",(x,3.959,2.046),(1.011,.023,1.171),orient=rot(X,.105))
+        g.box(glass(moving),(x,3.959,2.046),(1.011,.023,1.171),orient=rot(X,.105))
         g.box("Sidewall",(x,4.024,1.466),(1.033,.091,.058),bevel=.022)
         g.box("Vanilla",(1.078*sign,3.934,2.067),(.159,.164,1.203),bevel=.05,orient=rot(X,.09))
         # Quad reflectors around replaceable lamp elements.
@@ -200,7 +240,7 @@ def entrance(bus,moving,paint):
         width=.32 if moving else .066
         centre=V((1.144 if moving else .992,2.173+(i+.5)*width,1.518))
         q=rot(Z,theta)
-        g.box("Glossy glass",centre+Z*.38,(.023,.315,1.139),orient=q)
+        g.box(glass(moving),centre+Z*.38,(.023,.315,1.139),orient=q)
         g.box(paint,centre-Z*.618,(.055,.308,.851),bevel=.016,orient=q)
         for sign in (-1,1):
             g.box("Sidewall",centre+q@(Y*.153*sign),(.054,.038,2.127),bevel=.013,orient=q)

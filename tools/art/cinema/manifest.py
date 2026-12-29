@@ -60,8 +60,8 @@ def attributes(stream):
     return attrs
 
 
-def exr(path):
-    """Validate the scanline parts and all chunk offsets, including the last scanline."""
+def exr(path,beauty=None):
+    """Validate all parts. Optionally copy the compressed Beauty to a single-part work plate."""
     parts={}
     offsets=[]
     dimensions=set()
@@ -69,6 +69,7 @@ def exr(path):
     with path.open("rb") as f:
         magic,flags=unpack(f,"<II")
         require(magic==20000630 and flags&4096,"Expected multipart OpenEXR")
+        start=f.tell()
         while a:=attributes(f):
             name=a["name"].decode("ascii")
             require(a["type"]==b"scanlineimage","Unexpected EXR storage")
@@ -90,7 +91,15 @@ def exr(path):
             count,=struct.unpack("<I",a["chunkCount"])
             lines=32 if codec=="DWAA" else 16
             require(count==(y1+lines)//lines,"Incorrect number of EXR chunks")
+            if beauty is not None and name=="Beauty":
+                end=f.tell()
+                f.seek(start)
+                beauty.write(struct.pack("<II",magic,flags)+f.read(end-start)+b"\0")
+                table=beauty.tell()
+                beauty.write(bytes(8*count))
+                selected=len(sizes)
             sizes.append((count,lines))
+            start=f.tell()
         require(set(parts)==set(PASSES),"Incomplete render passes")
         require(len(dimensions)==1,"Pass dimensions differ")
         for index,(count,lines) in enumerate(sizes):
@@ -104,27 +113,39 @@ def exr(path):
             part,row,length=unpack(f,"<III")
             require((index,y)==(part,row) and length>0,"Invalid scanline payload")
             current=f.tell()+length
+            if beauty is not None and index==selected:
+                # Rebase the part index and scanline offsets, preserving the camera samples.
+                target=beauty.tell()
+                beauty.seek(table+8*(y//sizes[index][1]))
+                beauty.write(struct.pack("<Q",target))
+                beauty.seek(target)
+                beauty.write(struct.pack("<III",0,y,length))
+                beauty.write(f.read(length))
         require(current==path.stat().st_size,"Truncated EXR payload")
     return list(dimensions.pop()),parts
 
 
-def png(path):
+def png(path,expected=PLAN['delivery']):
     with path.open("rb") as f:
         require(f.read(8)==b"\x89PNG\r\n\x1a\n","Incorrect PNG signature")
         payloads=0
+        header=False
         while True:
             length,kind=unpack(f,">I4s")
             require(length<1<<26,"Unexpected PNG chunk size")
             data=f.read(length)
             checksum,=unpack(f,">I")
             require(zlib.crc32(data,zlib.crc32(kind))==checksum,"Invalid PNG chunk checksum")
+            require(header or kind==b"IHDR","Image starts without a PNG header")
             if kind==b"IHDR":
+                require(not header,"Duplicate PNG header")
+                header=True
                 w,h,bits,color,_,_,_=struct.unpack(">IIBBBBB",data)
-                require([w,h]==PLAN["delivery"] and bits==8 and color==2,"Delivery must be 1080p RGB8")
+                require([w,h]==expected and bits==8 and color==2,f"Expected {expected} RGB8")
             elif kind==b"IDAT":
                 payloads+=1
             elif kind==b"IEND":
-                require(payloads and not f.read(1),"Incomplete PNG or trailing bytes")
+                require(payloads and not length and not f.read(1),"Incomplete PNG or trailing bytes")
                 break
 
 
@@ -135,6 +156,41 @@ def plate(f):
 
 def shot(f):
     return next(name for name,(a,b,*_) in PLAN["markers"].items() if a<=f<=b)
+
+
+GALLERY=PLAN["render"]["gallery"]
+FINISH_FIRST=GALLERY["blink"]["from"]
+FINISH_LAST=PLAN["markers"][GALLERY["shot"]][1]
+DELIVERY=PLAN["delivery"]
+GRADES=STORE/"finish"/str(DELIVERY[0])
+
+
+def profile(frame):
+    grade=PLAN["render"]
+    keys=("view","look","exposure","glow")
+    optical=GALLERY["blink"] if frame<PLAN["markers"][GALLERY["shot"]][0] else GALLERY
+    return {**{k:grade[k] for k in keys},"optics":optical}
+
+
+def post_record(frame,output):
+    master,_=plate(frame)
+    return dict(frame=frame,camera=shot(frame),source=digest(master),
+                grade=profile(frame),delivery=digest(output))
+
+
+def read_post(frame):
+    path=GRADES/f"{frame:05d}.json"
+    record=json.loads(path.read_text())
+    require(record["frame"]==frame and record["camera"]==shot(frame),"Unexpected camera")
+    require(record["grade"]==profile(frame),"The grade changed after post")
+    return record
+
+
+def validate_post(frame,master,picture):
+    if FINISH_FIRST<=frame<=FINISH_LAST:
+        record=read_post(frame)
+        require((record["source"],record["delivery"])==(master,picture),
+                "Delivery differs from the approved camera or focus pass")
 
 
 def collect(last,write=False,staged=None):
@@ -162,7 +218,9 @@ def collect(last,write=False,staged=None):
             png(picture)
             storage+=linear.stat().st_size+picture.stat().st_size
             if write:
-                frames.append([i,digest(linear),digest(picture)])
+                master_hash,delivery_hash=digest(linear),digest(picture)
+                validate_post(i,master_hash,delivery_hash)
+                frames.append([i,master_hash,delivery_hash])
                 if i%120==0:
                     print("Hashed through",i,flush=True)
         except Exception as error:

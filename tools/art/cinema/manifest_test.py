@@ -1,0 +1,133 @@
+"""Exercise the plate checks without opening Blender or a frame cache."""
+from contextlib import ExitStack
+import io
+import json
+from pathlib import Path
+import struct
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+import zlib
+
+sys.dont_write_bytecode=True
+import gallery
+import manifest
+from manifest import attributes,exr,png,unpack
+
+
+class Sample(bytes):
+    def open(self,mode):
+        assert mode=="rb"
+        return io.BytesIO(self)
+
+    def stat(self):
+        return self
+
+    @property
+    def st_size(self):
+        return len(self)
+
+
+def chunk(tag,data=b""):
+    return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data))
+
+
+def image(pixel=b"\0\0\0"):
+    header=chunk(b"IHDR",struct.pack(">IIBBBBB",1,1,8,2,0,0,0))
+    data=chunk(b"IDAT",zlib.compress(b"\0"+pixel))
+    return Sample(b"\x89PNG\r\n\x1a\n"+header+data+chunk(b"IEND"))
+
+
+def passes():
+    """A scanline header and offset fixture. Payload decoding belongs to Blender."""
+    def attr(key,kind,data):
+        return key+b"\0"+kind+b"\0"+struct.pack("<I",len(data))+data
+    layers=[(b"Beauty","ABGR",1),(b"Albedo","ABGR",1),(b"Normal","XYZ",2),(b"Motion","WXYZ",2)]
+    header=struct.pack("<II",20000630,4098)
+    for name,fields,precision in layers:
+        header+=attr(b"name",b"string",name)
+        header+=attr(b"type",b"string",b"scanlineimage")
+        channels=b"".join(name+b"."+c.encode("ascii")+b"\0"+struct.pack("<I4xII",precision,1,1) for c in fields)
+        header+=attr(b"channels",b"chlist",channels+b"\0")
+        header+=attr(b"compression",b"compression",b"\x08" if precision==1 else b"\x03")
+        for key in (b"dataWindow",b"displayWindow"):
+            header+=attr(key,b"box2i",bytes(16))
+        header+=attr(b"chunkCount",b"int",struct.pack("<I",1))+b"\0"
+    header+=b"\0"
+    offsets=b""
+    payload=b""
+    for i in range(len(layers)):
+        offsets+=struct.pack("<Q",len(header)+8*len(layers)+len(payload))
+        payload+=struct.pack("<III",i,0,1)+b"\0"
+    return Sample(header+offsets+payload)
+
+
+class PlateChecks(unittest.TestCase):
+    def test_proof(self):
+        data=image()
+        png(data,[1,1])
+        self.assertRaisesRegex(ValueError,"RGB8",png,data)
+        self.assertRaisesRegex(ValueError,"checksum",png,Sample(data.replace(b"IDAT",b"FAIL")),[1,1])
+        self.assertRaisesRegex(ValueError,"Truncated",png,Sample(data[:-1]),[1,1])
+        self.assertRaisesRegex(ValueError,"trailing",png,Sample(data+b"\0"),[1,1])
+
+    def test_camera_extract(self):
+        plate=io.BytesIO()
+        original=passes()
+        exr(original,plate)
+        plate.seek(8)
+        self.assertEqual(attributes(plate)["name"],b"Beauty")
+        self.assertFalse(attributes(plate))
+        offset,=unpack(plate,"<Q")
+        self.assertEqual(offset,plate.tell())
+        self.assertEqual(plate.read(),original[-52:-39])
+        self.assertRaisesRegex(ValueError,"Truncated",exr,Sample(original[:-1]),io.BytesIO())
+
+    def test_approval(self):
+        with ExitStack() as stack:
+            store=Path(stack.enter_context(TemporaryDirectory()))
+            grades=store/"finish"
+            start=manifest.FINISH_FIRST
+            for folder in (store/"master",store/"delivery",grades):
+                folder.mkdir()
+            for lib in (manifest,gallery):
+                stack.enter_context(patch.multiple(lib,STORE=store,GRADES=grades,FINISH_LAST=start+1))
+            stack.enter_context(patch.object(gallery,"png",lambda path:png(path,[1,1])))
+
+            def stage(f):
+                master,current=manifest.plate(f)
+                master.write_bytes(passes())
+                current.write_bytes(image())
+                output=grades/current.name
+                output.write_bytes(image(b"abc"))
+                record=manifest.post_record(f,output)
+                output.with_suffix(".json").write_text(json.dumps(record))
+                return current,record
+
+            leading,r=stage(start)
+            self.assertRaises(FileNotFoundError,gallery.inspect,True)
+            self.assertEqual(leading.read_bytes(),image())
+            last,_=stage(start+1)
+            self.assertRaisesRegex(ValueError,"differs",manifest.validate_post,
+                                   start,r["source"],manifest.digest(leading))
+            gallery.inspect(True)
+            gallery.inspect(True)
+            self.assertEqual((store/"before-gallery"/leading.name).read_bytes(),image())
+            self.assertEqual(last.read_bytes(),image(b"abc"))
+            manifest.validate_post(start,r["source"],manifest.digest(leading))
+            self.assertRaisesRegex(ValueError,"differs",manifest.validate_post,
+                                   start,"new master",manifest.digest(leading))
+
+    def test_passes(self):
+        data=passes()
+        dimensions,layers=exr(data)
+        self.assertEqual(dimensions,[1,1])
+        self.assertEqual(layers["Motion"],dict(channels="WXYZ",precision="float",codec="ZIP"))
+        self.assertRaisesRegex(ValueError,"Channel mismatch",exr,Sample(data.replace(b"Motion.W",b"Motion.Z")))
+        self.assertRaisesRegex(ValueError,"Truncated",exr,Sample(data[:-1]))
+        self.assertRaisesRegex(ValueError,"scanline",exr,Sample(data[:-5]+bytes(5)))
+
+
+if __name__=="__main__":
+    unittest.main()

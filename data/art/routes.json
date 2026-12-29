@@ -93,6 +93,20 @@
               [1598,[32.6,10.58,2.32],[0,1.933,1.862]],
               [1646,[43.37,32.16,2.89],[0,2.728,3.112]],
               [1680,[51.12,47.48,3.403],[0,4.21,3.934]]],
+    "windows": {
+      "_source": "Original two-sided coach glass material design. Linear transmission at each air interface and low amber reflection from the sunrise. The darker glass is on the water side and rear. The waiting coaches keep clear wet glass.",
+      "dawn": "ffdaab", "tint": [0.875,0.91,0.95], "reflect": 0.047,
+      "shade": [0.076,0.081,0.098], "veil": 0.073,
+      "bead": ["9d856b",0.414,0.237], "coat": 0.115,
+      "grain": [29.1,4.12,0.712], "roughness": [0.177,0.802,0.963,1]
+    },
+    "shutter": {
+      "_source": "Design exposure widths in a 320 px proof, following the relative motion of the 1.153 m window line through the 200 mm camera. Measurements use the frame keys in data/art/opening-tracks.json. The 90th percentile of horizontal travel across visible windows rises from 1.05 px per frame near 1444 to 6 near 1540, falls to 0.24 near 1582 and reaches 8.68 in the last interval.",
+      "width": 320, "vertical": 0.78,
+      "pan": [[1393,3],[1410,1.5],[1446,1.2],[1478,2.8],[1492,3.4],
+              [1516,1.2],[1542,3.5],[1555,3.1],[1576,1.1],[1596,1.6],
+              [1614,2],[1628,2.4],[1649,4.7],[1658,5.2],[1663,3],[1668,3.8],[1680,8.2]]
+    },
     "seed": 27731
   },
   "barracks": {
@@ -125,6 +139,7 @@
                [0.078,0.081,392,77,34,22],[0.279,0.117,331,63,46,33],
                [0.563,0.238,373,92,46,53],[0.732,0.327,317,174,86,73]],
     "apron": [148.7,421.8,6.68], "burn": [-6.18,0.53,2.894],
+    "thrust_noise": [[2038,0],[2054,0.374],[2088,1.481],[2160,2.031]],
     "water_tower": [56.14,65.94,0], "windsock": [-43.22,57.65,0],
     "palms": [[24.18,36.2,7.7],[-28.63,36.84,7.93],[35.94,50.27,9.86],[-32.31,44.87,10.15],
               [-42.79,57.86,8.17],[30.29,42.64,6.47],[38.94,62.77,10.11],[29.28,50.11,6.26]],

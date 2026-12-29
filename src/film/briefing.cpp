@@ -1,7 +1,7 @@
 #include "briefing.hpp"
 #include "art/library.hpp"
 #include "brief_data.hpp"
-#include "cinema_data.hpp"
+#include "film/framing.hpp"
 #include "film_cut.hpp"
 #include "gag_data.hpp"
 #include "officer.hpp"
@@ -146,23 +146,23 @@ bool Briefing::update(float seconds,host::World& world,art::Controls& pilot,audi
     return true;
 }
 
-void letterbox(ui::Canvas& c,std::string_view line,float skip) {
+void letterbox(ui::Canvas& c,std::string_view line,float skip,bool decoded) {
     using namespace cinema_data;
     using namespace ui;
-    const float top=std::max(0.f,(c.h-c.w*height/width)*.5f);
-    const float side=std::max(0.f,(c.w-c.h*width/height)*.5f);
+    const auto frame=framing(c.w,c.h,decoded);
+    const float top=frame.top,side=frame.side;
     c.rect(0,0,c.w,top,ink);c.rect(0,c.h-top,c.w,top,ink);
     c.rect(0,0,side,c.h,ink);c.rect(c.w-side,0,side,c.h,ink);
     if(!line.empty()) {
         const float w=std::min(c.w-2*caption_gutter,caption_size*(float(line.size())*.59f+2));
-        const float cap=c.h-top-caption_y;
+        const float cap=frame.captionTop;
         c.rect((c.w-w)*.5f,cap,w,plate_h,fade(ink,.87f),4);
         c.centerText(line,c.w*.5f,cap+(plate_h-caption_size)*.44f,caption_size,white);
     }
     const float x=c.w-badge_x-badge_w-side;
-    c.rect(x,top+badge_y,badge_w,badge_h,fade(ink,.7f),4);
-    c.centerText("Hold a key to skip",x+badge_w*.5f,top+badge_y+(badge_h-key_label)*.42f,key_label,white);
-    if(skip>0)c.rect(x,top+badge_y+badge_h-2,badge_w*skip,2,amber);
+    c.rect(x,frame.badgeTop,badge_w,badge_h,fade(ink,.7f),4);
+    c.centerText("Hold a key to skip",x+badge_w*.5f,frame.badgeTop+(badge_h-key_label)*.42f,key_label,white);
+    if(skip>0)c.rect(x,frame.badgeTop+badge_h-2,badge_w*skip,2,amber);
 }
 void Briefing::paint(ui::Canvas& c,const audio::Deck& deck,bool captionsOn) const {
     std::string_view line=deck.caption();

@@ -1,5 +1,4 @@
 capy_settings(brief_data data/cinema.json briefing)
-capy_settings(cinema_data data/cinema.json screen)
 capy_settings(officer data/art/briefing.json actor)
 capy_settings(stairs_data data/art/briefing.json stairs)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS

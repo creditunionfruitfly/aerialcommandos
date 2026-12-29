@@ -14,7 +14,8 @@
 #undef near
 #undef far
 #undef small
-#include "display.hpp"
+#include "ui/layout.hpp"
+#include "film/framing.hpp"
 
 namespace film {
 class Native {
@@ -64,10 +65,11 @@ class Native {
         if(!GetClientRect(parent,&box))return false;
         if(box.right<=0||box.bottom<=0)return true;
         if(box.right==oldW&&box.bottom==oldH)return true;
-        using namespace cinema_data;
-        const float scale=std::min(float(box.bottom)/display::height,float(box.right)/800.f);
-        const auto h=LONG(std::min((float(box.bottom)-2*scale*caption_y),float(box.right)*height/width));
-        const auto w=LONG(float(h)*width/height);
+        ui::Layout layout;
+        layout.fit(unsigned(box.right),unsigned(box.bottom));
+        const auto frame=framing(layout.w,layout.h,true);
+        const auto h=LONG(frame.height*layout.scale);
+        const auto w=LONG(frame.width*layout.scale);
         if(w<1||h<1)return true;
         if(!SetWindowPos(surface,HWND_TOP,(box.right-w)/2,(box.bottom-h)/2,w,h,
                          SWP_NOACTIVATE|SWP_SHOWWINDOW))return false;

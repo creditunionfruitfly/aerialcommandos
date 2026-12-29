@@ -25,5 +25,5 @@ class Briefing {
     void paint(ui::Canvas& c,const audio::Deck& deck,bool captions) const;
 };
 
-void letterbox(ui::Canvas& c,std::string_view line,float skip);
+void letterbox(ui::Canvas& c,std::string_view line,float skip,bool decoded=false);
 } // namespace film

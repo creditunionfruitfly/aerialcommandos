@@ -21,6 +21,12 @@ using Clock = std::chrono::steady_clock;
 namespace lod = tile_lod;
 StreamStatus current;
 
+void accepted(const Spec& tile) {
+    current.resident = unsigned(atlas().size());
+    ++current.tileRevision;
+    current.acceptedTile = tile.id;
+}
+
 float distance(const Spec& tile, Projected p) {
     const double x = std::max(0., std::max(tile.west - p.east, p.east - tile.east()));
     const double y = std::max(0., std::max(tile.south() - p.north, p.north - tile.north));
@@ -132,6 +138,13 @@ struct Stream::State {
         if (report) report(current.lastMiss);
     }
 
+    void finish() {
+        request = {};
+        decoding = checking = false;
+        current.pending = 0;
+        current.activeTile = {};
+    }
+
     void update(Projected eye) {
         const auto startTime = Clock::now();
         if (!request.spec) {
@@ -139,10 +152,11 @@ struct Stream::State {
             if (request.spec) {
                 if (atlas().request(*request.spec)) {
                     current.pending = 1;
+                    current.activeTile = request.spec->id;
                     start(*request.spec);
                 } else {
                     fail("terrain pool refused request");
-                    request = {};
+                    finish();
                 }
             }
             return;
@@ -155,9 +169,7 @@ struct Stream::State {
             atlas().cancel();
             reader = {};
             close();
-            request = {};
-            decoding = checking = false;
-            current.pending = 0;
+            finish();
             return;
         }
         const auto deadline = startTime + std::chrono::microseconds(int(lod::decode_budget_us));
@@ -191,11 +203,9 @@ struct Stream::State {
         }
         if (atlas().contains(*request.spec)) {
             if (request.evict) atlas().evict(*request.evict);
-            current.resident = unsigned(atlas().size());
+            accepted(*request.spec);
         }
-        request = {};
-        decoding = checking = false;
-        current.pending = 0;
+        finish();
     }
 };
 
@@ -218,7 +228,7 @@ void Stream::load(const std::filesystem::path& content) {
     atlas().clear();
     atlas().insert(reader.release());
     current = {};
-    current.resident = 1;
+    accepted(base);
 }
 
 void Stream::reportTo(Report report) { state_->report = std::move(report); }

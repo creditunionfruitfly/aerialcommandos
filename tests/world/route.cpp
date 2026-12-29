@@ -120,19 +120,43 @@ void shoreline() {
     std::cout << "Fort bottom at 50 m offshore ranges from " << shallow << " to " << deep << " m\n";
 }
 
-// Simulate a pilot changing the chart destination before the native read
-// returns. A late response is neither a cache admission nor a network miss.
-void lateResponse(world::Stream& stream, world::Projected away) {
+// The atlas revision also counts evictions. A replacement should register
+// one arrival in the timing trace, even when the resident count is unchanged.
+void advanceStream(world::Stream& stream, world::Projected eye) {
+    const auto& cache = world::streaming();
     const auto revision = world::atlas().revision();
-    stream.update(away);
-    require(world::streaming().pending, "Away read never started");
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
-    while (world::streaming().pending && std::chrono::steady_clock::now() < deadline) {
-        stream.update(world::fort());
-        std::this_thread::yield();
+    const auto sequence = cache.tileRevision;
+    const auto key = cache.acceptedTile, reading = cache.activeTile;
+    stream.update(eye);
+    require(cache.pending == unsigned(!cache.activeTile.empty()), "Missing or stale request key");
+    require(cache.resident == world::atlas().size(), "Stale resident count");
+    if (revision == world::atlas().revision()) {
+        require(cache.tileRevision == sequence && cache.acceptedTile == key, "Spurious arrival");
+        return;
     }
-    require(!world::streaming().pending && !world::streaming().misses &&
-            world::atlas().revision() == revision, "Late read displaced local terrain");
+    require(cache.tileRevision == sequence + 1 && !cache.pending && cache.acceptedTile == reading,
+            "Grid arrival missing or counted twice");
+    const auto catalog = world::storage::catalog();
+    const auto found = std::ranges::find(catalog, reading, &world::storage::Spec::id);
+    require(found != catalog.end() && world::atlas().contains(*found), "Arrival absent from atlas");
+}
+
+// A late response to a chart jump is neither an admission nor a miss.
+// The same grid should remain eligible for a second request immediately.
+void lateResponse(world::Stream& stream, world::Projected away) {
+    const auto& cache = world::streaming();
+    std::string_view previous;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        advanceStream(stream,away);
+        require(cache.pending && (!attempt || cache.activeTile == previous), "Away request or retry failed");
+        previous = cache.activeTile;
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        while (cache.pending && std::chrono::steady_clock::now() < deadline) {
+            advanceStream(stream,world::fort());
+            std::this_thread::yield();
+        }
+        require(!cache.pending && !cache.misses && cache.tileRevision == 1, "Late read displaced local terrain");
+    }
 }
 
 void dynamicDetail() {
@@ -259,6 +283,9 @@ int main() {
     if (!world::test::available()) return 0;
     world::Stream stream;
     stream.load(world::test::directory());
+    const auto& cache = world::streaming();
+    require(cache.tileRevision == 1 && cache.acceptedTile == world::storage::catalog().front().id &&
+            cache.activeTile.empty(), "Missing base arrival");
     shoreline();
     spring();
     dynamicDetail();
@@ -287,7 +314,7 @@ int main() {
         const float distance = float(i <= frames ? i : frames * 2 - i) * speed / hz;
         const auto position = direction * distance + glm::vec3(0, altitude, 0);
         const auto point = world::projected(position, world::fort());
-        stream.update(point);
+        advanceStream(stream,point);
         const bool moving=rings.advance(point,altitude);
         if (moving) ++changes;
         const auto next=rings.patches();
@@ -315,9 +342,11 @@ int main() {
         maximum = std::max(maximum, height);
     }
     require(maximum > runway::center.y && changes > 0, "Detail transition missing");
-    require(world::streaming().misses == 0 && world::streaming().resident > 1 &&
-            world::streaming().resident <= unsigned(tile_lod::resident_regions + tile_lod::resident_theaters) + 1,
+    require(cache.tileRevision > cache.resident, "Flight did not replace a resident grid");
+    require(cache.misses == 0 && cache.resident > 1 &&
+            cache.resident <= unsigned(tile_lod::resident_regions + tile_lod::resident_theaters) + 1,
             "Streaming failure or cache over budget");
     std::cout << frames*2 << " ticks at 300 m/s, " << changes << " transitions, " << capacity
-              << " slots, peak " << peak << " uploads, tallest ground " << maximum << " m, " << world::streaming().misses << " misses\n";
+              << " slots, peak " << peak << " uploads, tallest ground " << maximum << " m, "
+              << cache.tileRevision-1 << " arrivals, " << cache.misses << " misses\n";
 }

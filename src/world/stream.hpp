@@ -11,6 +11,10 @@ namespace world {
 struct StreamStatus {
     unsigned resident{}, pending{}, misses{};
     std::string lastMiss;
+    // Starts at one for the resident state base. Count an accepted grid
+    // once, even when it replaces another. Keys live in the static catalog.
+    unsigned tileRevision{};
+    std::string_view acceptedTile{}, activeTile{};
 };
 
 const StreamStatus& streaming();

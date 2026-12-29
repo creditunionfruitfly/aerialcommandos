@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <iostream>
 #include <numbers>
+#include <span>
 #include <stdexcept>
 #include <thread>
 #include <vector>
@@ -23,6 +24,27 @@
 namespace {
 void require(bool ok, const char* text) {
     if (!ok) throw std::runtime_error(text);
+}
+
+// Bounds and total area alone can hide a remote gap paired with an equal
+// overlap. Check every initial rectangle, then every footprint that changed.
+// The remaining pairs were already disjoint on the previous frame.
+void disjoint(std::span<const world::Patch> patches, std::span<const world::Patch> previous = {}) {
+    require(previous.empty() || patches.size() == previous.size(), "Tile pool changed size");
+    for (std::size_t i = 0; i < patches.size(); ++i) {
+        const auto& p = patches[i];
+        if (!p.step) continue;
+        if (!previous.empty()) {
+            const auto& old = previous[i];
+            if (old.x == p.x && old.z == p.z && old.step == p.step) continue;
+        }
+        for (const auto& q : patches) {
+            if (&p == &q || !q.step) continue;
+            require(p.x + p.width() <= q.x || q.x + q.width() <= p.x ||
+                    p.z + p.width() <= q.z || q.z + q.width() <= p.z,
+                    "Overlapping terrain leaves");
+        }
+    }
 }
 
 void coverage(const world::Rings& rings, world::Projected position) {
@@ -260,6 +282,7 @@ int main() {
     std::vector<world::Patch> shown(rings.patches().begin(),rings.patches().end());
     world::Publication publication;
     publication.reset(capacity);
+    disjoint(shown);
     for (int i = 0; i <= frames*2; ++i) {
         const float distance = float(i <= frames ? i : frames * 2 - i) * speed / hz;
         const auto position = direction * distance + glm::vec3(0, altitude, 0);
@@ -268,6 +291,7 @@ int main() {
         const bool moving=rings.advance(point,altitude);
         if (moving) ++changes;
         const auto next=rings.patches();
+        disjoint(next,shown);
         unsigned uploads=0, required=0;
         for (const auto slot : publication.updates(shown,next,moving)) {
             if (next[slot].step) {

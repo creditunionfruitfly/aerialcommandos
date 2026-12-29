@@ -119,6 +119,45 @@ class PlateChecks(unittest.TestCase):
             self.assertRaisesRegex(ValueError,"differs",manifest.validate_post,
                                    start,"new master",manifest.digest(leading))
 
+    def test_optics_and_mask(self):
+        with ExitStack() as stack:
+            store=Path(stack.enter_context(TemporaryDirectory()))
+            grades=store/"finish"
+            camera="F05_Grove"
+            masks=store/"masks"/camera
+            for folder in (store/"master",store/"delivery",grades,masks):
+                folder.mkdir(parents=True)
+            for lib in (manifest,gallery):
+                stack.enter_context(patch.multiple(lib,STORE=store,GRADES=grades))
+            stack.enter_context(patch.object(gallery,"png",lambda path:png(path,[1,1])))
+            start=manifest.lens_span(camera).start
+            zone={"matte":{},"zones":[{"light":[start,start,start+1,start+1]}]}
+            stack.enter_context(patch.dict(manifest.LENSES,{camera:zone}))
+            for f in range(start-1,start+3):
+                master,print_file=manifest.plate(f)
+                master.write_bytes(passes())
+                print_file.write_bytes(image())
+            for f in manifest.lens_span(camera):
+                path=grades/manifest.plate(f)[1].name
+                (masks/path.name).write_bytes(image())
+                path.write_bytes(image(b"xyz"))
+                path.with_suffix(".json").write_text(json.dumps(manifest.post_record(f,path)))
+            adjacent=manifest.plate(start-1)[1]
+            adjacent.write_bytes(image(b"new"))
+            self.assertRaisesRegex(ValueError,"prints changed",gallery.inspect,True,camera)
+            adjacent.write_bytes(image())
+            last=manifest.plate(start+1)[1]
+            mask=masks/last.name
+            mask.write_bytes(image(b"new"))
+            self.assertRaisesRegex(ValueError,"mask changed",gallery.inspect,True,camera)
+            self.assertEqual(manifest.plate(start)[1].read_bytes(),image())
+            mask.write_bytes(image())
+            gallery.inspect(True,camera)
+            gallery.inspect(True,camera)
+            self.assertEqual(last.read_bytes(),image(b"xyz"))
+            self.assertEqual((store/"before-lens"/last.name).read_bytes(),image())
+            self.assertEqual(adjacent.read_bytes(),image())
+
     def test_passes(self):
         data=passes()
         dimensions,layers=exr(data)

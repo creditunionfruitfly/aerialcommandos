@@ -72,8 +72,24 @@ After approval, run the following commands. The first keeps a copy of the origin
 ```sh
 python3 tools/art/cinema/gallery.py --apply
 node tools/art/cinema/scan.mjs --from 413 --through 744
-python3 tools/art/cinema/manifest.py --write
+python3 tools/art/cinema/manifest.py --through 744
 ```
+
+## Focus the moving cameras
+
+The [lens sheet](../../data/art/lenses.json) follows the splash at the pool, the leaves beside the crane camera, the passing lights above the bus and the causeway rails. At the middle of the overtake the lens tracks the windows to recover the passengers’ faces. The grove uses an animated matte rendered from the four branches in the original shot. The contact print uses the full movement of the film. Do not grade across a cut.
+
+```sh
+blender -b out/art/isolated/opening-grove.blend -t 2 --python-exit-code 1 -P tools/art/cinema/matte.py
+node tools/art/cinema/lens.mjs
+node tools/art/cinema/lens.mjs --cut F05_Grove --write
+node tools/art/cinema/scan.mjs --sequence film/frames/finish/1920/%05d.png --from 1025 --through 1152
+python3 tools/art/cinema/gallery.py --lens F05_Grove
+```
+
+Review the contact print and the full-resolution pictures at speed. Check the lettering, shoulders of the recruits and the glints between leaves. Use `python3 tools/art/cinema/gallery.py --lens F05_Grove --apply` after approval. Repeat the write, review and approval for each camera named in the lens sheet, using the outermost frame numbers of its light cues. Each image record binds the original, adjacent prints within that camera, the grade, the EXR, any mask and the output. A stale record prevents promotion of the entire cut.
+
+Keep the unmodified prints in `film/frames/before-lens`. Move the relevant originals back into `film/frames/delivery` before regrading. Scan all 2,160 deliveries in context before publishing the manifest and repeat the scan on the encoded movie.
 
 ## Inspect a production unit
 

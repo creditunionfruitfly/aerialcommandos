@@ -158,6 +158,7 @@ def shot(f):
     return next(name for name,(a,b,*_) in PLAN["markers"].items() if a<=f<=b)
 
 
+LENSES=json.loads((ROOT/"data/art/lenses.json").read_text())["cuts"]
 GALLERY=PLAN["render"]["gallery"]
 FINISH_FIRST=GALLERY["blink"]["from"]
 FINISH_LAST=PLAN["markers"][GALLERY["shot"]][1]
@@ -165,7 +166,32 @@ DELIVERY=PLAN["delivery"]
 GRADES=STORE/"finish"/str(DELIVERY[0])
 
 
+def lens_span(camera):
+    zones=LENSES[camera]["zones"]
+    a=min(z["light"][0] for z in zones)
+    b=max(z["light"][-1] for z in zones)
+    first,last=PLAN["markers"][camera][:2]
+    require(first<=a<=b<=last,"Optical pass crosses a camera cut")
+    require(b<FINISH_FIRST or a>FINISH_LAST,"Optical pass overlaps the gallery")
+    return range(a,b+1)
+
+
+def lens(frame):
+    name=shot(frame)
+    return name in LENSES and frame in lens_span(name)
+
+
+def prints(frame):
+    first,last=PLAN["markers"][shot(frame)][:2]
+    for i in (max(first,frame-1),frame,min(last,frame+1)):
+        _,current=plate(i)
+        backup=STORE/"before-lens"/current.name
+        yield digest(backup if backup.exists() else current)
+
+
 def profile(frame):
+    if lens(frame):
+        return LENSES[shot(frame)]
     grade=PLAN["render"]
     keys=("view","look","exposure","glow")
     optical=GALLERY["blink"] if frame<PLAN["markers"][GALLERY["shot"]][0] else GALLERY
@@ -174,8 +200,13 @@ def profile(frame):
 
 def post_record(frame,output):
     master,_=plate(frame)
-    return dict(frame=frame,camera=shot(frame),source=digest(master),
+    record=dict(frame=frame,camera=shot(frame),source=digest(master),
                 grade=profile(frame),delivery=digest(output))
+    if lens(frame):
+        record["prints"]=list(prints(frame))
+        if "matte" in record["grade"]:
+            record["matte"]=digest(STORE/"masks"/shot(frame)/f"{frame:05d}.png")
+    return record
 
 
 def read_post(frame):
@@ -183,11 +214,16 @@ def read_post(frame):
     record=json.loads(path.read_text())
     require(record["frame"]==frame and record["camera"]==shot(frame),"Unexpected camera")
     require(record["grade"]==profile(frame),"The grade changed after post")
+    if lens(frame):
+        require(record["prints"]==list(prints(frame)),"The camera prints changed after post")
+        if "matte" in record["grade"]:
+            require(record["matte"]==digest(STORE/"masks"/shot(frame)/f"{frame:05d}.png"),
+                    "The foreground mask changed after post")
     return record
 
 
 def validate_post(frame,master,picture):
-    if FINISH_FIRST<=frame<=FINISH_LAST:
+    if FINISH_FIRST<=frame<=FINISH_LAST or lens(frame):
         record=read_post(frame)
         require((record["source"],record["delivery"])==(master,picture),
                 "Delivery differs from the approved camera or focus pass")
@@ -251,7 +287,7 @@ def collect(last,write=False,staged=None):
                   master=dict(path="frames/master/%05d.exr",size=size,passes=render_passes,
                               target=PLAN["master"],preliminary=size!=PLAN["master"]),
                   delivery=dict(path="frames/delivery/%05d.png",size=PLAN["delivery"],format="RGB8"),
-                  shots=PLAN["markers"],plateBytes=storage,
+                  shots=PLAN["markers"],lenses=LENSES,plateBytes=storage,
                   columns=["frame","masterSha256","deliverySha256"])
     if staged:
         sets=json.loads((ROOT/"data/art/opening-tracks.json").read_text())["sets"]

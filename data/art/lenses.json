@@ -1,0 +1,39 @@
+{
+  "_source": "Cinematography design values for the delivery grade of Bath Time's Over. Measured concentrations of reflected light, moving leaves, glazing and wet fur in the 320 by 180 contact print of the Cycles plates. Frames count from one. Bounds and feather in contact-print pixels. Shoulder, saturation and local contrast are creative trims after AgX, in 8-bit display values. Motion is drawn by the original camera.",
+  "cuts": {
+    "F04_Two": {
+      "sigma": [3.5, 1.8],
+      "zones": [
+        { "light": [926, 944, 992, 1006], "bounds": [0, 0, 320, 180], "feather": 0,
+          "focus": 0, "temporal": 0.16, "limit": 5, "knee": 204, "slope": 0.95, "saturation": 0.91 },
+        { "light": [931, 947, 994, 1007], "bounds": [0, 157, 159, 180], "feather": 21,
+          "focus": 0.75, "temporal": 0.43, "limit": 22, "knee": 136, "slope": 0.5, "saturation": 0.91 }
+      ]
+    },
+    "F05_Grove": {
+      "sigma": [3.9, 3.4],
+      "matte": { "prefix": "By the lens", "supersample": 2, "spread": 2.9, "gain": 3.2 },
+      "zones": [
+        { "light": [1025,1041,1127,1152], "bounds": [0, 0, 39, 180], "feather": 40,
+          "focus": 0.94, "temporal": 0.13, "limit": 4, "knee": 178, "slope": 0.8, "saturation": 0.98 },
+        { "light": [1025,1041,1127,1152], "bounds": [264, 0, 320, 180], "feather": 42,
+          "focus": 0.94, "temporal": 0.13, "limit": 4, "knee": 178, "slope": 0.8, "saturation": 0.98 }
+      ]
+    },
+    "F05_Bus": {
+      "sigma": [2.45, 1.21],
+      "zones": [
+        { "light": [1308,1338,1392,1392], "bounds": [0, 0, 320, 33], "feather": 22,
+          "focus": 0.84, "temporal": 0.19, "limit": 7, "knee": 166, "slope": 0.69, "saturation": 0.99 }
+      ]
+    },
+    "F06_Causeway": {
+      "sigma": [3.75, 0.9],
+      "zones": [
+        { "light": [1474,1515,1680,1680], "bounds": [0, 40, 320, 180], "feather": 30,
+          "pull": { "light": [1553,1573,1591,1606], "bounds": [0, 47, 320, 120], "feather": 17, "amount": 0.81 },
+          "focus": 0.68, "temporal": 0.3, "limit": 14, "knee": 140, "slope": 0.66, "saturation": 1 }
+      ]
+    }
+  }
+}

@@ -29,7 +29,8 @@ for(const target of targets) {
   for(const flight of flights) {
     const id=basename(flight,'.json')
     const run=dev(target+'-'+id,'shot','--'+target,'--input',flight,'--timeout','2400')
-    const list=run.shots
+    // A long CLI report elides inline snapshots. Read the full per-frame sidecars.
+    const list=run.shots?.map(s=>({...s,game:s.game??JSON.parse(readFileSync(s.state)).game}))
     assert.ok(list?.length,id+' did not return screenshots')
     for(const shot of list) {
       const name=shot.name??shot.shot??basename(shot.screenshot,'.png')

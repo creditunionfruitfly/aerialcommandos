@@ -32,7 +32,22 @@ try {
   const page=mac?await testWindow(client):await client.newPage({viewport:{width:1280,height:720}})
   const errors=events(page)
   const {ready,key,select,state,shot,frames,time}=controls(page,evidence)
-  const requests=new Set()
+  const requests=new Set(),ranges=new Map()
+  let finished=0,peak=0
+  page.on('request',req=>{
+    if(!new URL(req.url()).pathname.endsWith('.pages'))return
+    ranges.set(req,{range:req.headers().range,started:Date.now()})
+    peak=Math.max(peak,ranges.size)
+  })
+  const end=req=>{
+    const item=ranges.get(req)
+    if(!item)return
+    if(req.failure())console.error('Model request',req.url(),item.range,Date.now()-item.started,'ms',req.failure())
+    ranges.delete(req)
+    ++finished
+  }
+  page.on('requestfinished',end)
+  page.on('requestfailed',end)
   page.on('response',r=>{
     const file=new URL(r.url()).pathname.split('/').at(-1)
     if(file.endsWith('.tile')&&r.ok())requests.add(file)
@@ -60,13 +75,13 @@ try {
   await wait('load logbook',s=>s.logbook)
   await key('Space')
   await wait('departure',s=>s.mode==='easy'&&s.viewReady)
-  // File decoding and mesh presentation finish on different frames. A
-  // stationary camera should reach both a quiet queue and a stable mesh.
+  // Terrain decoding, mesh presentation and aircraft detail can finish on
+  // separate frames. Let all three settle before moving the photo camera.
   const settled=async (p,still)=>{
     let clear=0,previous=-1
     return wait('terrain at '+p.id,s=>{
       assert.equal(s.ticks,still.ticks)
-      clear=s.pending||s.activeTile||s.groundRevision!==previous?0:clear+1
+      clear=ranges.size||s.pending||s.activeTile||s.groundRevision!==previous?0:clear+1
       previous=s.groundRevision
       return clear>=arrival_context_frames
     })
@@ -143,7 +158,7 @@ try {
   await key('ArrowLeft')
   assert.equal((await state()).destination,ports.length-1)
   await key('Escape')
-  const result={commit:(await state()).commit,engine,visits,requests:[...requests].sort(),errors,coasts}
+  const result={commit:(await state()).commit,engine,modelRequests:{finished,peak,fetching:ranges.size},visits,requests:[...requests].sort(),errors,coasts}
   writeFileSync(join(evidence,'summary.json'),JSON.stringify(result,null,2)+'\n')
   for(const tile of ['skyway','lake-eola','tampa'])
     assert.ok(requests.has(tile+'.tile'),'Missing survey '+tile)

@@ -145,7 +145,8 @@ async function run(name,write,through) {
   const lenses=cut.zones.map(z=>({...z,mask:matte(z,w,h),
     pull:z.pull&&{...z.pull,mask:matte(z.pull,w,h)}}))
   const foreground=cut.matte?readMask(name,cut,first,last,w,h):null
-  const orig=join(root,'delivery')
+  const orig=cut.motion?join(root,'shutter',name):join(root,'delivery')
+  if(cut.motion)assert.ok(first===start&&last===end,'The shutter covers one entire camera')
   for(let f=first;f<=Math.min(to,last);f++)assert.ok(!existsSync(join(root,'before-lens',file(f))),
     'Restore the untouched delivery before regrading '+file(f))
   const filters='[0:v]scale='+w+':'+h+':flags=area,format=rgb24,split[image][input];'+

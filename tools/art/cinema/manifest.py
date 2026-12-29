@@ -172,6 +172,8 @@ def lens_span(camera):
     b=max(z["light"][-1] for z in zones)
     first,last=PLAN["markers"][camera][:2]
     require(first<=a<=b<=last,"Optical pass crosses a camera cut")
+    if "motion" in LENSES[camera]:
+        require((a,b)==(first,last),"Moving exposure must cover the whole camera")
     require(b<FINISH_FIRST or a>FINISH_LAST,"Optical pass overlaps the gallery")
     return range(a,b+1)
 
@@ -182,11 +184,15 @@ def lens(frame):
 
 
 def prints(frame):
-    first,last=PLAN["markers"][shot(frame)][:2]
+    name=shot(frame)
+    first,last=PLAN["markers"][name][:2]
     for i in (max(first,frame-1),frame,min(last,frame+1)):
         _,current=plate(i)
-        backup=STORE/"before-lens"/current.name
-        yield digest(backup if backup.exists() else current)
+        if "motion" in LENSES[name]:
+            yield digest(STORE/"shutter"/name/current.name)
+        else:
+            backup=STORE/"before-lens"/current.name
+            yield digest(backup if backup.exists() else current)
 
 
 def profile(frame):
@@ -216,6 +222,11 @@ def read_post(frame):
     require(record["grade"]==profile(frame),"The grade changed after post")
     if lens(frame):
         require(record["prints"]==list(prints(frame)),"The camera prints changed after post")
+        if "motion" in record["grade"]:
+            path=STORE/"shutter"/shot(frame)/f"{frame:05d}.json"
+            exposure=dict(frame=frame,camera=shot(frame),source=record["source"],
+                          motion=record["grade"]["motion"],delivery=record["prints"][1])
+            require(json.loads(path.read_text())==exposure,"The shutter or its source changed after post")
         if "matte" in record["grade"]:
             require(record["matte"]==digest(STORE/"masks"/shot(frame)/f"{frame:05d}.png"),
                     "The foreground mask changed after post")

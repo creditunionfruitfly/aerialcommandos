@@ -1,9 +1,10 @@
-"""Photograph the actual foreground branches through the moving crane lens.
+"""Photograph the foreground leaves or the moving hangar doors through the camera.
 
-Run inside Blender on the grove unit. No object, material or setting on disk
+Run inside Blender on the isolated set. No object, material or setting on disk
 is modified. The white-on-black silhouettes contain no delivery imagery.
 """
 from pathlib import Path
+import argparse
 import json
 import sys
 
@@ -17,8 +18,7 @@ import produce
 import review
 
 
-def main():
-    camera="F05_Grove"
+def main(camera):
     profile=LENSES[camera]["matte"]
     width=json.loads((ROOT/"data/art/screening.json").read_text())["frame"][0]
     scene=produce.settings(width*profile["supersample"],1,"cpu")
@@ -26,18 +26,18 @@ def main():
     scene.cycles.use_denoising=False
     scene.cycles.max_bounces=0
     scene.world=None
-    white=flat("Foreground branches",(1,1,1))
-    branches=[]
+    white=flat("Moving foreground",(1,1,1))
+    foreground=[]
     for obj in list(scene.objects):
         if obj.type=="CAMERA":
             obj.data.dof.use_dof=False
         elif obj.type=="MESH" and obj.name.startswith(profile["prefix"]):
-            branches.append(obj)
+            foreground.append(obj)
             for slot in obj.material_slots:
                 slot.material=white
         else:
             bpy.data.objects.remove(obj,do_unlink=True)
-    require(branches,"No leaves in the foreground")
+    require(foreground,"No foreground matching "+profile["prefix"])
     scene.view_settings.view_transform="Raw"
     scene.view_settings.look="None"
     scene.view_settings.exposure=0
@@ -50,4 +50,7 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--cut",choices=[k for k,v in LENSES.items() if "matte" in v],default="F05_Grove")
+    args=parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+    main(args.cut)

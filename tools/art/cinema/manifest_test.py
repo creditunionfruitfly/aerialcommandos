@@ -183,6 +183,34 @@ class PlateChecks(unittest.TestCase):
             self.assertRaisesRegex(ValueError,"Incomplete scene",manifest.render_units,
                                    records,sets,original,[patch_dir])
 
+    def test_scene_motion(self):
+        with ExitStack() as stack:
+            store=Path(stack.enter_context(TemporaryDirectory()))
+            camera="F07_Barracks"
+            f=manifest.PLAN["markers"][camera][0]
+            grades=store/"finish"
+            shutter=store/"shutter"/camera
+            for folder in (store/"master",shutter,grades):
+                folder.mkdir(parents=True)
+            stack.enter_context(patch.multiple(manifest,STORE=store,GRADES=grades))
+            master,original=manifest.plate(f)
+            master.write_bytes(passes())
+            path=shutter/original.name
+            path.write_bytes(image(b"vec"))
+            (shutter/manifest.plate(f+1)[1].name).write_bytes(image(b"two"))
+            final=grades/original.name
+            final.write_bytes(image(b"end"))
+            grade=manifest.post_record(f,final)
+            self.assertEqual(grade["prints"][:2],[manifest.digest(path)]*2)
+            final.with_suffix(".json").write_text(json.dumps(grade))
+            receipt=dict(frame=f,camera=camera,source=grade["source"],
+                         motion=grade["grade"]["motion"],delivery=manifest.digest(path))
+            path.with_suffix(".json").write_text(json.dumps(receipt))
+            self.assertEqual(manifest.read_post(f),grade)
+            receipt["motion"]={}
+            path.with_suffix(".json").write_text(json.dumps(receipt))
+            self.assertRaisesRegex(ValueError,"shutter",manifest.read_post,f)
+
     def test_passes(self):
         data=passes()
         dimensions,layers=exr(data)

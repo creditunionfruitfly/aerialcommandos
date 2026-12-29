@@ -143,8 +143,8 @@ SeaFacet seaFacet(float2 rest, float4 params, float footprint) {
            + (scale.y * sea_front_south.xy - wide) * slope.y;
     float2 drift = sea_wind.xy * (t * sea_wind.z);
     float3 broad = seaPatch(p, sea_broad, footprint);
-    float3 gust = seaPatch(p - drift, sea_gust, footprint);
-    float3 flecks = seaPatch(p - slope - drift * sea_wind_shear, sea_fleck, footprint);
+    float3 gust = seaPatch(p + sea_bend_m.y * broad.yz - drift, sea_gust, footprint);
+    float3 flecks = seaPatch(p + gust.yz * sea_breakup - slope - drift * sea_wind_shear, sea_fleck, footprint);
     float2 turbulence = float2(broad.x + gust.x, flecks.x);
     float turnPerMetre = 6.28318530718 / sea_period_m;
     float2 wind = round(sea_wind.xy * sea_ripple_frequency / turnPerMetre) * turnPerMetre;
@@ -152,9 +152,15 @@ SeaFacet seaFacet(float2 rest, float4 params, float footprint) {
     float fine = saturate(1 - footprint * sea_ripple_frequency * sea_detail_cutoff);
     float2 small = float2(0);
     if (fine > 0) {
-        float2 ripple = float2(dot(p, wind), dot(p, crossWind));
-        ripple += t * float2(-sea_ripple_speed, sea_wind.z) + (turbulence + slope) * sea_breakup;
-        small = cos(ripple + sea_ripple_cross.y * sin(ripple.yx));
+        // Overlapping wind patches shear the fine crests. The cross ripple is
+        // deliberately weaker than these two independently drifting slopes.
+        float2 flow = p + flecks.yz * sea_micro_drift.z;
+        float3 choplets = seaPatch(flow - drift * sea_micro_drift.x, sea_choplets, footprint);
+        float3 grain = seaPatch(flow + drift * sea_micro_drift.y, sea_grain, footprint);
+        float2 ripple = float2(dot(flow, wind), dot(flow, crossWind));
+        ripple += t * float2(-sea_ripple_speed, sea_wind.z) + (turbulence + slope + choplets.yz) * sea_breakup;
+        small = sea_fine_gain.x * choplets.yz + sea_fine_gain.y * grain.yz
+              + sea_fine_gain.z * cos(ripple + sea_ripple_cross.y * sin(ripple.yx));
     }
     // Resolve long waves at every detail level. The smaller wind chop
     // changes only optical normals, leaving the displacement table intact.

@@ -1,0 +1,111 @@
+// Travel the entire Florida chart through player controls, once each way around
+// the menu boundary. Use a disposable logbook even when testing the Mac build.
+import assert from 'node:assert/strict'
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join,resolve} from 'node:path'
+import {chromium,_electron} from 'playwright'
+import {serve} from '../site/serve.mjs'
+import {controls,events,testWindow} from './scenario.mjs'
+
+const read=name=>JSON.parse(readFileSync('data/'+name+'.json'))
+const {pois,theaters}=read('pois')
+const home=theaters[0].center
+const ports=[{id:'fort-loofah',...home},...pois]
+const {approach_offset_m,arrival_height_m}=read('play').simulation
+const {tick_hz,start_height_m,cruise_mps}=read('flight/easy')
+const {route_tolerance_m,arrival_context_frames}=read('measurement')
+const {resident_regions,resident_theaters}=read('world/stream').lod
+const limit=1+resident_regions+resident_theaters
+const target=process.argv[2]
+const mac=target&&!target.startsWith('http')
+const evidence=process.env.EVIDENCE_DIR??'builds/qa/chart'
+const title='Capy Aerial Commandos'
+const local=target?null:await serve()
+const profile=mkdtempSync(join(tmpdir(),'capy-chart-'))
+let client
+try {
+  const executablePath=mac?resolve('builds',target,title+'.app/Contents/MacOS',title):undefined
+  client=mac?await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio']}):
+    await chromium.launch({channel:'chromium'})
+  const page=mac?await testWindow(client):await client.newPage({viewport:{width:1280,height:720}})
+  const errors=events(page)
+  const {ready,key,select,state,shot,frames}=controls(page,evidence)
+  const requests=new Set()
+  page.on('response',r=>{
+    const file=new URL(r.url()).pathname.split('/').at(-1)
+    if(file.endsWith('.tile')&&r.ok())requests.add(file)
+  })
+  if(!mac)await page.goto(target??local.url)
+  await ready()
+  const wait=async (what,ok)=>{
+    const until=Date.now()+90000
+    while(Date.now()<until) {
+      const f=await state()
+      assert.equal(f.guesses,0,what)
+      assert.equal(f.misses,0,f.lastMiss)
+      assert.ok(f.resident<=limit,what+' exceeds the tile pool')
+      if(ok(f))return f
+      await frames(1)
+    }
+    await shot('stalled')
+    assert.fail(what)
+  }
+  await wait('load logbook',s=>s.logbook)
+  await key('Space')
+  await wait('departure',s=>s.mode==='easy'&&s.viewReady)
+  const visits=[]
+  for(let step=1;step<=ports.length;step++) {
+    const i=step%ports.length
+    const p=ports[i]
+    await key('m')
+    const chart=await wait('chart at '+p.id,s=>s.page==='map')
+    assert.equal(chart.selected,'Destination')
+    await key('ArrowRight')
+    assert.equal((await state()).destination,i)
+    if(i===1||i===0)await shot('map-'+p.id)
+    await select('Fly from here')
+    const jet=await wait('launch at '+p.id,s=>s.mode==='easy'&&s.viewReady)
+    assert.equal(jet.destination,i)
+    assert.ok(!jet.campaign&&!jet.range&&!jet.grounded)
+    assert.ok(jet.speed_mps>0)
+    const expected=[p.east_m-home.east_m,i?arrival_height_m:start_height_m,
+      home.north_m-p.north_m+(i?approach_offset_m:0)-cruise_mps*jet.ticks/tick_hz]
+    const error=Math.hypot(...jet.position.map((x,k)=>x-expected[k]))
+    assert.ok(error<=route_tolerance_m,p.id+' start error '+error+' m')
+    await key('p')
+    const still=await wait('photo at '+p.id,s=>s.mode==='photo')
+    await key('h')
+    // An acceptance ends one request. The next one starts a frame later.
+    let clear=0
+    await wait('terrain at '+p.id,s=>{
+      assert.equal(s.ticks,still.ticks)
+      clear=s.pending||s.activeTile?0:clear+1
+      return clear>=arrival_context_frames
+    })
+    const f=await shot(p.id)
+    assert.equal(f.mode,'photo')
+    assert.deepEqual(f.position,still.position)
+    assert.equal(f.misses,0,f.lastMiss)
+    assert.equal(f.guesses,0,p.id)
+    visits.push({id:p.id,position:f.position,error_m:error,resident:f.resident,
+      accepted:f.acceptedTile,revision:f.tileRevision,ground:f.groundRevision})
+    await key('p')
+    await wait('unfreeze '+p.id,s=>s.mode==='easy'&&s.ticks>still.ticks)
+  }
+  await key('m')
+  await key('ArrowLeft')
+  assert.equal((await state()).destination,ports.length-1)
+  await key('Escape')
+  const result={visits,requests:[...requests].sort(),errors}
+  writeFileSync(join(evidence,'summary.json'),JSON.stringify(result,null,2)+'\n')
+  for(const tile of ['skyway','lake-eola','tampa'])
+    assert.ok(requests.has(tile+'.tile'),'Missing survey '+tile)
+  assert.deepEqual(errors,[])
+  console.log(visits.length,'starts, max error',Math.max(...visits.map(v=>v.error_m)).toFixed(2),
+    'm,',requests.size,'tile files, peak residency',Math.max(...visits.map(v=>v.resident)))
+} finally {
+  await client?.close()
+  local?.server.close()
+  rmSync(profile,{recursive:true,force:true})
+}

@@ -4,6 +4,13 @@ import { readFileSync } from 'node:fs'
 
 const { limits, aircraft, local } = JSON.parse(readFileSync('data/art/fit.json', 'utf8'))
 
+const { camera } = JSON.parse(readFileSync('data/play.json'))
+const { range } = JSON.parse(readFileSync('data/cameras.json'))
+const eyes = [camera.pilot, ...[-1, 1].map(side => {
+  const [x,y,z]=camera.shoulder
+  return [x,y+side*camera.lean_m,z]
+})]
+
 function decode (g, bytes, index) {
   const a = g.accessors[index]
   const components = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type]
@@ -107,6 +114,17 @@ export function inspectFlight ({ gltf: g, binary }) {
         const longestSquared = Math.max(dot(ab, ab), dot(ac, ac), dot(bc, bc))
         const doubleArea = Math.hypot(...face)
         assert.ok(doubleArea > limits.minimum_double_area_m2 && doubleArea >= limits.minimum_altitude_to_side * longestSquared, message + ' sliver')
+        if (g.materials[primitive.material].name === 'Canopy') {
+          assert.equal(g.materials[primitive.material].alphaMode,'BLEND',message)
+          for(const eye of eyes) {
+            const ray=minus(a,eye)
+            // The rear lip turns inward. Check planes under a near eye, not their
+            // infinite mathematical extension across the length of the jet.
+            if (Math.hypot(...ray) > limits.camera_check_m) continue
+            const clearance=dot(ray,face)/doubleArea
+            assert.ok(clearance>range.near_m+camera.canopy_margin_m, message+' camera margin '+clearance)
+          }
+        }
         assert.ok(ids.every(v => dot(face, n[v]) >= 0), message + ' winding')
         assert.ok(ids.every(v => joints[v][0] === joints[ids[0]][0]), message + ' split binding')
         const outline = ids.map(v => key[v]).sort().join('|')

@@ -44,9 +44,9 @@
     "high_speed": 300,
     "fov_swell_deg": 5,
     "shoulder": [
-      0.39,
-      1.225,
-      -2.13
+      0.378,
+      1.19,
+      -2.16
     ],
     "shoulder_aim": [
       -0.04,
@@ -55,16 +55,16 @@
     ],
     "lean_m": 0.018,
     "pilot": [
-      0.315,
-      1.195,
-      -3.27
+      0.246,
+      1.163,
+      -3.175
     ],
     "pilot_aim": [
       0,
-      1.078,
-      -2.31
+      1.064,
+      -2.32
     ],
-    "pilot_fov": 45.76,
+    "pilot_fov": 49.3,
     "hero": [
       -9,
       3.2,
@@ -101,6 +101,7 @@
     "photo_move_limit": 1500,
     "photo_width": 640,
     "photo_preview_h": 360,
-    "distance_tolerance_m": 0.01
+    "distance_tolerance_m": 0.01,
+    "canopy_margin_m": 0.014
   }
 }

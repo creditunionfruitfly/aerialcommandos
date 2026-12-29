@@ -68,6 +68,11 @@ inline std::shared_ptr<Controls> bind(host::World& world) {
             fur->lobes = {.ior = hair_ior, .hair = fibre_width, .hairAcross = across};
         }
     }
+    // The outward-wound canopy is a single transparent shell. Drawing its reverse
+    // as a second glass surface intersects the near plane during a head turn.
+    auto* canopy=world.stage.material(actor.model,"Canopy");
+    if(!canopy||!canopy->blend)throw std::runtime_error("Missing transparent Tangent canopy");
+    canopy->doubleSided=false;
     auto controls = std::make_shared<Controls>(*rig);
     if (!world.stage.finish(actor.object, controls)) throw std::runtime_error("Cannot bind Tangent controls");
     world.loop(actor);

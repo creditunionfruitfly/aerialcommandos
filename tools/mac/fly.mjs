@@ -22,7 +22,7 @@ try {
   })
   console.log('Electron',info)
   assert.equal(await page.evaluate(()=>isSecureContext),true)
-  await fly(page,folder,{menu:true,timing:true,landing:!!process.env.LAND})
+  await fly(page,folder,{menu:true,timing:true,landing:!!process.env.LAND,approachOnly:process.env.LAND==='only'})
   assert.deepEqual(failures,[])
 } finally {
   await app.close()

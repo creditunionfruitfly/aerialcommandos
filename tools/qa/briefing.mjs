@@ -77,6 +77,9 @@ if(import.meta.main){
     const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2})
     const errors=events(page)
     page.on('crash',()=>console.error('Player crashed'))
+    page.on('console',msg=>{
+      if(/Sound ".+?"[\s\S]*it was skipped/i.test(msg.text()))errors.push(msg.text())
+    })
     const {ready,select,state,shot,frames}=controls(page,folder)
     const start=Date.now()
     await page.goto(target??local.url)

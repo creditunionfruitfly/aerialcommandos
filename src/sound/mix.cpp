@@ -57,9 +57,19 @@ void Deck::playTitle() {
     // first spoken line and the burst of engine voices at the runway.
     if(!primed) {
         primed=true;
-        for(const auto name:radio::flight_cues)if(name.starts_with("fx/fx_menu_"))(void)sounds.load(name);
-        for(const auto& line:radio::lines)if(!line.id.starts_with("film."))(void)sounds.load(line.file);
-        for(const auto name:radio::flight_cues)if(!name.starts_with("fx/fx_menu_"))(void)sounds.load(name);
+        // On slower decoders the bottle can otherwise wait behind all the
+        // combat and aircraft sounds, past the mixer's late-play deadline.
+        const auto menuCue=[](std::string_view name){return name.starts_with("fx/fx_menu_");};
+        const auto boarding=[](std::string_view name){
+            return name=="fx/fx_vitamins_rattle_full_01"||name=="fx/fx_vitamins_pour_01"||
+                   name=="fx/fx_vitamins_gulp_01"||name=="fx/fx_pencil_01";
+        };
+        for(const auto name:radio::flight_cues)if(menuCue(name))(void)sounds.load(name);
+        for(const auto& line:radio::lines)if(line.id.starts_with("m01.brief."))(void)sounds.load(line.file);
+        for(const auto name:radio::flight_cues)if(boarding(name))(void)sounds.load(name);
+        for(const auto& line:radio::lines)
+            if(!line.id.starts_with("film.")&&!line.id.starts_with("m01.brief."))(void)sounds.load(line.file);
+        for(const auto name:radio::flight_cues)if(!menuCue(name)&&!boarding(name))(void)sounds.load(name);
     }
 }
 void Deck::music(int index) {

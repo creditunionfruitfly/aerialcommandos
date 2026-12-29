@@ -133,6 +133,8 @@ The finest terrain source here uses 10 m samples. At low altitude the ground nea
 
 ### Water review
 
+The [coastal and solar reference checks](coastal-light.md) cover both coasts, inland water, the training morning and two later lighting studies.
+
 The owner’s [coastal direction](../canon.md#addendum-b-florida-coastal-water) sets the [sea palette](../../data/sea/tampa-bay.json). At 780 m, look for a blue channel beneath the Skyway, turquoise shoals and darker strips beside the low islands. The response to depth should still be visible when turning across the sun. Photographed water already contains reflected light, so [submerged ground](../../data/world/ground.json) uses less NAIP tint than dry land. Ground elevation and channel soundings are unchanged.
 
 The [surface shader](../../shaders/sea.slang) uses the same transmission length for light leaving the bottom and light scattered by the water. At medium quality and above it traces a near refracted ray. At longer distances, or when that ray is smaller than a pixel, it uses the visible depth and a locally flat bottom. Offscreen objects and steep ledges can therefore differ from a path-traced view. Three rotated, periodic wind fields vary the highlights. Only the finite-depth waves move floating objects. The [CPU tests](../../tests/world/swell.cpp) check dispersion, displacement, shoreline colors, geographic transitions and wakes separately from the frame-time review.

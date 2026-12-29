@@ -206,7 +206,10 @@ if(paths)
     file(GLOB tracked_refs CONFIGURE_DEPENDS LIST_DIRECTORIES FALSE ${paths})
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${tracked_refs})
 endif()
-target_compile_definitions(game PRIVATE GAME_COMMIT="${commit}")
+# A commit changes three labels. Keep the simulation, imported scenery and
+# host translation units reusable when only those labels have changed.
+set_property(SOURCE main.cpp src/ui/flight.cpp src/ui/menu_draw.cpp APPEND
+    PROPERTY COMPILE_DEFINITIONS GAME_COMMIT="${commit}")
 if(NOT GAME_ID)
     set(GAME_ID "${GAME_TITLE}")
 endif()

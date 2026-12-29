@@ -3,6 +3,19 @@
   "base": "florida",
   "regions": {
     "step_m": 40, "edge_m": 32000, "guard": 10, "dem_resolution": 1, "dem_factor": 1, "depth_factor": 8,
+    "coasts": {
+      "_source": "Original 32 km design footprints in EPSG 3086 around data/pois.json pins and their southern approaches outside the Fort-to-Bay corridor. Same samples, encoding, guards and blend as the 40 m corridor. Tile metadata and accepted source records live in theaters/florida/manifest.json.",
+      "tiles": [
+        {"id": "region-miami", "west": 765000, "north": 217000, "pins": ["miami-brickell"]},
+        {"id": "region-key-west", "west": 606000, "north": 79000, "pins": ["key-west"]},
+        {"id": "region-middle-keys", "west": 672000, "north": 97000, "pins": ["seven-mile-bridge"]},
+        {"id": "region-naples", "west": 603000, "north": 254000, "pins": ["naples-pier"]},
+        {"id": "region-first-coast", "west": 604000, "north": 718800, "pins": ["nas-jacksonville"]},
+        {"id": "region-mayport", "west": 636000, "north": 718800, "pins": ["mayport"]},
+        {"id": "region-space-coast", "west": 714000, "north": 523000, "pins": ["kennedy-vab", "cape-canaveral"]},
+        {"id": "region-patrick", "west": 714000, "north": 491000, "pins": ["patrick"]}
+      ]
+    },
     "tiles": [[16, 11], [16, 12], [16, 13], [17, 11], [17, 12], [17, 13], [18, 13], [18, 10], [18, 11], [18, 12], [19, 10], [19, 11], [19, 12], [19, 13], [20, 10], [20, 11], [20, 12], [21, 10], [21, 11], [21, 12], [22, 10], [22, 11], [22, 12], [23, 10], [23, 11]]
   },
   "theater": {

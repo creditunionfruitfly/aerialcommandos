@@ -1,6 +1,6 @@
 # Free Flight coverage
 
-The chart has fifteen selectable places. Fort Loofah, the Sunshine Skyway, downtown Tampa and Lake Eola have modeled landmarks. The eleven remaining places use the statewide terrain. A pin marks a geographic location even where the building, bridge or town has yet to be modeled.
+The chart has fifteen selectable places. Fort Loofah, the Sunshine Skyway, downtown Tampa and Lake Eola have modeled landmarks. Nine coastal starts add regional surveys to the statewide terrain. Britton Hill and Green Banana Hole use the permanent base. A pin marks a geographic location even where the building, bridge or town has yet to be modeled.
 
 ## What the player reaches
 
@@ -12,19 +12,45 @@ Free Flight starts at Fort Loofah 320 m above the map datum. The other starts ar
 | --- | ---: | ---: | --- |
 | [Fort Loofah](fort-loofah.md) | 40 m | 5.0 m | Original island profile, marked runway, apron, tower, hangars, vegetation and sheltered spring |
 | Britton Hill | 200 m | 101.9 m | Rolling terrain only. The relief softens the summit. |
-| Miami and Brickell | 200 m | 1.2 m | Coast and developed ground. The skyline remains to be built. |
+| Miami and Brickell | 40 m | 0.6 m | Coast and developed ground. The skyline remains to be built. |
 | [Sunshine Skyway](tampa-bay.md) | 10 m | 60.8 m | Stay fans, pylons, curved low approaches and both fishing piers. The channel below the pin is 16.8 m deep. |
 | [Downtown Orlando and Lake Eola](orlando.md) | 10 m | 26.6 m | Aerial color and inland lake elevations around the raised water, measured shore, timber landing, promenade and canopy. The western skyline and road markings follow local references. |
 | Green Banana Hole | 200 m | 0.0 m | Open water, as intended from the air. The game floor at the pin is 17.9 m below the surface and does not resolve the deeper rim. |
-| Vehicle Assembly Building | 200 m | 2.3 m | Ground and surrounding wetlands only. No building or lettering. |
-| Cape Canaveral | 200 m | 2.6 m | Land and water only. No facility models. |
-| Patrick | 200 m | 1.0 m | Barrier coast only. No facility models. |
-| Mayport | 200 m | 3.3 m | Coast and river mouth only. No facility models. |
-| Naval Air Station Jacksonville | 200 m | 4.9 m | Riverbank and land cover only. No facility models. |
+| Vehicle Assembly Building | 40 m | 2.7 m | Ground and surrounding wetlands only. No building or lettering. |
+| Cape Canaveral | 40 m | 2.5 m | Land and water only. No facility models. |
+| Patrick | 40 m | 1.0 m | Barrier coast only. No facility models. |
+| Mayport | 40 m | 3.6 m | Coast and river mouth only. No facility models. |
+| Naval Air Station Jacksonville | 40 m | 4.8 m | Riverbank and land cover only. No facility models. |
 | [Downtown Tampa](tampa-bay.md) | 10 m | 4.9 m | Surveyed channel and downtown grid. Quays, covered walk, low bridges and stepped skyline. The pin is at grade in a street gap. |
-| Naples Pier | 200 m | 0.4 m | Coast only. A future model needs the construction state in the current brief. |
-| Seven Mile Bridge | 200 m | 0.0 m | Sea and island relief. Neither bridge is modeled. |
-| Key West | 200 m | 0.5 m | Island outline and developed ground. No individual streets or waterfront buildings. |
+| Naples Pier | 40 m | 1.6 m | Coast only. A future model needs the construction state in the current brief. |
+| Seven Mile Bridge | 40 m | 0.0 m | Sea and island relief. Neither bridge is modeled. |
+| Key West | 40 m | 0.0 m | Island outline and developed ground. The pin is at the waterline in this approximation. No surveyed streets or waterfront buildings. |
+
+## Outlying coastal approaches
+
+Eight [32 km regions](../../data/world/stream.json) use the same 40 m spacing, 1.2 km blend, loading rules and memory pool as the Fort to Skyway route. The Kennedy and Cape Canaveral approaches share a region. The two Jacksonville grids share their east and west edge. The Cape and Patrick grids share their north and south edge. The [bake](../../tools/map/tiles.py) takes the common height, cover and shore-distance samples once from the north or west grid. The four other regions are isolated and feather into the permanent base.
+
+[Annual NLCD 2024](https://www.usgs.gov/centers/eros/science/annual-nlcd-data-access) supplies land and water classes. [USGS 3DEP](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services) supplies one arcsecond elevations with NAVD88 metadata. The Naples and Keys regions include [NOAA CUDEM](https://www.ncei.noaa.gov/products/coastal-elevation-models) samples with a verified vertical datum. Miami, Jacksonville and the Space Coast retain the [illustrative floor profile](tampa-bay.md#map-build-and-review) where the available files lack that datum. The [source ledger](../../theaters/florida/manifest.json) records the input URLs, hashes and excluded files. These are game surfaces. Tides, piers, causeways and canals narrower than a sample can differ from a current chart.
+
+The extra regions total 2,778,717 bytes. The browser stages them as separate files. Only the original 5,816,707-byte base grid joins the startup data. The [launch test](../../tests/world/map.test.mjs) checks every new region against Fort Loofah’s streaming radius. Run `pnpm map` and `ctest --preset cpu -R 'tiles|route|destinations' -V` to check 40 payloads, 45 complete shared borders, the initial resident set and the approaches.
+
+### Shoreline comparison
+
+For a repeatable comparison, request a separate Annual NLCD window around each listed pin via [the map reader](../../tools/map/tiles.py). Round both projected coordinates to the nearest metre, center a 241 × 241 grid at 30 m spacing with no guard and call `cover_grid`. Its WCS request extends 3,615 m each way from the rounded point. The covered distance between first and last sample centers is 7,200 m. The table gives the percentage of mismatched samples. Compare the [water classes](../../data/world/map.json) to negative bilinear height on each game grid at the same positions. The shoreline subset contains samples at most 60 m from the nearest opposite class in the reference window. This checks sampling of one land-cover dataset at different resolutions. The reference shares the source of the game cover, so this measures agreement with that source. It cannot establish absolute geographic accuracy.
+
+| Window | All samples, 200 m | All samples, 40 m | Near shore, 200 m | Near shore, 40 m |
+| --- | ---: | ---: | ---: | ---: |
+| Miami and Brickell | 8.8% | 3.4% | 41.7% | 26.8% |
+| Key West | 5.8% | 2.6% | 41.8% | 24.6% |
+| Seven Mile Bridge | 1.4% | 0.6% | 28.4% | 19.0% |
+| Naples Pier | 5.8% | 2.3% | 38.7% | 21.0% |
+| Naval Air Station Jacksonville | 5.5% | 2.6% | 42.2% | 31.5% |
+| Mayport | 8.6% | 3.6% | 41.6% | 28.3% |
+| Vehicle Assembly Building | 10.4% | 3.3% | 39.5% | 22.5% |
+| Cape Canaveral | 4.2% | 1.5% | 42.1% | 24.7% |
+| Patrick | 5.1% | 1.6% | 42.2% | 23.2% |
+
+Across 522,729 comparisons, mismatches fell from 32,374 to 12,487. Of the 45,838 near shore, 18,558 differed on the base and 11,443 differed at 40 m. The largest remaining near-shore fraction is on the Jacksonville riverbank. Check the small channels from a low approach before expanding detail there.
 
 ## Ground at flight altitude
 
@@ -32,7 +58,7 @@ The state and regional grids use USGS Annual NLCD for the cover family. The [Flo
 
 The material uses projected metres throughout. A slow variation in local scale breaks up repeated blocks without moving the survey, coast or airfield. Color, normal and roughness maps are shared across the terrain and both downtown meshes. Developed detail fades to the waterline. The raster shader adds contrast on built land. Ray tracing keeps the underlying color and relief.
 
-Check the [surface test](../../tests/world/cover.cpp) with `ctest --preset cpu -R cover -V`. It compares the surveyed color at a district edge, the phase after a rebase, and contrast on each side of a full texture wrap. In flight, cross the west edge of each downtown district from 850 m and review the Miami shore from 120 m. The 200 m grid smooths coves and roofs remain flat on the unmodeled coast. Keep the ground texture continuous until mapped cover changes. Check the horizon again with distant detail reduced.
+Check the [surface test](../../tests/world/cover.cpp) with `ctest --preset cpu -R cover -V`. It compares the surveyed color at a district edge, the phase after a rebase, and contrast on each side of a full texture wrap. In flight, cross the west edge of each downtown district from 850 m and review the Miami shore from 120 m. The 40 m regions still simplify small coves. Roofs remain flat on the unmodeled coast. The 200 m grid takes over away from the surveyed starts. Keep the ground texture continuous until mapped cover changes. Check the horizon again with distant detail reduced.
 
 ### Developed ground at 2 m
 

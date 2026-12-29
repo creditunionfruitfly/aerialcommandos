@@ -309,8 +309,9 @@ int main() {
     world::Stream stream;
     stream.load(world::test::directory());
     const auto& cache = world::streaming();
-    require(cache.tileRevision == 1 && cache.acceptedTile == world::storage::catalog().front().id &&
-            cache.activeTile.empty(), "Missing base arrival");
+    require(cache.tileRevision == 1 && cache.resident == 1 && !cache.pending &&
+            cache.acceptedTile == world::storage::catalog().front().id && cache.activeTile.empty(),
+            "Only the statewide base should load at startup");
     shoreline();
     spring();
     dynamicDetail();

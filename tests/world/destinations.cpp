@@ -227,8 +227,10 @@ void inspect(Stream& stream, Place place, Coverage& coverage) {
     const auto& destination = arrive(stream,place.position);
     if (place.id == "orlando-lake-eola") lake(place);
     for (const auto* tile : {&approach,&destination}) {
-        if (fortStart && tile->ring == Ring::base)
-            throw std::runtime_error("Training island lacks a regional grid");
+        // The distant summit and offshore dive site intentionally fly on
+        // statewide data. Every coastal pin and its start need a finer grid.
+        if (tile->ring == Ring::base && place.id != "britton-hill" && place.id != "green-banana-hole")
+            throw std::runtime_error("No detail at the approach or pin for " + std::string(place.name));
         if ((place.theater == "tampa-bay" || place.theater == "orlando") && !tile->photo())
             throw std::runtime_error("Flight leaves the photographed theater");
     }

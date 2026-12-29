@@ -304,7 +304,10 @@ class Catalog:
         file = self.target / (name+".tile")
         blob = pack(data, grid)
         file.write_bytes(blob)
-        sidecar(file, "USGS 3DEP, USGS Annual NLCD 2024" + ("" if raised_lakes else ", NOAA CUDEM") +
+        depth = "" if raised_lakes else ", NOAA CUDEM"
+        if kind == "region" and group == name and not data["measured"].any():
+            depth = ", no validated NOAA CUDEM depths used"
+        sidecar(file, "USGS 3DEP, USGS Annual NLCD 2024" + depth +
                 (", USDA NAIP" if "aerial" in data else "") +
                 f" and original waterline design. Grid {group} in theaters/florida/manifest.json", "US-public-data")
         record = dict(id=name, ring=kind, grid=group, west=grid["west"], north=grid["north"],
@@ -379,6 +382,29 @@ def regions(catalog):
         del data
 
 
+def coastal_regions(catalog):
+    """The outlying Free Flight starts share the corridor's region format."""
+    group = STREAM["regions"]
+    edge = group["edge_m"]
+    right, bottom = {}, {}
+    # North and west own the shared edge, including its distance field.
+    for tile in sorted(group["coasts"]["tiles"], key=lambda t: (-t["north"], t["west"])):
+        key, x, y = tile["id"], tile["west"], tile["north"]
+        grid = footprint(group, x, y)
+        land, sources = cover_grid(grid, key)
+        data, more, skipped = classify(grid, land, group)
+        catalog.record(key, sources + more, skipped)
+        cut = trim(data, grid)
+        for field, layer in cut.items():
+            if (x, y, field) in right:
+                layer[:, 0] = right[x, y, field]
+            if (x, y, field) in bottom:
+                layer[0, :] = bottom[x, y, field]
+            right[x+edge, y, field] = layer[:, -1].copy()
+            bottom[x, y-edge, field] = layer[-1, :].copy()
+        catalog.write(key, "region", key, grid, cut)
+
+
 def theater(catalog, surveys=None):
     group = STREAM["theater"]
     right, top = {}, {}
@@ -417,6 +443,7 @@ def main():
     state(catalog)
     regions(catalog)
     theater(catalog)
+    coastal_regions(catalog)
     catalog.finish()
     if args.chart:
         import runpy

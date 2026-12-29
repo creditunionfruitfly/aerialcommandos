@@ -114,3 +114,42 @@ test('wave inputs are checked before emitting either physics or shader tables', 
   reject((l, g, s) => { s.mesh.max_displacement_m *= .75 }, /bounds/)
   reject((l, g) => { for (const wave of g.waves) wave.height_m *= .5 }, /RMS/)
 })
+
+test('coastal regions cover each pin and approach without adding launch requests', () => {
+  const root = resolve(import.meta.dirname, '../..')
+  const json = name => JSON.parse(readFileSync(join(root, name), 'utf8'))
+  const { tiles, grids } = json('theaters/florida/manifest.json')
+  const { regions, lod, base } = json('data/world/stream.json')
+  const { pois, theaters } = json('data/pois.json')
+  const { simulation } = json('data/play.json')
+  const home = theaters.find(site => site.id === 'fort-loofah').center
+  assert.deepEqual(tiles.filter(t => t.ring === 'base').map(t => t.id), [base])
+  const seen = new Set()
+  for (const row of regions.coasts.tiles) {
+    const t = tiles.find(tile => tile.id === row.id)
+    assert.equal(t.ring, 'region')
+    assert.equal(t.grid, row.id)
+    assert.deepEqual([t.west, t.north, t.step_m], [row.west, row.north, regions.step_m])
+    assert.equal((t.cols - 1) * t.step_m, regions.edge_m)
+    assert.equal(t.rows, t.cols)
+    assert.ok(t.waterSamples > 0 && t.waterSamples < t.rows * t.cols)
+    assert.ok(grids[t.grid].inputs.includes('nlcd/' + row.id + '.tif'))
+    assert.ok(grids[t.grid].inputs.some(source => source.startsWith('3dep/')))
+    const east = t.west + regions.edge_m, south = t.north - regions.edge_m
+    const dx = Math.max(0, t.west - home.east_m, home.east_m - east)
+    const dy = Math.max(0, south - home.north_m, home.north_m - t.north)
+    assert.ok(Math.hypot(dx, dy) > lod.region_lead_m + lod.cache_margin_m)
+    for (const neighbor of tiles.filter(tile => tile.ring === 'region' && tile !== t)) {
+      assert.ok(Math.abs(t.west - neighbor.west) >= regions.edge_m ||
+                Math.abs(t.north - neighbor.north) >= regions.edge_m, row.id + ' overlaps ' + neighbor.id)
+    }
+    for (const pin of row.pins) {
+      assert.ok(!seen.has(pin))
+      seen.add(pin)
+      const { east_m, north_m } = pois.find(site => site.id === pin)
+      const margin = Math.min(east_m - t.west, east - east_m, t.north - north_m,
+                              north_m - simulation.approach_offset_m - south)
+      assert.ok(margin > lod.region_blend_m, pin + ' crossed the region fade')
+    }
+  }
+})

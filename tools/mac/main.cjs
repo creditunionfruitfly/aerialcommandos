@@ -19,7 +19,7 @@ async function resource(request) {
   if (!path.startsWith(root + sep)) return new Response(null, { status: 403 })
   const file = await net.fetch(pathToFileURL(path).href, { method: request.method, headers: request.headers })
   if (!file.ok) return file
-  const types = { wasm: 'application/wasm', js: 'text/javascript', mjs: 'text/javascript', vtt: 'text/vtt',
+  const types = { css:'text/css', png:'image/png', wasm: 'application/wasm', js: 'text/javascript', mjs: 'text/javascript', vtt: 'text/vtt',
     mp4: 'video/mp4', ogg: 'audio/ogg', html: 'text/html;charset=utf-8' }
   const headers = new Headers(file.headers)
   const mime = types[path.split('.').at(-1)]

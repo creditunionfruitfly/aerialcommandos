@@ -59,6 +59,27 @@ function mountPoints(g, expected, type) {
   }
 }
 
+function mounts(type, count) {
+  const stations = json('data/art/stations.json')
+  const body = type.replace(/_(.)/g, (_, c) => c.toUpperCase())
+  const sockets = stations.pairs[body].flatMap(([x, y, z]) => [[-x, y, z], [x, y, z]])
+  assert.equal(sockets.length, count, type + ' release station count')
+  return sockets.map((aim, index) => ({
+    aim, size: index < orange.carried[type] ? orange.diameter_m : stations.mounted.missile_length,
+    lo: [Infinity, Infinity, Infinity], hi: [-Infinity, -Infinity, -Infinity]
+  }))
+}
+
+function measureStation(s, positions, view, binary, i) {
+  assert.equal(positions.componentType, 5126)
+  const start = (view.byteOffset ?? 0) + (positions.byteOffset ?? 0) + i * (view.byteStride ?? 12)
+  for (let axis = 0; axis < 3; axis++) {
+    const v = binary.readFloatLE(start + axis * 4)
+    s.lo[axis] = Math.min(s.lo[axis], v)
+    s.hi[axis] = Math.max(s.hi[axis], v)
+  }
+}
+
 export function review(bytes, type = 'tangent') {
   const expected = planes[type]
   const stores = orange.carried[type] + missile.carried
@@ -105,6 +126,7 @@ export function review(bytes, type = 'tangent') {
   const xyz = [[], [], []]
   const attached = new Set()
   const loaded = new Map()
+  const releases = mounts(type, stores)
   for (const m of g.meshes) for (const p of m.primitives) {
     triangles += g.accessors[p.indices].count / 3
     for (const [i, values] of xyz.entries()) {
@@ -127,7 +149,17 @@ export function review(bytes, type = 'tangent') {
         attached.add(key)
         if (key.startsWith('rack_')) {
           if (!loaded.has(key)) loaded.set(key, new Set())
-          loaded.get(key).add(g.materials[p.material].name)
+          const material = g.materials[p.material].name
+          loaded.get(key).add(material)
+          const n = Number(key.slice(5)) - 1
+          // The orange socket includes a leaf. The Tangent also carries its
+          // pylon on this joint. Only the fruit and missile determine release.
+          const shell = n < orange.carried[type] ? material === 'Orange' :
+            ['Tangerine', 'Orange', 'Butter', 'Titanium', 'Leaf'].includes(material)
+          if (shell && n < stores) {
+            const positions = g.accessors[p.attributes.POSITION]
+            measureStation(releases[n], positions, g.bufferViews[positions.bufferView], binary, i)
+          }
         }
       }
     }
@@ -136,6 +168,10 @@ export function review(bytes, type = 'tangent') {
   for (const [i, key] of racks.entries()) {
     assert.equal(loaded.has(key), i < stores, type + ' unexpected store at ' + key)
     if (i >= stores) continue
+    const { aim, size, lo, hi } = releases[i]
+    assert.ok(aim.every((v, j) => Math.abs((lo[j] + hi[j]) * .5 - v) < limits.bind_m),
+      type + ' released object jumps at ' + key)
+    assert.ok(Math.abs(hi[2] - lo[2] - size) < limits.bind_m, type + ' mounted length at ' + key)
     assert.ok(loaded.get(key).has('Orange'), 'Missing store ' + key)
     assert.equal(loaded.get(key).has('Tangerine'), i >= orange.carried[type], 'Wrong store ' + key)
   }

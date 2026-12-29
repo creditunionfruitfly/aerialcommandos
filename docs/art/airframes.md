@@ -22,6 +22,8 @@ The loaded stations follow [the ammunition table](../../data/weapons.json). Numb
 | Pulp Wagon | 01–24 | 25–28 | None |
 | Zephyr Peel | 01–06 | 07–10 | 11–24 |
 
+The [release table](../../data/art/stations.json) stores the centres of the visible loads in game coordinates. A rack pivot can instead sit on the mounting plate. The validation reads every loaded glTF joint, excludes the mounting hardware and measures the missile from the tip to the rear edge of the stabilizers. For an orange it measures the sphere without the stem. The result must match the release position and size before the camera can take over.
+
 The two alternate bodies keep pylon shoes on the fixed structure after the ammunition releases. The [shape data](../../data/art/airframes.json) gives complete station coordinates in Blender metres. Convert (x, y, z) to (x, z, −y) for the game. The fourth engine field scales the throat and its mounts.
 
 ## Rebuild and verify

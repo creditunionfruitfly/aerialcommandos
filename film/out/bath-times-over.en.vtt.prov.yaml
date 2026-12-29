@@ -1,0 +1,5 @@
+source: Original captions and script in docs/opening-film.md and data/strings.json
+tool: tools/audio/film.py
+license: original
+date: 2026-12-29
+role: sound

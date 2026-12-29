@@ -1,0 +1,60 @@
+{
+  "_source": "docs/opening-film.md and the ten Blender camera markers in data/art/opening.json. Dialogue starts match recorded speech, bed and effect levels, equal power fades, corridor and spring echoes are editorial design values in seconds and dB. Excerpts refer to unaltered Sound by OpenAI takes. Columns for beds are take, first second, end second, time in film, RMS, pan and optional duration.",
+  "seconds": 90, "target_lufs": -18, "peak_db": -1.8,
+  "score": [
+    ["scoreA3", 0, 21, 0, -22, 0],
+    ["scoreA3", 21, 69, 42, -22.2, 0]
+  ],
+  "beds": [
+    ["pool", 8.02, 23.75, 0, -38, -0.15, 42.16],
+    ["spring", 21.2, 35.8, 0, -41, 0.26, 41.9],
+    ["spring", 53.92, 57.32, 20.82, -23, 0.24],
+    ["spring", 69, 71.9, 39.84, -19, -0.21],
+    ["spring", 75, 96, 41.88, -32, 0, 16.4],
+    ["pool", 33, 50, 43, -33, 0.25, 15.3],
+    ["pool", 51.1, 51.8, 49.88, -28, 0.32],
+    ["spring", 54, 56.6, 46.7, -32, -0.48],
+    ["spring", 54, 56.6, 50.3, -31, -0.18],
+    ["pool", 40, 48.7, 57.95, -28, -0.19, 11.98],
+    ["pool", 64.2, 66.5, 60.7, -30, 0.5],
+    ["spring", 108, 112, 66.03, -29, -0.5],
+    ["spring", 132.4, 132.75, 70.4, -27, 0.1],
+    ["spring", 54, 56.6, 70.5, -34, -0.2],
+    ["spring", 54, 56.6, 70.8, -33, 0.3],
+    ["spring", 138.1, 141.9, 79.96, -25, 0.05],
+    ["jet", 28, 35, 80.02, -28, -0.15],
+    ["jet", 62, 65.7, 84.74, -24, 0.16]
+  ],
+  "effects": [
+    ["vitamins_purr_01", 4, -22],
+    ["vitamins_rattle_full_01", 53, -17],
+    ["vitamins_rattle_full_02", 78.7, -17]
+  ],
+  "voices": [
+    ["film.cadet", 31, -18],
+    ["film.bath", 34, -18],
+    ["film.minutes", 37, -18],
+    ["film.towels", 72, -18]
+  ],
+  "echo": [[0.065, -13, -0.2], [0.164, -19, 0.5], [0.24, -23, -0.5]],
+  "plop": [[0.19, -5, 0.6], [0.48, -10, -0.8], [0.84, -13, 0.67], [1.14, -20, -0.2]],
+  "pa_band_hz": [370, 4350],
+  "dips": [[3.8, 6.5, -4], [52.83, 54.1, -7], [71.8, 77.3, -9], [78.37, 79.88, -40]],
+  "captions": [
+    [0, 3.3, "[Soft marimba over bubbling water]"],
+    [4, 6.4, "[Yuzu purrs]"],
+    [21, 23.5, "[Boots on wet stone]"],
+    [23.87, 25.05, "[Flashlight clicks]"],
+    [31, 33.3, "film.cadet"], [34, 36.2, "film.bath"], [37, 39.68, "film.minutes"],
+    [40, 41.95, "[Plop, echoing]"],
+    [42, 45, "[A snare drum joins the rain]"],
+    [53, 54.6, "[Three shakes of a bottle]"],
+    [58.2, 61, "[Gulls over the morning convoy]"],
+    [70.36, 71.8, "[Whistle, shuffling feet]"],
+    [72, 77.48, "film.towels"],
+    [78.65, 79.99, "[The bottle rattles again]"],
+    [80.1, 82.55, "[Hangar doors rumble open]"],
+    [84.72, 86.94, "[Jet engines roar]"],
+    [87, 89.96, "CAPY: AERIAL COMMANDOS"]
+  ]
+}

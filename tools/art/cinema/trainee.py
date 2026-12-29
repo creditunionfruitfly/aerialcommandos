@@ -155,6 +155,11 @@ def carried(rig,first,last,onset):
     # Three beats, two brief and one long. Grip, wrist and label travel together.
     ticks=((-.11,0),(0,-.76),(.067,.93),(.15,0),(.221,-.77),(.3,.92),(.376,0),
            (.426,-.33),(.496,.942),(.614,-1),(.743,.65),(.864,-.11),(.998,0))
+    if first==FILM["markers"]["F05_Grove"][0]:
+        # In close-up the label fills the arc of the wrist. Keep the first two
+        # rattles small and let the last one carry the hand and sleeve with it.
+        accents=marks["bus_accents"]
+        ticks=tuple((t,w*accents[min(i//4,2)]) for i,(t,w) in enumerate(ticks))
     samples=[(t,0) for t,_ in turns if t<onset+ticks[0][0] or t>onset+ticks[-1][0]]
     for t,w in sorted(samples+[(onset+t,w) for t,w in ticks]):
         f=frame(t)

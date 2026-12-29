@@ -20,7 +20,7 @@ inline std::string decimal(float n) {
 }
 
 struct Art {
-    unsigned command{}, crest{}, title{}, chart{};
+    unsigned command{}, crest{}, title{}, chart{}, gradient{};
     static unsigned install(host::World& world, std::string name, unsigned w, unsigned h, std::vector<std::uint8_t> pixels) {
         using namespace engine::render;
         MeshBuilder b;
@@ -49,6 +49,14 @@ struct Art {
 #ifdef CAPY_TITLE_SCENE
         title=read("title");
 #endif
+        // One alpha ramp avoids seams between adjacent shaded rectangles on Retina.
+        constexpr unsigned ramp=256;
+        std::vector<std::uint8_t> shades(ramp*4u,255);
+        for(unsigned i=0;i<ramp;++i) {
+            const float t=float(i)/float(ramp-1);
+            shades[i*4+3]=std::uint8_t(std::lround(255.f*(1.f-t*t*(3.f-2.f*t))));
+        }
+        gradient=install(world,"Vignette",ramp,1,std::move(shades));
         chart=install(world,"Chart",unsigned(chart_settings::pixels),unsigned(chart_settings::pixels),::world::chart());
     }
 };

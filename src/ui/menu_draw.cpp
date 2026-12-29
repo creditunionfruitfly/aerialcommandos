@@ -5,12 +5,8 @@
 namespace ui {
 namespace {
 void shade(Canvas& c,float left,float right,float start,float end) {
-    constexpr int strips=80;
-    const float size=(right-left)/strips;
-    for(int i=0;i<strips;++i) {
-        float t=float(i)/float(strips);
-        c.rect(left+float(i)*size,0,size+.35f,c.h,fade(ink,std::lerp(start,end,t*t*(3-2*t))));
-    }
+    if(end>0)c.rect(left,0,right-left,c.h,fade(ink,end));
+    c.image(c.art.gradient,left,0,right-left,c.h,fade(ink,(start-end)/(1-end)),{.002f,0,.996f,1});
 }
 void accent(Canvas& c,float x,float y,float width) {
     c.rect(x,y,width,.9f,fade(fog,.48f));

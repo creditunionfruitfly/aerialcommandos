@@ -1,4 +1,14 @@
-'use strict'
+import { TIERS } from './support.js'
+const budget = @METAL_BUDGET@
+const standard = Object.fromEntries(Object.entries(TIERS).map(([k,v])=>[k,v.pixels]))
+const metal = navigator.platform?.startsWith('Mac')
+// Keep Retina artwork in the menu and the engine's tuner and manual tiers intact.
+// Reuse its canvas resize at the start of a frame, including window and screen changes.
+function resolution(airborne,auto) {
+  if (!metal) return
+  const pixels = airborne && auto ? budget : standard
+  for (const [name,cap] of Object.entries(pixels)) TIERS[name].pixels=cap
+}
 // The C++ menu controls the starter's existing resolution selector.
 const deck = window.flightDeck = {
   phase: 'menu', locked: false, mission: false, asked: false,
@@ -7,11 +17,14 @@ const deck = window.flightDeck = {
     // The engine has to finish processing this input step before it can resize.
     if (!tier?.options.length) return
     queueMicrotask(() => {
+      resolution(this.airborne, value===0)
       tier.value = ['auto','low','medium','high','high'][value] ?? 'auto'
       tier.dispatchEvent(new Event('change'))
     })
   },
-  show(phase, mission) {
+  show(phase, mission, airborne) {
+    this.airborne=airborne
+    resolution(airborne, window.game?.resolution?.mode==='auto')
     this.phase = document.body.dataset.phase = phase
     this.mission = mission
     if (phase === 'menu' && document.pointerLockElement) document.exitPointerLock()

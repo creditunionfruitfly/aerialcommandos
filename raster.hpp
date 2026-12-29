@@ -269,8 +269,7 @@ inline engine::gpu::Effects frame(glm::vec3 player, bool motionFilter, host::Out
     fx.environmentScale = loofah::environment_scale;
     fx.finish = {.filmic = true, .contrast = 1.05f, .saturation = 1.1f, .bloom = level().bloom};
     bloom(fx, motionFilter);
-    // Mean metering at EV100 1.57 vs the authored -0.26 calls for +1.8 EV.
-    fx.exposure = output.exposure(level().autoExposure, 1.8f);
+    fx.exposure = output.exposure(level().autoExposure, sun_data::exposure_ev);
     output.apply(pipeline);
     return fx;
 }

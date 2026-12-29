@@ -78,7 +78,7 @@ class Commandos final : public host::Game {
     }
     void page(Page next) {
         menu.show(next,flying,session.fight.campaign,session.fight.sparring);
-        platform::active(playing(),flying&&session.fight.campaign);
+        platform::active(playing(),flying&&session.fight.campaign,flying);
     }
     void setOrigin(glm::vec3 old) {
         raster::origin=session.origin;
@@ -227,6 +227,7 @@ class Commandos final : public host::Game {
     }
     void update(const host::Input&,float seconds) override {
         player.update(); navigation.update();
+        controls.output.seconds=seconds;
         saves.advance(seconds,playing());
         reading=menu.hearing(player);
         behind+=seconds;

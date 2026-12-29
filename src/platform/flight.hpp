@@ -15,11 +15,11 @@ inline void quality(int profile) {
     (void)profile;
 #endif
 }
-inline void active(bool flying,bool mission) {
+inline void active(bool flying,bool mission,bool airborne=true) {
 #ifdef __EMSCRIPTEN__
-    if(!host::quiet)EM_ASM({window.flightDeck?.show($0?'flight':'menu',!!$1);},flying,mission);
+    if(!host::quiet)EM_ASM({window.flightDeck?.show($0?'flight':'menu',!!$1,!!$2);},flying,mission,airborne);
 #else
-    (void)flying;(void)mission;
+    (void)flying;(void)mission;(void)airborne;
 #endif
 }
 inline void photograph(const engine::gpu::Pipeline& pipeline) {

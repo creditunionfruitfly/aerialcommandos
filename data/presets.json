@@ -1,5 +1,5 @@
 {
-  "_source": "README Rendering on RaySynapse. Targets for the Rendering Engineer, including the future Windows DXR patch.",
+  "_source": "README Rendering on RaySynapse. Mac Auto in-flight pixel budgets are design values from the M5 Electron tests at 2524 × 1460 and 1262 × 730. Exposure compensation is a clear-morning design value in EV.",
   "default": "auto",
   "profiles": [
     {
@@ -65,6 +65,12 @@
     "reach_m": 8000,
     "ceiling_m": 1000,
     "ground_reach_m": 320,
-    "volumes": 16
+    "volumes": 16,
+    "exposure_ev": 0.42
+  },
+  "metal_auto_pixels": {
+    "high": 921600,
+    "medium": 831744,
+    "low": 746496
   }
 }

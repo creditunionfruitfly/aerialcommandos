@@ -28,31 +28,36 @@ class Session : public Snapshot {
     unsigned shifts{};
     bool rescued{};
 
-    void start(ui::Action action,ui::Menu& menu,Saves& saves) {
+    void start(ui::Action action,ui::Menu& menu,Saves& saves,bool airborne) {
         using A=ui::Action;
-        const auto mode=menu.options.mode;
+        // Relocating on the chart preserves the active aircraft, including a
+        // resumed flight whose aircraft differs from the new-flight menu.
+        const bool relocate=airborne&&action==A::flyTo;
+        const auto mode=relocate?current.mode:menu.options.mode;
+        const auto selected=relocate?current.jet:menu.options.aircraft;
         auto& pilot=saves.pilot;
         if(action==ui::Action::checkpoint) {
             static_cast<Snapshot&>(*this)=this->checkpoint;
         } else {
             origin={};
-            fight=sim::practice(sim::Jet::tangent,action==A::range);
+            fight=sim::practice(selected,action==A::range);
             const auto spawn=glm::vec3(0,easy::start_height_m,0);
             if(action==A::newGame||action==A::continueGame||action==A::finish) {
-                if(action==A::newGame)pilot.start(mode,menu.options.difficulty);
+                if(action==A::newGame)pilot.start(mode,menu.options.difficulty,selected);
                 if(action==A::finish)pilot.beat=0;
-                current=sim::onRunway(sim::Mode(pilot.mode));
+                current=sim::onRunway(sim::Mode(pilot.mode),pilot.campaignJet);
                 fight=sim::wetFeet(current,sim::Beat(pilot.beat));
                 saves.request();
-            } else if(action==ui::Action::runway)current=sim::onRunway(mode);
-            else if(action==A::approach)current=sim::approach(mode);
+            } else if(action==ui::Action::runway)current=sim::onRunway(mode,selected);
+            else if(action==A::approach)current=sim::approach(mode,selected);
             else if(action==A::resumeFree) {
                 current=pilot.resume(); menu.destination=pilot.destination;
             } else if(action==A::flyTo) {
                 const auto point=::world::places()[std::size_t(menu.destination)].position;
                 const auto from=point+glm::vec3(0,play_data::arrival_height_m,play_data::approach_offset_m);
-                current=sim::airStart(mode,menu.destination==0?spawn:from);
-            } else current=sim::airStart(mode,spawn);
+                current=sim::airStart(mode,menu.destination==0?spawn:from,0,easy::cruise_mps,selected);
+            } else current=sim::airStart(mode,spawn,0,easy::cruise_mps,selected);
+            if(!fight.campaign&&!fight.sparring)fight.stock={};
             fight.difficulty=sim::Difficulty(fight.campaign?pilot.difficulty:menu.options.difficulty);
             (void)rebase();
             this->checkpoint=*this;
@@ -95,7 +100,7 @@ class Session : public Snapshot {
             sim::combat(fight,current,buttons,env,{.height=::world::height,.blocked=::world::blocked,.wave=::world::sea::height});
         } else {
             // Free Flight is unarmed. Keep rescue and the ramp idle without predicting fruit.
-            fight.stock.oranges=0;
+            fight.stock={};
             sim::combat(fight,current,{},env);
         }
         if(fight.campaign&&beat!=fight.beat) {

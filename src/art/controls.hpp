@@ -3,22 +3,45 @@
 #include "game/gags.hpp"
 #include "bind_pose.hpp"
 #include <engine/animation/face.hpp>
-#include "sim/flight.hpp"
+#include "sim/combat.hpp"
+#include "art/library.hpp"
 #include "rig_settings.hpp"
+#include <array>
 #include <cmath>
+#include <memory>
 #include <numbers>
+#include <stdexcept>
+#include <string>
+#include <vector>
 #include <glm/gtc/quaternion.hpp>
 
 namespace art {
 // Preserve the authored idle clip, then apply the interpolated flight surfaces in rig space.
 class Controls final : public engine::animation::Finish {
     const engine::animation::Rig& rig;
+    std::vector<std::size_t> stores;
+    int firstMissile{};
   public:
     sim::State jet;
     float time{};
     ::game::Gesture action;
     std::array<float,15> speech{};
-    explicit Controls(const engine::animation::Rig& rigData) : rig(rigData) {}
+    int oranges{}, missiles{};
+    Controls(const engine::animation::Rig& rigData, sim::Jet aircraft) : rig(rigData) {
+        const auto full=sim::loadout(aircraft);
+        firstMissile=full.oranges;
+        for(int i=1;i<=full.oranges+full.missiles;++i) {
+            const auto name=std::string(i<10?"rack_0":"rack_")+std::to_string(i);
+            const int joint=rig.bone(name);
+            if(joint<0)throw std::runtime_error("Missing store joint "+name);
+            stores.push_back(std::size_t(joint));
+        }
+    }
+    void load(const sim::Encounter& flight) {
+        const bool armed=flight.campaign||flight.sparring;
+        oranges=armed?flight.stock.oranges:0;
+        missiles=armed?flight.stock.missiles:0;
+    }
 
     void apply(engine::animation::Player& player, const Frame&) override {
         using namespace rig_settings;
@@ -42,7 +65,15 @@ class Controls final : public engine::animation::Finish {
             change("stick", z, -float(jet.body.stick.y) * glm::radians(stick_deg));
             change("pedals", y, float(jet.body.stick.z) * glm::radians(pedals_deg));
             change("throttle", x, (1-jet.throttle)*glm::radians(lever_deg));
-            change("nozzle", z, 0, std::lerp(nozzle_min, 1.f, jet.throttle));
+            const float throat=std::lerp(nozzle_min, 1.f, jet.throttle);
+            change("nozzle", z, 0, throat);
+            change("nozzle_R", z, 0, throat);
+            // Odd and even joints are left/right partners. Keeping the inner
+            // pairs occupied lets each release empty one visible station.
+            for(int i=0;i<int(stores.size());++i) {
+                const bool loaded=i<firstMissile?i<oranges:i-firstMissile<missiles;
+                if(!loaded)locals[stores[std::size_t(i)]].scale*=hide;
+            }
             change("needle_speed", z, -glm::radians(needle_span_deg) * jet.speed/airspeed_max);
             change("needle_height", z, -std::numbers::pi_v<float>*2*jet.position.y/altitude_lap_m);
             change("needle_rpm", z, -glm::radians(needle_span_deg)*jet.throttle);
@@ -113,19 +144,24 @@ inline void solidFur(host::World& world, const host::Model& actor) {
     }
 }
 
-inline std::shared_ptr<Controls> bind(host::World& world) {
-    const auto& actor = world.models.front();
+inline std::shared_ptr<Controls> bind(host::World& world, const host::Model& actor, sim::Jet aircraft) {
     const auto* rig = world.stage.rig(actor.model);
-    if (!rig) throw std::runtime_error("Missing Tangent control rig");
+    if (!rig) throw std::runtime_error("Missing control rig in "+actor.name);
     solidFur(world,actor);
     // The outward-wound canopy is a single transparent shell. Drawing its reverse
     // as a second glass surface intersects the near plane during a head turn.
     auto* canopy=world.stage.material(actor.model,"Canopy");
-    if(!canopy||!canopy->blend)throw std::runtime_error("Missing transparent Tangent canopy");
+    if(!canopy||!canopy->blend)throw std::runtime_error("Missing transparent canopy in "+actor.name);
     canopy->doubleSided=false;
-    auto controls = std::make_shared<Controls>(*rig);
-    if (!world.stage.finish(actor.object, controls)) throw std::runtime_error("Cannot bind Tangent controls");
+    auto controls = std::make_shared<Controls>(*rig,aircraft);
+    if (!world.stage.finish(actor.object, controls)) throw std::runtime_error("Cannot bind controls for "+actor.name);
     world.loop(actor);
     return controls;
 }
+
+struct Airframe {
+    engine::stage::Object object;
+    std::shared_ptr<Controls> pilot;
+    static constexpr std::array packs{"tangent.pack","pulp_wagon.pack","zephyr_peel.pack"};
+};
 } // namespace art

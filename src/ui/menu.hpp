@@ -9,7 +9,7 @@
 namespace ui {
 enum class Page { none,title,campaign,confirm,free,range,chart,pause,options,sound,video,controls,bindings,help,credits,debrief,extras };
 enum class Action { no,close,submenu,back,backToTitle,locked,launch,checkpoint,resumeFree,savePosition,runway,approach,
-                    newGame,continueGame,range,flyTo,waypoint,photo,mode,difficulty,metric,hints,invert,slider,captions,
+                    newGame,continueGame,range,flyTo,waypoint,photo,mode,aircraft,difficulty,metric,hints,invert,slider,captions,
                     quality,msaa,scale,photoLight,steady,fov,comfort,restore,source,rebind,selectPoint,finish,reel };
 struct Row {
     Action action{};

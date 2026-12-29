@@ -36,6 +36,8 @@ class Commandos final : public host::Game {
     std::filesystem::path content;
     host::World world;
     ::world::Florida scenery;
+    std::array<art::Airframe,art::Airframe::packs.size()> aircraft;
+    engine::stage::Object airframe;
     std::shared_ptr<art::Controls> rig;
     art::Sortie sortie;
     art::Pellets pellets;
@@ -62,18 +64,28 @@ class Commandos final : public host::Game {
     bool flying=false,reading=false,viewReady=false;
     bool playing() const {return flying&&!menu.active()&&!views.photo&&!brief.active()&&!intro.active();}
 
+    void selectAircraft() {
+        auto& plane=aircraft.at(std::size_t(session.shown.jet));
+        if(rig&&rig!=plane.pilot)(void)world.stage.show(airframe,false);
+        rig=plane.pilot;
+        airframe=plane.object;
+        rig->jet=session.shown;
+        rig->load(session.fight);
+        (void)world.stage.show(airframe,!session.shown.bailed);
+    }
     void place(float elapsed=0.f) {
         const auto& jet=session.shown;
         rig->jet=jet;
+        rig->load(session.fight);
         if(!brief.active()) {
             rig->time=float(session.shownTime);
             rig->action=::game::gestureAt(session.fight.bottle);
         }
         const auto model=jetPose(jet);
         pellets.place(world.stage,rig->action,model);
-        (void)world.stage.move(world.models.front().object,model);
-        if(world.stage.visible(world.models.front().object)==jet.bailed)
-            (void)world.stage.show(world.models.front().object,!jet.bailed);
+        (void)world.stage.move(airframe,model);
+        if(world.stage.visible(airframe)==jet.bailed)
+            (void)world.stage.show(airframe,!jet.bailed);
         const auto lag=float(std::clamp(double(session.current.ticks)*sim::tick-session.shownTime,0.,double(sim::tick)));
         views.lag=lag;
         sortie.place(session.fight,jet,session.origin,lag,elapsed);
@@ -85,10 +97,16 @@ class Commandos final : public host::Game {
         for(std::size_t i=1;i<world.models.size();++i)(void)world.stage.show(world.models[i].object,false);
         sortie.load(world);
         pellets.load(world.stage);
-        (void)world.stage.layers(world.models.front().object,1u|art::portraitLayer);
+        rig.reset();
+        for(std::size_t i=0;i<aircraft.size();++i) {
+            const auto& actor=art::imported(world,art::Airframe::packs[i]);
+            (void)world.stage.layers(actor.object,1u|art::portraitLayer);
+            (void)world.stage.show(actor.object,false);
+            aircraft[i]={actor.object,art::bind(world,actor,sim::Jet(i))};
+        }
         canvas.art.load(world,content);
         (void)world.stage.show(world.ground,false);
-        rig=art::bind(world);
+        selectAircraft();
         brief.load(world);
         intro.load(world);
         place();
@@ -150,7 +168,8 @@ class Commandos final : public host::Game {
     }
     void launch(Command what,bool showBriefing=false) {
         const auto old=session.origin;
-        session.start(what,menu,saves);
+        session.start(what,menu,saves,flying);
+        selectAircraft();
         sortie.reset();
         setOrigin(old);
         scenery.resetWater(session.shownTime);
@@ -463,6 +482,12 @@ class Commandos final : public host::Game {
         const auto& f=session.fight;
         const auto& jet=session.shown;
         out.text("commit",GAME_COMMIT);
+        out.text("aircraft",ui::Options::plane(jet.jet));
+        out.integer("mountedOranges",rig->oranges);out.integer("mountedMissiles",rig->missiles);
+        int visible=0;
+        for(const auto& plane:aircraft)visible+=int(world.stage.visible(plane.object));
+        out.integer("visibleAircraft",visible);
+        out.text("selectedAircraft",ui::Options::plane(menu.options.aircraft));
         photography::report(out,menu.photo,menu.options.photos);
         if(views.photo)out.vec3("photoEye",views.cameras.shown().eye+session.origin);
         out.flag("viewReady",viewReady);

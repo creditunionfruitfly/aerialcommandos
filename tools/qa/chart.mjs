@@ -5,6 +5,7 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {chromium,_electron} from 'playwright'
+import {bankOverWater} from './sea.mjs'
 import {serve} from '../site/serve.mjs'
 import {controls,events,testWindow} from './scenario.mjs'
 
@@ -16,9 +17,11 @@ const {approach_offset_m,arrival_height_m}=read('play').simulation
 const {tick_hz,start_height_m,cruise_mps}=read('flight/easy')
 const {route_tolerance_m,arrival_context_frames,warmup_frames,coastal_frames,coastal_starts}=read('measurement')
 const measure=process.argv.includes('--coasts')
+const turn=process.argv.includes('--glints')&&read('measurement').water_turn
+if(turn)assert.ok(ports.some(p=>p.id===turn.start),'Unknown water start')
 const {resident_regions,resident_theaters}=read('world/stream').lod
 const limit=1+resident_regions+resident_theaters
-const target=process.argv.slice(2).find(arg=>arg!=='--coasts')
+const target=process.argv.slice(2).find(arg=>arg!=='--coasts'&&arg!=='--glints')
 const mac=target&&!target.startsWith('http')
 const evidence=process.env.EVIDENCE_DIR??'builds/qa/chart'
 const title='Capy Aerial Commandos'
@@ -149,6 +152,7 @@ try {
     }
     await key('p')
     await wait('unfreeze '+p.id,s=>s.mode==='easy'&&s.ticks>still.ticks)
+    if(turn&&p.id===turn.start)await bankOverWater(page,join(evidence,'glints'),turn,wait)
     if(measure&&coastal_starts.includes(p.id)) {
       await frames(warmup_frames)
       const from=await wait('ready over '+p.id,s=>s.viewReady&&s.mode==='easy')

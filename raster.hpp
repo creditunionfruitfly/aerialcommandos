@@ -2,6 +2,7 @@
 #include "host/hud.hpp"
 #include "loofah.hpp"
 #include "render/materials.hpp"
+#include "render/sampling.hpp"
 #include "world/water.hpp"
 #include "features.hpp"
 #include "sun_data.hpp"
@@ -12,7 +13,16 @@
 #include <algorithm>
 
 namespace raster {
-inline unsigned samples=1;
+#if !defined(GAME_UPSCALING)
+inline constexpr auto upscaler=Upscaler::unavailable;
+#elif defined(__EMSCRIPTEN__) && !defined(ENGINE_STUDIO_BENCHMARK)
+// P7 docs/upscaling.md. Even an Off reservation compiles optional cameras.
+// Quiet captures bypass the live options and keep the prepared default.
+inline constexpr auto upscaler=Upscaler::onRequest;
+#else
+inline constexpr auto upscaler=Upscaler::atStartup;
+#endif
+inline Sampling sampling{1,upscaler!=Upscaler::unavailable};
 inline glm::vec3 origin{};
 
 // Set true to reserve both profiles at startup and switch with Enter.
@@ -179,8 +189,8 @@ inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, 
 #ifdef RAYSYNAPSE_PATH_TRACING
     q.pathTracing = features::photo && features::path_tracing;
 #endif
-    q.sceneSamples = samples;
-    if(samples==4)q.upscale.reset();
+    q.sceneSamples = sampling.count;
+    if(!sampling.upscalePrepared)q.upscale.reset();
     ::world::prepareWater(q,origin);
     q.shaders = {"sea", "ground"};
     q.reversedDepth = true;

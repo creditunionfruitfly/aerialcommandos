@@ -140,15 +140,13 @@ class Commandos final : public host::Game {
 #endif
         // Auto on the web belongs to the host's adapter tuner. The startup
         // tier can be a saved manual choice, including after a page reload.
+        const bool rebuild=raster::sampling.select(o.samples(),o.upscale!=0,raster::upscaler,initial);
         if(initial) {
-            raster::samples=o.samples();
             controls.active=host::preset;
             return;
         }
-        if(raster::samples!=o.samples()) {
-            raster::samples=o.samples();
-            controls.reload(pipeline,world,config,sky);
-        }
+        // Reserve the scaler before choose() sets a mode on the new pipeline.
+        if(rebuild)controls.reload(pipeline,world,config,sky);
         choose();
         platform::quality(o.quality);
     }
@@ -348,7 +346,7 @@ class Commandos final : public host::Game {
         inset.setup(*pipeline,host::preset==host::Preset::low);
         viewReady=false;
 #ifdef GAME_UPSCALING
-        if(!host::quiet&&raster::samples==1)pipeline->setUpscale({.mode=gpu::UpscaleMode(menu.options.upscale)});
+        if(!host::quiet&&raster::sampling.upscalePrepared)pipeline->setUpscale({.mode=gpu::UpscaleMode(menu.options.upscale)});
 #endif
     }
     void leave() override {
@@ -475,7 +473,7 @@ class Commandos final : public host::Game {
         effects.packedMotion=true;
         effects.finish.blur(shot.blur);
         const float time=intro.active()?intro.time():brief.active()?brief.time():float(session.shownTime);
-        const auto still=menu.photo.plan(views.photo,menu.options.photos,raster::samples,menu.options.upscale,
+        const auto still=menu.photo.plan(views.photo,menu.options.photos,raster::sampling.count,menu.options.upscale,
                                          views.photo?photography::revision(scenery):0);
         photography::apply(effects,still,session.origin);
         const render::ViewInput view{.camera=shot.camera,.width=width,.height=height,.time=time,
@@ -492,9 +490,8 @@ class Commandos final : public host::Game {
             observed.draw(*pipeline,view,light,effects,world.stage.policy(),raster::level().cascades);
         }
         if(!viewReady&&!pipeline->openSkyState().cloudsComing) {
-            // Four-sample views have no upscaler, so their upscaling
-            // dimensions always stay at zero, even after a completed draw.
-            if(raster::samples>1)viewReady=pipeline->compiling()==0;
+            // A view without an upscaler always reports zero upscale dimensions.
+            if(!raster::sampling.upscalePrepared)viewReady=pipeline->compiling()==0;
             else {
                 const auto state=pipeline->upscaleState();
                 viewReady=state.outputWidth!=0&&!state.preparing;
@@ -539,7 +536,8 @@ class Commandos final : public host::Game {
         out.text("mode",intro.active()?"opening":brief.active()?"briefing":!flying?"title":views.photo?"photo":menu.active()?"paused":jet.mode==sim::Mode::sim?"sim":"easy");
         out.text("page",menu.currentPage());out.text("selected",menu.selectedLabel());
         out.text("camera",views.cameras.why());out.integer("guesses",views.guesses);
-        out.integer("samples",raster::samples);out.integer("tier",int(host::preset));
+        out.flag("upscalePrepared",raster::sampling.upscalePrepared);
+        out.integer("samples",raster::sampling.count);out.integer("tier",int(host::preset));
         out.text("actions",hud.inputs(player));
         out.integer("ticks",std::int64_t(session.current.ticks));
         out.vec3("position",jet.position+session.origin);

@@ -121,6 +121,7 @@ export function reviewVessel(bytes, name) {
 }
 
 const briefing = json('data/art/briefing.json')
+const clay = json('data/art/clay.json')
 const durations = json('data/art/cast.json').motion
 
 export function reviewOfficer (bytes) {
@@ -172,7 +173,7 @@ export function reviewOfficer (bytes) {
 }
 
 export function reviewStatic (bytes, name) {
-  const { gltf: g } = parse(bytes)
+  const { gltf: g, binary } = parse(bytes)
   assert.ok(!g.skins?.length && !g.animations?.length)
   const parts = g.meshes.flatMap(m => m.primitives)
   assert.ok(parts.length)
@@ -181,6 +182,37 @@ export function reviewStatic (bytes, name) {
     assert.ok(position.count >= 3 && g.accessors[p.indices].count % 3 === 0)
     assert.equal(g.accessors[p.attributes.NORMAL].count, position.count)
     assert.ok([...position.min, ...position.max].every(Number.isFinite))
+  }
+  if (name.startsWith('film-')) {
+    assert.equal(g.nodes.length, 1)
+    assert.deepEqual(g.nodes[0], { name: name.slice(5), mesh: 0 }, 'Raw metre-space root required')
+    assert.ok(!g.images?.length && parts.length <= clay.palette.length)
+    const values = (index, type, components) => {
+      const entry = g.accessors[index]
+      const view = g.bufferViews[entry.bufferView]
+      assert.equal(entry.componentType, type)
+      assert.equal(entry.type, components === 1 ? 'SCALAR' : 'VEC3')
+      assert.ok(!view.byteStride && !entry.byteOffset)
+      const offset = view.byteOffset + binary.byteOffset
+      const ArrayType = type === 5126 ? Float32Array : type === 5123 ? Uint16Array : Uint32Array
+      const count = entry.count * components
+      assert.equal(view.byteLength, count * ArrayType.BYTES_PER_ELEMENT)
+      return new ArrayType(binary.buffer, offset, count)
+    }
+    for (const p of parts) {
+      const xyz = values(p.attributes.POSITION, 5126, 3)
+      const normal = values(p.attributes.NORMAL, 5126, 3)
+      const type = g.accessors[p.indices].componentType
+      assert.ok(type === 5123 || type === 5125)
+      assert.ok(values(p.indices, type, 1).every(i => i * 3 < xyz.length))
+      assert.ok(xyz.every(Number.isFinite))
+      for (let i = 0; i < normal.length; i += 3) {
+        const length = Math.hypot(normal[i], normal[i + 1], normal[i + 2])
+        assert.ok(Math.abs(length - 1) < 1e-5, 'Proxy normals must be finite unit vectors')
+      }
+      const [r, g0, b] = g.materials[p.material].pbrMetallicRoughness.baseColorFactor
+      assert.ok(r === g0 && b === r && clay.palette.includes(r))
+    }
   }
   if (name === 'stairs') {
     const top = Math.max(...parts.map(p => g.accessors[p.attributes.POSITION].max[1]))
@@ -207,8 +239,16 @@ function publish(name) {
     writeFileSync(out, content)
   }
   console.log(name, result)
+  return bytes.length
 }
 
 if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   for (const name of ['tangent', ...Object.keys(fleet.hulls), 'marmalade', 'stairs']) publish(name)
+  const names = [...Object.keys(clay.samples), ...Object.keys(clay.figures)]
+  const references = json('data/art/previs.json')
+  const used = [...references.cameras, ...references.movers].map(s => s.model)
+  assert.deepEqual(new Set(used), new Set(names.map(name => 'film-' + name + '.glb')))
+  const bytes = names.reduce((sum, name) => sum + publish('film-' + name), 0)
+  assert.ok(bytes <= briefing.proxy_bytes, 'Fallback model transfer budget')
+  console.log('Previsualization bytes', bytes)
 }

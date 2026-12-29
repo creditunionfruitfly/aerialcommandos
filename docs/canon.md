@@ -9,6 +9,8 @@ What the owner has declared true. This file wins over every other document. Only
 
 The owner set this direction on 29 December 2026. The sea is clear, bright turquoise-blue off Southwest Florida and along the Southeast coast through mid Florida. It gradually turns Atlantic brown toward the Panhandle and Jacksonville. A pilot can follow either coast without seeing a boundary between colors. Reflections belong on both the shaded and path-traced water. On macOS the target remains 60 Hz using Metal.
 
+The owner also approved more varied waves on 29 December. Let wave groups arrive at different angles and strengths so long flights do not reveal a repeating pattern. The README formula is a starting point. Keep the water continuous through map boundaries, with the same moving crests under the boats and in their reflections.
+
 ## Addendum C: Scenery at flight altitude
 
 On 29 December 2026 the owner called for a higher level of detail across all scenery, especially from M6 onward. Trees, buildings and other scenery need detailed meshes and texture maps that hold up at high altitude, at middle distance and near the ground. Review all three views in motion, including the transitions during a climb or descent.

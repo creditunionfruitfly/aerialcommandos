@@ -1,6 +1,7 @@
 #include "world/ground_map.hpp"
 #include "world/cover.hpp"
 #include "chart_settings.hpp"
+#include "tile_encoding.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -36,7 +37,13 @@ void projection() {
         ground.elevation=0;
         if (cover::paint(ground,coord).developed!=0)
             throw std::runtime_error("Development leaked under the shoreline");
-        ground.elevation=d::wet_taper_m*.5f;
+        // 3DEP heights are encoded in signed decimetres. A whole dry
+        // sample, even at minimum grade, must not lose neighborhood detail.
+        ground.elevation=std::round(tile_encoding::min_height_m*tile_encoding::height_scale)/
+                         tile_encoding::height_scale;
+        if (cover::paint(ground,coord).developed!=1)
+            throw std::runtime_error("Low dry neighborhoods lost their surface detail");
+        ground.elevation=d::dry_taper_m*.5f;
         if (cover::paint(ground,coord).developed!=.5f)
             throw std::runtime_error("Coastal parcels stop abruptly");
         // Moving the aircraft by one rebase never moves the material. A

@@ -56,9 +56,15 @@ Across 522,729 comparisons, mismatches fell from 32,374 to 12,487. Of the 45,838
 
 The state and regional grids use USGS Annual NLCD for the cover family. The [Florida manifest](../../theaters/florida/manifest.json) identifies the source dates, sample spacing and the districts with USDA aerial color. A [projected surface](../../src/world/cover.hpp) adds fine shade, growth and small developed surfaces to the mapped colors. The 2 m material samples describe texture only. Individual roof edges, plants and lanes in the texture have no surveyed locations or collision volumes.
 
-The material uses projected metres throughout. A slow variation in local scale breaks up repeated blocks without moving the survey, coast or airfield. Color, normal and roughness maps are shared across the terrain and both downtown meshes. Developed detail fades to the waterline. The raster shader adds contrast on built land. Ray tracing keeps the underlying color and relief.
+The material uses projected metres throughout. A slow variation in local scale breaks up repeated blocks without moving the survey, coast or airfield. Color, normal and roughness maps are shared across the terrain and both downtown meshes. Developed detail fades between the waterline and the lowest whole dry grade. The raster shader adds contrast on built land. Ray tracing keeps the underlying color and relief.
 
 Check the [surface test](../../tests/world/cover.cpp) with `ctest --preset cpu -R cover -V`. It compares the surveyed color at a district edge, the phase after a rebase, and contrast on each side of a full texture wrap. In flight, cross the west edge of each downtown district from 850 m and review the Miami shore from 120 m. The 40 m regions still simplify small coves. Roofs remain flat on the unmodeled coast. The 200 m grid takes over away from the surveyed starts. Keep the ground texture continuous until mapped cover changes. Check the horizon again with distant detail reduced.
+
+### Low coastal ground
+
+The old fade used the underwater relief interval of 2.4 m on both sides of the waterline. That muted the developed texture across dry, low-lying blocks. The [surface settings](../../data/world/ground.json) now fade parcel contrast from zero at the waterline to full strength at 0.4 m, the minimum dry height of 0.35 m rounded to a decimetre. The existing underwater fade, foam, sea color, flight queries and surface geometry are unchanged by this material adjustment.
+
+In the [shoreline comparison](#shoreline-comparison) there were 108,781 positions with positive regional height and a developed reference class of 22, 23 or 24. Mean parcel weight rose from 0.682 to 0.898 at those positions. Repeat by multiplying the bilinear developed weight by a smoothstep from 0 to the chosen dry height. Mixed cover can still reduce parcel weight even where the sample stays dry.
 
 ### Developed ground at 2 m
 

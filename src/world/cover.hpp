@@ -74,9 +74,10 @@ inline Surface paint(const Ground& site, vec2 at) {
                            detail::bank::field((world+vec2(d::offset_m,0))/d::drift_m));
     const auto uv=(world+d::warp_m*offset)/(d::pixels*d::metres_per_pixel);
     const auto color = site.tint*(1.f+speck+value);
-    // A wet margin damps parcel highlights before the foam line. No
-    // traced street, class, coast or displacement is changed by the fade.
-    const auto dry=glm::smoothstep(0.f,d::wet_taper_m,site.elevation);
+    // A low but dry neighborhood should keep the same surface detail as
+    // upland streets. Only the interval below the lowest encoded dry
+    // grade loses parcel contrast. The submerged floor has its own fade.
+    const auto dry=glm::smoothstep(0.f,d::dry_taper_m,site.elevation);
     return {site.elevation,uv,glm::clamp(color,vec3(0),vec3(1)),w.w*dry};
 }
 

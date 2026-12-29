@@ -5,13 +5,12 @@ import {tmpdir} from 'node:os'
 import {resolve,join} from 'node:path'
 import {chromium,_electron} from 'playwright'
 import {serve} from '../site/serve.mjs'
-import {controls,events,testWindow} from './scenario.mjs'
+import {aircraft,controls,events,testWindow} from './scenario.mjs'
 
 const target=process.argv[2]
 const mac=target&&!target.startsWith('http')
 const folder=process.env.EVIDENCE_DIR??'builds/qa/aircraft'
 const stock=JSON.parse(readFileSync('data/weapons.json'))
-const craft=[['Tangent','tangent'],['Pulp Wagon','pulp_wagon'],['Zephyr Peel','zephyr_peel']]
 const title='Capy Aerial Commandos'
 const local=target?null:await serve()
 const profile=mkdtempSync(join(tmpdir(),'capy-planes-'))
@@ -22,7 +21,7 @@ try {
     await chromium.launch({channel:'chromium'})
   const page=mac?await testWindow(client):await client.newPage({viewport:{width:1280,height:720}})
   const errors=events(page)
-  const {ready,frames,select,key,state,shot}=controls(page,folder)
+  const {ready,frames,select,chooseAircraft,key,state,shot}=controls(page,folder)
   if(!mac)await page.goto(target??local.url)
   const wait=async (what,ok)=>{
     const until=Date.now()+90000
@@ -46,10 +45,6 @@ try {
     assert.equal(s.misses,0)
     return s
   }
-  const choose=async name=>{
-    for(let i=0;i<craft.length&&(await state()).selectedAircraft!==name;++i)await select('Aircraft')
-    assert.equal((await state()).selectedAircraft,name)
-  }
   const skip=async mode=>{
     await page.keyboard.down('q')
     try{await wait('skip '+mode,s=>s.mode!==mode)}
@@ -58,9 +53,9 @@ try {
   }
   await ready()
   await wait('logbook',s=>s.logbook)
-  for(const [name,id] of craft) {
+  for(const [name,id] of aircraft) {
     await select('Practice Range')
-    await choose(name)
+    await chooseAircraft(name)
     await shot(id+'-menu')
     await select('Begin practice')
     const s=await active(name)
@@ -99,7 +94,7 @@ try {
   // The last free flight used the interceptor. Start a campaign in the strike
   // aircraft, then select a third plane without overwriting either save.
   await select('Campaign')
-  await choose('Pulp Wagon')
+  await chooseAircraft('Pulp Wagon')
   await select('New Campaign')
   if((await state()).mode==='opening')await skip('opening')
   await wait('boarding',s=>s.mode==='briefing')
@@ -107,7 +102,7 @@ try {
   assert.ok((await active('Pulp Wagon')).campaign)
   await home()
   await select('Practice Range')
-  await choose('Tangent')
+  await chooseAircraft('Tangent')
   await key('Escape')
   await frames(30)
   await page.reload()

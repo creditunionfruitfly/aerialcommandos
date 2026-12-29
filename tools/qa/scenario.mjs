@@ -44,6 +44,8 @@ export async function sampleDisplay(count,source=globalThis) {
     overTwice:raw.filter(ms=>ms>2*middle).length,raw}
 }
 
+export const aircraft=[['Tangent','tangent'],['Pulp Wagon','pulp_wagon'],['Zephyr Peel','zephyr_peel']]
+
 export function controls(page,folder) {
   mkdirSync(folder,{recursive:true})
   const frames=async n=>page.evaluate(async n=>{
@@ -96,13 +98,17 @@ export function controls(page,folder) {
     assert.equal(s.selected,label,'Menu '+s.page)
     await key('Enter')
   }
+  const chooseAircraft=async name=>{
+    for(let i=0;i<aircraft.length&&(await state()).selectedAircraft!==name;++i)await select('Aircraft')
+    assert.equal((await state()).selectedAircraft,name)
+  }
   const time=async (n,tag)=>{
     const data=await page.evaluate(sampleDisplay,n)
     writeFileSync(resolve(folder,tag+'-frames.json'),JSON.stringify(data))
     console.log(tag,{...data,raw:undefined})
     return data
   }
-  return {state,key,hold,shot,ready,frames,select,time}
+  return {state,key,hold,shot,ready,frames,select,chooseAircraft,time}
 }
 
 export async function fly(page,folder,options={}) {

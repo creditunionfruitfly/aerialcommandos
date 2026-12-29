@@ -21,6 +21,15 @@ The first download grows by 15,392,996 bytes. The complete set of files shrinks 
 
 Use a normal build for these comparisons. The live editor reads the global streaming settings when a model changes and can temporarily replace a resident cockpit or film miniature with a streamed model. After saving models, stop the editor and run `./dev package --web --pinned`. Exercise `pnpm site:test`, then `node tools/qa/aircraft.mjs` and `node tools/qa/chart.mjs`. The chart test waits for terrain, mesh changes and detail reads to settle before a photograph and records any failed request.
 
+To check Commando’s face and the cockpit in motion, use the [Mac bundle](../../README.md#getting-started) with a fresh pilot. The rig test keeps its profile separate. Repeat with `high` and inspect any reported triangle against the preceding and following frames.
+
+```sh
+for jet in tangent pulp_wagon zephyr_peel; do
+    node tools/mac/rig.mjs local medium --aircraft="$jet"
+    python3 tools/qa/flicker.py "builds/local/rig-medium-$jet"
+done
+```
+
 ## Captions and the last frame
 
 The Windows video surface sits above the game HUD. At 4:3 and 16:10 the earlier caption and skip positions overlapped it. The movie and the text now use one [layout](../../src/film/framing.hpp). During live briefings the captions sit inside the picture. During Windows movie playback the top and bottom bars hold the prompt and captions. The web player uses the video's English text track.

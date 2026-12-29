@@ -77,12 +77,13 @@ jobs:
         run: |
           $sha = (Get-Content raysynapse.json | ConvertFrom-Json).renderer.revision
           $engine = ".raysynapse/renderer-" + $sha.Substring(0,12)
-          cmake -S "$engine" -B out/fork-check -A x64 -DBUILD_TESTING=ON -DENGINE_BUILD_ASSETS=ON -DENGINE_BUILD_ANIMATION=ON -DENGINE_BUILD_PHYSICS=ON
+          $slang = (Resolve-Path ".raysynapse/tools/slang-2026.24/bin/slangc.exe").Path
+          cmake -S "$engine" -B out/fork-check -A x64 -DBUILD_TESTING=ON -DENGINE_BUILD_ASSETS=ON -DENGINE_BUILD_ANIMATION=ON -DENGINE_BUILD_PHYSICS=ON -DENGINE_BUILD_DEVICE=ON "-DSLANGC=$slang"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $tests = @(
             'origin','origin-view','frame','camera','camera-director','camera-shots','volume','physics','terrain','stage-terrain','stage','stage-images',
             'coordinates','tiles','residency','open-sky','open-sky-high','open-sky-clouds','fog',
-            'path-tracing','reflections','ray-shadows','raster-options'
+            'path-tracing','reflections','ray-shadows','raster-options','device','graphics-failure'
           )
           $targets = $tests | ForEach-Object { ('engine-{0}-tests' -f $_) }
           cmake --build out/fork-check --config Release --target @targets

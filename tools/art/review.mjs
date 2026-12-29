@@ -266,6 +266,44 @@ export function reviewOfficer (bytes) {
   return { vertices, controls: bones.length, expressions: pilotKeys.length, bytes: bytes.length }
 }
 
+// A capped tube may end just short of a post even when the overall bounds
+// are right. Trace an actual welded strip through the elbow on both sides.
+// Merge identical positions at split UV, normal and paint boundaries.
+function inspectHandrails (parts, g, values) {
+  const joints = new Map()
+  for (const part of parts) {
+    const xyz = values(part.attributes.POSITION, 5126, 3)
+    const kind = g.accessors[part.indices].componentType
+    assert.ok(kind === 5123 || kind === 5125)
+    const corners = values(part.indices, kind, 1)
+    const points = []
+    for (let i = 0; i < xyz.length; i += 3) {
+      const [x, y, z] = xyz.subarray(i, i + 3)
+      const key = [x, y, z].join(',')
+      if (!joints.has(key)) joints.set(key, { x, y, z, edges: new Set() })
+      points.push(joints.get(key))
+    }
+    for (let i = 0; i < corners.length; i += 3) {
+      const [a, b, c] = corners.subarray(i, i + 3)
+      for (const [p, q] of [[a, b], [b, c], [c, a]]) {
+        points[p].edges.add(points[q])
+        points[q].edges.add(points[p])
+      }
+    }
+  }
+  const { platform: [length, width, height], handrail: h, rail } = briefing.equipment
+  const base = height - h.drop
+  const end = length * (h.end - 0.5)
+  for (const side of [-1, 1]) {
+    const z = side * width * h.edge
+    const reached = new Set([...joints.values()].filter(p => Math.abs(p.y - base) < 1e-5 &&
+      Math.hypot(p.x - end, p.z - z) <= h.post + 1e-5))
+    for (const p of reached) for (const q of p.edges) reached.add(q)
+    assert.ok([...reached].some(p => p.y > base + rail && p.x < end - h.return &&
+      Math.abs(p.z - z) <= h.radius), 'Gap above the boarding stairs post at z = ' + z)
+  }
+}
+
 export function reviewStatic (bytes, name) {
   const { gltf: g, binary } = parse(bytes)
   assert.ok(!g.skins?.length && !g.animations?.length)
@@ -277,22 +315,22 @@ export function reviewStatic (bytes, name) {
     assert.equal(g.accessors[p.attributes.NORMAL].count, position.count)
     assert.ok([...position.min, ...position.max].every(Number.isFinite))
   }
+  const values = (index, type, components) => {
+    const entry = g.accessors[index]
+    const view = g.bufferViews[entry.bufferView]
+    assert.equal(entry.componentType, type)
+    assert.equal(entry.type, components === 1 ? 'SCALAR' : 'VEC3')
+    assert.ok(!view.byteStride && !entry.byteOffset)
+    const offset = (view.byteOffset ?? 0) + binary.byteOffset
+    const ArrayType = type === 5126 ? Float32Array : type === 5123 ? Uint16Array : Uint32Array
+    const count = entry.count * components
+    assert.equal(view.byteLength, count * ArrayType.BYTES_PER_ELEMENT)
+    return new ArrayType(binary.buffer, offset, count)
+  }
   if (name.startsWith('film-')) {
     assert.equal(g.nodes.length, 1)
     assert.deepEqual(g.nodes[0], { name: name.slice(5), mesh: 0 }, 'Raw metre-space root required')
     assert.ok(!g.images?.length && parts.length <= clay.palette.length)
-    const values = (index, type, components) => {
-      const entry = g.accessors[index]
-      const view = g.bufferViews[entry.bufferView]
-      assert.equal(entry.componentType, type)
-      assert.equal(entry.type, components === 1 ? 'SCALAR' : 'VEC3')
-      assert.ok(!view.byteStride && !entry.byteOffset)
-      const offset = view.byteOffset + binary.byteOffset
-      const ArrayType = type === 5126 ? Float32Array : type === 5123 ? Uint16Array : Uint32Array
-      const count = entry.count * components
-      assert.equal(view.byteLength, count * ArrayType.BYTES_PER_ELEMENT)
-      return new ArrayType(binary.buffer, offset, count)
-    }
     for (const p of parts) {
       const xyz = values(p.attributes.POSITION, 5126, 3)
       const normal = values(p.attributes.NORMAL, 5126, 3)
@@ -309,6 +347,7 @@ export function reviewStatic (bytes, name) {
     }
   }
   if (name === 'stairs') {
+    inspectHandrails(parts, g, values)
     const top = Math.max(...parts.map(p => g.accessors[p.attributes.POSITION].max[1]))
     const floor = Math.min(...parts.map(p => g.accessors[p.attributes.POSITION].min[1]))
     const deck = briefing.actor.position[1] - briefing.stairs.position[1]

@@ -28,6 +28,7 @@ Run Blender 5.3.1 from the project root. The preview options are independent of 
 blender -b --factory-startup --python-exit-code 1 -P tools/art/build.py -- --publish --preview pilot seat visor
 node tools/art/review.mjs
 node tools/art/review.mjs --check
+blender -b art/jets/tangent.blend --python-exit-code 1 -P tools/art/check_flight.py
 ```
 
 The review inspects the actual packed positions, triangles, inverse bind transforms, all indexed weights and the sparse morph data. It rejects invalid indices, disconnected flight cards, reversed normals, duplicate faces, collapsed triangles and long slivers. All 72 facial expressions start neutral. At runtime, compare the cockpit and pilot cameras through a full bank in both directions, during a blink and with the mouth open. Look along both sides of the helmet and the underside of the snout.

@@ -1,0 +1,5 @@
+source: USGS 3DEP and USDA National Agriculture Imagery Program through The National Map, raw input identities in data/world/riverfront.json
+tool: tools/map/harbor.py using GDAL and SciPy
+date: "2026-12-29"
+license: US-public-data
+role: world

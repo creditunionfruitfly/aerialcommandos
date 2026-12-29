@@ -80,6 +80,21 @@ The [city plan](../../data/world/downtown.json) is an original interpretation. T
 
 The [silhouette and collision sections](../../src/world/skyline.hpp) share the occupied volumes of the buildings, including the pitched roof, cylinder, cut corners and steps. The highest tower takes its height above ground directly from the place table. Smaller commercial blocks are fictional and omit real signage and sensitive sites. The [facades](../../src/world/downtown.cpp) use original generated albedo, normal, occlusion, roughness and metallic maps. Window recesses vary by bay. Roof fans and narrow trim are decorative details that drop out at distance. No lidar point records, real-world marks or reference photos ship as model geometry.
 
+### Hillsborough waterfront
+
+From the downtown arrival at 780 m, look north along the widening channel. A thin road crosses the river before its lower fork. The paired expressway decks run east to west, across the river and between the low south blocks and the taller skyline. For the closer view, descend to 110 m and follow the eastern bank. Look for white curved shade structures against the masonry, continuous low quays and the change of direction at the first high towers.
+
+| Reference | Observation | Rights and use |
+| --- | --- | --- |
+| [USGS 3DEP, n28w083](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n28w083/USGS_13_n28w083.xml) | The river turns southeast, runs past the tall round tower, then opens at a three-way fork. The downtown pin samples 4.9 m above NAVD88. | U.S. public data. Use the one-third arc-second elevation model to preserve the connected tidal channel through the urban area. |
+| [National Map NAIP](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer) | Visible decks at cross streets, a paired roadbed with curving ramps and narrow strips of light paving along the eastern bank | USDA through USGS. U.S. public data. Use for alignment and dry-ground color classes. |
+| [The Tampa Riverwalk, slides 8, 14, 16 and 18](https://www.flprite.org/uploads/4/8/0/1/48016965/tampa_riverwalk_-.pdf#page=14) | Low pale railings, brick and paving at the bridge. Repeated overhead arches on the promenade. Split concrete piers beneath parallel decks. | City of Tampa and William G. Carson, M.D. as credited in the presentation. Viewed for proportions, materials and scale only. No photographs, sign designs or artwork included. |
+| [City bridge operations](https://www.tampa.gov/mobility/transportation/bridge-operations) | River road crossings form a sequence of low spans. | Reference only. Deck profiles, mechanisms, materials and supports are original interpretations. |
+
+The [riverfront bake](../../tools/map/harbor.py) projects the two public grids into EPSG:3086 and stores 256 by 256 samples on a 10 m lattice. The connected low channel covers 7,805 samples. A dry sample carries a decimetre height, one of sixteen color classes and its approximate distance to the shore. The [input record](../../data/world/riverfront.json) includes the export bounds and digests. Run `python tools/map/harbor.py --rebuild` in the map environment to reproduce [the packed field](../../data/world/tampa.tint). This adds 128 KiB before compression, without another flight-time request.
+
+The water classification, above-water edge and bridge clearances are for play. Narrow quays, slipways and the undersides of bridges require interpretation at this resolution. The west and south banks have no modeled campuses or medical buildings. There is no branded signage, artwork, traffic or target on a real structure.
+
 ## Map data
 
 Reproject into EPSG 3086. The pipeline records file identities, stations and checksums in the tile manifest. Elevation and depth sources require matching NAVD88 metadata before they can be joined.

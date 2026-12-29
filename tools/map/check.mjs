@@ -13,6 +13,7 @@ const help = [
   'pnpm map --rebuild               Bake from the cached public sources, fetching missing inputs',
   'pnpm map --rebuild --chart       Also regenerate the cockpit chart and coastal mask',
   'python tools/map/eola.py --rebuild   Recheck the raw lake sources and regenerate the city tints',
+  'python tools/map/harbor.py --rebuild   Recheck the river shoreline and Tampa ground',
   'For a rebake use Python 3.12 with python -m pip install -r tools/map/requirements.txt.',
   'Activate that environment first, or set PYTHON to its interpreter. Raw rasters stay in art/map/raw/.'
 ].join('\n')
@@ -50,6 +51,14 @@ const town = json(join(root, 'data/world/lakefront.json')).cover
 const urban = readFileSync(join(root, 'data/world/orlando.tint'))
 if (urban.length * 2 !== town.side ** 2 || town.palette.rgb.length !== 16 || sha(urban) !== town.digest) {
   throw Error('Orlando tint classes changed. Recheck the lake sources.')
+}
+const harbor = json(join(root, 'data/world/riverfront.json'))
+const relief = readFileSync(join(root, 'data/world/tampa.tint'))
+if (relief.length !== harbor.grid.side ** 2 * 2 || harbor.input.colors.length !== 16 ||
+    sha(relief) !== harbor.input.grid_sha ||
+    !['aerial', 'elevation'].every(key => harbor.input[key].startsWith('https://') &&
+      /^[0-9a-f]{64}$/.test(harbor.input[key + '_sha']))) {
+  throw Error('Tampa relief or source record changed. Recheck the urban survey.')
 }
 const inputs = new Set(manifest.inputs.map(item => item.file))
 if (sha(readFileSync(join(root, 'data/world/chart.rle'))) !== chart.sha256) throw Error('Chart checksum changed')

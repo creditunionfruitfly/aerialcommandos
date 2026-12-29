@@ -2,6 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+import {runInNewContext} from 'node:vm'
+import {record,report,checkFilm} from '../tools/qa/briefing.mjs'
 import {FilmScreen} from '../src/film/video.mjs'
 import {sets,tracks,captions,speech,edit} from '../tools/film/cut.mjs'
 
@@ -256,4 +258,91 @@ test('Skip during the permission prompt cleans up and real decoder errors still 
   assert.equal(dom.leader,undefined)
   assert.ok(dom.press('Enter'))
   film.stop()
+})
+
+
+test('Screening clocks include startup, repeated waits and the actual end before motion',()=>{
+  const media=[
+    {kind:'attached',at:10,codec:'probably'},
+    {kind:'waiting',at:15,seconds:0},{kind:'playing',at:155},
+    {kind:'waiting',at:2000,seconds:1.8},{kind:'waiting',at:2110,seconds:1.8},
+    {kind:'playing',at:4800},{kind:'ended',at:93000},{kind:'removed',at:93030,progress:0}
+  ]
+  const states=[{label:'preflight',seconds:0,at:93040},{label:'B01_Step',seconds:0,at:93110},
+    {label:'B01_Step',seconds:.01,at:93420}]
+  const {film}=report({rows:[],states,media})
+  checkFilm(film,'ended')
+  assert.throws(()=>checkFilm(film,'skipped'))
+  assert.equal(film.firstB01Ms,93420)
+  assert.equal(film.handoffMs,420)
+  assert.equal(film.playingMs,155)
+  assert.equal(film.endedMs,93000)
+  assert.equal(film.skippedMs,null)
+  assert.equal(film.waitingMs,2940)
+  assert.deepEqual(film.waits.map(w=>w.durationMs),[140,2800])
+})
+
+test('The skip probe only accepts explicit lack of codec support or a completed hold',()=>{
+  const states=[{label:'B01_Step',at:1500,seconds:.01}]
+  const result=(...media)=>report({rows:[],states,media}).film
+  const attach={kind:'attached',at:0,codec:''},failed={kind:'error',at:2,code:4}
+  const removed={kind:'removed',at:1000,progress:96},hold={kind:'holding',at:15}
+  const unsupported=result(attach,failed,removed)
+  assert.equal(unsupported.outcome,'no-codec')
+  checkFilm(unsupported,'skipped')
+  assert.throws(()=>checkFilm(unsupported,'ended'))
+  checkFilm(result(),'absent')
+  for(const bad of [result(),result(attach,removed),result(attach,hold,{...removed,progress:4}),
+    result(attach,{kind:'playing',at:1},failed,removed),result({...attach,codec:'probably'},failed,removed),
+    result(attach,hold,{...failed,code:3},removed),result(attach,{...failed,code:2},removed),
+    result(attach,{kind:'caption-error',at:2},removed)]){
+    assert.throws(()=>checkFilm(bad,'skipped'))
+    assert.throws(()=>checkFilm(bad,'ended'))
+  }
+})
+
+test('The standalone browser probe sees the skip even when the movie leaves between snapshots',async()=>{
+  let clock=0,changes,done=false
+  const subscriptions=new Map(),body={}
+  const document={body,addEventListener:(kind,f)=>subscriptions.set(kind,f),
+    removeEventListener:(kind,f)=>{if(subscriptions.get(kind)===f)subscriptions.delete(kind)}}
+  class Observer {
+    constructor(f){changes=f}
+    observe(){}
+    disconnect(){done=true}
+  }
+  const movie={id:'opening-film',currentTime:0,canPlayType:()=>'probably'}
+  const badge={id:'film-skip',textContent:'Hold a key to skip'}
+  const game={frames:0,state:'playing',resolution:{},async snapshot(){
+    return {game:clock<1100?{mode:'opening'}:clock===1100?
+      {mode:'briefing',scene:'B01_Step',sceneSeconds:.02}:{mode:'easy',viewReady:true}}
+  }}
+  const ticks=[0,10,20,1000,1020,1100,2200,2210]
+  const requestAnimationFrame=callback=>queueMicrotask(()=>{
+    clock=ticks.shift()
+    assert.notEqual(clock,undefined)
+    game.frames++
+    if(clock===10){
+      changes([{target:body,addedNodes:[movie,badge],removedNodes:[]}])
+      subscriptions.get('waiting')({type:'waiting',target:movie})
+    }
+    if(clock===20||clock===1000){
+      badge.textContent=clock===20?'Skip   2%':'Skip   98%'
+      changes([{target:badge}])
+    }
+    if(clock===1020)changes([{target:body,addedNodes:[],removedNodes:[badge,movie]}])
+    callback(clock)
+  })
+  // Safari receives just the source of each function, without module imports.
+  const probe=runInNewContext('('+record.toString()+')',{document,MutationObserver:Observer,
+    game,requestAnimationFrame,performance:{now:()=>clock},navigator:{},innerWidth:1440,innerHeight:900,devicePixelRatio:2})
+  const samples=await probe({probeMs:1100,flightMs:10})
+  const {film}=runInNewContext('('+report.toString()+')')(samples)
+  checkFilm(film,'skipped')
+  assert.equal(film.holdingMs,20)
+  assert.equal(film.skippedMs,1020)
+  assert.equal(film.waitingMs,1010)
+  assert.equal(film.handoffMs,80)
+  assert.equal(subscriptions.size,0)
+  assert.ok(done)
 })

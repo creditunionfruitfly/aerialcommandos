@@ -7,13 +7,14 @@ import {tmpdir} from 'node:os'
 import {chromium,firefox,webkit,_electron} from 'playwright'
 import {serve} from '../site/serve.mjs'
 import {controls,events,testWindow} from './scenario.mjs'
+import {record,report,checkFilm} from './briefing.mjs'
 
 const target=process.argv[2]
 const mac=target&&!target.startsWith('http')
 const local=target?null:await serve()
 const folder=process.env.EVIDENCE_DIR??'builds/qa/opening'
 const film=JSON.parse(readFileSync('data/art/opening.json'))
-const {movie_lost_fraction:lossLimit}=JSON.parse(readFileSync('data/measurement.json'))
+const {movie_lost_fraction:lossLimit,briefing_probe_ms:probeMs,runway_sample_ms:flightMs}=JSON.parse(readFileSync('data/measurement.json'))
 const engine=process.env.BROWSER??'chromium'
 const words=readFileSync('film/out/bath-times-over.en.vtt','utf8').trim().replaceAll('\r','')
   .split(/\n\n+/).slice(1).map(cue=>cue.split('\n').slice(1).join('\n'))
@@ -26,9 +27,9 @@ try {
             :await ({chromium,firefox,webkit})[engine].launch({
               headless:process.env.VISIBLE_QA!=='1',...(engine==='chromium'?{channel:'chromium'}:{})
             })
-  const page=mac?await testWindow(client):await client.newPage({viewport:{width:1280,height:720}})
+  const page=mac?await testWindow(client):await client.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2})
   const errors=events(page)
-  const {ready,select,state,shot}=controls(page,folder)
+  const {ready,select,state,shot,key}=controls(page,folder)
   const wait=async (name,match)=>{
     const until=Date.now()+60000
     while(Date.now()<until) {
@@ -48,8 +49,12 @@ try {
   assert.equal(start.savedCampaign,false)
   assert.equal(await page.locator('#opening-film').count(),0)
   await select('Campaign')
-  await select('New Campaign')
-  await wait('decoder',s=>s.mode==='opening'&&s.movie)
+  assert.equal((await state()).selected,'New Campaign')
+  const trace=page.evaluate(record,{probeMs,flightMs})
+  trace.catch(()=>{}) // A playback assertion can close the page before the await below.
+  await key('Enter')
+  const first=await wait('decoder',s=>s.mode==='opening'||s.mode==='briefing')
+  assert.ok(first.movie,'New Campaign went straight to the briefing without the movie')
   const reason=await page.waitForFunction(()=>{
     const movie=document.getElementById('opening-film')
     if(!movie||movie.error)return 'unavailable'
@@ -75,8 +80,7 @@ try {
     read()
     text.addEventListener('cuechange',read)
     const stats={captionMode:text.mode,language:text.language,volume:movie.volume,muted:movie.muted,
-      stalls:[],ua:navigator.userAgent}
-    movie.addEventListener('waiting',()=>stats.stalls.push(movie.currentTime))
+      ua:navigator.userAgent}
     const finish=new Promise((resolve,reject)=>{
       const timeout=setTimeout(()=>reject(Error('Movie did not finish')), (seconds+60)*1000)
       movie.addEventListener('error',()=>reject(Error(movie.error?.message??'Decoder error')),{once:true})
@@ -89,11 +93,22 @@ try {
     })
     return await finish
   },film.end/film.fps)
+  await wait('boarding after the final title',s=>s.mode==='briefing'&&s.sceneSeconds>0)
+  assert.equal(await page.locator('#opening-film, #film-skip, #film-leader').count(),0)
+  await shot('handoff')
+  const samples=await trace
+  const summary=report(samples)
   observed.startup=startup
   observed.commit=start.commit
+  observed.stalls=samples.media.filter(e=>e.kind==='waiting').map(e=>e.seconds)
+  observed.film=summary.film
+  observed.viewport=samples.viewport
+  writeFileSync(join(folder,'briefing.json'),JSON.stringify({summary,...samples}))
   writeFileSync(join(folder,'screening.json'),JSON.stringify(observed,null,2))
   console.log(start.commit,observed.size,observed.duration,'seconds',observed.presented.length,'captions',
     observed.total,'frames',observed.dropped,'dropped',observed.stalls.length,'buffer waits')
+  console.log('Opening and handoff',summary.film)
+  checkFilm(summary.film,'ended')
   assert.equal(observed.captionMode,'showing')
   assert.equal(observed.language,'en')
   assert.ok(observed.volume>0&&!observed.muted,'The opening was silent in the player')
@@ -102,9 +117,6 @@ try {
   assert.deepEqual(observed.size,film.delivery)
   assert.ok(Math.abs(observed.position-film.end/film.fps)<1/film.fps)
   assert.deepEqual(observed.presented,words)
-  await wait('boarding after the final title',s=>s.mode==='briefing'&&s.sceneSeconds>0)
-  assert.equal(await page.locator('#opening-film, #film-skip, #film-leader').count(),0)
-  await shot('handoff')
   const flight=await wait('Wet Feet',s=>s.mode==='easy'&&s.viewReady)
   assert.ok(flight.campaign&&flight.grounded)
   assert.equal(flight.guesses,0)

@@ -159,6 +159,24 @@ void lateResponse(world::Stream& stream, world::Projected away) {
     }
 }
 
+void initialGround(world::Stream& stream) {
+    const auto& cache = world::streaming();
+    const auto spawn = runway::center + glm::vec3{0,runway::wheel_height_m,runway::spawn_south_m};
+    const auto eye = world::projected(spawn,world::fort());
+    require(!stream.drain(eye) && !cache.pending, "Idle warmup selected a grid");
+    advanceStream(stream,world::fort());
+    const auto first = cache.activeTile;
+    require(!first.empty(), "Initial grid request missing");
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (cache.pending && std::chrono::steady_clock::now() < deadline) {
+        require(cache.activeTile == first && stream.drain(eye), "Warmup replaced its request");
+        std::this_thread::yield();
+    }
+    require(!cache.pending && !cache.misses && cache.tileRevision == 2 && cache.acceptedTile == first,
+            "Initial request did not finish");
+    require(!stream.drain(eye) && !cache.pending, "Warmup requested another grid");
+}
+
 void dynamicDetail() {
     const auto initial = world::atlas().revision();
     for (const auto& item : world::storage::catalog()) {
@@ -305,6 +323,7 @@ int main() {
     for (const auto& p : world::places()) if (p.id == "sunshine-skyway") gateway = p.position;
     require(glm::length(gateway) > 0, "Skyway absent");
     lateResponse(stream, world::projected(gateway, world::fort()));
+    initialGround(stream);
     // The README acceptance run is 200 km at 300 m/s. Overfly the crossing,
     // continue a little farther over open water, then return on the same line.
     constexpr float altitude = 320, speed = 300, hz = 60;

@@ -247,4 +247,10 @@ void Stream::reportTo(Report report) { state_->report = std::move(report); }
 void Stream::update(Projected eye) {
     if (!state_->retry.empty()) state_->update(eye);
 }
+
+bool Stream::drain(Projected eye) {
+    if (!state_->request.spec) return false;
+    state_->update(eye);
+    return true;
+}
 } // namespace world

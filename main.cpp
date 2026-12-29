@@ -63,6 +63,7 @@ class Commandos final : public host::Game {
 #endif
     double behind{};
     bool flying=false,reading=false,viewReady=false;
+    bool warmingGround=!host::quiet;
 #ifdef RAYSYNAPSE_CONTINUOUS_PROBES
     bool continuousProbes=false;
 #endif
@@ -115,6 +116,20 @@ class Commandos final : public host::Game {
         intro.load(world);
         place();
     }
+    // prepare() placed one view at Fort Loofah. Finish its terrain request
+    // behind the title, or after the campaign decoder has delivered a frame.
+    void warmGround(float elapsed,float previousTime) {
+        if(elapsed<=0)return;
+        if(intro.active()) {
+            if(intro.replay()||!intro.decoded()||elapsed>sim::tick||
+               previousTime<=0||intro.time()<=previousTime)return;
+        } else {
+            const bool startupMenu=menu.page==Page::title||menu.page==Page::campaign||menu.page==Page::confirm;
+            if(!viewReady||!startupMenu)return;
+        }
+        static const auto runway=sim::onRunway().position;
+        warmingGround=scenery.warmGround(world.stage,runway);
+    }
     void graphics(bool initial=false) {
         auto& o=menu.options;
         if(host::quiet)return;
@@ -150,6 +165,7 @@ class Commandos final : public host::Game {
 #endif
     }
     void takeoff() {
+        warmingGround=false;
         views.reset();
         views.update(session.shown,session.fight,menu.options,0);
         place();
@@ -164,6 +180,7 @@ class Commandos final : public host::Game {
         platform::active(false,!replay,true);
     }
     void briefing() {
+        warmingGround=false;
         deck.silence();
         views.reset();
         rig->jet=session.shown;
@@ -365,6 +382,7 @@ class Commandos final : public host::Game {
             tick(k,nav);
             behind-=sim::tick;
         }
+        const auto previousTime=warmingGround&&intro.decoded()?intro.time():0.f;
         if(intro.active()) {
             const float filmStep=viewReady||host::quiet||intro.decoded()?seconds:0.f;
             if(!intro.update(filmStep,world,views,menu.options)) {
@@ -402,6 +420,7 @@ class Commandos final : public host::Game {
         deck.render(session.shown,session.fight,views.inside(),!playing()&&menu.page!=Page::debrief);
         deck.sounds.listen(views.cameras.shown().view(1.f),0,session.shown.position);
         deck.sounds.update(seconds);
+        if(warmingGround)warmGround(seconds,previousTime);
     }
     void draw(unsigned width,unsigned height) override {
         pipeline->resize(width,height);

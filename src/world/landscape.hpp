@@ -17,5 +17,9 @@ struct TerrainSurface {
     glm::vec3 shift{};
     void load(engine::stage::Stage& stage, const std::filesystem::path& content);
     void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin);
+    bool warm(engine::stage::Stage& stage, glm::vec3 position);
+
+  private:
+    bool publish(engine::stage::Stage& stage, Projected eye, float height, glm::vec3 origin);
 };
 } // namespace world

@@ -167,12 +167,24 @@ void TerrainSurface::load(engine::stage::Stage& stage, const std::filesystem::pa
 void TerrainSurface::place(engine::stage::Stage& stage, vec3 position, vec3 origin) {
     const auto eye = projected(position, fort());
     stream.update(eye);
+    publish(stage, eye, position.y, origin);
+}
+
+bool TerrainSurface::warm(engine::stage::Stage& stage, vec3 position) {
+    const auto eye = projected(position, fort());
+    // Give a frame to either the decoder or a batch of reshapes. A completed
+    // read can leave several batches, so stop only when publication is quiet.
+    if (stream.drain(eye)) return true;
+    return publish(stage, eye, position.y, shift);
+}
+
+bool TerrainSurface::publish(engine::stage::Stage& stage, Projected eye, float height, vec3 origin) {
     bool dirty = origin != shift;
     if (dirty) {
         (void)stage.move(object, glm::translate(glm::mat4(1), -origin), engine::stage::Motion::teleport);
         shift = origin;
     }
-    const bool moving = rings.advance(eye, position.y);
+    const bool moving = rings.advance(eye, height);
     const auto patches = rings.patches();
     for (auto i : publication.updates(displayed, patches, moving, eye)) {
         const auto& next = patches[i];
@@ -189,5 +201,6 @@ void TerrainSurface::place(engine::stage::Stage& stage, vec3 position, vec3 orig
         displayed[i] = next;
     }
     if (dirty) ++displayedRevision;
+    return dirty;
 }
 } // namespace world

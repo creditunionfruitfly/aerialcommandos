@@ -29,6 +29,8 @@ class Stream {
     void load(const std::filesystem::path& content);
     void reportTo(Report report);
     void update(Projected eye);
+    // True if this turn belonged to an existing request. Never select a new grid.
+    bool drain(Projected eye);
 
   private:
     struct State;

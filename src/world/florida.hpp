@@ -14,6 +14,7 @@ class Florida {
     // Terrain batches advance over several frames after a tile arrives. Use
     // this value after place(), together with camera and time, for Photo.
     std::uint64_t revision() const noexcept { return ground_.displayedRevision; }
+    bool warmGround(engine::stage::Stage& stage, glm::vec3 position) { return ground_.warm(stage, position); }
     void resetWater(double matchSeconds = 0) { water_.reset(matchSeconds); }
     void waterStep(float elapsed) { water_.step(elapsed); }
     void impact(glm::vec3 at, float speed, bool orange) { water_.impact({at, speed, orange}); }

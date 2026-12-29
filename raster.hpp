@@ -1,6 +1,8 @@
 #pragma once
 #include "host/hud.hpp"
 #include "loofah.hpp"
+#include "world/water.hpp"
+#include "sun_data.hpp"
 #include "host/upscaling.hpp"
 
 #include <engine/device/pipeline.hpp>
@@ -8,6 +10,9 @@
 #include <algorithm>
 
 namespace raster {
+inline unsigned samples=1;
+inline glm::vec3 origin{};
+
 // Set true to reserve both profiles at startup and switch with Enter.
 inline constexpr bool switchQuality = false;
 inline constexpr engine::gpu::RasterProfile performance{1, 512}, fine{4, 2048};
@@ -15,7 +20,7 @@ inline constexpr engine::gpu::RasterProfile performance{1, 512}, fine{4, 2048};
 // graphics memory at Medium. To save that and part of the download, set false here and remove
 // engine_stage_diffuse_grid from CMakeLists.txt. switchQuality turns it off too.
 // Read rendering.bounceLight after a scene draw. See docs/indirect-light.md.
-// A fast jet over featureless sea outruns the local probes. Use the open sky for the gray scene.
+// The open sky fills the parts of the airframe beyond probe coverage.
 inline constexpr bool bounceLight = true;
 inline bool bounces() { return bounceLight && !switchQuality && host::preset != host::Preset::low; }
 
@@ -170,7 +175,10 @@ inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, 
     q.scatterBlur = scatter;
     q.screenReflections = reflections;
     q.openSky = q.weather = true;
-    q.volumes = 16;
+    q.volumes = unsigned(sun_data::volumes);
+    q.sceneSamples = samples;
+    if(samples==4)q.upscale.reset();
+    ::world::prepareWater(q,origin);
     q.shaders = {"sea"};
     q.reversedDepth = true;
     q.diffuseGrid = bounceLight && !switchQuality;
@@ -210,6 +218,7 @@ inline engine::gpu::Effects effects() {
     if (level().fogTile)
         fx.fog.extinction = level().fogExtinction;
     fx.reflections = level().reflections ? 1.f : 0.f;
+    fx.disableLobes = host::preset == host::Preset::low;
     fx.ambientOcclusion = level().occlusion;
     fx.contactShadows.enabled = level().contactShadows;
     fx.rayShadows.enabled = level().rayShadows;
@@ -239,6 +248,11 @@ inline engine::gpu::Lighting lighting(const host::World& world) {
 inline engine::gpu::Effects frame(glm::vec3 player, bool motionFilter, host::OutputSwitch& output,
                                   engine::gpu::Pipeline& pipeline) {
     auto fx = effects();
+    if(cascades()) {
+        const auto t=std::clamp(player.y/sun_data::ceiling_m,0.f,1.f);
+        pipeline.setSunCascades(level().cascades,std::lerp(sun_data::start_m,sun_data::end_m,t),
+                               std::lerp(sun_data::ground_reach_m,sun_data::reach_m,t));
+    }
     fx.center = player;
     fx.extent = 12;
     fx.bias = .01f;

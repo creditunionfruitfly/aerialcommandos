@@ -48,7 +48,7 @@ class Menu {
     void adjust(Action what,std::string name,std::string value,int index=0) {add(what,std::move(name),std::move(value),index,true);}
     void push(Page to) {
         stack.push_back({page,selected});
-        page=to; selected=first=0; note.clear(); bindings.note.clear();
+        rows.clear(); page=to; selected=first=0; note.clear(); bindings.note.clear();
         if(to==Page::bindings) selected=0;
     }
     Action back() {
@@ -57,7 +57,7 @@ class Menu {
             return page==Page::debrief?Action::backToTitle:Action::close;
         }
         const auto f=stack.back(); stack.pop_back();
-        page=f.page; selected=f.selected; first=0; note.clear();
+        rows.clear(); page=f.page; selected=f.selected; first=0; note.clear();
         return Action::no;
     }
     void message(std::string text) {noteTime=play_data::notice_s; note=std::move(text);}
@@ -78,7 +78,7 @@ class Menu {
     bool active() const {return page!=Page::none;}
     bool chart() const {return page==Page::chart;}
     void show(Page to,bool airborne=false,bool inMission=false,bool inRange=false) {
-        page=to; stack.clear(); selected=first=0; note.clear();
+        page=to; rows.clear(); stack.clear(); selected=first=0; note.clear();
         flying=airborne; mission=inMission; sparring=inRange;
         if(page==Page::title && !features::campaign) selected=1;
     }

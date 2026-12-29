@@ -54,7 +54,7 @@ class Saves {
         });
     }
     void request() { if(!host::quiet) dirty=true; }
-    void leave() { flush(); }
+    void leave() { flush(); store.finish(); }
     void advance(float seconds,bool playing) {
         store.update();
         if (playing) elapsed+=seconds;

@@ -58,5 +58,13 @@
       "volumes": "full"
     }
   ],
-  "upscale_samples": 1
+  "upscale_samples": 1,
+  "sun": {
+    "start_m": 80,
+    "end_m": 2000,
+    "reach_m": 8000,
+    "ceiling_m": 1000,
+    "ground_reach_m": 320,
+    "volumes": 16
+  }
 }

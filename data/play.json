@@ -82,6 +82,24 @@
     "photo_turn_rate": 1.15,
     "photo_speed": 8,
     "shutter": 180,
-    "aperture": 4
+    "aperture": 4,
+    "target_back_m": 24,
+    "target_up_m": 6,
+    "ride_back_m": 5,
+    "ride_up_m": 1.1,
+    "photo_min_fov": 7,
+    "photo_max_fov": 110,
+    "photo_iris_max": 22,
+    "photo_shutter_max": 360,
+    "photo_zoom_dps": 35,
+    "photo_stop_rate": 6,
+    "photo_shutter_rate": 90,
+    "photo_focus_rate": 0.8,
+    "photo_focus_min": 0.15,
+    "photo_focus_max": 10000,
+    "photo_move_limit": 1500,
+    "photo_width": 640,
+    "photo_preview_h": 360,
+    "distance_tolerance_m": 0.01
   }
 }

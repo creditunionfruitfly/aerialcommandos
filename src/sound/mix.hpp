@@ -1,0 +1,43 @@
+#pragma once
+#include "sim/combat.hpp"
+#include "ui/options.hpp"
+#include <mix_levels.hpp>
+#include "radio.hpp"
+#include <engine/sound/sound.hpp>
+#include <filesystem>
+#include <string>
+
+namespace audio {
+namespace s=engine::sound;
+class Deck {
+    s::Group engines,vitamins,weapons;
+    s::Voice title,voice,idle,flight,burner,inside,wind,buffet,shore,gun,warning,lock,seek;
+    std::string spoken;
+    float captionLeft{},gunTail{},lastPower{};
+    int musicCue=-1;
+    bool airborne{},inSeat{},paused{},underwater{},important{};
+    unsigned variant{};
+    void music(int index);
+    s::Voice loop(std::string_view cue,s::Group group);
+    void effect(std::string_view name,s::Group group=s::groups::effects);
+  public:
+    s::Mixer sounds;
+    explicit Deck(const std::filesystem::path& root);
+    void gains(const ui::Options& options);
+    void playTitle();
+    void silence();
+    void launch(const sim::Encounter& f);
+    void menu(bool confirm);
+    void say(std::string_view cue,bool order=false);
+    void step(const sim::State& jet,const sim::State& previous,const sim::Input& command,const sim::Encounter& f);
+    void render(const sim::State& jet,const sim::Encounter& f,bool cockpit,bool stopped);
+    void vitamin(std::string_view name){effect(name,vitamins);}
+    void camera() {effect("camera");}
+    void pencil() {effect("pencil");}
+    bool order() const {return important&&captionLeft>0;}
+    std::string_view caption() const {return captionLeft>0?std::string_view(spoken):std::string_view{};}
+    void time(float dt){captionLeft=std::max(0.f,captionLeft-dt);}
+    std::array<float,15> mouth(){return sounds.mouth(voice);}
+    bool blocked() const {return sounds.state().status==s::Status::blocked;}
+};
+} // namespace audio

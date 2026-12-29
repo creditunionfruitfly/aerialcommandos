@@ -17,6 +17,6 @@
   "stream_width_m": 0.009, "drift": 0.023, "snap_deg": 8, "min_scale": 0.01, "flex_tolerance": 0.0001,
   "screen_width": 272, "screen_padding": 24, "screen_border": 3, "screen_label": 26,
   "screen_above": 196, "screen_min_width": 188, "screen_fraction": 0.237,
-  "label_degrees": -18, "idle_frown": 0.65, "eye_squint": 0.47, "sip_slack_m": 0.001,
+  "label_degrees": -37, "idle_frown": 0.65, "eye_squint": 0.47, "sip_slack_m": 0.001,
   "caption_plate": [0.004,0.016,0.032]
 }

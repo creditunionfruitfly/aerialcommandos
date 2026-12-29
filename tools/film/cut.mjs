@@ -1,0 +1,119 @@
+// Bake the authored camera samples, cuts and captions for the two players.
+// Keep Blender's horizontal sensor fit over the engine's 24 mm vertical gate.
+import { readFileSync,writeFileSync,existsSync } from 'node:fs'
+import { strict as assert } from 'node:assert'
+import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
+
+const root=fileURLToPath(new URL('../../',import.meta.url))
+const read=path=>readFileSync(resolve(root,path),'utf8')
+const json=path=>JSON.parse(read(path))
+const real=n=>{assert.ok(Number.isFinite(n));return 'float('+Number(n.toFixed(8))+')'}
+const vector=v=>'glm::vec3{'+v.map(real).join(',')+'}'
+const vec=(a,b,scale=1)=>a.map((x,i)=>x+scale*b[i])
+const cross=([i,j,k],[x,y,z])=>[j*z-k*y,k*x-i*z,i*y-j*x]
+const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0)
+const unit=v=>v.map(x=>x/Math.hypot(...v))
+const screen=json('data/cinema.json').screen
+
+export function tracks(name,source) {
+  const {shots,fps,end,sensorMm=36}=source
+  const groups=[]
+  const cuts=[]
+  let next=1
+  for(const [index,shot] of shots.entries()){
+    const {first,last,keys,fovYDeg,lensMm,fStop=0}=shot
+    assert.equal(first,next,shot.name)
+    assert.equal(keys[0][0],first)
+    assert.equal(keys.at(-1)[0],last)
+    assert.ok(/^[a-zA-Z][a-zA-Z_0-9]+$/.test(shot.name))
+    next=last+1
+    const focal=fovYDeg?12/Math.tan(fovYDeg*Math.PI/360):lensMm*24*screen.width/(sensorMm*screen.height)
+    const rows=keys.map((k,i)=>{
+      assert.equal(k.length,11)
+      assert.ok(!i||k[0]>keys[i-1][0])
+      const eye=k.slice(1,4),target=k.slice(4,7),up=k.slice(7,10)
+      const line=unit(vec(target,eye,-1))
+      const side=unit(cross(line,[0,1,0]))
+      const roll=Math.atan2(dot(up,side),dot(up,cross(side,line)))
+      const focus=vec(eye,line,k[10])
+      return '{.at='+real((k[0]-first)/fps)+',.eye='+vector(eye)+',.target='+vector(target)+',.roll='+real(roll)+
+        ',.focal='+real(focal)+',.stop='+real(fStop)+',.focus='+vector(focus)+'}'
+    })
+    groups.push('inline const engine::camera::Key track'+index+'[]{\n'+rows.join(',\n')+'\n};')
+    cuts.push('{.keys=track'+index+',.seconds='+real((last-first+1)/fps)+'}')
+  }
+  assert.equal(next-1,end)
+  return ['namespace '+name+' {', ...groups,
+    'inline const engine::camera::Shot shots[]{'+cuts.join(',')+'};',
+    'inline constexpr const char* names[]{'+shots.map(s=>JSON.stringify(s.name)).join(',')+'};',
+    'inline constexpr float fps='+real(fps)+', seconds='+real(end/fps)+';','}'].join('\n')
+}
+
+// The same model may appear in more than one set. Load its pack once.
+export function sets({cameras,movers},{shots,end}) {
+  const assets=[...new Set([...cameras,...movers].map(row=>row.model))]
+  for(const file of assets)assert.match(file,/^film-[a-z-]+\.glb$/)
+  assert.equal(cameras.length,shots.length)
+  const backgrounds=cameras.map(({name,first,last,model,background},i)=>{
+    assert.equal(name,shots[i].name)
+    assert.equal(first,shots[i].first)
+    assert.equal(last,shots[i].last)
+    assert.equal(background.length,3)
+    return '{'+assets.indexOf(model)+','+vector(background)+'}'
+  })
+  const samples=[]
+  const routes=movers.map(({first,last,model,keys},i)=>{
+    assert.ok(first>=1&&last<=end&&first<last)
+    assert.equal(first,keys[0][0])
+    assert.equal(last,keys.at(-1)[0])
+    const rows=keys.map(([at,x,y,z,yaw],j)=>{
+      assert.ok(j===0||at>keys[j-1][0])
+      return '{'+real(at)+','+vector([x,y,z])+','+real(yaw*Math.PI/180)+'}'
+    })
+    samples.push('inline constexpr Key mover'+i+'[]{'+rows.join(',\n')+'};')
+    return '{'+assets.indexOf(model)+',mover'+i+'}'
+  })
+  return ['namespace opening {',
+    'struct Set { unsigned model; glm::vec3 background; };',
+    'struct Key { float frame; glm::vec3 at; float yaw; };',
+    'struct Mover { unsigned model; std::span<const Key> keys; };',
+    'inline constexpr const char* models[]{'+assets.map(name=>JSON.stringify(name.replace('.glb','.pack'))).join(',')+'};',
+    'inline constexpr Set sets[]{'+backgrounds.join(',')+'};',...samples,
+    'inline constexpr Mover movers[]{'+routes.join(',')+'};','}'].join('\n')
+}
+
+export function captions(source) {
+  const [header,...cues]=source.trim().replaceAll('\r','').split(/\n\n+/)
+  assert.equal(header,'WEBVTT')
+  const seconds=str=>str.split(':').reduce((total,n)=>total*60+Number(n),0)
+  let last=0
+  const rows=cues.map(cue=>{
+    const [times,...lines]=cue.split('\n')
+    const [from,to]=times.split(' --> ').map(seconds)
+    assert.ok(from>=last&&to>from&&to<=screen.seconds)
+    last=to
+    return '{'+real(from)+','+real(to)+','+JSON.stringify(lines.join(' '))+'}'
+  })
+  return ['namespace film {','struct Caption { float from,to; std::string_view text; };',
+    'inline constexpr Caption captions[]{'+rows.join(',\n')+'};',
+    'inline std::string_view subtitle(double time) {for(const auto& line:captions)if(time>=line.from&&time<line.to)return line.text;return {};}','}'].join('\n')
+}
+
+export function speech(data) {
+  const rows=Object.values(data.lines)
+  const width=Math.max(...rows.map(v=>v.length))+1
+  return ['namespace speech {','inline constexpr float fps='+real(data.fps)+';',
+    'inline constexpr float opening[]['+width+']{'+rows.map(r=>'{'+r.map(real).join(',')+'}').join(',\n')+'};','}'].join('\n')
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  const output=process.argv[2]
+  const previs=json('data/art/previs.json')
+  const brief=previs.briefing
+  const timeline=json('data/art/opening-tracks.json')
+  const text=['#pragma once','#include <engine/render/camera-shots.hpp>','#include <string_view>','#include <span>',
+    tracks('briefing',brief),tracks('opening',timeline),sets(previs,timeline),
+    speech(json('data/audio/briefing.json')),captions(read('film/out/bath-times-over.en.vtt')),''].join('\n')
+  if(!existsSync(output)||readFileSync(output,'utf8')!==text)writeFileSync(output,text)
+}

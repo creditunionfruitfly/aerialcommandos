@@ -1,7 +1,7 @@
 #pragma once
 #include "sim/combat.hpp"
 #include <engine/stage/stage.hpp>
-#include <filesystem>
+namespace host {struct World;}
 #include <memory>
 
 namespace art {
@@ -12,7 +12,7 @@ class Sortie {
   public:
     Sortie();
     ~Sortie();
-    void load(engine::stage::Stage& stage, const std::filesystem::path& content);
+    void load(host::World& world);
     void reset();
     void event(const sim::Event& cue, const sim::Encounter& fight, glm::vec3 origin);
     void place(const sim::Encounter& fight, const sim::State& jet, glm::vec3 origin, float lag, float dt);

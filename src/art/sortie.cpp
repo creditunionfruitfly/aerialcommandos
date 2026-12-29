@@ -1,7 +1,7 @@
 #include "sortie.hpp"
 #include "ballistics.hpp"
 #include "duck_data.hpp"
-#include "host/world.hpp"
+#include "art/library.hpp"
 #include "hull_art.hpp"
 #include "pressure_data.hpp"
 #include <glm/gtc/matrix_transform.hpp>
@@ -90,12 +90,10 @@ struct Sortie::Scene {
     Ballistics fruit;
     unsigned visible{};
     explicit Scene(Stage& active):stage(active) {}
-    void setup(const std::filesystem::path& root) {
+    void setup(const host::World& world) {
         fruit.load(stage);
         const auto model=[&](std::string name) {
-            const auto path=root/"models"/(name+".pack");
-            const auto bytes=host::readFile(path);
-            return stage.load(bytes,name,host::openPages(path,host::PackStamp(bytes)));
+            return imported(world,name+".pack").model;
         };
         const auto duck=model("duck"), drone=model("rindcraft");
         for(auto& d:ducks)d.create(stage,duck,true);
@@ -153,9 +151,9 @@ struct Sortie::Scene {
 
 Sortie::Sortie()=default;
 Sortie::~Sortie()=default;
-void Sortie::load(Stage& stage,const std::filesystem::path& content) {
-    scene=std::make_unique<Scene>(stage);
-    scene->setup(content);
+void Sortie::load(host::World& world) {
+    scene=std::make_unique<Scene>(world.stage);
+    scene->setup(world);
 }
 void Sortie::reset() { scene->reset(); }
 void Sortie::event(const sim::Event& cue,const sim::Encounter& fight,glm::vec3 origin) {

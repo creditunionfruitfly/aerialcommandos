@@ -1,4 +1,6 @@
 import { TIERS } from './support.js'
+import { FilmScreen } from './video.js'
+window.flightFilm = new FilmScreen(document)
 const budget = @METAL_BUDGET@
 const standard = Object.fromEntries(Object.entries(TIERS).map(([k,v])=>[k,v.pixels]))
 const metal = navigator.platform?.startsWith('Mac')

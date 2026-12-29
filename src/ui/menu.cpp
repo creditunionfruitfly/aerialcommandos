@@ -4,7 +4,7 @@
 namespace ui {
 std::string_view Menu::currentPage() const {
     static constexpr std::array pages{"none","title","campaign","confirm","free","range","map","pause",
-                                      "options","sound","graphics","controls","bindings","help","credits","debrief"};
+                                      "options","sound","graphics","controls","bindings","help","credits","debrief","extras"};
     return pages[std::size_t(page)];
 }
 
@@ -24,8 +24,16 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             if(features::range) next(Page::range,"Practice Range");
             next(Page::options,"Options");
             next(Page::help,"Flight Manual");
+            next(Page::extras,"Extras");
             add(Action::locked,"Squadron Ops","Offline");
             add(Action::locked,"Versus","Offline");
+            break;
+        case Page::extras:
+            header="EXTRAS";
+            hint="THE SCREENING ROOM";
+            add(Action::reel,"Bath Time’s Over","1:30");
+            next(Page::credits,"Credits");
+            backRow();
             break;
         case Page::campaign:
             header="CAMPAIGN";

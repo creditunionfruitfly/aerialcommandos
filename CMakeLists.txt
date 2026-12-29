@@ -326,12 +326,20 @@ foreach(model IN LISTS models)
         set(part_names ":${model_part_names}")
     endif()
     set(source "${CMAKE_CURRENT_SOURCE_DIR}/models/${model}")
+    set(pack_options ${model_options})
+    if(model MATCHES "^film-")
+        # A hard cut can bring any part of a miniature on screen instantly.
+        # Keep whole sets resident. In particular, the generated coarsest
+        # clusters of the streamed barracks fail the pinned v2 reader.
+        list(REMOVE_ITEM pack_options --stream)
+        list(APPEND pack_options --no-virtual-geometry)
+    endif()
     # Replacing a GLB from an archive can move its modification time backwards.
     file(SHA256 "${source}" digest)
-    file(GENERATE OUTPUT "${stage}/${pack}.sha256" CONTENT "${digest}:${GAME_TEXTURES}:${tool_revision_digest}${part_names}${model_options}")
+    file(GENERATE OUTPUT "${stage}/${pack}.sha256" CONTENT "${digest}:${GAME_TEXTURES}:${tool_revision_digest}${part_names}${pack_options}")
     # game.json names the player and the clips its actions need. A missing clip stops here.
     add_custom_command(OUTPUT "${stage}/${pack}"
-        COMMAND "${NODE_EXECUTABLE}" "${importer}" "${source}" "${stage}/${pack}" --project "${CMAKE_CURRENT_SOURCE_DIR}" --textures "${GAME_TEXTURES}" ${model_options}
+        COMMAND "${NODE_EXECUTABLE}" "${importer}" "${source}" "${stage}/${pack}" --project "${CMAKE_CURRENT_SOURCE_DIR}" --textures "${GAME_TEXTURES}" ${pack_options}
         DEPENDS "${source}" ${parts} "${stage}/${pack}.sha256" "${importer}" ${import_writers} "${CMAKE_CURRENT_SOURCE_DIR}/game.json"
         COMMENT "Importing models/${model}" VERBATIM)
     list(APPEND packs "${stage}/${pack}")
@@ -389,6 +397,7 @@ endforeach()
 include(src/world/content.cmake)
 include(src/ui/content.cmake)
 include(src/sound/content.cmake)
+include(src/film/content.cmake)
 add_custom_target(content DEPENDS ${files})
 add_dependencies(game content)
 
@@ -417,7 +426,7 @@ elseif(WIN32)
     target_link_libraries(flight-shortcuts PRIVATE user32 glm::glm)
     add_dependencies(game flight-shortcuts)
     target_compile_definitions(game PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
-    target_link_libraries(game PRIVATE user32)
+    target_link_libraries(game PRIVATE user32 ole32 oleaut32 shlwapi mfuuid)
     if(MSVC)
         # /bigobj lets a debug build of a large main.cpp have more sections than an object file holds without it.
         target_compile_options(game PRIVATE /W4 /permissive- /Zc:__cplusplus /utf-8 /EHsc /bigobj)

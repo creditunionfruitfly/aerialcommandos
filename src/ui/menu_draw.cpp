@@ -37,7 +37,7 @@ void Menu::arrange(const Layout& view) {
     x=std::clamp(view.w*.055f,34.f,110.f);
     width=title ? std::clamp(.302f*view.w,310.f,435.f) : std::clamp(view.w*.43f,405.f,565.f);
     y=title ? 293.f : 158.f;
-    line=title ? 45.f : tall ? 42.f : 49.f;
+    line=title ? 40.f : tall ? 42.f : 49.f;
     if(page==Page::help)y=512;
     if(page==Page::credits)y=532;
     if(page==Page::debrief)y=327;

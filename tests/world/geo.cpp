@@ -4,7 +4,7 @@
 #include "chart_settings.hpp"
 #include "runway.hpp"
 #include "skyway.hpp"
-#include "world/tampa.hpp"
+#include "world/crossing.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -47,6 +47,36 @@ int main() {
               "Missing protection at approach boundary");
     }
     check(!world::protectedFlight(0, 0), "Training field inside the quiet area");
+    const auto frame = world::tampa::section(0);
+    const auto eye = bridge + glm::vec3(0, bridge_facts::height_m, 0);
+    const auto deck = world::raycast(eye, {0, -1, 0}, bridge_facts::height_m);
+    check(deck && deck->normal.y > .99f && deck->position.y > bridge_facts::clearance_m, "Deck ray missed");
+    const auto underside = world::raycast(bridge + glm::vec3(0, 1, 0), {0,1,0}, bridge_facts::height_m);
+    check(underside && std::abs(underside->position.y - bridge_facts::clearance_m) < .12f, "Channel clearance");
+    const auto under = bridge + glm::vec3(0, bridge_facts::clearance_m * .5f, 0);
+    const auto across = frame.right * bridge_layout::width_m;
+    check(!world::obstacle(under - across, under + across), "Channel closed below span");
+    const auto firstPier = world::tampa::section(-world::tampa::halfSpan);
+    const auto secondPier = world::tampa::section(world::tampa::halfSpan);
+    check(std::abs(glm::distance(firstPier.at, secondPier.at) - bridge_facts::main_span_m) < .05f, "Span length");
+    for (const auto& pier : {firstPier, secondPier}) {
+        const auto head = bridge + pier.site(0, bridge_facts::height_m - 1);
+        check(world::obstacle(head - across, head + across), "Pylon missed");
+        check(!world::obstacle(head - across + glm::vec3(0,2,0), head + across + glm::vec3(0,2,0)),
+              "Air above pylon obstructed");
+    }
+    int cables = 0;
+    world::tampa::stays([&](glm::vec3 a, glm::vec3 z) {
+        const auto p = bridge + (a + z) * .5f;
+        check(world::obstacle(p - frame.right, p + frame.right), "Stay absent from sweep");
+        ++cables;
+    });
+    check(cables == int(bridge_layout::stay_count) * 4, "Incorrect stay count");
+    for (const auto& field : world::tampa::stations()) {
+        const auto p = field.at + bridge;
+        check(world::protectedFlight(p.x, p.z), "Unprotected approach");
+        check(std::abs(glm::dot(field.right, field.along)) < 1e-5f, "Invalid deck frame");
+    }
     const auto center = runway::center;
     const float edge = center.x + .5f * runway::width_m;
     check(world::onRunway(edge, center.z) && !world::onRunway(edge + .01f, center.z), "Incorrect runway width");

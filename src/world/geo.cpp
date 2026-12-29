@@ -4,7 +4,8 @@
 #include "chart_settings.hpp"
 #include "runway.hpp"
 #include "terrain.hpp"
-#include "tampa.hpp"
+#include "crossing.hpp"
+#include "bridge_details.hpp"
 #include "skyway.hpp"
 #include "ground_palette.hpp"
 #include "structures.hpp"
@@ -208,7 +209,102 @@ bool segmentBox(vec3 start, vec3 end, vec3 low, vec3 high) {
     return true;
 }
 
+// Each span is a swept local rectangle. There is open space below a deck
+// and between stays. All shapes are permanent, independent of the render LOD.
+struct Solid {
+    vec3 p, half;
+    std::array<vec3, 3> axes;
+
+    static Solid beam(vec3 a, vec3 b, float width, float depth) {
+        const auto z = glm::normalize(b - a);
+        const auto x = glm::normalize(vec3(z.z, 0, -z.x));
+        const auto y = glm::cross(z, x);
+        return {(a+b)*.5f, vec3(width, depth, glm::distance(a, b))*.5f, {x, y, z}};
+    }
+
+    std::optional<Hit> intersect(vec3 start, vec3 direction, float range, float radius) const {
+        float enter = 0, leave = range;
+        vec3 face(0, 1, 0);
+        for (int i = 0; i < 3; ++i) {
+            const auto axis = axes[std::size_t(i)];
+            const auto offset = glm::dot(axis, start - p);
+            const auto speed = glm::dot(axis, direction);
+            const float clearance = half[i] + radius;
+            if (speed == 0) {
+                if (std::abs(offset) > clearance) return std::nullopt;
+                continue;
+            }
+            const float a = (-clearance - offset) / speed, b = (clearance - offset) / speed;
+            if (std::min(a, b) > enter) {
+                enter = std::min(a, b);
+                face = speed > 0 ? -axis : axis;
+            }
+            leave = std::min(leave, std::max(a, b));
+            if (enter > leave) return std::nullopt;
+        }
+        return Hit{enter, start + enter * direction, face};
+    }
+};
+
+const std::vector<Solid>& bridgeParts() {
+    namespace b = bridge_layout;
+    namespace d = bridge_details;
+    static const auto parts = [] {
+        std::vector<Solid> shapes;
+        const auto& road = tampa::stations();
+        for (std::size_t i = 1; i < road.size(); ++i) {
+            const auto& a = road[i-1];
+            const auto& z = road[i];
+            const float depth = tampa::deckDepth((a.s+z.s)*.5f);
+            const float offset = (b::rail_m - depth) * .5f;
+            shapes.push_back(Solid::beam(a.point(0, offset), z.point(0, offset), b::width_m, b::rail_m + depth));
+        }
+        tampa::piers([&](const tampa::Section& f, bool main, bool split) {
+            const auto column = [&](float x, float w, float length, float floor, float high) {
+                shapes.push_back({f.site(x, (floor+high)*.5f), vec3(w, high-floor, length)*.5f,
+                                  {f.right, vec3(0,1,0), f.along}});
+            };
+            if (main) {
+                column(0, b::mast_foot_m, b::mast_length_m, f.at.y, bridge_facts::height_m);
+                column(0, b::slab_width_m, b::slab_depth_m, 0, f.at.y);
+                column(0, d::foundation_radius_m * 2, d::foundation_radius_m * 2, 0, d::jetty_height_m);
+            } else if (split) {
+                for (float x : {-d::lower_offset_m, d::lower_offset_m})
+                    column(x, d::lower_span_m, d::pier_length_m, 0, f.at.y);
+            } else column(0, d::pier_width_m, d::pier_length_m, 0, f.at.y);
+        });
+        tampa::stays([&](vec3 a, vec3 z) {
+            shapes.push_back(Solid::beam(a, z, b::stay_radius_m * 2, b::stay_radius_m * 2));
+        });
+        return shapes;
+    }();
+    return parts;
+}
+
+std::optional<Hit> scenery(vec3 start, vec3 direction, float range, float radius) {
+    if (std::min(start.y, start.y + range * direction.y) - radius > ground_palette::safe_height_m)
+        return std::nullopt;
+    std::optional<Hit> closest;
+    const auto origin = tampa::bridge();
+    const auto p = start - origin;
+    const auto box = vec3(bridge_layout::reserve_m + radius);
+    if (segmentBox(p, p + direction * range, -box, box)) {
+        for (const auto& solid : bridgeParts()) {
+            if (auto hit = solid.intersect(p, direction, range, radius)) {
+                hit->position += origin;
+                range = hit->distance;
+                closest = hit;
+            }
+        }
+    }
+    return closest;
+}
+
 bool obstacles(vec3 start, vec3 end, float radius) {
+    const auto direction = end - start;
+    const auto range = glm::length(direction);
+    if (!std::isfinite(range)) return true;
+    if (scenery(start, range > 0 ? direction / range : vec3(0), range, radius)) return true;
     namespace a = airfield;
     namespace s = structures;
     const auto solid = [&](vec3 foot, vec3 size) {
@@ -244,7 +340,10 @@ std::optional<Hit> raycast(vec3 start, vec3 direction, float range) {
     const float length = glm::length(direction);
     if (!finite(start) || !std::isfinite(length) || length <= 0 ||
         !std::isfinite(range) || range < 0) return std::nullopt;
-    return sweepGround(start, direction / length, range, 0);
+    direction /= length;
+    const auto landmark = scenery(start, direction, range, 0);
+    const auto ground = sweepGround(start, direction, landmark ? landmark->distance : range, 0);
+    return ground ? ground : landmark;
 }
 
 bool obstacle(vec3 start, vec3 end, float radius) {

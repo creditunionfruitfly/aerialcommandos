@@ -2,7 +2,7 @@
 
 Theater `tampa-bay` • Missions 3 and 4 • World Artist • 29 December 2026
 
-The broad green gulf shelf gives way to a dark navigable channel, hard pale abutments and a fine gold fan of cables.
+The turquoise Gulf shelf gives way to a dark channel, pale abutments and a fine gold fan of cables.
 
 ## From the air
 
@@ -20,7 +20,7 @@ The gateway from the Gulf has bends at each end and a long, fine raised section 
 
 | Surface | Dry and wet | Material source |
 | --- | --- | --- |
-| Barrier keys and channels | Pale shell sand, low dark scrub, olive shallows aging to bottle green | Original design from space photograph and classified USGS land cover |
+| Barrier keys and channels | Pale shell sand, low dark scrub, bright turquoise shallows shading to deep blue | Original design from space photograph and classified USGS land cover |
 | Bridge | Warm gray concrete spans, cool shadows and yellow stays, highlights tighten on wet portions | Original |
 | City | Soft pale stone, bluish glazing, roof mechanical equipment and setback silhouettes | Original |
 
@@ -38,8 +38,17 @@ Suggested bed for the Sound Director. Broad open wind above the bay, a low dista
 | --- | --- | --- | --- |
 | [The Bridges of Tampa Bay](https://esrs.jsc.nasa.gov/Collections/EarthObservatory/articles/TheBridgesofTampaBay.htm) | The modern crossing, dredged islands and a network of finer causeways around St. Petersburg | ISS Crew Earth Observations Facility, NASA Johnson Space Center, frame ISS064-E-26355 on 23 January 2021. NASA media guidance, viewed only | Channel contrast, span trajectory, shallow shelf color, beach width and the broad curve of urban streets |
 | [National Map NAIP imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer) | NW–SE deck trajectory over a dark channel, curved low approaches and the offset ends of two fishing piers. Reference extent 82.70° to 82.62° W, 27.598333° to 27.651667° N | USDA through USGS. U.S. public data | Check the alignment and palette of the current crossing |
+| [FDOT monitoring summary](https://www.fdot.gov/docs/default-source/structures/structuresresearchcenter/Project-Summaries/2016/FDOT-BDV31-977-43-sum.pdf) | A side view with slender tapered pylons, yellow stays in the deck center and flared concrete piers | Florida Department of Transportation. Viewed only | Check the silhouette, cable color and pier shadows |
 
 No reference photograph is redistributed. The theater separately resamples the public NAIP RGB bands into a low-resolution ground tint.
+
+## Crossing geometry
+
+The [bridge model](../../src/world/bridge.cpp) follows a smooth curve through [measured and adjusted offsets](../../data/world/skyway.json). The artist sampled transects every 10 m in the National Map NAIP mosaic and softened the low approaches. Alignment through the central opening remains locked to the owner’s projected point. The road continues onto both causeways. Its earthwork profiles, lane paint and fixtures are original interpretations. No real signs or logos appear.
+
+The [FDOT field report](https://fdotwww.blob.core.windows.net/sitefinity/docs/default-source/content/structures/structuresresearchcenter/final-reports/field-instrumentation-to-study-the-time-dependent-behavior-in-the-sunshine-skyway-bridge.pdf#page=5) provides pier and span spacing, deck width and depth. The [1986 engineering proceedings](https://fib-ch.epfl.ch/pubs/FIP/FIP_NewDehli1986.pdf#page=34) describe the narrower lower box and the intermediate support rhythm. The [cable maintenance paper](https://skywaybridge.com/files/081203.pdf#page=1) distinguishes 21 stays on each side of each pylon. The monitoring summary gives 181 feet of headroom, consistent with the owner’s 55 m at game precision.
+
+The deck, towers, pier columns and 84 stays share their structure with the CPU sweep test. A 10 km quiet radius covers every station. The open space beneath the center span remains navigable.
 
 ## Map data
 

@@ -1,4 +1,60 @@
 {
-  "_source": "README Content rules and the owner's Sunshine Skyway entry in data/pois.json. The quiet zone is an original design radius around the crossing that includes both low approaches and their shoreline.",
-  "quiet_radius_m": 10000
+  "_source": "README Content rules and data/pois.json. Quiet radius is an original design choice around both approaches. All dimensions are in metres. Dry material colors are linear. The model describes the crossing in game, not a survey or a navigation aid.",
+  "quiet_radius_m": 10000,
+  "layout": {
+    "_source": "Design alignment follows a transverse scan of USGS National Map NAIP, skyway.tif in theaters/florida/manifest.json. The 10 m box, 41.15 m approach modules and fan pattern follow FIP 1986 p.34. Width, box depth and pier spacing from the FDOT field instrumentation report Fig.2 and p.6. Stay count per side follows the cable maintenance paper. The main span, clearance and height are imported directly from data/pois.json. All other deck dimensions, low viaduct layout, surface profiles and visual distances are original design values.",
+    "axis": [0.548, 0, 0.836], "width_m": 28.78, "box_m": 10,
+    "deck_depth_m": 4.4704, "skin_m": 0.745, "low_deck_m": 7.64, "low_box_m": 1.79, "grade_m": 2.7,
+    "transition_m": 1820, "ramp_m": 450, "north_bank_m": 4170, "south_bank_m": 3870,
+    "step_m": 24, "seaward_m": 6,
+    "reserve_m": 8400, "distance_m": 75000, "detail_m": 14500, "hysteresis_m": 540,
+    "stay_span_m": 164.592, "high_step_m": 73.152, "high_bays": 4,
+    "mid_step_m": 41.15, "mid_bays": 18, "low_step_m": 43,
+    "slab_width_m": 9.9, "slab_depth_m": 5.2, "foot_height_m": 1.52,
+    "mast_foot_m": 4.6, "mast_top_m": 2.04, "mast_length_m": 5.4,
+    "stay_count": 21, "stay_inner_m": 18, "stay_deck_m": 164, "stay_top_m": 2.4,
+    "stay_from_m": 32.5, "stay_height_m": 1.7, "stay_radius_m": 0.229,
+    "rail_m": 1.32
+  },
+  "alignment": {
+    "_source": "World Artist interpretation of the bright centerline in naip/skyway.tif resampled on a 10 m abscissa centered at the owner's Skyway coordinate. First column is axial station in the main span frame. Second column is perpendicular offset towards the northeast. The north and south fill sections extrapolate the earthworks along the photographed road corridor.",
+    "knots": [
+      [-7100, 1920], [-6800, 1725], [-6400, 1538], [-6000, 1271], [-5600, 1031], [-5200, 802],
+      [-4800, 569], [-4400, 365], [-4100, 238], [-3750, 145], [-3500, 92], [-3200, 59],
+      [-2900, 32], [-2450, 6], [-2000, -8], [-1200, -5], [-500, -3], [0, 0], [800, 8],
+      [1500, 15], [2000, 25], [2400, 63], [2800, 126], [3200, 212], [3600, 324], [4000, 450],
+      [4300, 551], [4600, 669], [4900, 813], [5200, 955], [5500, 1101], [5700, 1218]
+    ]
+  },
+  "details": {
+    "_source": "Original game geometry based on the FDOT photograph and elevation drawing in docs/references/tampa-bay.md. Weathering, thin-line readability, markings, fixtures and silhouettes follow a clear morning lighting test.",
+    "texture_edge": 256, "repeat_m": 7.8, "concrete_roughness": 0.75, "asphalt_roughness": 0.71,
+    "cable_roughness": 0.348, "steel_roughness": 0.47, "metallic": 0.31, "emission": 0.075,
+    "curb_m": 0.51, "median_m": 3.1, "cap_m": 0.24,
+    "lane_center_m": 8.12, "lane_width_m": 3.68, "dash_m": 4.1, "pitch_m": 12.2,
+    "line_m": 0.216, "paint_y_m": 0.038, "scuff_y_m": 0.021, "tire_m": 0.53,
+    "joint_pitch_m": 74, "joint_width_m": 0.35,
+    "lamp_pitch_m": 72, "lamp_height_m": 11.8, "lamp_arm_m": 3.85, "lamp_tilt_m": 0.88,
+    "lamp_radius_m": 0.172, "lamp_taper": 0.59, "hood_m": 0.46,
+    "pier_width_m": 7.52, "pier_length_m": 3.35, "pier_taper": 0.71, "pier_sill_m": 1.25,
+    "pier_neck_m": 3.1, "collar_m": 0.318, "groove_m": 0.118,
+    "lower_offset_m": 7.4, "lower_span_m": 5.54, "low_y_m": 3.4,
+    "foundation_radius_m": 23.6, "rock_ring_m": 38, "jetty_height_m": 2.28,
+    "fender_count": 4, "fender_distance_m": 76, "fender_step_m": 71.5, "fender_radius_m": 6.2,
+    "terminal_m": 2.38, "sleeve_radius_m": 0.458, "stud_radius_m": 0.204,
+    "beacon_m": 0.56, "foot_spread": 1.52, "shade": 0.14,
+    "bank_shoulder_m": 3.61, "bank_skirt_m": 17,
+    "pylon_batter": 0.58, "crown_taper": 0.49, "mast_flute_m": 0.39,
+    "rock_radius_m": 1.53, "rock_count": 55, "facets": 6, "ring_segments": 22, "seed": 18723
+  },
+  "colors": {
+    "_source": "Linear art-direction colors selected from visual comparison with the FDOT phase-one report photograph and National Map NAIP imagery. No reference photograph is distributed.",
+    "slate": [0.177, 0.193, 0.207], "road": [0.327, 0.33, 0.331], "wear": [0.253, 0.255, 0.257],
+    "concrete": [0.547, 0.539, 0.501], "warm": [0.635, 0.595, 0.528], "white": [0.836, 0.816, 0.758],
+    "shade": [0.255, 0.282, 0.304], "salt": [0.423, 0.431, 0.416], "rubber": [0.046, 0.054, 0.057],
+    "steel": [0.278, 0.316, 0.329], "galvanized": [0.559, 0.604, 0.623],
+    "yellow": [1, 0.58, 0.014], "gold": [0.83, 0.442, 0.018], "line": [0.995, 0.622, 0.062],
+    "beacon": [1, 0.326, 0.063], "glass": [0.769, 0.84, 0.88],
+    "shell": [0.549, 0.445, 0.304], "slope": [0.2, 0.21, 0.155], "algae": [0.069, 0.124, 0.086]
+  }
 }

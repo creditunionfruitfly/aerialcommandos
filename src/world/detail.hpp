@@ -126,4 +126,6 @@ Scene island();
 Scene buildings();
 Scene vegetation();
 Scene spray();
+Scene bridge();
+Scene bridgeFinish();
 } // namespace world::detail

@@ -259,6 +259,7 @@ inline engine::gpu::Lighting lighting(const host::World& world) {
     light.clear = glm::vec4(world.sky, 1);
     light.direction = glm::normalize(world.sunToward);
     light.radiance = world.sunLight;
+    if(!level().autoExposure)light.exposure = sun_data::performance_gain;
     return light;
 }
 

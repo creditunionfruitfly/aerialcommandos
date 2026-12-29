@@ -16,11 +16,9 @@ inline glm::vec3 origin{};
 // Set true to reserve both profiles at startup and switch with Enter.
 inline constexpr bool switchQuality = false;
 inline constexpr engine::gpu::RasterProfile performance{1, 512}, fine{4, 2048};
-// Light that bounces off the scene, and less sky under cover, at Medium and High. It takes about 85 MB of
-// graphics memory at Medium. To save that and part of the download, set false here and remove
-// engine_stage_diffuse_grid from CMakeLists.txt. switchQuality turns it off too.
-// Read rendering.bounceLight after a scene draw. See docs/indirect-light.md.
-// The open sky fills the parts of the airframe beyond probe coverage.
+// Keep the same diffuse grid reservation for Balanced through Cinematic.
+// Surface bounce follows the airframe without resetting a world probe field
+// on the alpha.13 camera's long frames. See docs/perf/S2-wet-feet.md.
 inline constexpr bool bounceLight = true;
 inline bool bounces() { return bounceLight && !switchQuality && host::preset != host::Preset::low; }
 
@@ -268,7 +266,7 @@ inline engine::gpu::Effects frame(glm::vec3 player, bool motionFilter, host::Out
     fx.indirect = fx.bounceRadius = 0;
     if (bounces()) {
         fx.indirect = 1;
-        fx.diffuseLight = engine::gpu::DiffuseLight::probes;
+        fx.diffuseLight = engine::gpu::DiffuseLight::shared;
     }
     fx.samples = 1;
     fx.environmentScale = loofah::environment_scale;

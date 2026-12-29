@@ -37,10 +37,14 @@ async function measure(options) {
     panel.remove()
     const sample=await record(options)
     const summary=report(sample)
+    const {film}=summary
+    const ms=n=>n===null?'unavailable':n+' ms'
     const out=['New Campaign    '+sample.states.find(s=>s.commit)?.commit.slice(0,10),
       'Viewport    '+sample.viewport.join(' × '),
-      'Title '+titleMs+' ms    First motion '+summary.firstMotionMs+' ms',
-      'Scene              FPS    p95 ms    max ms']
+      'Title '+ms(titleMs)+'    First motion '+ms(summary.firstMotionMs)]
+    if(film.outcome!=='absent')out.push('Film '+film.outcome+'    Buffer waits '+ms(film.waitingMs),
+      'Film to first moving shot    '+ms(film.handoffMs))
+    out.push('Scene              FPS    p95 ms    max ms')
     for(const [scene,g] of Object.entries(summary.groups)){
       out.push(scene.padEnd(16)+g.fps.toFixed(2).padStart(6)+
         g.p95.toFixed(2).padStart(10)+g.max.toFixed(2).padStart(10))

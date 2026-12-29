@@ -1,0 +1,56 @@
+#pragma once
+#include "airfield.hpp"
+#include "detail.hpp"
+#include "loofah_cover.hpp"
+#include "materials.hpp"
+
+namespace world::detail::grass {
+namespace turf = loofah_cover;
+
+inline float field(vec2 p) {
+    const auto cell = glm::floor(p);
+    const int i = int(cell.x), j = int(cell.y);
+    const auto w = glm::smoothstep(vec2(0), vec2(1), p - cell);
+    return std::lerp(std::lerp(noise(i,j), noise(i+1,j), w.x),
+                     std::lerp(noise(i,j+1), noise(i+1,j+1), w.x), w.y);
+}
+
+inline vec2 warp(vec2 p) {
+    const auto d = p / turf::drift_m;
+    return {field(d), field(vec2(d.y, -d.x))};
+}
+
+inline float moisture(vec2 p) {
+    const auto v = p + warp(p) * turf::drift_m;
+    float amount = 0;
+    for (int i = 0; i < 3; ++i) amount += field(v / turf::frequencies_m[i]) * turf::weights[i];
+    return glm::clamp(.5f + amount * 2.f, 0.f, 1.f);
+}
+
+inline vec3 tint(vec2 p, float radius) {
+    const float n = moisture(p);
+    const float fleck = noise(int(p.x), int(p.y));
+    const float border = n - .5f + turf::rough * fleck;
+    const float coast = radius + border * turf::envelope;
+    const float shell = glm::smoothstep(turf::beach_edge, turf::beach_edge + turf::salt_width, coast);
+    const float mud = glm::smoothstep(turf::beach_edge - turf::shells, turf::beach_edge, coast);
+    const float salt = glm::smoothstep(1.f - turf::salt_width, 1.f, radius);
+    const float fieldEdge = std::max(std::abs(p.x) - turf::lawn_width_m,
+                                     std::abs(p.y) - turf::lawn_depth_m);
+    const float cleared = 1 - glm::smoothstep(0.f, turf::lawn_feather_m, fieldEdge + border * turf::drift_m);
+    const float grain = 1 + fleck * turf::fleck;
+    const auto natural = glm::mix(glm::mix(turf::low, turf::middle, glm::smoothstep(0.f, .5f, n)),
+                                  turf::reeds, glm::smoothstep(.52f, 1.f, n));
+    const float stripe = std::sin(p.x / turf::lane_pitch_m * turn) * turf::rough + border;
+    const auto mown = glm::mix(turf::mown, turf::dry, glm::clamp(stripe, 0.f, 1.f));
+    const auto patch = glm::mix(natural, mown, cleared);
+    const auto sandy = glm::mix(glm::mix(patch, turf::silt, mud), airfield::shell_sand, shell);
+    return glm::mix(sandy, airfield::wet_sand, salt) * grain;
+}
+
+inline vec2 uv(vec2 p) {
+    const auto turnAxis = circle(turf::rotation);
+    const auto side = vec2(turnAxis.y, -turnAxis.x);
+    return vec2(glm::dot(p, turnAxis), glm::dot(p, side)) / surface::breakup_m + warp(p) * turf::warp_uv;
+}
+} // namespace world::detail::grass

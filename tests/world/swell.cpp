@@ -1,6 +1,7 @@
 #include "world/sea.hpp"
 #include "world/waves.hpp"
 #include "sea_field.hpp"
+#include "depths.hpp"
 #include "sea_settings.hpp"
 
 #include <array>
@@ -24,6 +25,14 @@ int main() {
         const float turns = w.k * period / (2 * std::numbers::pi_v<float>);
         for (float d : {w.east, w.south})
             check(std::abs(turns*d - std::round(turns*d)) < .001f, "Unstable wave phase lattice");
+        // Compare generated float angular frequencies with an independent
+        // double evaluation that reads depth from each source JSON directly.
+        const auto dispersion = [&](double d, double omega) {
+            const double expected = double(sea_field::gravity) * double(w.k) * std::tanh(double(w.k) * d);
+            check(std::abs(omega * omega - expected) <= expected * 1e-6, "Finite-depth dispersion mismatch");
+        };
+        dispersion(sea_depth::lake, w.slow);
+        dispersion(sea_depth::gulf, w.fast);
         totalSteepness += w.k * w.q * std::max(w.gulf, w.lake);
     }
     check(totalSteepness < 1, "Wave profile folds over");

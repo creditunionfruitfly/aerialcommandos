@@ -1,6 +1,8 @@
 #include "detail.hpp"
 #include "airfield.hpp"
 #include "geo.hpp"
+#include "grass.hpp"
+#include "loofah_service.hpp"
 #include "plants.hpp"
 #include "runway.hpp"
 #include "structures.hpp"
@@ -10,6 +12,7 @@ namespace {
 namespace a = airfield;
 namespace s = structures;
 namespace p = plants;
+namespace yard = loofah_service;
 constexpr float ground = runway::center.y - a::apron_drop_m;
 constexpr vec3 east{1, 0, 0}, south{0, 0, 1};
 
@@ -165,6 +168,107 @@ struct Yard {
         }
     }
 
+    void radio() {
+        const vec3 pole = yard::mast + ground * up;
+        const auto shape = [&](int i, int j) {
+            const auto radial = horizontal(circle(turn * float(i) / yard::mast_poles));
+            const float t = float(j) / yard::mast_lifts;
+            const float radius = yard::mast_radius_m * std::lerp(1.f, yard::mast_taper, t);
+            return pole + up * (t * yard::mast_height_m) + radial * radius;
+        };
+        const float bar = yard::bar_m;
+        for (int j = 0; j < int(yard::mast_lifts); ++j) {
+            const vec3 color = j % 2 ? a::white : a::safety;
+            for (int i = 0; i < int(yard::mast_poles); ++i) {
+                const vec3 low = shape(i, j), high = shape(i, j+1);
+                steel.rod(low, high, bar, bar, color, 5);
+                steel.rod(low, shape(i+1, j+1), .5f*bar, .5f*bar, color, 4);
+                steel.rod(high, shape(i+1, j+1), .5f*bar, .5f*bar, color, 4);
+            }
+        }
+        const vec3 tip = pole + up * yard::mast_height_m;
+        lights.box(tip, vec3(s::fascia_m), a::safety);
+        const vec3 size = yard::supply_size;
+        const vec3 center = yard::supply + up * ground;
+        walls.box(center + up * size.y * .5f, size, a::sage);
+        steel.box(center + up * size.y, size * vec3(1,0,1) + vec3(2,1,2) * s::gutter_m, a::white);
+        for (float sign : {-1.f, 1.f}) {
+            const vec3 door = center + south * size.z * .5f + sign * east * size.x * .27f;
+            walls.box(door + up * size.y * .4f, {size.x * .3f, size.y * .8f, s::fascia_m}, a::safety);
+            glazing.box(door + up * size.y * .54f, {size.x * .265f, s::glass_height_m, s::gutter_m}, a::glass);
+        }
+    }
+
+    void depot() {
+        const auto side = int(yard::fuel_sides);
+        for (int i = 0; i < int(yard::fuel_bases); ++i) {
+            const float dz = (float(i) - .5f * (yard::fuel_bases - 1.f)) * yard::fuel_spacing_m;
+            const vec3 base = yard::fuel + up * ground + south * dz;
+            const float h = yard::fuel_height_m, r = yard::fuel_radius_m;
+            steel.rod(base, base + up * h, r, r, a::white, side);
+            steel.rod(base + up * h, base + up * (h + s::fascia_m), r, r, a::safety, side, true);
+            steel.rod(base + up * h, base + up * (h + s::gutter_m), r, r * .34f, a::roof, side, true);
+            steel.rod(base - east * (r + s::fascia_m), base - east * (r + s::fascia_m) + up * h,
+                      s::rib_width_m, s::rib_width_m, a::rail, 6);
+            steel.rod(base + up * h - east * (r + s::fascia_m), base + up * h - east * r,
+                      s::rib_width_m, s::rib_width_m, a::rail, 6);
+        }
+        const float z = yard::fuel.z;
+        const float reach = yard::fuel_bases * yard::fuel_spacing_m * .5f;
+        const float x = yard::fuel.x - yard::fuel_radius_m - s::fascia_m;
+        steel.rod({x, ground + s::fascia_m, z-reach}, {x, ground + s::fascia_m, z+reach},
+                  s::rib_width_m, s::rib_width_m, a::rail, 6);
+    }
+
+    void tractor(vec3 at, vec3 body) {
+        const auto size = yard::tractor_size;
+        const float r = yard::tractor_hub_m;
+        const auto base = at + up * (ground + r);
+        walls.box(base + up * (size.y * .5f), size, body);
+        glazing.box(base + up * (size.y * 1.42f) - east * (size.x * .21f), size * vec3(.43f,.87f,.86f), a::glass);
+        steel.box(base + up * (size.y * 1.87f) - east * (size.x * .21f), size * vec3(.5f,.12f,.96f), a::white);
+        for (float sign : {-1.f,1.f}) {
+            for (float side : {-1.f,1.f}) {
+                const vec3 p0 = base + south * (side * size.z * .5f) + east * (sign * size.x * .31f);
+                const vec3 p1 = p0 + south * (side * yard::wheel_thickness_m);
+                steel.rod(p0, p1, r, r, a::rubber, 8, true);
+                steel.rod(p1, p1 + south * (side * s::tower_rail_m), r * .42f, r * .42f, a::white, 7, true);
+            }
+        }
+    }
+
+    void apron() {
+        const auto cargo = yard::cargo_size;
+        const vec3 origin = a::apron + east * (a::apron_size.x * .36f) - south * (a::apron_size.z * .25f);
+        for (int i = 0; i < int(yard::cargo_cols); ++i) {
+            for (int j = 0; j < int(yard::cargo_rows); ++j) {
+                const auto offset = east * ((cargo.x + yard::cargo_gap_m) * float(i)) +
+                                    south * ((cargo.z + yard::cargo_gap_m) * float(j));
+                const auto center = origin + offset + up * (ground + cargo.y * .5f);
+                const auto color = i % 3 == 0 ? a::sage : (i + j) % 2 ? a::safety : a::ochre;
+                walls.box(center, cargo, color);
+                steel.box(center + up * (cargo.y * .5f), cargo * vec3(1,.07f,1), a::white);
+            }
+        }
+        for (int i = 0; i < int(a::hangar_count); ++i) {
+            const auto at = a::hangar_base + south * (float(i) * a::hangar_pitch_m);
+            const auto cart = at - east * (a::hangar_size.x * .72f) - south * (a::hangar_size.z * .43f);
+            tractor(cart, a::ochre);
+            for (int j = 0; j < int(yard::eave_shafts); ++j) {
+                const float dx = (float(j) - yard::eave_shafts * .5f) * yard::aircon_pitch_m;
+                const auto hvac = at + east * dx + up * (ground + a::hangar_size.y + s::roof_arc_m);
+                walls.box(hvac + up * (yard::roof_box_m.y * .5f), yard::roof_box_m, a::white);
+                steel.box(hvac + up * yard::roof_box_m.y, yard::roof_box_m * vec3(.84f,.14f,.78f), a::rail);
+            }
+            const auto lamp = at + south * (a::hangar_size.z * .73f) - east * (a::hangar_size.x * .48f) + up * ground;
+            const auto top = lamp + up * yard::marker_tall_m;
+            steel.rod(lamp, top, yard::marker_radius_m, s::tower_radio_m, a::rail, 6);
+            steel.box(top, {s::fascia_m, s::gutter_m, s::walk_width_m * 2}, a::rail);
+            lights.box(top - east * s::fascia_m, {s::rib_width_m, s::walk_width_m, s::walk_width_m * 2}, a::white);
+        }
+        tractor(a::tower_base + south * yard::pad_tower.z * .41f, a::safety);
+    }
+
     void sleeve() {
         const vec3 foot = s::sleeve_origin + up * ground;
         const vec3 high = foot + up * s::pole_height_m;
@@ -181,7 +285,8 @@ struct Yard {
 
     Scene finish() {
         MeshBuilder builder;
-        walls.submit(builder, {.name = "Hangar siding", .roughness = a::roughness});
+        const auto grain = aggregate(builder, unsigned(a::tarmac_grain)/2, true);
+        walls.submit(builder, {.name = "Hangar siding", .roughness = a::roughness, .normalScale = surface::soil_strength}, grain);
         steel.submit(builder, {.name = "Galvanized steel", .roughness = s::metal_roughness,
                                 .metallic = s::metal_metallic, .coat = s::steel_coat});
         glazing.submit(builder, {.name = "Observation glass", .roughness = s::glass_roughness,
@@ -229,11 +334,33 @@ struct Grove {
         const float radius = random.range(p::broad_min_m, p::broad_max_m);
         const float h = radius * p::broad_height;
         const vec3 color = glm::mix(a::shade, a::leaves, random.unit());
-        const vec3 offset = horizontal(circle(random.unit() * turn)) * (.2f * radius);
-        const auto middle = base + up * h + offset;
-        leaves.rod(base, middle, radius * .65f, radius, color, int(p::broad_sides));
-        leaves.rod(middle, middle + up * h + offset, radius, radius * .29f,
-                   glm::mix(color, a::grass, random.unit() * .4f), int(p::broad_sides), true);
+        const float phase = random.unit() * turn;
+        const vec3 offset = horizontal(circle(phase)) * (.2f * radius);
+        const vec3 top = base + up * h + offset;
+        const unsigned sides = unsigned(p::broad_sides);
+        const auto first = leaves.next();
+        // A continuous, asymmetrical crown. Its upper foliage is lighter than
+        // the sheltered base. Share each vertex between neighboring facets.
+        for (unsigned j = 0; j < sides; ++j) {
+            const auto angle = phase + turn * (float(j) + random.range(-.22f, .22f)) / p::broad_sides;
+            const auto radial = horizontal(circle(angle));
+            const auto spread = radius * random.range(.71f, 1.16f);
+            const vec4 tangent{glm::cross(up, radial), 1};
+            const auto edge = top + radial * spread + up * h * random.range(-.24f, .27f);
+            const auto cap = top + radial * spread * .49f + up * h * random.range(.52f, .92f);
+            const auto upper = glm::mix(color, a::grass, random.unit() * .42f);
+            leaves.mesh.vertices.push_back({base + radial * spread * .73f - up * h * .15f, radial,
+                                             {}, tangent, {color * .68f, 1}});
+            leaves.mesh.vertices.push_back({edge, glm::normalize(radial + up * .32f), {}, tangent, {color, 1}});
+            leaves.mesh.vertices.push_back({cap, glm::normalize(radial + up), {}, tangent, {upper, 1}});
+            const auto l = first + j*3, r = first + ((j + 1)%sides)*3;
+            for (unsigned level : {0u,1u}) {
+                leaves.face(l+level, l+level+1, r+level);
+                leaves.face(r+level, l+level+1, r+level+1);
+            }
+            leaves.face(l+2, first + sides*3, r+2);
+        }
+        leaves.mesh.vertices.push_back({top + up * h, up, {}, {1,0,0,1}, {glm::mix(color, a::grass, .4f), 1}});
     }
 
     void reed(vec3 base) {
@@ -254,9 +381,8 @@ struct Grove {
         for (;;) {
             const float r = random.range(low, high);
             const vec2 spot = loofah::shore(random.unit() * turn) * r;
-            if (std::abs(spot.x) < p::line_west_m) continue;
-            if (spot.x > 0 && spot.x < a::apron.x + a::apron_size.x && std::abs(spot.y) < a::taxi_half_m) continue;
-            if (spot.x < 0 && spot.x > -a::apron.x - a::apron_size.x && std::abs(spot.y) < a::taxi_half_m) continue;
+            if (std::abs(spot.x) < p::line_west_m + yard::cluster_spread_m) continue;
+            if (std::abs(spot.y) < a::taxi_half_m + yard::outer_shore_m && std::abs(spot.x) < a::apron.x + a::apron_size.x) continue;
             return horizontal(spot, world::height(spot.x, spot.y));
         }
     }
@@ -270,7 +396,28 @@ struct Grove {
                 palm(plant(p::clear_radius, p::plant_limit));
             }
         }
-        for (int i = 0; i < int(a::scrub_count); ++i) scrub(plant(p::clear_radius, p::plant_limit));
+        // Break up the silhouette with overlapping groups where soil is moist.
+        for (int i = 0; i < int(a::scrub_count);) {
+            vec3 grove;
+            int trials = 0;
+            do {
+                grove = plant(p::clear_radius, p::plant_limit);
+                ++trials;
+            } while (grass::moisture(xz(grove)) > loofah_cover::islands && trials < int(yard::cluster_max));
+            const int amount = int(random.range(yard::cluster_min, yard::cluster_max));
+            for (int j = 0; j < amount; ++j, ++i) {
+                const float angle = random.unit() * turn;
+                const float d = std::sqrt(random.unit()) * yard::cluster_spread_m;
+                const auto at = xz(grove) + circle(angle) * d;
+                if (loofah::radius(at.x, at.y) > a::sand) continue;
+                scrub(horizontal(at, world::height(at.x, at.y)));
+            }
+        }
+        for (int i = 0; i < int(yard::tree_count); ++i) {
+            const vec3 at = yard::tree_line + south * (yard::tree_pitch_m * float(i));
+            palm(at + up * ground);
+            palm(at - east * yard::tree_pitch_m + up * ground);
+        }
         for (int i = 0; i < int(p::shore_reeds); ++i) reed(plant(a::sand - a::shore_width, a::sand));
         for (int i = 0; i < int(p::inland_reeds); ++i) {
             const float z = random.range(-a::taxi_half_m, a::taxi_half_m);
@@ -290,8 +437,12 @@ struct Grove {
 
 Scene buildings() {
     Yard yard;
+    yard.walls.repeat = s::roof_tile_m;
     for (int i = 0; i < int(a::hangar_count); ++i)
         yard.hangar(a::hangar_base + up * ground + south * (float(i) * a::hangar_pitch_m), i);
+    yard.radio();
+    yard.depot();
+    yard.apron();
     yard.lookout();
     yard.tank();
     yard.barracks();

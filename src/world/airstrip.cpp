@@ -2,8 +2,11 @@
 #include "airfield.hpp"
 #include "geo.hpp"
 #include "materials.hpp"
+#include "grass.hpp"
+#include "loofah_service.hpp"
 #include "runway.hpp"
 #include "surface.hpp"
+#include "structures.hpp"
 
 namespace world::detail {
 namespace {
@@ -16,21 +19,6 @@ constexpr float halfWidth = runway::width_m * .5f;
 constexpr float end = runway::length_m * .5f;
 constexpr float track = a::taxi_width_m * .5f;
 
-vec3 terrainColor(vec2 p, float r) {
-    const vec2 point = p / s::patch_m;
-    const vec3 fields{std::sin(point.x + std::sin(point.y * s::wind_direction.x)),
-                      std::sin(point.y * s::wind_direction.y + point.x * s::wind_direction.z),
-                      std::cos((point.x - point.y) / s::field_frequency.z)};
-    const float n = .5f + .5f * glm::dot(fields, s::field_weights);
-    const vec3 grass = glm::mix(a::wetland, a::grass, n) + s::soil_strength * n * n * a::straw;
-    if (r < a::plateau) return grass;
-    const float marsh = glm::smoothstep(a::plateau, a::sand, r);
-    const float beach = glm::smoothstep(a::sand - a::shore_width, a::sand + a::shore_width, r);
-    const float wet = glm::smoothstep(a::water - a::shore_width, a::water, r);
-    const vec3 edge = glm::mix(grass, a::wetland, marsh);
-    return glm::mix(glm::mix(edge, a::shell_sand, beach), a::wet_sand, wet);
-}
-
 void terrain(Batch& bed) {
     // Share vertices on every ring, including the wrap. Include the exact three
     // breaks of the analytic collision profile along every spoke.
@@ -38,18 +26,22 @@ void terrain(Batch& bed) {
     std::vector<float> radii;
     for (unsigned i = 1; i <= unsigned(a::row_count); ++i)
         radii.push_back(a::plateau * float(i) / a::row_count);
-    radii.insert(radii.end(), {a::sand - a::shore_width, a::sand, a::sand + a::shore_width,
-                               a::water - a::shore_width, a::water});
+    for (int i = 1; i <= int(loofah_cover::rim_loops); ++i)
+        radii.push_back(std::lerp(a::plateau, a::sand, float(i) / loofah_cover::rim_loops));
+    radii.insert(radii.end(), {a::sand + a::shore_width, a::water - a::shore_width, a::water});
     const auto point = [&](vec2 p, float r) {
-        const auto uv = vec2(p.x, -p.y) / s::breakup_m;
+        const auto uv = grass::uv(p);
         const auto v = horizontal(p, loofah::elevation(r));
-        bed.mesh.vertices.push_back({v, up, uv, {1, 0, 0, 1}, {terrainColor(p, r), 1}});
+        bed.mesh.vertices.push_back({v, up, uv, {1, 0, 0, 1}, {grass::tint(p, r), 1}});
     };
+    Random scatter{std::uint32_t(a::seed)};
     point({}, 0);
     for (const float r : radii) {
         const auto base = bed.next();
         for (unsigned j = 0; j < spokes; ++j) {
-            point(r * loofah::shore(turn * float(j) / float(spokes)), r);
+            const float da = r < a::plateau ? (scatter.unit() - .5f) * loofah_cover::angle_scatter : 0.f;
+            const float dr = r < a::plateau ? (scatter.unit() - .5f) * loofah_cover::radial_scatter / a::row_count : 0.f;
+            point((r + dr) * loofah::shore(turn * (float(j) + da) / float(spokes)), r + dr);
             const unsigned i = base + j, k = base + (j + 1) % spokes;
             if (base == 1) {
                 bed.face(0, k, i);
@@ -179,6 +171,68 @@ void taxiways(Batch& asphalt, Batch& markings) {
     }
 }
 
+void service(Batch& paved, Batch& markings) {
+    namespace yard = loofah_service;
+    namespace b = structures;
+    const float deck = field + a::apron_drop_m * .42f;
+    const auto pad = [&](vec3 center, vec3 size) {
+        paved.slab(center + up * (deck + a::apron_drop_m * .12f), size.x, size.z, a::concrete);
+    };
+    const auto pave = [&](vec2 start, vec2 finish, float width) {
+        paved.stripe(start, finish, width, deck, a::taxi);
+        const auto along = glm::normalize(finish - start);
+        const auto side = vec2(along.y, -along.x);
+        for (float sign : {-1.f, 1.f}) {
+            const auto offset = side * (.5f * width - yard::edge_line_m) * sign;
+            markings.stripe(start + offset, finish + offset, yard::edge_line_m, paint, a::paint);
+        }
+    };
+    const float west = -s::road_west_m;
+    const float rear = -s::road_extension_m;
+    // Close the mess-hall loop, then continue the access road to the radio mast.
+    pave({rear, -s::road_north_m}, {rear, s::road_north_m}, yard::road_width_m);
+    pave({west, -s::road_north_m}, {west, yard::compound.z}, yard::road_width_m);
+    for (int row = 0; row < int(a::barracks_count); ++row) {
+        const vec3 home = a::barracks_base + vec3(0, 0, float(row) * a::barracks_pitch_m);
+        pad(home, yard::pad_shed);
+        pave({home.x,home.z}, {west,home.z}, yard::drive_m);
+    }
+    pad(b::tank_position, yard::pad_tank);
+    pave({b::tank_position.x,b::tank_position.z}, {west,b::tank_position.z}, yard::drive_m);
+    pad(yard::compound, yard::compound_size);
+    pad(yard::fuel, yard::fuel_pad);
+    pave({yard::fuel.x, yard::fuel.z}, {yard::fuel.x, a::apron.z - .5f * a::apron_size.z}, yard::road_width_m);
+    pad(a::tower_base, yard::pad_tower);
+    const float limit = a::apron.z + a::apron_size.z * .5f;
+    const float x = yard::drive_tower.x;
+    const float z = yard::drive_tower.z;
+    pave({x, limit}, {x, z}, yard::road_width_m);
+    paved.slab({x, deck, z},yard::road_width_m,yard::road_width_m,a::taxi);
+    pave({x,z}, {a::tower_base.x, z}, yard::road_width_m);
+    for (int i = 0; i <= int(yard::bay_count); ++i) {
+        const float dx = (float(i) - yard::bay_count * .5f) * yard::bay_spacing_m;
+        const float stop = a::tower_base.z + (yard::pad_tower.z - yard::bay_span_m) * .5f;
+        markings.slab({a::tower_base.x + dx, paint, stop}, yard::edge_line_m, yard::bay_span_m, a::paint);
+    }
+    // Highlight the apron boundary and individual parking stands on the ramp.
+    for (float side : {-1.f,1.f}) {
+        const float endZ = a::apron.z + side * (a::apron_size.z * .5f - a::edge_clearance_m);
+        markings.slab({a::apron.x, paint, endZ}, a::apron_size.x, s::line_width_m, a::ochre);
+    }
+    for (int i = 0; i < int(a::hangar_count); ++i) {
+        const float bay = a::hangar_base.z + float(i) * a::hangar_pitch_m;
+        const float span = 2.f * yard::bay_span_m;
+        markings.slab({a::apron.x, paint, bay}, a::aggregate_scale, s::line_width_m, a::paint);
+        markings.slab({a::apron.x, paint, bay}, s::line_width_m, span, a::ochre);
+        for (float sign : {-1.f, 1.f}) {
+            const float zSide = bay + sign * span;
+            const vec2 start{a::apron.x + .5f * span, zSide};
+            markings.stripe(start, {start.x + span, zSide}, s::line_width_m, paint, a::paint);
+            markings.stripe(start, {start.x, zSide - .3f * sign * span}, s::line_width_m, paint, a::paint);
+        }
+    }
+}
+
 struct Lighting {
     Batch bases, white, green, taxi, red;
     void lamp(float x, float z, Batch& batch) {
@@ -228,6 +282,7 @@ Scene island() {
     markings.repeat = wear.repeat = a::aggregate_scale;
     terrain(bed);
     taxiways(asphalt, markings);
+    service(asphalt, markings);
     airside(asphalt, markings, wear);
     const auto resolution = unsigned(a::tarmac_grain);
     const auto soil = aggregate(builder, resolution, false);

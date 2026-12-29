@@ -40,7 +40,9 @@ inline MeshBuilder::Maps aggregate(MeshBuilder& builder, unsigned extent, bool p
         for (unsigned x = 0; x < extent; ++x) {
             const vec2 point = vec2(x, z) / float(extent);
             float value = surf::grain_weight * noise(int(x), int(z));
-            for (int layer = 0; layer < 3; ++layer)
+            // Turf uses mesh-scale fields for broad color. Keeping large
+            // contrasts out of its repeating grain prevents an aerial grid.
+            for (int layer = pavement ? 0 : 2; layer < 3; ++layer)
                 value += surf::noise_weights[layer] * periodic(point, int(surf::noise_cells[layer]));
             const bool seam = pavement && float(std::min(int(x) % joint, int(z) % joint)) < surf::seam_width_px;
             const float lightness = (seam ? surf::seam_value : 1.f) *

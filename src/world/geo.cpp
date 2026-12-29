@@ -6,6 +6,8 @@
 #include "terrain.hpp"
 #include "ground_palette.hpp"
 #include "structures.hpp"
+#include "loofah_cover.hpp"
+#include "loofah_service.hpp"
 #include "tile_lod.hpp"
 #include <glm/geometric.hpp>
 #include <glm/common.hpp>
@@ -102,7 +104,10 @@ float shoreScale(float radians) {
     using namespace airfield;
     return 1.f + rim_deviation.x * std::sin(rim_harmonics.x * radians)
                + rim_deviation.y * std::cos(rim_harmonics.y * radians)
-               + rim_deviation.z * std::sin(rim_harmonics.z * radians);
+               + rim_deviation.z * std::sin(rim_harmonics.z * radians)
+               + loofah_cover::amplitude.x * std::cos(loofah_cover::ripples.x * radians)
+               + loofah_cover::amplitude.y * std::sin(loofah_cover::ripples.y * radians)
+               + loofah_cover::amplitude.z * std::cos(loofah_cover::ripples.z * radians);
 }
 } // namespace
 
@@ -205,6 +210,10 @@ bool obstacles(vec3 start, vec3 end, float radius) {
     };
     const float cap = 2 * s::tower_cap_m;
     const float barrel = 2 * s::tank_radius_m;
+    namespace yard = loofah_service;
+    if (solid(yard::mast, {yard::mast_radius_m * 2, yard::mast_height_m, yard::mast_radius_m * 2}) ||
+        solid(yard::fuel, {yard::fuel_radius_m * 2, yard::fuel_height_m, yard::fuel_spacing_m * yard::fuel_bases}) ||
+        solid(yard::supply, yard::supply_size)) return true;
     if (solid(a::tower_base, {cap, a::tower_height_m + s::tower_floor_m + s::tower_antenna_m, cap}) ||
         solid(s::tank_position, {barrel, s::tank_height_m, barrel})) return true;
     for (int i = 0; i < int(a::hangar_count); ++i) {

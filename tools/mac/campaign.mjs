@@ -4,7 +4,7 @@ import {existsSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {_electron} from 'playwright'
-import {controls,events} from '../qa/scenario.mjs'
+import {controls,events,testWindow} from '../qa/scenario.mjs'
 
 const milestone=process.argv[2]??'M2'
 const title='Capy Aerial Commandos'
@@ -15,7 +15,7 @@ const folder=process.env.EVIDENCE_DIR??resolve('builds',milestone,'campaign')
 const profile=mkdtempSync(join(tmpdir(),'capy-campaign-'))
 const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio'],timeout:90000})
 try {
-  const page=await app.firstWindow()
+  const page=await testWindow(app)
   const errors=events(page)
   page.on('console',msg=>{if(msg.text().includes('so it was skipped'))errors.push(msg.text())})
   // The test profile supplies both answers to the native confirmation. Never

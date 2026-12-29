@@ -4,7 +4,7 @@ import {mkdtempSync,rmSync,writeFileSync,mkdirSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {_electron} from 'playwright'
-import {controls,events} from '../qa/scenario.mjs'
+import {controls,events,testWindow} from '../qa/scenario.mjs'
 const milestone=process.argv[2]??'M1'
 const appName='Capy Aerial Commandos'
 const executablePath=resolve('builds',milestone,appName+'.app/Contents/MacOS',appName)
@@ -12,23 +12,39 @@ const preset=process.argv[3]??'auto'
 const sweep=process.argv.includes("--transitions")
 const folder=process.env.EVIDENCE_DIR??resolve('builds',milestone,'rig-'+preset)
 const profile=mkdtempSync(join(tmpdir(),'capy-rig-'))
-const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile],timeout:90000})
+const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio'],timeout:90000})
 try {
-  const page=await app.firstWindow()
+  const page=await testWindow(app)
   const failures=events(page)
-  const {key,ready,shot,frames,time}=controls(page,folder)
+  const {key,ready,shot,frames,time,state,select}=controls(page,folder)
   page.on('requestfailed',r=>console.log('failure at',Date.now(),r.url(),r.headers().range,r.failure()))
   page.on('response',r=>{if(r.url().includes('.pages'))console.log('page response',r.status(),r.request().headers().range,r.headers()['content-range'])})
   console.log((await ready()).resolution)
-  if(preset!=='auto') await page.evaluate(x=>{
-    const e=document.querySelector('#tier')
-    e.value=x
-    e.dispatchEvent(new Event('change'))
-  },preset)
+  const profiles=['auto','low','medium','high','cinematic']
+  const index=profiles.indexOf(preset)
+  assert.ok(index>=0,'Unknown profile '+preset)
+  if(index) {
+    // Drive the player's own controls, including the four-sample pipeline.
+    await select('Options')
+    await select('Graphics')
+    assert.equal((await state()).selected,'Preset')
+    if(preset==='cinematic')await key('ArrowLeft')
+    else for(let i=0;i<index;i++)await key('ArrowRight')
+    await frames(15)
+    const profile=await shot('graphics')
+    assert.equal(profile.tier,Math.min(index-1,2))
+    assert.equal(profile.samples,preset==='cinematic'?4:1)
+    await key('Escape')
+    await key('Escape')
+    assert.equal((await state()).page,'title')
+  }
   await key('Space')
   await frames(65)
   if(!sweep)await time(180,'depart')
-  await shot('depart')
+  const departure=await shot('depart')
+  assert.equal(departure.mode,'easy')
+  assert.equal(departure.samples,preset==='cinematic'?4:1)
+  if(index)assert.equal(departure.tier,Math.min(index-1,2))
   const series=async (name,n,control)=>{
     mkdirSync(join(folder,name),{recursive:true})
     if(control)await page.keyboard.down(control)

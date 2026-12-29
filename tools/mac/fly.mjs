@@ -3,16 +3,16 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { _electron } from 'playwright'
-import { events,fly } from '../qa/scenario.mjs'
+import { events,fly,testWindow } from '../qa/scenario.mjs'
 
 const milestone=process.argv[2]??'M1'
 const appName='Capy Aerial Commandos'
 const executablePath=resolve('builds',milestone,appName+'.app/Contents/MacOS',appName)
 const folder=process.env.EVIDENCE_DIR??resolve('builds',milestone,'observations')
 const profile=mkdtempSync(join(tmpdir(),'capy-qa-'))
-const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile],timeout:90000})
+const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio'],timeout:90000})
 try {
-  const page=await app.firstWindow()
+  const page=await testWindow(app)
   const failures=events(page)
   const info=await app.evaluate(async ({app})=>{
     const gpu=await app.getGPUInfo('complete')

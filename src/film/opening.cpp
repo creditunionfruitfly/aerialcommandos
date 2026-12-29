@@ -53,7 +53,11 @@ void Opening::sets(host::World& world) {
     auto& stage=world.stage;
     const float frame=1+cut.time()*opening::fps;
     std::array<bool,std::size(opening::models)> show{};
-    show[opening::sets[cut.shot()].model]=true;
+    const auto set=opening::sets[cut.shot()].model;
+    // A previous free flight rebases hidden models as well. The director's
+    // film tracks always use the miniature's own metre-space coordinates.
+    if(!visible[set])(void)stage.move(objects[set],glm::mat4(1),engine::stage::Motion::teleport);
+    show[set]=true;
     for(const auto& m:opening::movers) {
         const auto& track=m.keys;
         if(frame<track.front().frame||frame>=track.back().frame+1)continue;

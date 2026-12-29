@@ -1,7 +1,5 @@
 #include "player.hpp"
-#include "cinema_data.hpp"
 #include <algorithm>
-#include <cmath>
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -35,7 +33,7 @@ Player::~Player()=default;
 void Player::stop() {decoder.reset();}
 bool Player::start(void* host,const std::filesystem::path& folder,float volume,bool captions) {
     stop();
-    prior=waiting=0;
+    timeline={};
     decoder=std::make_unique<Decoder>();
     if(decoder->play(host,folder,std::clamp(volume,0.f,1.f),captions))return true;
     stop();
@@ -45,12 +43,6 @@ bool Player::start(void* host,const std::filesystem::path& folder,float volume,b
 Playback Player::update(float seconds,float skip) {
     if(!decoder)return Playback::unavailable;
     if(skip>=1)return Playback::finished;
-    const double t=decoder->time(skip);
-    if(t==-2 || t>=cinema_data::seconds)return Playback::finished;
-    if(!std::isfinite(t)||t<0)return Playback::unavailable;
-    if(t>prior)waiting=0;
-    else waiting+=seconds;
-    prior=t;
-    return waiting>=cinema_data::timeout_s?Playback::unavailable:Playback::playing;
+    return timeline.observe(decoder->time(skip),seconds);
 }
 } // namespace film

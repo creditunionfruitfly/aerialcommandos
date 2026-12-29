@@ -12,8 +12,10 @@ if(NOT EXISTS "${RENDERER}/engine/render/mesh.hpp" OR NOT EXISTS "${cpu}/generat
 endif()
 find_path(GLM_INCLUDE glm/vec3.hpp HINTS "${cpu}/_deps/glm-src" REQUIRED)
 
+find_package(Threads REQUIRED)
 add_executable(world-review review.cpp)
-foreach(name IN ITEMS airstrip bath bridge downtown foliage garden geo inflate lake river storage structures terrain)
+target_link_libraries(world-review PRIVATE Threads::Threads)
+foreach(name IN ITEMS airstrip bath bridge downtown foliage garden geo inflate lake river storage stream structures terrain)
     target_sources(world-review PRIVATE "${root}/src/world/${name}.cpp")
 endforeach()
 target_compile_features(world-review PRIVATE cxx_std_23)

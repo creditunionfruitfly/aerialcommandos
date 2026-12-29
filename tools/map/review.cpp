@@ -1,6 +1,7 @@
 // Offline handoff of the same static meshes used by Florida::load. review.py
 // packs the data as GLB. No engine device, scene importer or window is needed.
 #include "world/detail.hpp"
+#include "world/stream.hpp"
 #include "world/bayside.hpp"
 #include "world/shoretrees.hpp"
 #include "world/park.hpp"
@@ -96,7 +97,10 @@ public:
 } // namespace
 
 int main(int argc,char** argv) try {
-    if (argc!=3) throw std::invalid_argument("Run tools/map/review.py to export a district");
+    if (argc!=4) throw std::invalid_argument("Run tools/map/review.py to export a district");
+    // Load the same initial terrain as Florida::load before placing scenery.
+    world::Stream stream;
+    stream.load(argv[3]);
     Review(argv[2]).write(argv[1]);
 } catch (const std::exception& e) {
     std::cerr<<e.what()<<'\n';

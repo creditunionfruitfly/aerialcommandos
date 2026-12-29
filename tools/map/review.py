@@ -8,7 +8,8 @@ import subprocess
 import tempfile
 from PIL import Image
 
-RAW = Path(__file__).resolve().parents[2] / "art/map/raw"
+ROOT = Path(__file__).resolve().parents[2]
+RAW = ROOT / "art/map/raw"
 GLOW = "KHR_materials_emissive_strength"
 
 
@@ -114,6 +115,6 @@ if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=RAW) as folder:
         handoff = Path(folder) / "batches"
-        subprocess.run([args.tool, args.district, handoff], check=True)
+        subprocess.run([args.tool, args.district, handoff, ROOT / "theaters/florida"], check=True)
         with handoff.open("rb") as source:
             pack(source, RAW / (args.district + ".glb"))

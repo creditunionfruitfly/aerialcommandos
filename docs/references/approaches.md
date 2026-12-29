@@ -33,7 +33,7 @@ Use the skydive and space station descent in the owner’s read-only HoldMyHand 
 
 The optional [review tool](../../tools/map/review.cpp) calls the same mesh builders as the player. The [packer](../../tools/map/review.py) preserves positions, normals, UVs, tangent frames, vertex colors, lamp emission and material maps in [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) with [emission strength](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md) for bright lamps.
 
-Use the pinned renderer and the [map Python environment](tampa-bay.md#map-build-and-review). From the repository root, run
+Use the pinned renderer, the [map Python environment](tampa-bay.md#map-build-and-review) and a local copy of `theaters/florida/florida.tile` from Git LFS. The exporter loads the initial terrain before placing the scenery. From the repository root, run
 
 ```sh
 cmake --preset cpu
@@ -44,6 +44,6 @@ python -B tools/map/review.py tampa
 
 If using a separate renderer checkout, pass its pinned source folder with `-DRENDERER=...` on the second line. Choose `fort`, `skyway`, `tampa` or `eola` on the last line. Import the resulting `.glb` in Blender at metre scale in an empty scene. Open Material Preview and inspect the imported groups individually before comparing their contact points together.
 
-A Blender 5.3.1 background import of the four files retained 16 mesh groups, 540,038 triangles and all 69 embedded images. Mesh validation, UVs, vertex colors, material slots and unpacked image pixels passed inspection. This checks the handoff. The in-game comparisons above still require moving footage.
+A Blender 5.3.1 background import of the four files retained 16 mesh groups, 555,158 triangles and all 69 embedded images. Mesh validation, UVs, vertex colors, material slots and unpacked image pixels passed inspection. This checks the handoff. The in-game comparisons above still require moving footage.
 
 The origins are the runway, bridge, downtown and lake reference points. The review includes static district geometry. Streamed land outside those groups, sky, atmospheric perspective, moving water, wakes, steam and live distance changes belong to the player comparison. Leave review files in the ignored `art/map/raw/` directory.

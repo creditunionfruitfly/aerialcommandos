@@ -1,0 +1,15 @@
+{
+  "_source": "README Weapons, vessels and pilots. Equal initial weights are design values pending flight tests.",
+  "mode": "easy",
+  "weights": {
+    "patrol": 1,
+    "intercept": 1,
+    "evade": 1,
+    "bombing_run": 1,
+    "showing_off": 1
+  },
+  "difficulty_changes": [
+    "reaction_time",
+    "aim"
+  ]
+}

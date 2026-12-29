@@ -1,0 +1,53 @@
+{
+  "_source": "README Cameras and dollies, Rendering on RaySynapse. Clip planes shared by every offer. Blends are in seconds.",
+  "range": {
+    "near_m": 0.1,
+    "far_m": 400000,
+    "fov_min_deg": 60,
+    "fov_max_deg": 110
+  },
+  "chase": {
+    "priority": 0,
+    "blend_s": 0
+  },
+  "cockpit": {
+    "priority": 0,
+    "blend_s": 0.35
+  },
+  "free_look": {
+    "priority": 1,
+    "blend_s": 0.2
+  },
+  "target": {
+    "priority": 1,
+    "blend_s": 0.4
+  },
+  "carrot": {
+    "priority": 2,
+    "enter_s": 0.25,
+    "leave_s": 0
+  },
+  "dolly": {
+    "priority": 5,
+    "blend_s": 0,
+    "lens_mm": [
+      85,
+      200
+    ],
+    "shutter_deg": 180
+  },
+  "film": {
+    "priority": 10,
+    "enter_s": 0,
+    "leave_s": 0.8
+  },
+  "photo": {
+    "priority": 20,
+    "blend_s": 0.5
+  },
+  "pilot": {
+    "boss_priority": 8,
+    "blend_s": 0.3,
+    "lens_mm": 20
+  }
+}

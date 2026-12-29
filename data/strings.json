@@ -1,0 +1,13 @@
+{
+  "_source": "README Controls and Cameras and dollies. docs/canon.md for Satsuma's exact call. Day 1 HUD copy is a design value.",
+  "language": "en",
+  "captions_default": true,
+  "call.vitamins.01": {
+    "speaker": "Satsuma",
+    "caption": "Command, he's taking his vitamins again."
+  },
+  "music.title": "[Main title music]",
+  "controls.slow": "X slows down",
+  "flight.location": "Fort Loofah",
+  "flight.mode": "Easy"
+}

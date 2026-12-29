@@ -1,4 +1,5 @@
 #pragma once
+#include "clipping.hpp"
 #include "loofah.hpp"
 #include "sim/flight.hpp"
 #include <engine/render/camera-director.hpp>
@@ -11,8 +12,8 @@ class Views {
     engine::camera::Director cameras;
 
     Views() {
-        cameras.nearClip = loofah::near_m;
-        cameras.farClip = loofah::far_m;
+        cameras.nearClip = clipping::near_m;
+        cameras.farClip = clipping::far_m;
     }
 
     void update(const sim::State& jet, bool title, float elapsed) {

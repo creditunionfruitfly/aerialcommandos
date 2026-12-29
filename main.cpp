@@ -6,6 +6,7 @@
 #include "raster.hpp"
 #include "sim/flight.hpp"
 #include "site_center.hpp"
+#include "title_mix.hpp"
 #include "ui/flight.hpp"
 #include "views.hpp"
 
@@ -60,7 +61,7 @@ class Commandos final : public host::Game {
                                keys.axis(Do::yaw), keys.axis(Do::throttle), keys.down(Do::brakes)};
         if (title && (keys.pressed(Do::guns) || input != sim::Input{})) {
             title = false;
-            sounds.stop(theme, display::fade_s);
+            sounds.stop(theme, title_mix::fade_s);
         }
         if (keys.pressed(Do::pause) && !title)
             paused = !paused;
@@ -84,7 +85,7 @@ class Commandos final : public host::Game {
         raster::select(*pipeline);
         views.update(shown, title, 0);
         if (title)
-            theme = sounds.play("title", {.volume = display::title_gain, .loop = true, .group = sound::groups::music});
+            theme = sounds.play("title", {.volume = title_mix::gain, .loop = true, .group = sound::groups::music});
     }
 
     gpu::Pipeline& renderer() override { return *pipeline; }

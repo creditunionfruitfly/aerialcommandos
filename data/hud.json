@@ -6,6 +6,6 @@
   "headline": 60, "line": 30,
   "navy": [0.015, 0.042, 0.076], "paper": [0.98, 0.98, 0.94],
   "citrus": [1, 0.50, 0.10], "saline": [0.48, 0.91, 0.92],
-  "panel_alpha": 0.86, "show_s": 0.65, "title_gain": 0.55, "fade_s": 0.35,
+  "panel_alpha": 0.86, "show_s": 0.65,
   "build_digits": 12, "smoke_turn_s": 0.5
 }

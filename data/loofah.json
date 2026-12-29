@@ -1,7 +1,7 @@
 {
   "_source": "README Rendering on RaySynapse and Cameras and dollies for clip distances and field of view. Day 1 design values for the flight camera, clear morning in UTC, materials in linear RGB and gray jet dimensions in metres. Canopy length matches game.json. Fort Loofah coordinates come from data/pois.json.",
   "year": 2026, "month": 6, "day": 21, "hour_utc": 13.5,
-  "near_m": 0.1, "far_m": 400000, "fov_deg": 60, "min_aspect": 1.24,
+  "fov_deg": 60, "min_aspect": 1.24,
   "chase_back": 16.5, "chase_up": 6.8, "chase_aim": 2.05,
   "title_eye": [-11, 6, 12], "title_aim": [-2.9, 1.7, -3.2],
   "sea_width": 500000, "water": [0.038, 0.225, 0.325], "water_roughness": 0.37,

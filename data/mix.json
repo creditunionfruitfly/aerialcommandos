@@ -1,0 +1,19 @@
+{
+  "_source": "README Sound and docs/canon.md Addendum A. Title gain and fade are design values.",
+  "rate_hz": 48000,
+  "sliders": [
+    "master",
+    "music",
+    "effects",
+    "speech",
+    "menus"
+  ],
+  "radio_engine_dip_above_hz": 2500,
+  "music_ducks_for_speech": true,
+  "title": {
+    "file": "title.ogg",
+    "loop": true,
+    "gain": 0.55,
+    "fade_s": 0.35
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "_source": "README Playtest builds and CI/CD. The production address stays relative to the current build. No external theater service is enabled.",
+  "pages": "https://creditunionfruitfly.github.io/aerialcommandos/",
+  "base": "/aerialcommandos/",
+  "theaters": "./theaters/",
+  "warn_mb": 800,
+  "room_directory": false,
+  "turn": false
+}

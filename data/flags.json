@@ -1,0 +1,9 @@
+{
+  "_source": "README Playtest builds and CI/CD and Milestones. Unfinished features default off.",
+  "defaults": {
+    "campaign": false,
+    "rooms": false,
+    "photo": false,
+    "path_tracing": false
+  }
+}

@@ -158,6 +158,8 @@ target_compile_features(game PRIVATE cxx_std_23)
 capy_settings(loofah data/loofah.json)
 capy_settings(site_center data/pois.json theaters 0 center)
 capy_settings(display data/hud.json)
+capy_settings(clipping data/cameras.json range)
+capy_settings(title_mix data/mix.json title)
 find_package(Git REQUIRED)
 execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --verify HEAD
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE commit OUTPUT_STRIP_TRAILING_WHITESPACE)

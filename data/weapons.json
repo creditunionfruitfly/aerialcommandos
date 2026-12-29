@@ -1,0 +1,28 @@
+{
+  "_source": "README Weapons, vessels and pilots. Design values for the starting loadouts.",
+  "guns": {
+    "muzzle_mps": 600,
+    "rounds_per_s": 20,
+    "lifetime_s": 3,
+    "glow_every": 5
+  },
+  "missile": {
+    "cone_deg": 20,
+    "range_m": 4000,
+    "lock_s": 1.2,
+    "give_up_s": 8,
+    "carried": 4
+  },
+  "orange": {
+    "diameter_m": 0.6,
+    "mass_kg": 102,
+    "drag": 0.47,
+    "carried": {
+      "tangent": 8,
+      "pulp_wagon": 24
+    }
+  },
+  "flares": {
+    "carried": 12
+  }
+}

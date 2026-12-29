@@ -1,0 +1,62 @@
+{
+  "_source": "README Rendering on RaySynapse. Targets for the Rendering Engineer, including the future Windows DXR patch.",
+  "default": "auto",
+  "profiles": [
+    {
+      "name": "Performance",
+      "level": "low",
+      "maps": 1,
+      "map_px": 512,
+      "bounce": false,
+      "samples": [
+        1,
+        4
+      ],
+      "volumes": "coarse"
+    },
+    {
+      "name": "Balanced",
+      "level": "medium",
+      "maps": 3,
+      "map_px": 1024,
+      "bounce": true,
+      "samples": [
+        1,
+        4
+      ],
+      "volumes": "coarse"
+    },
+    {
+      "name": "High",
+      "level": "high",
+      "maps": 4,
+      "map_px": 1024,
+      "bounce": true,
+      "samples": [
+        1,
+        4
+      ],
+      "volumes": "full"
+    },
+    {
+      "name": "Cinematic",
+      "level": "high",
+      "samples": [
+        4
+      ],
+      "upscale": false,
+      "volumes": "full"
+    },
+    {
+      "name": "Path Traced",
+      "requires": "Windows DXR 1.1",
+      "samples": [
+        1
+      ],
+      "bounces": 3,
+      "photo_bounces": 8,
+      "volumes": "full"
+    }
+  ],
+  "upscale_samples": 1
+}

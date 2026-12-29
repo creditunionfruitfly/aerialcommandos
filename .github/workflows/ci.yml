@@ -35,6 +35,13 @@ jobs:
           player: web
       - run: pnpm sound:check
       - run: ./dev package --web --pinned
+      - name: Fly all three camera rigs across the origin shifts
+        run: |
+          cmake --preset cpu
+          cmake --build --preset cpu --target capy_cpu
+          cmake -S tests/camera -B out/camera -DCMAKE_BUILD_TYPE=Release
+          cmake --build out/camera --config Release
+          ctest --test-dir out/camera -C Release -V
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm site:test
         env:

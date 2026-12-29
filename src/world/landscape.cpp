@@ -3,10 +3,8 @@
 #include "harbor.hpp"
 #include "chart_settings.hpp"
 #include "detail.hpp"
-#include "cover.hpp"
-#include "ground_map.hpp"
+#include "district_cover.hpp"
 #include "eola.hpp"
-#include "materials.hpp"
 #include "tile_lod.hpp"
 
 #include <algorithm>
@@ -69,6 +67,7 @@ cover::Surface surfaceAt(Patch p, int i, int j) {
         const vec2 localAt(float(at.east-base.east),float(base.north-at.north));
         finish.height = tampa::approach::grade(localAt,finish.height,true);
         finish.height = tampa::river::grade(localAt,finish.height,true);
+        if (finish.height<0) cover::channel(finish,tampa::river::margin(tampa::river::relative(localAt)));
         const auto delta = localAt.x-eola::pin.x;
         if (std::abs(delta)<-urban_tint::west_m) {
             const vec2 place(delta,float(base.north-at.north)-eola::pin.y);
@@ -103,7 +102,7 @@ void fill(std::span<Vertex> vertices, Patch p) {
             const auto surface = surfaceAt(p,int(i),int(j));
             const auto site = p.point(int(i),int(j));
             const auto at = vec3(local(site,home,surface.height));
-            vertices[j*across+i] = {at,detail::up,surface.uv,{1,0,0,1},{surface.tint,surface.developed}};
+            vertices[j*across+i] = {at,detail::up,surface.uv,{1,0,0,-1},{surface.tint,surface.developed}};
         }
     }
     for (unsigned j = 0; j < across; ++j) {
@@ -115,7 +114,7 @@ void fill(std::span<Vertex> vertices, Patch p) {
             const auto bottom = vertices[j < cells ? k+across : k].position;
             const auto axis = glm::normalize(right - left);
             vertices[k].normal = glm::normalize(glm::cross(bottom - top, axis));
-            vertices[k].tangent = {axis, 1};
+            vertices[k].tangent = {axis, -1};
         }
     }
     for (unsigned side = 0; side < 4; ++side) {
@@ -127,44 +126,10 @@ void fill(std::span<Vertex> vertices, Patch p) {
     }
 }
 
-// This is the same three-map budget as the previous surface. Only the
-// albedo needs individual roof and canopy marks at flight altitude.
-MeshBuilder::Maps surfaceMaps(MeshBuilder& builder) {
-    namespace d = ground_detail;
-    constexpr unsigned width = cover::field::width;
-    constexpr unsigned side = unsigned(lod::surface_pixels);
-    constexpr unsigned step = width/side;
-    static_assert(std::has_single_bit(side) && width%side==0);
-    Texture color{"Florida ground cover",width,width,std::bit_width(width),Format::srgb8,cover::field::texture()};
-    Texture normal{"Canopy relief",side,side,std::bit_width(side),Format::rgba8,{}};
-    Texture orm{"Soil texture",side,side,std::bit_width(side),Format::rgba8,{}};
-    const auto sample=[&](unsigned x,unsigned z) {
-        return float(color.bytes[4*((z%side)*step*width+(x%side)*step)+1])/255.f;
-    };
-    normal.bytes.reserve(side*side*6);
-    orm.bytes.reserve(side*side*6);
-    for (unsigned z=0;z<side;++z) {
-        for (unsigned x=0;x<side;++x) {
-            const auto u=(sample(x+side-1,z)-sample(x+1,z))*d::relief;
-            const auto v=(sample(x,z+side-1)-sample(x,z+1))*d::relief;
-            const auto n=glm::normalize(vec3(u,v,1))*.5f+.5f;
-            normal.bytes.insert(normal.bytes.end(),{
-                detail::channel(n.x),detail::channel(n.y),detail::channel(n.z),255});
-            const auto rough=d::roughness+(sample(x,z)-d::mean)*d::roughness_range;
-            orm.bytes.insert(orm.bytes.end(),{255,detail::channel(rough),0,255});
-        }
-    }
-    return detail::finishMaps(builder,color,normal,orm);
-}
-
 Scene build(std::span<const Patch> patches) {
-    namespace d = ground_detail;
     MeshBuilder builder;
-    const auto maps = surfaceMaps(builder);
-    // Cutoff stays disabled and the material base stays opaque. Vertex and
-    // map alpha carry urban modulation only, including on the web player.
-    const auto material = builder.material({.name = "Florida coast and cover", .normalScale = lod::surface_relief,
-        .shader = int(d::shader_index), .parameters = {d::contrast,d::wet_taper_m,d::submerged,d::neutral}}, maps);
+    const auto maps = detail::groundMaps(builder);
+    const auto material = builder.material(detail::groundMaterial("Florida coast and cover",ground_detail::roughness),maps);
     Geometry shape;
     std::vector<std::uint32_t> sections;
     std::vector<MeshBuilder::MaterialId> finishes;

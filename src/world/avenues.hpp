@@ -2,7 +2,7 @@
 #include "bank.hpp"
 #include "central.hpp"
 #include "eola.hpp"
-#include "materials.hpp"
+#include "district_cover.hpp"
 #include "streets.hpp"
 #include "terrain.hpp"
 #include "skyline.hpp"
@@ -36,25 +36,18 @@ inline float grade(vec2 at) {
     return terrain-eola_site::level_m+std::lerp(-d::edge_depth_m,d::road_surface_m,blend);
 }
 
-inline MeshBuilder::Maps coverMap(MeshBuilder& b) {
-    using namespace engine::render;
-    Texture color{"City and gardens",extent,extent,std::bit_width(extent),Format::srgb8,{}};
-    color.bytes.reserve(extent*extent*6);
-    for (unsigned i=0;i<extent*extent;++i) {
-        const auto tint=palette[(codes[i/4]>>(12-(i%4)*4))&15];
-        const auto p=vec2(i%extent,i/extent)*m::spacing_m+corner;
-        const auto edge=vec2(d::extent_east_m,d::extent_south_m)-glm::abs(p-center);
-        const auto bias=d::edge_noise_m*bank::field(p/d::cloud_m);
-        const auto w=glm::smoothstep(0.f,d::extent_soft_m,std::min(edge.x,edge.y)+bias);
-        auto rgb=tint*(k::color_gain/255.f);
-        if (w<1.f) {
-            const auto site=atlas().sample(projected(horizontal(p)+eola::reference,fort()));
-            rgb=glm::mix(glm::sqrt(site.tint),rgb,w);
+// Each mesh interval covers several 10 m survey cells. Integrate their
+// intensities before interpolation to avoid skipping alternate city rows.
+inline vec3 measured(unsigned x,unsigned z) {
+    constexpr auto step=unsigned(m::mesh_step);
+    vec3 tone(0);
+    for (unsigned j=0;j<step;++j) {
+        for (unsigned i=0;i<step;++i) {
+            const auto cell=std::min(z+j,extent-1)*extent+std::min(x+i,extent-1);
+            tone+=palette[(codes[cell/4]>>(12-(cell%4)*4))&15];
         }
-        color.bytes.insert(color.bytes.end(),{channel(rgb.x),channel(rgb.y),channel(rgb.z),255});
     }
-    finishLevels(color);
-    return {.albedo=b.texture(std::move(color))};
+    return tone/(255.f*float(step*step));
 }
 
 inline void district(Batch& ground) {
@@ -65,9 +58,15 @@ inline void district(Batch& ground) {
         for (unsigned i=0;i<width;++i) {
             const auto pixel=vec2(i,j)*m::mesh_step;
             const auto at=corner+pixel*m::spacing_m;
-            const auto uv=(pixel+.5f)/m::side;
+            const auto bias=d::edge_noise_m*bank::field(at/d::cloud_m);
+            const auto inner=glm::smoothstep(0.f,d::extent_soft_m,eola::cityEdge(at)+bias);
             const auto shade=1.f-k::shade*(.5f+noise(int(i),int(j)));
-            ground.mesh.vertices.push_back({horizontal(at,grade(at)),up,uv,{1,0,0,-1},{shade,shade,shade,1}});
+            const auto location=projected(horizontal(at)+eola::reference,fort());
+            const auto tone=measured(unsigned(pixel.x),unsigned(pixel.y));
+            auto surface=cover::district(atlas().sample(location),location,tone,k::color_gain,inner,shade);
+            if (eola::inlandWater(location)) surface.developed=0;
+            ground.mesh.vertices.push_back({horizontal(at,grade(at)),up,surface.uv,{1,0,0,-1},
+                                            {surface.tint,surface.developed}});
             if (!i || !j) continue;
             const auto a=(j-1)*width+i-1;
             ground.face(a,a+width,a+1);
@@ -104,7 +103,7 @@ inline void draw(MeshBuilder& builder) {
         const bool wide=road.width>d::street_m*k::frame;
         line(wide?divided:roads,road,d::artery_foot_m+(wide?d::artery_rise_m:0.f));
     }
-    blocks.submit(builder,{.name="Urban cover",.roughness=k::base_rough},coverMap(builder));
+    blocks.submit(builder,groundMaterial("Urban cover",k::base_rough),groundMaps(builder));
     roads.submit(builder,{.name="Neighborhood lanes",.roughness=k::road_rough},street::lanes(builder,false));
     divided.submit(builder,{.name="Divided roads",.roughness=k::frame_rough},street::lanes(builder,true));
 }

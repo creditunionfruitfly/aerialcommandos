@@ -8,7 +8,7 @@
     "reed": [0.54, 0.46, 0.31], "roof": [0.37, 0.35, 0.31]
   },
   "detail": {
-    "_source": "Original design values. The variable bands of shade, small bright surfaces and dark paving on developed ground use Tampa and Orlando NAIP references in data/world/riverfront.json and lakefront.json. The fields and canopy add material detail and preserve the measured terrain beneath. Material coordinates are projected metres. All four Annual NLCD family weights and the measured aerial colors stay attached to their surveyed positions. The regularity within a developed block is modulated by low-frequency warp and variable widths. The neutral value is the mean of the generated alpha channel. Generate the map once. At 16 m sample spacing, flight-view standard deviations for natural light and parcel contrast are 0.069 and 0.102. Preserve at least 0.05 in each and keep mean differences across the wrap within 25 percent above the corresponding interior mean. These are visual regression tolerances.",
+    "_source": "Original design values. The variable bands of shade, small bright surfaces and dark paving on developed ground use Tampa and Orlando NAIP references in data/world/riverfront.json and lakefront.json. The fields and canopy add material detail and preserve the measured terrain beneath. Material coordinates are projected metres. All four Annual NLCD family weights and the measured aerial colors stay attached to their surveyed positions. The regularity within a developed block is modulated by low-frequency warp and variable widths. The neutral value is the mean of the generated alpha channel. Render all districts from the same map. Keep the original parcel shapes visible in the district shoulders. The submerged 2.9 m Tampa river bed meets the streamed bay across the same district fade. At 16 m sample spacing, flight-view standard deviations for natural light and parcel contrast are 0.069 and 0.102. Preserve at least 0.05 in each and keep mean differences across the wrap within 25 percent above the corresponding interior mean. At that spacing, the stronger of the two projected wrap correlations was 0.371 for natural cover and 0.103 for developed detail across the chart anchors. Keep those below 0.45 and 0.20 respectively. The wet taper also dims parcel contrast on the dry side of the coast. These are visual regression tolerances.",
     "pixels": 1024, "metres_per_pixel": 2, "pitch_px": [64, 16, 4], "mean": 0.858,
     "variation": [0.158, 0.307, 0.224], "grain": 0.195, "warmth": 0.078,
     "axis": 0.037, "warp_m": 102, "drift_m": 665, "offset_m": 937,
@@ -17,7 +17,8 @@
     "open_space": 0.164, "inset_min": 0.14, "inset_max": 0.28, "yard": 0.246,
     "pavement": [0.115,0.315,0.68], "roof": [0.62,0.985,0.838], "shade": [0.058,0.243,2],
     "neutral": 0.52865, "contrast": 1.51, "wet_taper_m": 2.4, "submerged": 0.708, "roughness": 0.854,
-    "review_spacing_m": 16, "min_contrast": 0.05, "wrap_ratio": 1.25,
+    "district_edge_m": 425, "core_gain": 0.77, "core_mix": 0.68, "review_spacing_m": 16, "min_contrast": 0.05, "wrap_ratio": 1.25,
+    "natural_repeat": 0.45, "developed_repeat": 0.20,
     "roughness_range": 0.194, "relief": 1.58, "shader_index": 1
   },
   "sand": [0.631, 0.514, 0.326],

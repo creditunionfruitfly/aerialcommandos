@@ -82,6 +82,8 @@ The [silhouette and collision sections](../../src/world/skyline.hpp) share the o
 
 ### Hillsborough waterfront
 
+Look south as well as north. Where the bay enters the southern edge of the downtown model, clear water reveals both overlapping surfaces. The [submerged overlap](../../src/world/harbor.hpp) eases from the streamed bay to the local channel depth. The [river](../../data/world/riverfront.json) and [cover](../../data/world/ground.json) settings blend the mineral bed and local silt colors through the same margin. The profile leaves dry banks, the coastline and the flight collision surface unchanged. Check for a straight band across the inlet with `ctest --preset cpu -R geo` and the south approach in Photo mode.
+
 From the downtown arrival at 780 m, look north along the widening channel. A thin road crosses the river before its lower fork. The paired expressway decks run east to west, across the river and between the low south blocks and the taller skyline. For the closer view, descend to 110 m and follow the eastern bank. Look for white curved shade structures against the masonry, continuous low quays and the change of direction at the first high towers.
 
 | Reference | Observation | Rights and use |

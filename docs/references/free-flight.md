@@ -26,6 +26,14 @@ Free Flight starts at Fort Loofah 320 m above the map datum. The other starts ar
 | Seven Mile Bridge | 200 m | 0.0 m | Sea and island relief. Neither bridge is modeled. |
 | Key West | 200 m | 0.5 m | Island outline and developed ground. No individual streets or waterfront buildings. |
 
+## Ground at flight altitude
+
+The state and regional grids use USGS Annual NLCD for the cover family. The [Florida manifest](../../theaters/florida/manifest.json) identifies the source dates, sample spacing and the districts with USDA aerial color. A [projected surface](../../src/world/cover.hpp) adds fine shade, growth and small developed surfaces to the mapped colors. The 2 m material samples describe texture only. Individual roof edges, plants and lanes in the texture have no surveyed locations or collision volumes.
+
+The material uses projected metres throughout. A slow variation in local scale breaks up repeated blocks without moving the survey, coast or airfield. Color, normal and roughness maps are shared across the terrain and both downtown meshes. Developed detail fades to the waterline. The raster shader adds contrast on built land. Ray tracing keeps the underlying color and relief.
+
+Check the [surface test](../../tests/world/cover.cpp) with `ctest --preset cpu -R cover -V`. It compares the surveyed color at a district edge, the phase after a rebase, and contrast on each side of a full texture wrap. In flight, cross the west edge of each downtown district from 850 m and review the Miami shore from 120 m. The 200 m grid smooths coves and roofs remain flat on the unmodeled coast. Keep the ground texture continuous until mapped cover changes. Check the horizon again with distant detail reduced.
+
 ## Review priorities
 
 Use the [approach comparisons and Blender workflow](approaches.md) for paired wide and close views.

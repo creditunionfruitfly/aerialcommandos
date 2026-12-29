@@ -1,6 +1,7 @@
 #pragma once
 
 #include "river_grid.hpp"
+#include "ground_detail.hpp"
 #include "tampa.hpp"
 #include <algorithm>
 #include <bit>
@@ -64,6 +65,12 @@ inline float grade(vec2 point,float terrain,bool underlay) {
     // The regional mesh stays visible beyond the detailed city's horizon.
     // Leave its dry banks above water when the urban surface is culled.
     const auto below=top>0 ? std::max(top-g::depress_m,top*g::horizon_ratio) : top-g::depress_m;
+    // A submerged mesh overlap can show through clear water. Let the
+    // surveyed bay floor recede over the full shoulder. Never raise or
+    // sink a shoreline, a dry vertex or the flight collision surface.
+    if (underlay && terrain<0 && top<0)
+        return std::lerp(terrain,std::min(terrain,below),
+                         glm::smoothstep(g::edge_m,ground_detail::district_edge_m,edge));
     const auto low=std::lerp(terrain,std::min(terrain,below),blend);
     return underlay ? low : std::max(top,low);
 }

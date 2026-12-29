@@ -3,6 +3,7 @@
 #include "cover_style.hpp"
 #include "ground_palette.hpp"
 #include "ground_detail.hpp"
+#include "river_grid.hpp"
 #include "terrain.hpp"
 
 namespace world::cover {
@@ -49,8 +50,7 @@ struct Surface {
 // Share the projected surface between all four families. This costs
 // no extra stream, per-tile map or draw call.
 // Work in projected metres so the same site always has the same finish.
-inline Surface paint(const Ground& site, int east, int north) {
-    const vec2 at(east,north);
+inline Surface paint(const Ground& site, vec2 at) {
     const auto w = site.layers;
     const auto field = [at](vec3 span) {
         return detail::bank::field((at+span.z*vec2(at.y,-at.x))/vec2(span));
@@ -64,7 +64,7 @@ inline Surface paint(const Ground& site, int east, int north) {
         built = w.w*detail::noise(int(block.x),int(block.y));
     }
     const auto value = sand*style::shell + grass*style::shoots + wetland*style::reed + built*style::roof;
-    const float speck = detail::noise(east,north)*ink::land_variation;
+    const float speck = detail::noise(int(at.x),int(at.y))*ink::land_variation;
     // Orient the surface in metres, with V south. Small, smooth variations
     // in local scale hide the repeating footprint. Neither UV nor the warp
     // depends on the terrain grid currently available or on a render origin.
@@ -74,6 +74,41 @@ inline Surface paint(const Ground& site, int east, int north) {
                            detail::bank::field((world+vec2(d::offset_m,0))/d::drift_m));
     const auto uv=(world+d::warp_m*offset)/(d::pixels*d::metres_per_pixel);
     const auto color = site.tint*(1.f+speck+value);
-    return {site.elevation,uv,glm::clamp(color,vec3(0),vec3(1)),w.w};
+    // A wet margin damps parcel highlights before the foam line. No
+    // traced street, class, coast or displacement is changed by the fade.
+    const auto dry=glm::smoothstep(0.f,d::wet_taper_m,site.elevation);
+    return {site.elevation,uv,glm::clamp(color,vec3(0),vec3(1)),w.w*dry};
+}
+
+inline Surface paint(const Ground& site,int east,int north) {
+    return paint(site,vec2(east,north));
+}
+
+// Match the aerial mix of a streamed tile at the edge, then let the finer
+// local survey and hand-built streets take over through an irregular margin.
+// The position, grade and cover classification do not move during the fade.
+inline Surface district(Ground land,Projected at,vec3 measured,float gain,float inner,float shadow) {
+    namespace d=ground_detail;
+    const auto photo=measured*measured;
+    const auto edge=glm::mix(land.tint,photo*ink::color_gain,ink::color_mix);
+    const auto center=photo*(gain*gain/d::submerged)*shadow;
+    land.tint=glm::mix(edge,center,inner*d::core_mix);
+    auto surface=paint(land,vec2(float(at.east),float(at.north)));
+    surface.developed*=std::lerp(1.f,d::core_gain,inner);
+    return surface;
+}
+// Transition from the measured mineral bed to the local river material.
+// Reuse the same tint on both surfaces wherever the submerged meshes cross.
+inline vec3 channel(float margin) {
+    namespace g=river_grid;
+    return glm::mix(classify(11,g::bed_m).tint,g::water_ink,
+                    glm::smoothstep(g::edge_m,ground_detail::district_edge_m,margin));
+}
+
+inline void channel(Surface& surface,float margin) {
+    if (margin<=0 || surface.height>=0) return;
+    const auto w=glm::smoothstep(0.f,river_grid::edge_m,margin);
+    surface.tint=glm::mix(surface.tint,channel(margin),w);
+    surface.developed*=1-w;
 }
 } // namespace world::cover

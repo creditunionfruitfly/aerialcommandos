@@ -105,6 +105,26 @@ void waterfront(glm::vec3 city) {
     namespace h = world::tampa::river;
     namespace r = riverfront;
     const auto point = [&](glm::vec2 p) { return city+h::horizontal(p); };
+    // Southern channels flow through the seam. Even over a flat bay floor,
+    // the overlapping meshes used to introduce a visible step in clear water.
+    const float bed=-river_grid::bed_m*.5f;
+    const float slope=1.5f*(river_grid::bed_m+river_grid::depress_m)/
+                      (ground_detail::district_edge_m-river_grid::edge_m);
+    unsigned cuts=0;
+    for (unsigned x=0;x<h::side;++x) {
+        float last=bed;
+        for (unsigned j=0;j<h::side && j*river_grid::step_m<ground_detail::district_edge_m;++j) {
+            const auto z=h::side-1-j;
+            if (!h::cell(x,z).wet()) break;
+            const auto p=h::xz(point(h::position(x,z)));
+            const auto depth=std::max(h::level(x,z),h::grade(p,bed,true));
+            check(depth<0 && std::abs(depth-last)<=slope*river_grid::step_m,
+                  "Bay relief changed step at the district seam");
+            if (last>depth) ++cuts;
+            last=depth;
+        }
+    }
+    check(cuts>0,"No open channel in southern district overlap");
     unsigned wet=0;
     for (unsigned z=0; z<h::side; ++z) {
         for (unsigned x=0; x<h::side; ++x) {

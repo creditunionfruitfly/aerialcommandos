@@ -1,6 +1,7 @@
 #pragma once
 #include "geo.hpp"
 #include "storage.hpp"
+#include <glm/vec4.hpp>
 
 // Only the two players can see a renderer checkout. Keep the CPU tools
 // engine-free, including on machines that happen to have an installed SDK.
@@ -16,6 +17,7 @@ struct Ground {
     float elevation; // NAVD88 terrain or sea floor, signed metres
     float shore; // horizontal metres to shore, positive on water
     glm::vec3 tint;
+    glm::vec4 layers{1,0,0,0}; // mineral, organic, wetland and built
 };
 
 class Atlas {

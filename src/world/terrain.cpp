@@ -1,6 +1,6 @@
 #include "terrain.hpp"
 #include "airfield.hpp"
-#include "bank.hpp"
+#include "cover.hpp"
 #include "spring.hpp"
 #include "ground_palette.hpp"
 #include "tile_encoding.hpp"
@@ -61,29 +61,6 @@ float weight(float x, float z, const Spec& spec, unsigned links) {
 
 #endif
 
-vec3 cover(std::uint8_t kind, float depth) {
-    // USGS Annual NLCD class numbers. Keep the crop and forest signatures
-    // inside the grass layer so fields remain readable from flight altitude.
-    switch (kind) {
-        case 21: return ink::park;
-        case 22: return ink::suburb;
-        case 23: return ink::built;
-        case 24: return ink::dense;
-        case 31: return ink::sand;
-        case 41: case 42: case 43: return ink::forest;
-        case 52: return ink::scrub;
-        case 71: return ink::grass;
-        case 81: return ink::pasture;
-        case 82: return ink::fields;
-        case 90: return ink::wetland;
-        case 95: return ink::marsh;
-        case 11: case 250:
-            return glm::mix(kind == 11 ? ink::silt : ink::shelf, ink::channel,
-                            glm::smoothstep(0.f, ink::deep_m, depth));
-        default: return ink::channel;
-    }
-}
-
 template<bool color>
 Ground lookup(const Tile& tile, std::size_t i, float u, float v) {
     const auto& spec = *tile.spec;
@@ -93,7 +70,9 @@ Ground lookup(const Tile& tile, std::size_t i, float u, float v) {
         Ground point{float(value.height) / code::height_scale, 0, {}};
         if constexpr (color) {
             point.shore = (float(value.coast) - code::coast_bias) * float(spec.spacing) / code::coast_scale;
-            point.tint = cover(value.land, -point.elevation);
+            const auto material = cover::classify(value.land,-point.elevation);
+            point.tint = material.tint;
+            point.layers = material.layers;
             if (!tile.photo.empty()) {
                 const unsigned sample = tile.photo[at];
                 if (sample) {
@@ -102,7 +81,7 @@ Ground lookup(const Tile& tile, std::size_t i, float u, float v) {
                     // Aerial water has its own photographed reflections.
                     // Retain some bottom variation without doubling that light.
                     const bool submerged = point.elevation < 0;
-                    if (submerged) point.tint = cover(250, -point.elevation);
+                    if (submerged) point.tint = cover::classify(250,-point.elevation).tint;
                     point.tint = glm::mix(point.tint, rgb * rgb * ink::color_gain,
                                           submerged ? ink::floor_mix : ink::color_mix);
                 }
@@ -115,6 +94,7 @@ Ground lookup(const Tile& tile, std::size_t i, float u, float v) {
         if constexpr (color) {
             mixed.shore = std::lerp(a.shore, b.shore, w);
             mixed.tint = glm::mix(a.tint, b.tint, w);
+            mixed.layers = glm::mix(a.layers,b.layers,w);
         }
         return mixed;
     };
@@ -296,6 +276,7 @@ Ground Atlas::query(Projected position) const {
         if constexpr (tint) {
             result.shore = std::lerp(result.shore, next.shore, w);
             result.tint = glm::mix(result.tint, next.tint, w);
+            result.layers = glm::mix(result.layers,next.layers,w);
         }
     };
 #if CAPY_WORLD_PAGES

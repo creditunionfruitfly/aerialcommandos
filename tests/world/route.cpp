@@ -143,8 +143,8 @@ void dynamicDetail() {
         const auto x = world::atlas().sample(border);
         world::atlas().evict(item);
         const auto y = world::atlas().sample(border);
-        require(std::abs(x.elevation - y.elevation) < .001f && glm::length(x.tint - y.tint) < .001f,
-                "Parent and child levels do not meet at the outside edge");
+        require(std::abs(x.elevation - y.elevation) < .001f && glm::length(x.tint - y.tint) < .001f &&
+                glm::length(x.layers-y.layers) < .001f, "Parent and child levels do not meet at the outside edge");
     }
     require(world::atlas().revision() > initial, "No theater loaded");
 }

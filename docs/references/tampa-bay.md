@@ -78,6 +78,12 @@ Run `pnpm map` to verify files or Git LFS pointer identities. To rebake from the
 
 The stored grids are little-endian signed decimetres. Each file starts with a 32-byte `FLA1` header, followed by length-prefixed independent [zlib streams](https://www.rfc-editor.org/rfc/rfc1950.html) using [DEFLATE](https://www.rfc-editor.org/rfc/rfc1951.html). Strips reset the height predictor at each row. This permits a bounded amount of decompression per frame.
 
+### Surface detail
+
+[Annual NLCD classes](../../data/world/map.json) select four surface families. Shell sand and sediment, grass and scrub, wetlands, and built ground have separate tint and texture variation in [the material data](../../data/world/ground.json). The player blends these weights across grid cells and tile margins. Where a fine edge meets a coarse edge the material follows the same straight segment as the geometry. All four finishes share one grain and normal map. Tampa retains the USDA aerial color underneath.
+
+A 10 m theater sample is the finest terrain source here, not the size of every rendered triangle. At low altitude the ground near the camera can use that full spacing. Spacing doubles with distance and increasing height. A narrow spit viewed a kilometer away can appear stepped or disappear between samples. The island outline, Skyway structure and downtown silhouettes have their own geometry.
+
 ### Water review
 
 The owner’s [coastal direction](../canon.md#addendum-b-florida-coastal-water) sets the [sea palette](../../data/sea/tampa-bay.json). At 780 m, look for a blue channel beneath the Skyway, turquoise shoals and darker strips beside the low islands. The response to depth should still be visible when turning across the sun. Photographed water already contains reflected light, so [submerged ground](../../data/world/ground.json) uses less NAIP tint than dry land. Ground elevation and channel soundings are unchanged.

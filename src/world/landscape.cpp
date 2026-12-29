@@ -1,7 +1,7 @@
 #include "landscape.hpp"
 #include "chart_settings.hpp"
 #include "detail.hpp"
-#include "ground_palette.hpp"
+#include "cover.hpp"
 #include "materials.hpp"
 #include "tile_lod.hpp"
 
@@ -11,7 +11,6 @@
 
 namespace world {
 namespace {
-namespace ink = ground_palette;
 namespace lod = tile_lod;
 using namespace engine::render;
 using glm::vec2, glm::vec3;
@@ -56,36 +55,35 @@ void triangles(Geometry& shape, unsigned first) {
     }
 }
 
-Ground surfaceAt(Patch p, int i, int j) {
+cover::Surface surfaceAt(Patch p, int i, int j) {
     const int x = p.x + i * p.step, z = p.z + j * p.step;
-    const auto get = [](int east, int south) { return atlas().sample({double(east), double(north - south)}); };
+    const auto get = [](int east, int south) {
+        const auto sample = atlas().sample({double(east), double(north-south)});
+        return cover::paint(sample,east,north-south);
+    };
     const int vertical = i == 0 ? p.edges[0] : i == int(cells) ? p.edges[1] : p.step;
     const int horizontal = j == 0 ? p.edges[2] : j == int(cells) ? p.edges[3] : p.step;
     const int large = std::max(vertical, horizontal);
     if (large <= p.step) return get(x, z);
-    // Every hanging vertex lies on the exact segment of its coarser neighbor.
+    // Interpolate the finished material as well as the geometry. A field
+    // sampled independently at a hanging vertex would open a color seam.
     const int dx = horizontal == large ? x % large : 0;
     const int dz = vertical == large ? z % large : 0;
     if (!dx && !dz) return get(x, z);
     const auto a = get(x - dx, z - dz);
     const auto b = get(x - dx + (dx ? large : 0), z - dz + (dz ? large : 0));
     const float w = float(dx + dz) / float(large);
-    return {std::lerp(a.elevation, b.elevation, w), std::lerp(a.shore, b.shore, w), glm::mix(a.tint, b.tint, w)};
+    return {std::lerp(a.height,b.height,w),glm::mix(a.uv,b.uv,w),glm::mix(a.tint,b.tint,w)};
 }
 
 void fill(std::span<Vertex> vertices, Patch p) {
     const auto home = fort();
     for (unsigned j = 0; j < across; ++j) {
         for (unsigned i = 0; i < across; ++i) {
-            const Ground terra = surfaceAt(p, int(i), int(j));
-            const auto site = p.point(int(i), int(j));
-            const auto at = vec3(local(site, home, terra.elevation));
-            const auto noise = detail::noise(int(site.east), int(site.north));
-            const float shade = 1 + ink::land_variation * noise;
-            const auto soil = glm::clamp(terra.tint * shade, vec3(0), vec3(1));
-            const vec2 planar{float(site.east), float(site.north)};
-            const vec2 uv = planar / ink::ground_repeat_m + vec2(noise, -noise) * ink::land_variation;
-            vertices[j * across + i] = {at, detail::up, uv, {1, 0, 0, 1}, {soil, 1}};
+            const auto surface = surfaceAt(p,int(i),int(j));
+            const auto site = p.point(int(i),int(j));
+            const auto at = vec3(local(site,home,surface.height));
+            vertices[j*across+i] = {at,detail::up,surface.uv,{1,0,0,1},{surface.tint,1}};
         }
     }
     for (unsigned j = 0; j < across; ++j) {

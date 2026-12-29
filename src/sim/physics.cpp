@@ -197,11 +197,12 @@ void contact(State& s, const Environment& env) {
         s.climb = 0;
         return;
     }
-    if (s.mode == Mode::sim) {
+    if (s.mode == Mode::sim && !env.noBail) {
         if (y <= runway::wheel_height_m) rescue(s);
     } else if (y <= runway::wheel_height_m ||
                (y <= easy::clearance_m && !s.body.departing && !s.landing && !canRoll)) {
         rebound(s, surface);
+        if (env.noBail) s.bounced = false;
     }
 }
 
@@ -242,9 +243,55 @@ void roll(State& s, const pilot::Target& target, const Environment& env, const a
         s.liftedOff = true;
         body.departing = true;
     } else if (!onStrip(s, env)) {
-        if (s.mode == Mode::sim) rescue(s);
+        if (s.mode == Mode::sim && !env.noBail) rescue(s);
         else rebound(s, env.ground);
     }
+}
+
+// Both control modes keep a clear course through scenery. Check the actual
+// flight path, including vertical velocity. A level path through an open span
+// remains flyable. The scenery test never treats the runway as an obstacle.
+bool lookAhead(State& s, const Environment& env) {
+    auto& b = s.body;
+    b.guard = std::max(0., b.guard - tick);
+    if (s.grounded || s.bailed) return false;
+    const double sink = std::max(0., -double(s.velocity.y));
+    const double margin = h::water_response_s * sink + sink * sink / (2 * g * (h::pull_g - 1));
+    const bool low = env.noBail && s.position.y - env.ground <= easy::clearance_m + margin;
+    const auto start = s.position + (runway::center - env.runwayCenter);
+    const auto path = s.velocity * h::obstacle_look_s;
+    const bool blocked = env.obstacle && env.obstacle(start, start + path, h::obstacle_radius_m);
+    if (blocked || low) {
+        b.guard = h::obstacle_hold_s;
+        b.escape = h::obstacle_climb_deg * rad;
+        s.landing = false;
+        // If an upward path would meet a ceiling, level off below it.
+        const auto level = start + glm::vec3(path.x, 0, path.z);
+        if (blocked && !low && path.y > 0 && !env.obstacle(start, level, h::obstacle_radius_m))
+            b.escape = 0;
+    } else {
+        b.clearing = false;
+    }
+    return blocked;
+}
+
+// The predictive assist normally steers clear. A restart beside a wall or a
+// last-instant turn can leave less than one tick. Keep the last clear centre
+// and turn out once, without placing an effect on the scenery.
+void turnAway(State& s, glm::vec3 previous, const Environment& env) {
+    if (s.body.clearing || s.bailed || s.grounded) return;
+    const auto offset = runway::center - env.runwayCenter;
+    const auto end = s.position + offset + forward(s.heading, s.pitch) * h::obstacle_nose_m;
+    if (!env.obstacle(previous + offset, end, h::obstacle_radius_m)) return;
+    s.position = previous;
+    s.heading = std::remainder(s.heading + std::numbers::pi_v<float>, 2 * std::numbers::pi_v<float>);
+    s.climb = static_cast<float>(h::easy_recovery_pitch_deg * rad);
+    s.bank = 0;
+    s.speed = std::max(s.speed, easy::slow_mps);
+    initialize(s);
+    s.body.clearing = true;
+    s.body.guard = h::obstacle_hold_s;
+    s.body.escape = h::obstacle_climb_deg * rad;
 }
 
 void advance(State& s, const Input& input, const Environment& env, double dt) {
@@ -330,8 +377,11 @@ void integrate(State& s, const Input& input, const Environment& env, int subdivi
     if (!s.body.ready) initialize(s);
     s.liftedOff = s.bounced = false;
     pilot::commands(s, input, env);
+    const auto previous = s.position;
+    const bool blocked = lookAhead(s, env);
     const double dt = 1.0 / (double(easy::tick_hz) * subdivisions);
     for (int i = 0; i < subdivisions && !s.bailed; ++i) advance(s, input, env, dt);
+    if (blocked) turnAway(s, previous, env);
     ++s.ticks;
 }
 } // namespace sim::physics

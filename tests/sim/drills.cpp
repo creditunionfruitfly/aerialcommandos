@@ -171,6 +171,23 @@ void pilots() {
     expect(obstructed.pilots[0].flight.body.stick.x > 0, "Clearance sweep did not command climb");
 }
 
+void flyby() {
+    auto player = airStart(Mode::sim, {0, 80, 0});
+    auto f = practice(Jet::tangent, true);
+    f.shots[0].active = true;
+    f.shots[0].position = player.position;
+    f.shots[0].enemy = true;
+    f.hud.incoming = true;
+    f.bottle.running = true;
+    f.stock.lock = 1;
+    const auto before = f.stock;
+    combat(f, player, {.guns = true, .missile = true, .orange = true, .flares = true, .lock = true}, {.noBail = true});
+    expect(!f.shots[0].active && !f.hud.incoming && !f.bottle.running && f.eventCount == 0 &&
+               f.stock.lock == 0 && f.stock.rounds == before.rounds && f.stock.missiles == before.missiles &&
+               f.stock.oranges == before.oranges && f.stock.flares == before.flares &&
+               !player.bailed && player.juice == 0, "A protected flyby must stay quiet");
+}
+
 void gags() {
     auto player = airStart(Mode::easy, {0, 320, 0});
     const auto saved = player;
@@ -206,6 +223,7 @@ int main() {
     balloons();
     service();
     pilots();
+    flyby();
     gags();
     return ok ? 0 : 1;
 }

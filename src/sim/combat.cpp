@@ -206,6 +206,16 @@ void combat(Encounter& f, State& player, const CombatInput& input, const Environ
     if (f.result != Result::flying) return;
     ++f.ticks;
     if (f.sinceHit < play::ticks(gag_limits::since_hit_s)) ++f.sinceHit;
+    if (world.noBail) {
+        // A protected flyby is always quiet, including a round in flight
+        // from before the boundary or a key held while entering it.
+        for (auto& shot : f.shots) shot.active = false;
+        f.stock.lock = 0;
+        f.stock.lockTicks = 0;
+        f.hud = {};
+        f.bottle = {};
+        return;
+    }
     if (f.sparring) play::pilots(f, player, world, terrain);
     play::inflatables(f, world, terrain);
     play::fire(f, player, input, world, terrain);

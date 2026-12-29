@@ -16,6 +16,8 @@
   "climb_bank_fade_deg": 26, "bank_fade_deg": 24, "climb_reserve_deg": 0.2, "max_bank_compensation_deg": 78,
   "dive_bank_deg": 21, "easy_turn_min_g": 0.3,
   "easy_recovery_pitch_deg": 14, "easy_recovery_s": 1.7, "bounce_speed_fraction": 0.82,
+  "obstacle_radius_m": 3, "obstacle_nose_m": 6.2, "obstacle_look_s": 2.8, "obstacle_hold_s": 0.85,
+  "obstacle_climb_deg": 36, "water_response_s": 0.5,
   "ground_roll": 0.026, "ground_brake": 0.48, "steer_dps": 26, "steer_decay_mps": 25,
   "rollout_gain": 2.5, "rollout_ahead_s": 2.0,
   "release_lift_ratio": 1.25, "rotation_mps": 70, "rotation_deg": 11.5, "rotation_dps": 10, "takeoff_flaps": 0.5,

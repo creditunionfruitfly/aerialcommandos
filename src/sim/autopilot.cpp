@@ -61,6 +61,7 @@ Path finalApproach(const State& s, const Environment& env) {
 }
 
 Path easyPath(const State& s, const Input& input, const Environment& env) {
+    if (s.body.guard > 0) return {0, s.body.escape, easy::cruise_mps};
     if (s.landing) return finalApproach(s, env);
     const auto axes = s.body.stick;
     const double command = input.brakes ? -1.0 : limited(input.throttle);
@@ -112,7 +113,7 @@ Target guide(State& s, const Input& input, const Environment& env,
     double load = 1 + s.trim + stick.x * (stick.x > 0 ? h::pull_g - 1 : 1 - h::push_g);
     double rollRate = stick.y * jet.rollRate;
     double slip = -stick.z * h::slip_deg * rad;
-    if (s.mode == Mode::easy) {
+    if (s.mode == Mode::easy || body.guard > 0) {
         if (s.grounded) {
             if (input.throttle > 0) body.departing = true;
             const bool launch = body.departing && !input.brakes;
@@ -123,8 +124,10 @@ Target guide(State& s, const Input& input, const Environment& env,
         } else {
             const double height = s.position.y - env.ground;
             if (height > h::auto_flaps_m) body.departing = false;
-            body.gearTarget = (s.landing || (body.departing && height < h::auto_gear_m)) ? 1 : 0;
-            body.flapTarget = s.landing ? 1 : body.departing ? h::takeoff_flaps : 0;
+            if (s.mode == Mode::easy) {
+                body.gearTarget = (s.landing || (body.departing && height < h::auto_gear_m)) ? 1 : 0;
+                body.flapTarget = s.landing ? 1 : body.departing ? h::takeoff_flaps : 0;
+            }
             const Path path = easyPath(s, input, env);
             // Leave lift in reserve to arrest a descent. At high altitude or
             // low speed a full bank could otherwise become a descending spiral.

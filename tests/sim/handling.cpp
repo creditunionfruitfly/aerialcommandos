@@ -19,6 +19,44 @@ void expect(bool test, const char* message) {
     ok &= test;
 }
 
+// Synthetic elevated span far from the current origin. The ground stays at
+// water level, including under the open middle of the span.
+constexpr glm::vec3 area{50000, 0, -25000};
+bool span(glm::vec3 a, glm::vec3 b, float radius) {
+    a -= area;
+    b -= area;
+    if (std::min(a.z, b.z) > radius || std::max(a.z, b.z) < -radius) return false;
+    const float t = a.z == b.z ? 0 : std::clamp(a.z / (a.z - b.z), 0.f, 1.f);
+    const float height = std::lerp(a.y, b.y, t);
+    return height >= 48 - radius && height <= 54 + radius;
+}
+
+void clearance(Mode mode, Jet jet) {
+    const Environment protectedArea{.runwayCenter = runway::center - area, .obstacle = span, .noBail = true};
+    for (const float height : {25.f, 50.f, 150.f}) {
+        auto s = airStart(mode, {0, height, 700}, 0, easy::cruise_mps, jet);
+        bool correction = false, interference = false;
+        for (int i = 0; i < 6 * hz; ++i) {
+            const auto from = s.position;
+            step(s, {}, protectedArea);
+            correction |= s.body.guard > 0;
+            interference |= s.bailed || s.bounced || span(from + area, s.position + area, handling::obstacle_radius_m);
+        }
+        expect(!interference && s.position.z < 0, "A forecast conflict needs a clear path past the span");
+        expect(correction == (height == 50), "The guard must leave clear passes above and below alone");
+    }
+    auto near = airStart(mode, {0, 50, 4}, 0, easy::boost_mps, jet);
+    step(near, {}, protectedArea);
+    expect(!near.bailed && !near.bounced && near.velocity.z > 0, "A restart beside scenery must turn away");
+    auto low = airStart(mode, {0, 1, 200}, 0, easy::cruise_mps, jet);
+    bool silent = true;
+    for (int i = 0; i < 3 * hz; ++i) {
+        step(low, {.pitch = -1}, protectedArea);
+        silent &= !low.bailed && !low.bounced && low.position.y >= runway::wheel_height_m;
+    }
+    expect(silent, "No ejection or gag in a protected flyby");
+}
+
 void launch(Mode mode, Jet jet) {
     auto s = onRunway(mode, jet);
     const auto start = s.position;
@@ -123,6 +161,7 @@ double pull(int divisions) {
 int main() {
     for (const auto jet : {Jet::tangent, Jet::pulpWagon, Jet::zephyrPeel}) {
         for (const auto mode : {Mode::easy, Mode::sim}) {
+            clearance(mode, jet);
             launch(mode, jet);
             arrival(approach(mode, jet), field);
         }

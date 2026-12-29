@@ -22,13 +22,16 @@ struct Environment {
     float ground{};                         // Ground or water height at the aircraft, in local metres.
     glm::vec3 wind{};                       // Air mass velocity in world axes, metres per second.
     glm::vec3 runwayCenter = runway::center; // Subtract the same floating origin as State::position.
+    bool (*obstacle)(glm::vec3 start, glm::vec3 end, float radius){}; // Scenery only, in absolute coordinates.
+    bool noBail{};                          // Protected scenery. No combat or ejections.
 };
 
 struct Dynamics {
     glm::dquat attitude{1, 0, 0, 0};
     glm::dvec3 rates{}, velocity{}, remainder{}, stick{};
     double gearTarget{}, flapTarget{}, power{}, recovery{};
-    bool ready{}, departing{};
+    double guard{}, escape{};               // Clearance assist time remaining and target flight path.
+    bool ready{}, departing{}, clearing{};
     bool operator==(const Dynamics&) const = default;
 };
 

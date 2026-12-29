@@ -20,7 +20,22 @@ For each leg, linearly interpolate the named latitude and longitude pairs in 2,0
 | Atlantic, `midEast` to `jacksonville` | 2,001 | 116.1 m | 0.000350 | 0.000297 |
 | Gulf, `midWest` to `bend` to `panhandle` | 4,002 | 114.9 m | 0.000305 | 0.000259 |
 
-Repeating the evaluation after subtracting and restoring the local 4,096 m origin produced identical colors. The two western boundary probes in the settings are inland and check the mathematical blend in isolation. An additional offshore check along 29.15° N between 83.15° W and 85.21° W found one reversal of 0.0000022 in the float blend weight. Adjacent deep-color differences on that line stayed below 0.000110.
+The [water tests](../../tests/world/swell.cpp) split origin and local coordinates before projecting in double precision. They compare the results at 16 points with the float path used for water color. The two western boundary probes in the settings are inland and check the mathematical blend in isolation. An additional offshore check along 29.15° N between 83.15° W and 85.21° W found one reversal of 0.0000022 in the float blend weight. Adjacent deep-color differences on that line stayed below 0.000110.
+
+## Moving water
+
+[Wave settings](../../data/sea/style.json) describe an authored clear morning. Eleven aligned carriers use different lake and Gulf depths. Three fronts move across absolute map coordinates and change the spacing, direction and strength of the crests over time. Only the short carriers wrap at 4,096 m. The smaller wind ripples change the reflection normal. They add no force to the boats.
+
+The [generator](../../tools/sea/spectrum.mjs) checks both projected axes of every carrier before emitting tables. For amplitudes A and independent fronts with strengths m, s and c, the predicted mean square vertical displacement is (m² + s²/2 + c²/4) × ΣA²/2. The CPU check samples four lattice cells on a 97 by 97 grid at four times. The 10 percent tolerance accounts for interference and sample spacing.
+
+| Sea state | Nominal RMS | Sampled RMS |
+| --- | ---: | ---: |
+| Fort Loofah | 0.06266 m | 0.06277 m |
+| Skyway | 0.19131 m | 0.19281 m |
+
+The [frame parameters](../../src/world/sea-frame.hpp) keep the foam and mesh aligned on the same 24 m grid. A half-offset preserves the continuous focus for displacement falloff without changing the 4,096 m phases. At full height fade the material receives the exact center. This also preserves the elevated lake pin.
+
+On 29 December 2026 a split-phase check over 1,536 point and time pairs measured a maximum displacement error of 1.27 mm, rounded up. The 4,200 signed grid and altitude cases bounded additional error from the packed focus at 0.86 mm. A separate CPU evaluation of the [shared Slang functions](../../shaders/sea-field.slang) and [path callback](../../shaders/path-medium.slang) used 48,000 cases with empty wake samples. The two shader paths agreed on displacement and normal. Their largest displacement difference from the C++ model with the same distance and height falloff was 0.54 mm. All 6,000 paused repeats matched bit for bit. These checks cover arithmetic only. Verify wake texture sampling, coverage, glints and timing in the players.
 
 ## Sun
 

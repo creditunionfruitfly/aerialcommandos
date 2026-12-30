@@ -7,6 +7,7 @@
 #include "bayside.hpp"
 #include "shoretrees.hpp"
 #include "bridge_layout.hpp"
+#include "stay_fan.hpp"
 #include "district.hpp"
 #include "park.hpp"
 #include "sea-frame.hpp"
@@ -34,7 +35,8 @@ void Florida::load(engine::stage::Stage& stage, const std::filesystem::path& con
     steam_.load(stage);
     bathVisible_ = gardenVisible_ = false;
     const auto center = glm::translate(glm::mat4(1), tampa::bridge());
-    bridge_ = stage.spawn(stage.load(detail::bridge(), "Skyway"), center);
+    bridge_ = stage.spawn(stage.load(detail::bridge(&cableDraw_), "Skyway"), center);
+    stayCover_ = stage.spawn(stage.load(detail::stayCover(), "Distant stays"), center);
     fittings_ = stage.spawn(stage.load(detail::bridgeFinish(), "Road furniture"), center);
     causeway_ = plant(detail::vegetation(tampa::shadeTrees()),"Causeway trees",tampa::groveCenter());
     const auto urban = glm::translate(glm::mat4(1), tampa::city());
@@ -47,11 +49,11 @@ void Florida::load(engine::stage::Stage& stage, const std::filesystem::path& con
     grove_ = plant(detail::vegetation(eola::trees()),"Park trees",eola::center);
     lakefront_ = stage.spawn(stage.load(detail::lakefront(), "Lakefront towers"));
     lakefrontRoofs_ = stage.spawn(stage.load(detail::lakefrontRoofs(), "Lakefront details"));
-    for (const auto object : {bridge_, fittings_, harbor_, towers_, roofs_, bath_, garden_, park_,
+    for (const auto object : {bridge_, stayCover_, fittings_, harbor_, towers_, roofs_, bath_, garden_, park_,
                               lakefront_, lakefrontRoofs_})
         (void)stage.show(object, false);
     parkVisible_ = quartersVisible_ = rooflineVisible_ = false;
-    spanVisible_ = fittingsVisible_ = false;
+    spanVisible_ = fittingsVisible_ = filtering_ = false;
     harborVisible_ = towersVisible_ = roofsVisible_ = false;
     origin_ = glm::vec3(0.f);
     baseVisible_ = true;
@@ -77,6 +79,15 @@ void Florida::place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 o
     forest(boulevard_,tampa::city(),river_grid::hysteresis_m,river_grid::detail_m);
     forest(grove_,eola::center,eola_site::hysteresis_m,eola_site::detail_m);
     show(tampa::bridge(), bridge_layout::hysteresis_m, bridge_, spanVisible_, bridge_layout::distance_m);
+    const auto filter=spanVisible_ && tampa::fan::filtered(position-tampa::bridge(),filtering_);
+    if (filter && (!filtering_ || origin!=origin_))
+        (void)stage.move(stayCover_,glm::translate(glm::mat4(1),tampa::bridge()-origin),
+                         engine::stage::Motion::teleport);
+    if (filter!=filtering_) {
+        (void)stage.show(bridge_,cableDraw_,!filter);
+        (void)stage.show(stayCover_,filter);
+        filtering_=filter;
+    }
     show(tampa::bridge(), bridge_layout::hysteresis_m, fittings_, fittingsVisible_, bridge_layout::detail_m);
     show(tampa::city(), river_grid::hysteresis_m, harbor_, harborVisible_, river_grid::visible_m);
     show(tampa::city(), district::hysteresis_m, towers_, towersVisible_, district::distance_m);

@@ -83,7 +83,12 @@ public:
             capture("Downtown",detail::downtown());
             capture("Rooftops",detail::rooftops());
         } else if (district=="skyway") {
-            capture("Skyway",detail::bridge());
+            unsigned stay=0;
+            const auto bridge=detail::bridge(&stay);
+            if (bridge.materials.at(bridge.draws.at(stay).material).name!="Sunlit stays")
+                throw std::runtime_error("Wrong range selected for Skyway stays");
+            capture("Skyway",bridge);
+            if (measure) capture("Filtered stays",detail::stayCover());
             capture("Crossing details",detail::bridgeFinish());
             planting("Approach trees",detail::vegetation(tampa::shadeTrees()),tampa::groveCenter()-tampa::bridge());
         } else if (district=="fort") {

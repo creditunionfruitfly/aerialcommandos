@@ -17,7 +17,7 @@
     "rail_m": 1.32
   },
   "girder": {
-    "_source": "FDOT field report, figure 3 and construction description at pages 6 and 7 of the PDF linked from docs/references/tampa-bay.md. The precast units are approximately 12 feet long (3.6576 m), with a single box at the main span, twin boxes at low level and curved haunches. Oval piers from the FDOT crossing photo sheet linked there. Other dimensions are original design values following that silhouette between the deck and the specified 55 m clear plane. Distances in metres. Surface colors in linear light.",
+    "_source": "FDOT field report, figure 3 and construction description at pages 6 and 7 of the PDF linked from docs/references/tampa-bay.md. The precast units are approximately 12 feet long (3.6576 m), with a single box at the main span, twin boxes at low level and curved haunches. Oval piers from the FDOT crossing photo sheet linked there. Other dimensions are original design values following that silhouette between the deck and the specified 55 m clear plane. Distances in metres. Surface colors in linear light. Subpixel stay coverage uses the same centerlines and tapers to the physical width. The view transition and coverage values are design choices for the 960 by 540 Skyway approach.",
     "segment_m": 3.6576, "lip_m": 0.302, "first_drop": 0.69, "bevel_m": 0.18,
     "high_outer_m": [10.79,9.69,8.72], "low_outer_m": [12.52,11.68,11.12],
     "high_web_m": 7.998, "low_web_m": 10.82, "shoulder": 0.085, "slope": 0.205,
@@ -26,6 +26,8 @@
     "panels": 2, "lifts": 5, "joint": 0.016, "bolt": 0.016, "bolt_pitch": 4, "pocket": 0.57,
     "aggregate": 0.084, "tint": 0.13, "scale": 0.069, "wash": 0.146, "rough": 0.914,
     "stain_cells": 9, "pore_cells": 37, "relief": 0.779, "surface": 0.916,
+    "stay_face_m": 232, "stay_release_m": 52, "stay_alignment": 0.39, "stay_margin": 0.07,
+    "coverage_px": 64, "stripe_width": 0.245, "coverage_segments": 3,
     "jacket_pixels": 128, "jacket_m": 1.64, "wraps": 3, "trim": 0.051, "wax": 0.083,
     "jacket_relief": 0.375, "stay_sides": 12, "cap_m": 0.132, "sleeve_m": 0.063,
     "pier_sides": 12, "tide": 0.63, "rock_slope": 0.27, "rock_flat": 0.74,

@@ -34,7 +34,7 @@ class Florida {
     };
     Woodland airfield_, causeway_, boulevard_, grove_;
     engine::stage::Object island_, buildings_;
-    engine::stage::Object bridge_, fittings_, harbor_, towers_, roofs_;
+    engine::stage::Object bridge_, stayCover_, fittings_, harbor_, towers_, roofs_;
     engine::stage::Object bath_, garden_;
     engine::stage::Model parkModel_;
     engine::stage::Object park_, lakefront_, lakefrontRoofs_;
@@ -43,7 +43,8 @@ class Florida {
     bool quartersVisible_ = false, rooflineVisible_ = false;
     bool bathVisible_ = false, gardenVisible_ = false;
     glm::vec3 origin_{0.f};
-    bool spanVisible_ = false, fittingsVisible_ = false;
+    unsigned cableDraw_=0;
+    bool spanVisible_ = false, fittingsVisible_ = false, filtering_=false;
     bool harborVisible_ = false;
     bool towersVisible_ = false, roofsVisible_ = false;
     bool baseVisible_ = true;

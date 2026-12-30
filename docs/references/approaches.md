@@ -75,6 +75,8 @@ Start at the southwest approach in golden light. Frame the orange-yellow stays a
 
 The [three sections of the crossing](../../src/world/deck_finish.hpp) select their own level but retain a full perimeter at the joins. Climb out while looking back at each join. Watch for a thin opening in the deck, and check that the fan of stays reads continuously on a moving camera. The crossing and its fittings together select 112,332 triangles at 3,000 m, 135,746 at 780 m and 151,566 at 55 m on the [CPU flight](#repeating-the-measurement). The distant view at 6,800 m selects 92,018.
 
+In the 960 × 540 Low approach, the yellow stays broke into dotted lines about 485 m before the crossing. For distant side views, [a filtered fan](../../src/world/stay_fan.hpp) follows the same 84 centerlines. It replaces the round jackets with one 1,008-triangle draw. The numbers above include the round jackets. Fly through the transition both ways, then look along the span. Check for an unbroken silhouette at 485 m and a clear view of the shoulder and panel seams at 62 m.
+
 ## Training island
 
 The first close projection at the training island showed a blank tail on each tug and upright posts protruding well above the tower handrail. The current [fixtures](../../src/world/structures.cpp) have bumpers, grilles and lamps, and the railing closes at hand height. Use the [apron walk](fort-loofah.md#apron-walk) for the shutters, windows, gables and tapered sleeve. A climb should simplify the railings, fans and window fittings before the citrus stripe recedes.

@@ -3,6 +3,7 @@
 #include "bath_finish.hpp"
 #include "cladding_map.hpp"
 #include "deck_finish.hpp"
+#include "stay_skin.hpp"
 #include "bridge_details.hpp"
 #include "bridge_colors.hpp"
 
@@ -362,7 +363,7 @@ void finish(Layered& paint, Batch& steel, const Section& a, const Section& z) {
 }
 } // namespace
 
-Scene bridge() {
+Scene bridge(unsigned* cableDraw) {
     Layered stone,road,cables,towers;
     Sections sides,supports;
     for (auto& field : supports) field.repeat=deck::repeat;
@@ -403,6 +404,22 @@ Scene bridge() {
                 deck::road(builder.mesh));
     builder.add(cables,{.name="Sunlit stays",.emissive=c::gold*d::emission,
                          .roughness=d::cable_roughness,.metallic=d::metallic},deck::jacket(builder.mesh));
+    auto scene=builder.finish();
+    if (cableDraw) *cableDraw=unsigned(scene.draws.size()-1);
+    return scene;
+}
+
+// Only the distant side view uses filtered stays. The sockets, tower and
+// deck remain solid, as do the round jackets nearby and down the span.
+Scene stayCover() {
+    Batch fan;
+    tampa::fan::panels([&](const auto& a,const auto& b,const auto& v,const auto& w) {
+        stay::facet(fan,a,b,v,w);
+    });
+    MeshBuilder builder;
+    fan.submit(builder,{.name="Stay coverage",.emissive=c::gold*d::emission,
+                        .roughness=d::cable_roughness,.metallic=d::metallic,
+                        .blend=true,.doubleSided=true},stay::coverage(builder));
     return builder.finish();
 }
 

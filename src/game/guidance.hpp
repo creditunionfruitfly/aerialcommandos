@@ -34,7 +34,7 @@ inline Guidance::Height heightCue(const sim::State& jet,const sim::campaign::Gat
     if(jet.mode==sim::Mode::easy) {
         const bool pressing=std::abs(jet.body.stick.x)>d::pitch_deadband;
         const auto coast=std::abs(rate)*(error>0?d::climb_out_s:d::descent_out_s)+d::lead_m;
-        if((moving&&!pressing)||(error*rate>0&&std::abs(error)<coast))return H::release;
+        if((moving&&!pressing)||((pressing||moving)&&error*rate>0&&std::abs(error)<coast))return H::release;
     }
     if(std::abs(error)<=tolerance)return moving?H::release:H::hold;
     return error>0?H::climb:H::descend;

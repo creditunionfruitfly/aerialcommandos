@@ -34,7 +34,9 @@ std::string objective(const ::game::Guidance& g,const sim::Encounter& f) {
     if(f.mission==route::submarine&&route::survey(f))return noun;
     return std::string(noun)+"   "+count(g.current,g.total);
 }
-std::string target(const ::game::Guidance& g,const sim::Encounter& f,bool metric,const Controls& controls) {
+} // namespace
+
+std::string guidePrompt(const ::game::Guidance& g,const sim::Encounter& f,bool metric,const Controls& controls) {
     const auto& h=f.hud;
     switch(g.cue) {
         case C::blocked:return "NO CLEAR LINE";
@@ -54,7 +56,6 @@ std::string target(const ::game::Guidance& g,const sim::Encounter& f,bool metric
     }
     return {};
 }
-} // namespace
 
 std::string direction(const ::game::Guidance& guide,const sim::State& jet,const sim::Encounter& f,
                       bool inverted,const Controls& controls) {
@@ -94,6 +95,16 @@ std::string direction(const ::game::Guidance& guide,const sim::State& jet,const 
         case C::gun:return "Out of missiles. Aim at the lead dot and fire short bursts.";
         case C::correct:return "Adjust your course. Keep the drop cross on the barge.";
         case C::drop:return "Press "+key(controls,Do::orange)+" now.";
+        case C::gate:
+            switch(guide.height) {
+                using H=::game::Guidance::Height;
+                case H::climb:return "Climb with "+pitch(controls,true,inverted)+". Watch the next gate.";
+                case H::descend:return "Descend with "+pitch(controls,false,inverted)+". Watch the next gate.";
+                case H::release:return jet.mode==sim::Mode::easy?"Release pitch. Let the nose settle.":
+                                                               "Level the nose. Watch the height window.";
+                case H::hold:return "Hold this height. Follow the lead jet.";
+            }
+            break;
         case C::level:return "Ease out of the bank. Keep the lead centered.";
         default:break;
     }
@@ -124,7 +135,7 @@ void routePanel(Canvas& c,const ::game::Guidance& g,const sim::State& jet,const 
     const auto text=ready?ink:white;
     c.rect(left,top,width,dims::panel_height,fill,dims::corner);
     c.label(objective(g,f),left+13,top+9,15,ready?ink:aqua,Canvas::Align::left,.8f);
-    c.centerText(target(g,f,metric,controls),center.x,top+7,17,text,.3f);
+    c.centerText(guidePrompt(g,f,metric,controls),center.x,top+7,17,text,.3f);
     c.right(distance(g.range),left+width-13,top+9,15,text);
     // The moving bar communicates direction without relying on a hue change.
     const float scale=width*.5f-12;

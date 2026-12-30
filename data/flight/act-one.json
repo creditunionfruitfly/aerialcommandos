@@ -1,5 +1,5 @@
 {
-  "_source": "README The campaign sets the mission order, medals and checkpoints. Numeric assists, optional duck flyby distance, action camera moves and durations are original flight test design values. Boss bottle beats come from docs/canon.md. All lengths in metres, angles in degrees and times in seconds.",
+  "_source": "README The campaign sets the mission order, medals and checkpoints. Numeric assists, optional duck flyby distance, action camera moves and durations are original flight test design values. Easy pitch advice uses the Tangent release and reaction sweep through all six gates in tests/replay/act.cpp. Boss bottle beats come from docs/canon.md. All lengths in metres, angles in degrees and times in seconds.",
   "flight": {
     "discovery_m": 180, "duck_scale": 0.34, "duck_slot": 3,
     "patrol_turn": 0.25, "minimum_track_mps": 8,
@@ -11,6 +11,9 @@
     "margin": 213, "panel_top": 67, "panel_width": 488, "panel_height": 44,
     "turn_cue_deg": 23, "bank_level_deg": 8,
     "turn_arrow_radius": 171, "cue_height": 49,
+    "level_tolerance_m": 22, "gate_tolerance": 0.78,
+    "pitch_deadband": 0.18, "settled_mps": 3,
+    "climb_out_s": 2.45, "descent_out_s": 1.35, "lead_m": 20,
     "target_time_s": 0.3, "callsign_size": 17, "corner": 5
   },
   "boss": {

@@ -13,12 +13,32 @@ namespace game {
 // selection, ammunition or camera data back into the simulation.
 struct Guidance {
     enum class Cue { close,turn,blocked,align,launch,pair,travel,wait,drop,correct,gate,level,service,stay,escort,gun };
+    enum class Height { hold, release, climb, descend };
     Cue cue=Cue::close;
+    Height height=Height::hold;
     glm::vec3 mark{};
     float angle{},range{},altitude{};
     int current{},total{};
     bool supply{},offCourse{},duckNear{},duckRight{};
 };
+
+// Anticipate the distance the Easy assist will travel when the pilot
+// releases pitch. Sim holds load instead, so it needs an explicit level-off.
+inline Guidance::Height heightCue(const sim::State& jet,const sim::campaign::Gate& gate,float altitude) {
+    namespace d=guidance_data;
+    using H=Guidance::Height;
+    const float error=altitude-jet.position.y;
+    const float tolerance=std::min(d::level_tolerance_m,gate.halfHeight*d::gate_tolerance);
+    const float rate=jet.velocity.y;
+    const bool moving=std::abs(rate)>d::settled_mps;
+    if(jet.mode==sim::Mode::easy) {
+        const bool pressing=std::abs(jet.body.stick.x)>d::pitch_deadband;
+        const auto coast=std::abs(rate)*(error>0?d::climb_out_s:d::descent_out_s)+d::lead_m;
+        if((moving&&!pressing)||(error*rate>0&&std::abs(error)<coast))return H::release;
+    }
+    if(std::abs(error)<=tolerance)return moving?H::release:H::hold;
+    return error>0?H::climb:H::descend;
+}
 
 inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
     namespace route=sim::campaign;
@@ -102,6 +122,7 @@ inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
     else if(guns)guide.cue=C::gun;
     else if(f.stock.lock>=1)guide.cue=C::launch;
     else if(guide.range<=missile_data::range_m)guide.cue=C::align;
+    if(guide.cue==C::gate)guide.height=heightCue(jet,route::gate(f),guide.altitude);
     return guide;
 }
 } // namespace game

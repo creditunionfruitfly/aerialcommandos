@@ -18,6 +18,7 @@
 #include "render/morning.hpp"
 #include "sound/mix.hpp"
 #include "ui/flight.hpp"
+#include "ui/guidance.hpp"
 #include "ui/inset.hpp"
 #include "views.hpp"
 #include "world/florida.hpp"
@@ -669,6 +670,14 @@ class Commandos final : public host::Game {
         out.vec3("sun",morning.sun);out.number("skySeconds",morning.time);
         out.vec3("origin",session.origin);out.integer("shifts",session.shifts);
         out.number("speed_mps",jet.speed); out.number("heading_rad",jet.heading);
+        out.number("climb_rad",jet.climb);
+        if(playing()&&!replay.active()&&f.mission>=sim::campaign::swans&&f.result==sim::Result::flying) {
+            const auto guide=::game::guidance(jet,f);
+            out.text("guidePrompt",ui::guidePrompt(guide,f,menu.options.metric,player));
+            if(menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)
+                out.text("advice",ui::direction(guide,jet,f,menu.options.invert,player));
+            out.number("waypointHeight_m",guide.altitude);
+        }
         out.number("bank_rad",jet.bank); out.number("throttle",jet.throttle);
         out.number("gear",jet.gear); out.flag("grounded",jet.grounded);
         out.flag("landed",jet.landed);out.flag("bailed",jet.bailed);

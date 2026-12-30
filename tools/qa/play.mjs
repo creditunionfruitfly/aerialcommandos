@@ -130,9 +130,15 @@ for(const target of targets) {
       assert.equal(end.page,'debrief',id+' did not return from replay')
       assert.equal(end.medals,3,id+' lost the clean run')
       assert.equal(end.hits,chapter===4?0:chapter===5?5:4,id)
-      for(const {game} of list)assert.equal(game.regionalSoundFailures,0)
+      for(const {game} of list) {
+        assert.equal(game.regionalSoundFailures,0)
+        assert.equal(game.fleetFailed,0)
+      }
+      if(chapter!==3)assert.ok(end.fleetLoaded>0,'No regional rig loaded')
       if(chapter===4) {
         for(const {game} of list)assert.ok(game.safe)
+        assert.match(moments.level.advice,/Hold this height/)
+        assert.match(moments.girder.advice,/Hold this height/)
         const bridge=JSON.parse(readFileSync('data/pois.json')).pois.find(p=>p.id==='sunshine-skyway')
         assert.ok(moments.under.position[1]<bridge.facts.clearance_m,'Expected to fly under the main span')
       }

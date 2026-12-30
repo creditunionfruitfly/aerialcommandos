@@ -1,4 +1,5 @@
 #include "act.hpp"
+#include <deque>
 
 namespace {
 using namespace act_rehearsal;
@@ -19,7 +20,9 @@ bool exercise(int number, Mode mode, Jet type) {
 
 // Follow just the HUD's advice with a small human reaction delay. A shot
 // should never depend on knowing the exact frame in a recorded flight.
-bool followCues(int number, Mode mode) {
+bool followCues(int number, Mode mode, int reactions=0) {
+    using Height = game::Guidance::Height;
+    std::deque<Height> delayed(std::size_t(reactions), Height::hold);
     using Cue = game::Guidance::Cue;
     Sortie run(number,mode,Jet::tangent);
     Cue previous = Cue::close;
@@ -29,11 +32,21 @@ bool followCues(int number, Mode mode) {
         const auto cue=guide.cue;
         if (cue!=previous) { previous=cue; delay=0; }
         const bool press=++delay==play::ticks(guidance_data::target_time_s);
-        const auto in=number==route::precision?follow(run):Input{};
+        Input in{};
+        if(number==route::precision) {
+            if(mode==Mode::sim)in=follow(run);
+            else {
+                delayed.push_back(guide.height);
+                const auto demand=delayed.front();
+                delayed.pop_front();
+                in.pitch=float(demand==Height::climb)-float(demand==Height::descend);
+            }
+        }
         run.advance(in,{.missile=press&&cue==Cue::launch,.orange=press&&cue==Cue::drop,
                         .lock=press&&cue==Cue::pair});
     }
-    if(run.f.result==Result::won)return true;
+    if(run.f.result==Result::won&&(number!=route::precision||run.f.medals==3))return true;
+    std::fprintf(stderr,"Reaction delay %d ticks. ",reactions);
     std::fprintf(stderr,"Guidance stalled at M%02d mode %d, beat %d, signal %d, %d hits\n",
                  number,int(mode),int(run.f.beat),int(previous),run.f.hits);
     return false;
@@ -47,5 +60,9 @@ int main() {
             ok &= exercise(number, mode, Jet::tangent);
             if(number!=route::precision||mode==Mode::sim)ok &= followCues(number,mode);
         }
+    // Read the same climb, release and hold prompts at the display rate
+    // with reaction times from 0 to 600 ms. No recorded key times.
+    for(int delay=0;delay<=play::ticks(.6f);++delay)
+        ok &= followCues(route::precision,Mode::easy,delay);
     return ok ? 0 : 1;
 }

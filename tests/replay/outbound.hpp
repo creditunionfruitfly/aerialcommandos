@@ -15,6 +15,18 @@ using Height=game::Guidance::Height;
 using Profile=game::Logbook;
 constexpr int usual=play::ticks(guidance_data::target_time_s);
 
+// Fly the preceding short exercise to unlock this route. The rest of the
+// campaign is already in the book. Replays cannot grant a first finish.
+inline Profile promoted(int chapter,Mode mode,Jet type) {
+    Profile p;
+    p.start(mode,int(Difficulty::regular),type);
+    for(int n=1;n<chapter-1;++n)p.medals[std::size_t(n-1)]=3;
+    p.select(chapter-1);
+    const auto previous=recorded(chapter-1,mode,type);
+    p.award(previous.f,false,route::last);
+    return p;
+}
+
 struct Hands {
     Input axis;
     CombatInput press;

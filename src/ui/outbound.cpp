@@ -61,6 +61,13 @@ std::string section(const sim::Encounter& f,const Guide& g) {
     case Phase::inlet:return here("COAST");
     case Phase::bay:return here("BAY");
     case Phase::arrived:return "CHANNEL";
+    case Phase::form:return "FORM UP";
+    case Phase::bank:return here("BANK");
+    case Phase::display:return "DISPLAY";
+    case Phase::highPass:return here("HIGH");
+    case Phase::lowPass:return here("LOW");
+    case Phase::join:return here("ARC");
+    case Phase::trim:return here("DESCENT");
     default:return {};
     }
 }
@@ -88,6 +95,8 @@ std::string command(const Guide& g) {
     case Task::stay:return "REARMING";
     case Task::lineUp:return g.centered?"ON LINE":"LINE UP";
     case Task::sweep:return "FIND WAKES";
+    case Task::formation:return g.centered?"ON WING":"FORM UP";
+    case Task::trim:return "HOLD LINE";
     default:return "HOLD "+heading(g.bearing);
     }
 }
@@ -105,6 +114,8 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
                             axis(controls,Do::throttle,false)+"    Reduce power for the refuel.";
     if(g.turn==Turn::left||g.turn==Turn::right) {
         const bool right=g.turn==Turn::right;
+        if(g.fine)return axis(controls,Do::roll,right)+(right?"    Fine bank right.":"    Fine bank left.")+
+                         " Release to level.";
         return axis(controls,Do::roll,right)+(right?"    Bank right.":"    Bank left.")+
                (easy?" Release to level.":" Pull gently as you turn.");
     }
@@ -144,6 +155,14 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
         if(f.route.phase==Phase::tight)return "Low and level. Turn for the next deck after the pop.";
         return "Lead the moving deck. "+key(controls,Do::lock)+" changes target.";
     case Task::listen:return "Hold steady. Let the signal fill.";
+    case Task::formation:
+        if(f.route.heard)return "Stay with Satsuma. Watch for the next turn.";
+        if(f.route.phase==Phase::lowPass)return "Skim the low markers. Level off to earn the bonus.";
+        return "Match Satsuma's height. Keep the lead centered.";
+    case Task::bank:
+        return "Finish the turn with wings level. Follow Satsuma.";
+    case Task::trim:
+        return "Make small corrections. Keep the lead centered.";
     default:
         if(g.preview)return "Keep the ring ahead. Turn after the signal fills.";
         if(f.route.phase==Phase::city)return "Follow the signal around the skyline to Lake Eola.";
@@ -210,7 +229,26 @@ void card(Canvas& c,const Guide& g,const sim::State& jet,const sim::Encounter& f
         c.rect(left,y+top,right-left,4,ash,2);
         c.rect(left,y+top,(right-left)*value,4,color,2);
     };
-    if(g.task==Task::choose&&f.mission==sim::campaign::barges) {
+    if(g.task==Task::choose&&f.mission==sim::campaign::precision) {
+        line(7,f.route.high?"> HIGH":"HIGH","PANORAMA",f.route.high?amber:fog);
+        c.label("Wide turns inland",left,y+25,14,white);
+        line(49,!f.route.high?"> LOW":"LOW","WEAVE",!f.route.high?amber:fog);
+        c.label("Tight turns   +"+integer(needle_data::weave_points),left,y+67,14,white);
+        if(o.hints)c.centerText(key(controls,Do::lock)+"    SWITCH",x+w/2,y+91,14,aqua);
+    } else if(f.mission==sim::campaign::precision) {
+        const auto points=sim::coast::points(f);
+        line(9,g.task==Task::bank?"BANK":"ON WING",
+             f.route.heard?"+"+std::to_string(points):integer(100*g.progress)+"%",f.route.heard?aqua:amber);
+        bar(30,g.progress);
+        line(41,"AIM",height(g.altitude,o.metric));
+        if(g.preview&&f.route.phase==Phase::bank&&f.route.station+1==leg::stations(f))
+            line(66,"NEXT","CHOICE",amber);
+        else if(g.preview)line(66,"NEXT",std::abs(g.nextAngle)<v::route_preview_deg?"AHEAD":
+                                 g.nextAngle<0?"LEFT":"RIGHT",amber);
+        else line(66,"COURSE",heading(g.bearing));
+        if(g.fine)line(89,"ASSIST","FINE BANK",aqua);
+        else line(89,"SCORE",std::to_string(f.score));
+    } else if(g.task==Task::choose&&f.mission==sim::campaign::barges) {
         line(7,f.route.high?"> WIDE":"WIDE","HIGH",f.route.high?amber:fog);
         c.label("Long, straight pass",left,y+25,14,white);
         line(49,!f.route.high?"> TIGHT":"TIGHT","LOW",!f.route.high?amber:fog);
@@ -303,8 +341,9 @@ void outboundPanel(Canvas& c,const engine::render::Perspective& camera,const sim
     if(f.mission==sim::campaign::barges)releaseCue(c,g,f,o,controls);
     if(g.task==Task::choose) {
         const bool shipping=f.mission==sim::campaign::barges;
-        const auto high=shipping?"WIDE / HIGH":"HIGH MARSH";
-        const auto low=shipping?"TIGHT / LOW":"LOW LAKES";
+        const bool display=f.mission==sim::campaign::precision;
+        const auto high=display?"HIGH / INLAND":shipping?"WIDE / HIGH":"HIGH MARSH";
+        const auto low=display?"LOW / WEAVE":shipping?"TIGHT / LOW":"LOW LAKES";
         marker(c,camera,g,jet,f.route.alternate,false,f.route.high?low:high);
         marker(c,camera,g,jet,g.mark,true,f.route.high?high:low);
     } else if(!sim::campaign::armed(f)||g.supply||std::abs(g.angle)>dims::turn_cue_deg)

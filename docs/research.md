@@ -23,12 +23,12 @@ Three answers are needed from the owner before the first build:
 
 - [x] Approve public-domain map data (USGS, NOAA, USDA) beside the CC0 assets in the brief
 - [x] Confirm that the capybara in the opening shot balances an orange on his head (the brief says "an arm")
-- [ ] Confirm the repository names `aerialcommandos` and `raysynapse` under `creditunionfruitfly`
+- [x] The game and renderer fork are `creditunionfruitfly/aerialcommandos` and `creditunionfruitfly/raysynapse`.
 
-Both repositories now exist on GitHub, and the game's is still empty. Two more answers are needed before the mid-campaign film is rendered. Tick what stays, or leave a comment to swap it:
+The owner resolved both production questions on 30 December 2026. See the [shot sheet](meanwhile-in-the-keys.md#owner-decisions).
 
-- [ ] Keep the lit cigarettes in the Keys trailer (PEGI rates games that show tobacco use [16 or 18](https://www.pegi.info/what-do-the-labels-mean); a smoldering mosquito coil gives the same haze)
-- [ ] Keep the name "Central Command" in the newscast (a real U.S. command has it, [with its headquarters in Tampa](https://www.centcom.mil/ABOUTUS/COMPONENT-COMMANDS); "Citrus Command" has the same rhythm)
+- [x] Keep the lit cigarettes in the Keys trailer.
+- [x] Use the fictional name “Citrus Command” on the newscast.
 
 ## What the brief asks for, checked claim by claim
 
@@ -479,7 +479,7 @@ One Sound Director makes every sound with [ChatGPT's sound generator](https://he
 | Tangelo | Strike lead | Far too cheerful about explosions |
 | Kumquat | Escort lead | Tiny and very loud |
 | Admiral Rind | The villain | Grand, wounded, theatrical |
-| The General | Central Command, on every channel | Old, flat, official; pauses in the wrong places |
+| The General | Citrus Command, on every channel | Old, flat, official; pauses in the wrong places |
 | News anchor | A voice from an old television | Polished and urgent, without a doubt in the world |
 
 Under every line sits a second layer of capybara barks, chirps, huffs and purrs, and radio lines pass through one shared filter. Both hide small drifts between takes. A listening test decides: if a character stops sounding like one person, a human records the part.

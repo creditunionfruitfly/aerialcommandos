@@ -27,7 +27,7 @@ Owner: Cinematics Director. Sound: Sound Director. The script and the picture ar
 | Time | Who | Line | Caption |
 | --- | --- | --- | --- |
 | 0:01 | — | *(title)* | MEANWHILE, IN THE FLORIDA KEYS… |
-| 0:06 | News anchor | "Following this morning's catastrophic CapyX launch failure, we go live to Central Command." | The same words |
+| 0:06 | News anchor | "Following this morning's catastrophic CapyX launch failure, we go live to Citrus Command." | The same words |
 | 0:13 | General | "The siege of Florida continues. We are asking every able-bodied capybara to do his part." | The same words |
 | 0:20 | — | *(the ceiling fan rattles)* | [ceiling fan rattles] |
 | 0:22 | — | *(the carton collapses)* | [carton slowly collapses] |
@@ -38,18 +38,15 @@ Owner: Cinematics Director. Sound: Sound Director. The script and the picture ar
 ## The room and who is in it
 
 - **The viewer** is very large and very bored: half-closed eyes, a torn undershirt, gray shorts. The joke is his boredom, never his size.
-- **The General** speaks for Central Command on every channel. Peaked cap with a gold citrus wreath, ribbons for unspecified events, three microphones. All his insignia are invented.
+- **The General** speaks for Citrus Command on every channel. Peaked cap with a gold citrus wreath, ribbons for unspecified events, three microphones. All his insignia are invented.
 - **The news anchor** is a voice.
 - **CapyX** is an invented company with its own wordmark and rocket, neither modeled on a real one. The rocket carries no crew, and the small print on the screen says so. It falls back onto its pad and never breaks up in the sky, and no frame copies footage of a real accident.
 - **The trailer** follows the picture: wood panels, rust, blinds with missing slats, a framed print of palms, a fishing net, tape on the recliner, a palm mug, a crushed soda can, a plate that has been there a while.
 - **Two fans.** The script has a ceiling fan and the picture a box fan. The ceiling fan turns, rattles and throws the shadow. The box fan has given up.
 
-## Two questions for the owner
+## Owner decisions
 
-Both answers are needed before the final render in Milestone 7. Until then the owner's version stands, and the alternative is prepared beside it.
-
-- [ ] **Do the lit cigarettes stay?** PEGI's drugs label covers a game that "refers to or depicts" the use of tobacco, and such games are [always rated 16 or 18](https://www.pegi.info/what-do-the-labels-mean). The ESRB has a [tobacco descriptor](https://www.esrb.org/ratings-guide/) as well. A smoldering mosquito coil gives the same haze, suits a swamp, and keeps a family rating possible.
-- [ ] **Does "Central Command" stay?** A real U.S. command has that name, [with its headquarters in Tampa](https://www.centcom.mil/ABOUTUS/COMPONENT-COMMANDS), and it directs real operations, which content rule 1 keeps out of the game. "Citrus Command" has the same rhythm. The anchor records both in one sitting.
+On 30 December 2026 the owner kept the lit cigarettes from the reference and chose **Citrus Command** for the fictional broadcast. Keep the cigarettes in the ashtray. Their smoke catches the sunset through the broken blinds. The anchor, captions and broadcast graphics must agree on the new name.
 
 ## Sound
 
@@ -72,7 +69,7 @@ The steps are those of [the opening film](opening-film.md#how-it-is-made), with 
 1. **The television is a film inside the film.** Both newscasts are finished first, in 4:3, and then shown on curved glass with scan lines and glow. In the engine's previsualization the set shows [a second camera](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/display.md).
 2. **The carton** is a cloth simulation with falling inner pressure and three key folds.
 3. **The smoke** is a thin volume in the light of the blinds.
-4. **The schedule:** previsualized in Milestone 6, cut locked and rendered in Milestone 7, shipped with Act 2 in Milestone 8.
+4. **The schedule.** M6 includes direction, animation, Cycles rendering, post-production, dialogue, score and foley. Keep the completed film available for review, with its story premiere between missions 6 and 7.
 
 The delivery command is the opening film's with the other names. In the browser the file loads during mission 6 and never joins the first download.
 
@@ -80,7 +77,7 @@ The delivery command is the opening film's with the other names. In the browser 
 
 | File | Holds |
 | --- | --- |
-| `film/meanwhile-in-the-keys.blend` | Cameras, set, timing, and both answers to each question as separate collections |
+| `film/meanwhile-in-the-keys.blend` | Cameras, set, timing and character animation |
 | `film/tv/` | The two newscasts |
 | `film/out/meanwhile-in-the-keys.mp4` | The delivery, in Git LFS |
 | `film/out/meanwhile-in-the-keys.en.vtt` | Captions, timed to the script above |
@@ -91,4 +88,4 @@ The delivery command is the opening film's with the other names. In the browser 
 - [ ] The frame at 0:16 stands beside the owner's picture with television, window, recliner and remote in the same places
 - [ ] It plays once between missions 6 and 7, skips after one held second, and stays available under Extras
 - [ ] A flash check finds no more than three flashes in any second, static and channel change included
-- [ ] Both questions above are answered
+- [x] The owner confirmed both production choices

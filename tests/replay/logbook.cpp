@@ -3,7 +3,8 @@
 
 int main() {
     game::Logbook save;
-    if(!save.valid(15)||save.campaignJet!=sim::Jet::tangent||save.freeJet!=sim::Jet::tangent) return 1;
+    if(!save.valid(15)||save.position!=glm::vec3(0.f)||save.campaignJet!=sim::Jet::tangent||
+       save.freeJet!=sim::Jet::tangent) return 1;
     save.mark(sim::airStart(sim::Mode::sim,{84,326,810},.8f,200,sim::Jet::zephyrPeel),{4096,0,4096},3);
     save.start(sim::Mode::easy,1,sim::Jet::pulpWagon);
     save.medals[0]=5;
@@ -25,7 +26,7 @@ int main() {
         }
         if(bad.valid(15)) return 3;
     }
-    save.mark(sim::onRunway(sim::Mode::easy,sim::Jet::pulpWagon),{},0);
+    save.mark(sim::onRunway(sim::Mode::easy,sim::Jet::pulpWagon),glm::vec3(0.f),0);
     if(!save.resume().grounded || save.resume().jet!=sim::Jet::pulpWagon || save.medals[0]!=5) return 4;
     save.start(sim::Mode::sim,2);
     if(save.campaignJet!=sim::Jet::tangent || save.resume().jet!=sim::Jet::pulpWagon ||

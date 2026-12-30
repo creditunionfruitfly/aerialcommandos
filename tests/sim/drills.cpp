@@ -1,6 +1,7 @@
 #include "sim/encounter.hpp"
 #include "sim/fruit.hpp"
 #include "ai_training.hpp"
+#include "duck_data.hpp"
 #include "gag_data.hpp"
 #include "guns_data.hpp"
 #include "juice_data.hpp"
@@ -64,6 +65,17 @@ void loads() {
         first.active=false;
         const auto replacement=play::spawn(stage,Shot::carrot,player.position,player.velocity);
         expect(replacement==0&&!first.release.rack,"Reused pool slot kept an old rack");
+    }
+}
+
+void checkpoints() {
+    auto player = onRunway();
+    for (const auto beat : {Beat::range, Beat::parade}) {
+        const auto fight = wetFeet(player, beat);
+        const bool range = beat == Beat::range;
+        const auto expected = range ? duck_data::leader : duck_data::left;
+        expect(fight.hud.waypoint == expected && fight.vessels[range ? 0u : 1u].anchor == expected &&
+               fight.vessels[3].anchor == duck_data::secret, "Checkpoint moved the starting formation");
     }
 }
 
@@ -296,6 +308,7 @@ void gags() {
 
 int main() {
     loads();
+    checkpoints();
     belt();
     locking();
     balloons();

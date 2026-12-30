@@ -363,7 +363,7 @@ void initialize(State& s) {
         for (int i = 0; i < 4; ++i) {
             alpha = incidence(std::cos(s.climb), std::cos(s.climb), area, thrust, s.speed, jet,
                               s.flaps, h::limit_alpha_deg * rad);
-            const auto fit = aero::fit(alpha, 0, {}, {aero::elevatorFor(alpha, 0, 0)});
+            const auto fit = aero::fit(alpha, 0, glm::dvec3(0.), {aero::elevatorFor(alpha, 0, 0)});
             thrust = (area * (fit.drag + s.gear * h::gear_drag + s.flaps * h::flap_drag)
                       + jet.weight() * std::sin(s.climb)) / std::cos(alpha);
         }
@@ -373,7 +373,7 @@ void initialize(State& s) {
     s.elevator = static_cast<float>(aero::elevatorFor(alpha, 0, 0) / jet.controlScale);
     body.velocity = frames::toWorld(frames::attitude(s.heading, s.climb, 0), {s.speed, 0, 0});
     body.attitude = frames::attitude(s.heading, s.climb + alpha, s.bank);
-    observe(s, sample(body, jet, air, {}));
+    observe(s, sample(body, jet, air, glm::dvec3(0.)));
 }
 
 void integrate(State& s, const Input& input, const Environment& env, int subdivisions) {

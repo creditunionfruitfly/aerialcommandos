@@ -14,7 +14,7 @@ struct Logbook {
     // Old saves predate aircraft selection. Missing fields keep the Tangent.
     sim::Jet campaignJet=sim::Jet::tangent, freeJet=sim::Jet::tangent;
     std::vector<int> medals=std::vector<int>(missions);
-    glm::vec3 position{};
+    glm::vec3 position{0.f};
     float heading{}, speed{};
     bool grounded{};
     int destination{};

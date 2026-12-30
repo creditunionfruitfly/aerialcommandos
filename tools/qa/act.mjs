@@ -13,6 +13,8 @@ import {checkRadioResume} from './resume.mjs'
 const json=file=>JSON.parse(readFileSync(file))
 const rate=json('data/flight/easy.json').tick_hz
 const recordSound=process.env.RECORD_ACT==='1'
+const alternate=process.env.ALT_ROUTE==='1'
+const swan=json('data/missions/swan-song.json').flight
 const resume=process.env.CHECK_RESUME==='1'
   ?json('data/strings.json')[json('data/flags.json').defaults.swan_route?'m02.tail':'m02.pair']
   :null
@@ -67,7 +69,7 @@ function observeMixer() {
 
 // Run next to the display callbacks, so input never waits for a round trip
 // to the test process. Never set a score, pilot position or checkpoint.
-async function flyChapter({mission,rate,ticks,checkpoint}) {
+async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,maxSeconds}) {
   // Follow the same on-screen instructions that a pilot sees, using
   // the factory bindings and the reaction time in data/flight/act-one.json.
   function controlFor(s) {
@@ -82,6 +84,19 @@ async function flyChapter({mission,rate,ticks,checkpoint}) {
       if(advice.endsWith('for the other duck.'))return 't'
     }
     if(advice.includes('Drop flares now'))return 'f'
+    const cue=s.guidePrompt??''
+    if(s.routeGuide) {
+      if(s.routeChoice&&alternate&&s.highRoute)return 't'
+      if(cue==='BANK RIGHT')return 'd'
+      if(cue==='BANK LEFT')return 'a'
+      if(cue==='CLIMB')return 's'
+      if(cue==='DESCEND')return 'w'
+      if(cue==='USE GUNS')return 'space'
+      if(cue==='FLARES')return 'f'
+    } else if((s.mission===2||s.mission===5)&&/^(CLOSE IN|TURN|LOCK|NO LOCK)/.test(cue)) {
+      const offset=s.targetBearingOffset_deg
+      if(Math.abs(offset)>turnLimit)return offset>0?'d':'a'
+    }
     if(advice.startsWith('Descend with'))return 'w'
     if(advice.startsWith('Climb with'))return 's'
     if(s.guidePrompt?.endsWith('LAUNCH'))return 'v'
@@ -113,7 +128,7 @@ async function flyChapter({mission,rate,ticks,checkpoint}) {
     for(const key of keys)change(key,true)
   }
   let signature='',choice='',since=0,lastBeat=-1
-  let first,firstBoss,stop,skips=0
+  let first,firstBoss,stop,skips=0,lastLeg='',nextReport=0
   let release=0,command='',pressed=false
   const cues=[]
   let limited=0,mixPeak=0
@@ -121,9 +136,11 @@ async function flyChapter({mission,rate,ticks,checkpoint}) {
   for(;;) {
     if(game.state==='failed')throw Error(game.error)
     const s=(await game.snapshot()).game
-    if(performance.now()-start>1500000)throw Error('Time limit '+mission+' at '+s.page+' '+s.ticks)
+    if(performance.now()-start>maxSeconds*1000)throw Error('Time limit '+mission+' at '+s.page+' '+s.ticks)
     if(s.mission!==mission)throw Error('Unexpected mission '+s.mission+', '+s.mode+' in '+mission)
-    const mark=[s.mode,s.scene,s.beat,s.result,s.hits,s.gate,s.caption,s.actions,s.guidePrompt?.split(' ')[0]].join('|')
+    const leg=s.outbound+'-'+s.station
+    const mark=[s.mode,s.scene,s.beat,s.result,s.hits,s.gate,s.caption,s.actions,
+      s.guidePrompt?.split(' ')[0],leg,s.highRoute].join('|')
     const observation={tick:s.ticks,mark,alt:s.position[1],advice:s.advice}
     if(mark!==signature){log.push(observation);signature=mark}
     for(const v of s.sound.voices)if(v.heard)heard.add(v.sound)
@@ -157,6 +174,15 @@ async function flyChapter({mission,rate,ticks,checkpoint}) {
       return {point:s}
     }
     first??=s
+    if(lastLeg!==leg||s.ticks>=nextReport) {
+      const course={mission,tick:s.ticks,leg,high:s.highRoute,beat:s.beat,prompt:s.guidePrompt,advice:s.advice,
+        position:s.position.map(Math.round),heading:s.heading_rad*180/Math.PI,controls:[...held]}
+      console.info('Pilot '+JSON.stringify(course))
+      lastLeg=leg
+      nextReport=s.ticks+rate*30
+    }
+    if(s.routeGuide&&!has('approach-'+s.outbound))capture('approach-'+s.outbound,s)
+    if(s.routeChoice&&!has('fork-'+s.highRoute))capture('fork-'+s.highRoute,s)
     if(s.beat!==lastBeat) {
       capture('beat-'+s.beat,s)
       lastBeat=s.beat
@@ -205,7 +231,9 @@ async function play(page,url) {
     throw Error(why)
   }
   try {
-    page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
+    page.on('console',m=>{
+      if(m.type()==='error'||m.text().startsWith('Pilot '))console.log(m.text().slice(0,500))
+    })
     const front=await wait(s=>s.logbook&&s.page==='title','Missing fresh profile')
     assert.equal(front.savedCampaign,false)
     assert.deepEqual(requests,[],'A regional asset was in the title download')
@@ -258,7 +286,8 @@ async function play(page,url) {
       const id='m0'+mission
       if(recordSound)await page.evaluate(()=>window.takeSound())
       const {photos,...report}=await page.evaluate(flyChapter,{
-        mission,rate,ticks,checkpoint:mission===2?resume?.caption:null
+        mission,rate,ticks,checkpoint:mission===2?resume?.caption:null,
+        alternate,turnLimit:swan.turn_hold_deg,maxSeconds:2*swan.route_limit_s
       })
       if(recordSound) {
         const webm=Buffer.from(await page.evaluate(()=>window.endSound()),'base64')
@@ -279,6 +308,9 @@ async function play(page,url) {
       console.log(id,stop.ticks,elapsed,stop.result,stop.reason,stop.medals,stop.savedMission,lines.length,'lines',skips,'skipped')
       console.log('Mix',stop.sound.loudness,'LUFS',report.limited,'dB limiting,',report.mixPeak,'peak')
       assert.equal(stop.result,1,id+' lost')
+      if(first.routeGuide&&photos.some(p=>p.name.startsWith('fork-'))) {
+        assert.ok(photos.some(p=>p.name==='fork-'+!alternate),id+' missed the requested route')
+      }
       assert.equal(stop.medals&3,3,id+' clean medal')
       assert.equal(stop['medals0'+mission]&3,3)
       assert.equal(stop.savedMission,Math.min(5,mission+1))

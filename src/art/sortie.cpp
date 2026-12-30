@@ -180,8 +180,10 @@ struct Sortie::Scene {
     // the crew, beak, badges and black eye masks in their original materials.
     void plumage(const sim::Encounter& f) {
         if(f.mission!=sim::campaign::swans)return;
-        const bool gold=formation::crown(f.vessels[0])&&!formation::visible(f.vessels[1])&&
-                        !formation::visible(f.vessels[2]);
+        const auto pearl=[](const sim::Vessel& v) {
+            return v.kind==sim::Kind::swan&&formation::visible(v)&&!formation::crown(v);
+        };
+        const bool gold=formation::crown(f.vessels[0])&&!pearl(f.vessels[1])&&!pearl(f.vessels[2]);
         if(gilded==gold)return;
         const auto model=fleet.model(stage,sim::Kind::swan);
         if(auto* panel=stage.material(model,"Panel")) {
@@ -200,6 +202,11 @@ struct Sortie::Scene {
         case sim::Kind::barge:
             return i==2?&squad[2]:i<cargo.size()?cargo[i].ensure(stage,barge):nullptr;
         case sim::Kind::peelboat: return i==1?&squad[1]:escort.ensure(stage,peelboat);
+        case sim::Kind::rindcraft:
+            // Campaign patrols use mission target slots, not the sparring
+            // layout. The pilot number still selects the same pooled rig.
+            if(i>=f.pilots.size()||v.pilot<0||std::size_t(v.pilot)>=f.pilots.size())return nullptr;
+            return &squad[3+std::size_t(v.pilot)];
         case sim::Kind::swan:
             return i<swans.size()?swans[i].ensure(stage,fleet.model(stage,v.kind)):nullptr;
         case sim::Kind::guide: return guide.ensure(stage,fleet.model(stage,v.kind));

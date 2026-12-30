@@ -372,5 +372,60 @@
     "caption": "Carrot away!",
     "file": "vo/vo_tangelo_call_missile",
     "duration_s": 1.85
+  },
+  "m02.trail": {
+    "speaker": "Satsuma",
+    "caption": "That Rindcraft's calling the swans.",
+    "file": "vo/vo_satsuma_m02_trail",
+    "duration_s": 2.64
+  },
+  "m02.tail": {
+    "speaker": "Satsuma",
+    "caption": "Stay on its tail. Just listen.",
+    "file": "vo/vo_satsuma_m02_tail",
+    "duration_s": 2.64,
+    "theater": "orlando"
+  },
+  "m02.flock": {
+    "speaker": "Satsuma",
+    "caption": "Three of them. Break up the flock.",
+    "file": "vo/vo_satsuma_m02_flock",
+    "duration_s": 2.41,
+    "theater": "orlando"
+  },
+  "m02.tank": {
+    "speaker": "Honeybell",
+    "caption": "Juice Box is open. Pull alongside.",
+    "file": "vo/vo_honeybell_m02_tank",
+    "duration_s": 2.85,
+    "theater": "orlando"
+  },
+  "m02.fork": {
+    "speaker": "Satsuma",
+    "caption": "High over the marsh, or low over water.",
+    "file": "vo/vo_satsuma_m02_fork",
+    "duration_s": 2.74,
+    "theater": "orlando"
+  },
+  "m02.lakes": {
+    "speaker": "Commando",
+    "caption": "I can see my feet from here.",
+    "file": "vo/vo_commando_m02_lakes",
+    "duration_s": 2.097,
+    "theater": "orlando"
+  },
+  "m02.marsh": {
+    "speaker": "Commando",
+    "caption": "That's a lot of salad.",
+    "file": "vo/vo_commando_m02_marsh",
+    "duration_s": 1.876,
+    "theater": "orlando"
+  },
+  "m02.city": {
+    "speaker": "Satsuma",
+    "caption": "City lights ahead. Look for the lake.",
+    "file": "vo/vo_satsuma_m02_city",
+    "duration_s": 2.65,
+    "theater": "orlando"
   }
 }

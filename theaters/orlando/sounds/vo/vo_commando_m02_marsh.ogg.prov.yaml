@@ -1,0 +1,49 @@
+author_role: sound
+caption_id: m02.marsh
+character: Commando
+date: '2026-12-30'
+edits: Mono cuts at [16.48, 18.77] s, bandpass, soft saturation and level match, pilot pitch at [5, 7] sample ratio, radio
+  contacts
+license: generated-sound
+prompt: '{"caption":{"description":"Continue this young pilot''s close dry studio answers in his sleepy, soft matter-of-fact
+  voice. He''s spotted his own feet reflected in a lake, then an enormous salad beneath his plane. Let the observations
+  land on their own. Three readings of this pair, plain spoken with clear endings. Silence between each.","language":"en"},"seconds":19.2,"transcript":[{"start":0.46,"end":2.88,"text":"[mild
+  surprise] I can see my feet from here."},{"start":3.75,"end":5.91,"text":"[quietly impressed] That''s a lot of salad."},{"start":6.86,"end":9.28,"text":"[mild
+  surprise] I can see my feet from here."},{"start":10.15,"end":12.31,"text":"[quietly impressed] That''s a lot of salad."},{"start":13.26,"end":15.68,"text":"[mild
+  surprise] I can see my feet from here."},{"start":16.55,"end":18.71,"text":"[quietly impressed] That''s a lot of salad."}]}
+
+  {"caption":{"description":"A clean, unscored professional stereo sound effects reel for an original comedy adventure.
+  Each source is isolated and alone with no other sounds. Three clearly separated variations per cue, reset the perspective
+  with each change in the timed list. No voice, no music, no clapper."},"seconds":41,"sections":[{"start":0,"end":2,"label":"half
+  1","description":"Hard round pellets shaken three times in a small half empty plastic bottle, short short long. Loose
+  and countable."},{"start":2,"end":4,"label":"half 2","description":"Hard round pellets shaken three times in a small half
+  empty plastic bottle, short short long. Loose and countable."},{"start":4,"end":6,"label":"half 3","description":"Hard
+  round pellets shaken three times in a small half empty plastic bottle, short short long. Loose and countable."},{"start":6,"end":7.45,"label":"cap
+  1","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":7.45,"end":8.9,"label":"cap
+  2","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":8.9,"end":10.35,"label":"cap
+  3","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":10.35,"end":12.35,"label":"rush
+  1","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":12.35,"end":14.35,"label":"rush
+  2","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":14.35,"end":16.35,"label":"rush
+  3","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":16.35,"end":18.05,"label":"cheeks
+  1","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":18.05,"end":19.75,"label":"cheeks
+  2","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":19.75,"end":21.45,"label":"cheeks
+  3","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":21.45,"end":23.05,"label":"fabric
+  1","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":23.05,"end":24.65,"label":"fabric
+  2","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":24.65,"end":26.25,"label":"fabric
+  3","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":26.25,"end":27.55,"label":"card
+  1","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":27.55,"end":28.85,"label":"card
+  2","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":28.85,"end":30.15,"label":"card
+  3","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":30.15,"end":31.75,"label":"confirm
+  1","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":31.75,"end":33.35,"label":"confirm
+  2","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":33.35,"end":34.95,"label":"confirm
+  3","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":34.95,"end":36.95,"label":"pencil
+  1","description":"Sharp pencil quickly writing one word on paper, then tapping the page."},{"start":36.95,"end":38.95,"label":"pencil
+  2","description":"Sharp pencil quickly writing one word on paper, then tapping the page."},{"start":38.95,"end":40.95,"label":"pencil
+  3","description":"Sharp pencil quickly writing one word on paper, then tapping the page."}]}'
+role: sound
+sha256: a284cc5b1e22092a441882ca299e08fa45d22bba1ad3333ad5bf436419cbe5d9
+source: chatgpt-sound-generator
+take:
+- act1_commando_eola
+- pilot
+tool: Sound by OpenAI

@@ -1,0 +1,14 @@
+author_role: sound
+continues: audio/takes/act1_honeybell.wav
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Continue the brisk, friendly airfield controller from the earlier dry studio session, giving
+  a refill instruction. Smile on Juice Box, then a precise easy invitation to the cadet. Three clean readings in natural pitch,
+  a moment of quiet before and after each.","language":"en"},"seconds":10.8,"transcript":[{"start":0.55,"end":3.02,"text":"Juice
+  Box is open. Pull alongside."},{"start":4.15,"end":6.62,"text":"Juice Box is open. Pull alongside."},{"start":7.75,"end":10.22,"text":"Juice
+  Box is open. Pull alongside."}]}'
+role: sound
+sha256: 21e28b46827e03297926599034d5412d458afc16bdd683b50b392c5cdce7bc82
+source: chatgpt-sound-generator
+take: act1_honeybell_eola
+tool: Sound by OpenAI

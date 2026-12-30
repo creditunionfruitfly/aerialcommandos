@@ -4,12 +4,19 @@
 #include "gesture.hpp"
 #include "boss_data.hpp"
 #include "sim/campaign.hpp"
+#include "sim/outbound.hpp"
 #include <cmath>
 
 namespace audio {
 namespace m=mix_levels;
 namespace g=s::groups;
 namespace act=sim::campaign;
+
+namespace {
+std::string_view missionCall(const sim::Encounter& f) {
+    return sim::outbound::active(f)?sim::outbound::line(f):act::scene(f).cue;
+}
+} // namespace
 
 Deck::Deck(const std::filesystem::path& root):sounds(root/"sounds",{.volume=host::quiet?0.f:1.f}) {
     engines=sounds.group("engines");
@@ -96,7 +103,8 @@ void Deck::prepare(int mission) {
     if(mission<act::swans)return;
     const auto prefix="m0"+std::to_string(mission)+".brief.";
     for(const auto& line:radio::lines)
-        if(line.id.starts_with(prefix)||line.id==act::plan(mission).beats.front().cue)
+        if(line.id.starts_with(prefix)||line.id==act::plan(mission).beats.front().cue||
+           (mission==act::swans&&line.id==act::swanRadio::trail))
             (void)sounds.load(line.file);
 }
 void Deck::music(int index) {
@@ -114,7 +122,7 @@ void Deck::music(int index) {
 void Deck::launch(const sim::Encounter& f) {
     silence();
     prepare(f.mission);
-    if(f.mission>=act::swans)say(act::scene(f).cue,true);
+    if(f.mission>=act::swans)say(missionCall(f),true);
     if(host::quiet)return;
     airborne=true;
     coast=chapter==act::swans?"eola":chapter==act::submarine?"swell":chapter>=act::swans?"harbor":"shore";
@@ -255,7 +263,7 @@ void Deck::step(const sim::State& jet,const sim::State& previous,const sim::Inpu
             say(event.subject==1?"call.vitamins.01":"call.vitamins.02");
         } else if(event.cue==C::line) {
             static constexpr std::array beats{"m01.departure","m01.range","m01.parade","m01.approach"};
-            if(f.mission>=act::swans)say(act::scene(f).cue,true);
+            if(f.mission>=act::swans)say(missionCall(f),true);
             else say(beats[std::size_t(f.beat)],true);
         } else if(event.cue==C::victory)say(f.mission>=act::swans?act::plan(f.mission).finishCue:"m01.finish",true);
         else if(event.cue==C::firedMissile&&captionLeft==0)say("call.missile");

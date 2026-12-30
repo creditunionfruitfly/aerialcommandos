@@ -46,7 +46,8 @@ inline int count(const urban::Tier& tier, int i) {
 
 // Cut openings into the wall instead of placing lit windows on top of a
 // second surface. Even the distant view has one depth at each pixel.
-inline bool podium(Batch& stone, Batch& glass, const urban::Tier& tier, int i, vec3 tint) {
+inline bool podium(Batch& stone, Batch& closed, Batch& lit,
+                   const urban::Tier& tier, int i, vec3 tint) {
     const auto bays=count(tier,i);
     if (!bays) return false;
     const auto& lot=tier.building.lot;
@@ -64,6 +65,9 @@ inline bool podium(Batch& stone, Batch& glass, const urban::Tier& tier, int i, v
     for (int j=0;j<bays;++j) {
         const auto to=sill+edge*(float(j+1)/float(bays));
         const auto open=noise(int(lot.center.x)+j,int(lot.center.y)+i)+.5f<a::open_chance;
+        // Emission is a material property. Closed bays share the upper
+        // stories' glazing so only occupied rooms shine in the dusk.
+        auto& glass=open ? lit : closed;
         const auto v=glass.next();
         glass.quad(from,to,to+lite,from+lite,open?a::warm:a::blue);
         for (unsigned k=0;k<4;++k) {

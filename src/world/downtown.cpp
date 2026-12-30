@@ -171,7 +171,7 @@ static Scene skyline(std::span<const Building> sites) {
                 const auto shade = 1.f - d::side_shade*(.5f + noise(i, int(building.lot.center.x)));
                 switch (tier.skin) {
                 case Skin::stone:
-                    if (!streetfront::podium(stone,glass,tier,i,tint*shade)) facade(stone,tier,i,tint*shade);
+                    if (!streetfront::podium(stone,panes,glass,tier,i,tint*shade)) facade(stone,tier,i,tint*shade);
                     break;
                 case Skin::ribbon: facade(bands, tier, i, tint*shade); break;
                 case Skin::pane: facade(panes, tier, i, tint*shade); break;

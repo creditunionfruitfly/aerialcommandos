@@ -6,6 +6,18 @@ import {EventEmitter} from 'node:events'
 import {events,sampleDisplay,startupSettled} from '../tools/qa/scenario.mjs'
 import {campaignEvents,movieSize} from '../tools/qa/interruptions.mjs'
 import {report} from '../tools/qa/briefing.mjs'
+import {checkVoices} from '../tools/qa/listen.mjs'
+
+test('Campaign audio pairs each distinct voice with the right speaker and caption',()=>{
+  const line=JSON.parse(readFileSync('data/strings.json'))['m02.tail']
+  const caption=line.speaker+': '+line.caption
+  const valid={heard:[line.file,'fx/gear'],words:[caption,'[click]'],skips:0}
+  checkVoices(valid)
+  assert.throws(()=>checkVoices({...valid,words:['Commando: '+line.caption]}),/Missing caption/)
+  assert.throws(()=>checkVoices({...valid,heard:[]}),/without a matching voice/)
+  assert.throws(()=>checkVoices({...valid,heard:['vo/unknown']}),/Unknown voice/)
+  assert.throws(()=>checkVoices({...valid,skips:1}),/skipped/)
+})
 
 test('Briefing report retains preparation cost and time from the initial command',()=>{
   const {groups,firstPoseMs,firstMotionMs}=report({

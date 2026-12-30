@@ -9,6 +9,7 @@ import {campaignEvents,movieSize} from './interruptions.mjs'
 import {controls,testWindow} from './scenario.mjs'
 import {serve} from '../site/serve.mjs'
 import {checkRadioResume} from './resume.mjs'
+import {checkVoices} from './listen.mjs'
 
 const json=file=>JSON.parse(readFileSync(file))
 const rate=json('data/flight/easy.json').tick_hz
@@ -315,6 +316,7 @@ async function play(page,url) {
       console.log(id,stop.ticks,elapsed,stop.result,stop.reason,stop.medals,stop.savedMission,lines.length,'lines',skips,'skipped')
       console.log('Mix',stop.sound.loudness,'LUFS',report.limited,'dB limiting,',report.mixPeak,'peak')
       assert.equal(stop.result,1,id+' lost')
+      checkVoices(report)
       const route=[null,null,'swan_route','tide_route','needle_route','peel_route'][mission]
       if(route&&json('data/flags.json').defaults[route]) {
         assert.ok(first.routeGuide,id+' started on the short approach')

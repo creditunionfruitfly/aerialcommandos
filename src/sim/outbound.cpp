@@ -259,10 +259,10 @@ std::string_view line(const Encounter& f) {
     default: return {};
     }
 }
-int stations(const Encounter& f) {
-    if(f.mission==campaign::submarine)return gulf::stations(f.route.phase);
-    if(f.mission==campaign::precision)return coast::stations(f.route.phase);
-    return f.mission==campaign::barges?tide::stations(f.route.phase):int(points(f.route.phase).size());
+int stations(int mission,Phase phase) {
+    if(mission==campaign::submarine)return gulf::stations(phase);
+    if(mission==campaign::precision)return coast::stations(phase);
+    return mission==campaign::barges?tide::stations(phase):int(points(phase).size());
 }
 
 float listeningRadius(const Encounter& f) {

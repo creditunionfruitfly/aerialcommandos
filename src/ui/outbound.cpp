@@ -1,4 +1,5 @@
 #include "ui/outbound.hpp"
+#include "ui/route_label.hpp"
 
 namespace ui {
 namespace {
@@ -38,45 +39,6 @@ std::string range(float metres,bool metric) {
 }
 std::string heading(float bearing) {
     return std::to_string(1000+(int(std::lround(bearing))+360)%360).substr(1)+"°";
-}
-std::string section(const sim::Encounter& f,const Guide& g) {
-    if(g.supply)return "JUICE BOX";
-    const auto here=[&](std::string name) {
-        return name+"  "+std::to_string(f.route.station+1)+"/"+std::to_string(leg::stations(f));
-    };
-    switch(f.route.phase) {
-    case Phase::trail:return "CALLER";
-    case Phase::tail:return here("TAIL");
-    case Phase::flock:return "PATROL";
-    case Phase::fork:return "CHOOSE";
-    case Phase::lakes:return here("LAKES");
-    case Phase::marsh:return here("MARSH");
-    case Phase::city:return here("CITY");
-    case Phase::sweep:return here("SWEEP");
-    case Phase::outer:return "OUTER PAIR";
-    case Phase::breakAway:return "RUNNER";
-    case Phase::lines:return "PICK LINE";
-    case Phase::wide:return "WIDE";
-    case Phase::tight:return "TIGHT";
-    case Phase::inlet:return here("COAST");
-    case Phase::bay:return here("BAY");
-    case Phase::arrived:return "CHANNEL";
-    case Phase::form:return "FORM UP";
-    case Phase::bank:return here("BANK");
-    case Phase::display:return "DISPLAY";
-    case Phase::highPass:return here("HIGH");
-    case Phase::lowPass:return here("LOW");
-    case Phase::join:return here("ARC");
-    case Phase::trim:return here("DESCENT");
-    case Phase::search:return here("SONAR");
-    case Phase::echoFork:return "CONTACTS";
-    case Phase::north:return "NORTH";
-    case Phase::south:return "SOUTH";
-    case Phase::raceNorth:case Phase::raceSouth:return here("SCOUTS");
-    case Phase::wakeNorth:case Phase::wakeSouth:return here("WAKE");
-    case Phase::deep:return here("DEEP");
-    default:return {};
-    }
 }
 
 std::string command(const Guide& g) {
@@ -196,7 +158,7 @@ void compass(Canvas& c,const Guide& g,const sim::Encounter& f,bool metric) {
     const bool ready=g.task==Task::launch||g.task==Task::drop||g.task==Task::flare;
     const auto text=ready?ink:white;
     c.rect(x-w/2,top,w,dims::panel_height,ready?amber:fade(ink,display::panel_alpha),dims::corner);
-    c.label(section(f,g),x-w/2+13,top+9,14,ready?ink:aqua,Canvas::Align::left,.6f);
+    c.label(g.supply?"JUICE BOX":routeLabel(f.mission,f.route.phase,f.route.station),x-w/2+13,top+9,14,ready?ink:aqua,Canvas::Align::left,.6f);
     c.centerText(command(g),x,top+7,17,text,.3f);
     c.right(range(g.distance,metric),x+w/2-13,top+9,15,text);
     const float span=w*.5f-12;

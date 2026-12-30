@@ -93,6 +93,7 @@ class Menu {
         return rows[std::size_t(selected)].label;
     }
     std::string_view currentPage() const;
+    std::string_view description() const {return hint;}
     void sampleAxes();
     bool hearing(engine::input::Actions& pilot) {return bindings.listening(pilot);}
     Command step(const Keys& key,engine::input::Actions& pilot,const ::game::Saves& saves,const Layout& view);

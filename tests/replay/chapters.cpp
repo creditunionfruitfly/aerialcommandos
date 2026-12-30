@@ -1,4 +1,5 @@
 #include "game/bookmark.hpp"
+#include "ui/route_label.hpp"
 
 int main() {
     using game::CampaignAccess,game::LogEntry;
@@ -32,5 +33,14 @@ int main() {
     book.section=book.station=0;
     book.beat=1;
     if(!book.valid(15)||!shortTide.resume(book)||!full.resume(book)||training.resume(book))return 7;
+    if(ui::routeLabel(2,Phase::tail,1)!="TAIL  2/4"||ui::routeLabel(3,Phase::arrived,0)!="CHANNEL"||
+       ui::routeLabel(5,Phase::refillNorth,0)!="JUICE BOX")return 8;
+    for(int n=2;n<=sim::campaign::last;++n) {
+        for(int p=1;p<=int(Phase::deep);++p) {
+            if(!sim::outbound::valid(n,p,0))continue;
+            const auto label=ui::routeLabel(n,Phase(p),0);
+            if(label.empty()||label=="Departure"||label=="Route checkpoint"||label.ends_with("/0"))return 9;
+        }
+    }
     return 0;
 }

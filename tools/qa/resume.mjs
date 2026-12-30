@@ -29,6 +29,8 @@ export async function checkRadioResume(page,controls,point,line,installed,rate) 
     const saved=await wait(s=>s.logbook&&s.page==='title')
     assert.equal(saved.savedMission,point.savedMission)
     assert.equal(saved.savedBeat,point.savedBeat)
+    assert.equal(saved.savedSection,point.savedSection)
+    assert.equal(saved.savedStation,point.savedStation)
     assert.equal(saved.briefPending,false)
     const hold=Promise.withResolvers()
     let queued=false
@@ -40,10 +42,18 @@ export async function checkRadioResume(page,controls,point,line,installed,rate) 
     if(!installed)await page.route(file,block)
     try {
       await select('Campaign')
+      if(point.outbound) {
+        const menu=await wait(s=>s.page==='campaign'&&s.menuHint)
+        assert.ok(menu.menuHint.includes('TAIL'),menu.menuHint)
+        assert.ok(menu.menuHint.includes((point.savedStation+1)+'/'),menu.menuHint)
+        await shot('checkpoint-'+test)
+      }
       await select('Continue')
       const start=await wait(s=>s.mode==='easy'&&s.viewReady)
       assert.equal(start.mission,point.mission)
       assert.equal(start.beat,point.beat)
+      assert.equal(start.outbound,point.outbound)
+      assert.equal(start.station,point.station)
       assert.ok(caption(start),'Order not visible on cold start')
       if(!installed) {
         const delayed=await wait(s=>queued&&s.ticks-start.ticks>=length/(test==='pause'?3:1))

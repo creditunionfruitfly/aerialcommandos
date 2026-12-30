@@ -33,7 +33,8 @@ constexpr bool pursuit(const Encounter& f) {
 }
 constexpr bool patrol(const Encounter& f) { return f.route.phase == Phase::flock; }
 std::string_view line(const Encounter& f);
-int stations(const Encounter& f);
+int stations(int mission,Phase phase);
+inline int stations(const Encounter& f) {return stations(f.mission,f.route.phase);}
 glm::vec3 nextLeg(const Encounter& f);
 float listeningRadius(const Encounter& f);
 bool centered(const State& jet, const Encounter& f);

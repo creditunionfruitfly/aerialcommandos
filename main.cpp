@@ -669,6 +669,7 @@ class Commandos final : public host::Game {
                  reveal.active()?"boss":replay.active()?"replay":menu.active()?"paused":jet.mode==sim::Mode::sim?"sim":"easy");
         out.flag("hasPass",menu.hasPass);
         out.text("page",menu.currentPage());out.text("selected",menu.selectedLabel());
+        if(menu.page==Page::campaign)out.text("menuHint",menu.description());
         out.text("camera",views.cameras.why());out.integer("guesses",views.guesses);
         out.flag("upscalePrepared",raster::sampling.upscalePrepared);
         out.flag("compactFocus",raster::sampling.focus==raster::Focus::compact);
@@ -743,6 +744,7 @@ class Commandos final : public host::Game {
         out.flag("logbook",saves.ready);out.flag("bookmark",saves.pilot.freeFlight);
         out.flag("savedCampaign",saves.pilot.campaign);
         out.integer("savedMission",saves.pilot.mission);out.integer("savedBeat",saves.pilot.beat);
+        out.integer("savedSection",saves.pilot.section);out.integer("savedStation",saves.pilot.station);
         out.flag("briefPending",saves.pilot.briefPending);
         out.flag("actComplete",saves.pilot.actComplete);
         out.flag("replayMission",session.replayMission());

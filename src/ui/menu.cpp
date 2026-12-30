@@ -1,5 +1,6 @@
 #include "menu.hpp"
 #include "ui/deck.hpp"
+#include "ui/route_label.hpp"
 #include <algorithm>
 #include <array>
 #include <utility>
@@ -58,8 +59,9 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
                 } else if(p.campaign) {
                     const auto& now=sim::campaign::name(p.mission);
                     add(Action::continueGame,"Continue",std::string(now.row));
-                    hint=std::string(Options::plane(p.campaignJet))+"  /  "+(p.mode?"Sim":"Easy")+
-                         (p.beat?"  /  Checkpoint "+std::to_string(p.beat):p.briefPending?"  /  Briefing":"  /  Departure");
+                    const auto where=p.beat?"Checkpoint "+std::to_string(p.beat):
+                        p.briefPending?"Briefing":routeLabel(p.mission,sim::outbound::Phase(p.section),p.station);
+                    hint=std::string(Options::plane(p.campaignJet))+"  /  "+(p.mode?"Sim":"Easy")+"  /  "+where;
                     next(Page::confirm,"New Campaign");
                 } else add(Action::newGame,"New Campaign");
                 aircraft(); mode();

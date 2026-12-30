@@ -34,7 +34,7 @@ class Player {
   public:
     Player();
     ~Player();
-    bool start(void* host, const std::filesystem::path& folder, float volume, bool captions,
+    bool start(void* host, const std::filesystem::path& folder, float volume, bool captionsOn,
                Feature selection=Feature::opening);
     std::string_view caption() const;
     Playback update(float seconds,float skip);

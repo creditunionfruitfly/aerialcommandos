@@ -14,6 +14,10 @@
     "luma": [0.3,0.6,0.1], "dot_levels": 12,
     "water_rows": [3,6], "edge_rows": [6,17], "land_rows": [17,24], "near_rows": [14,65]
   },
+  "early_bank": {
+    "_source": "Reproduce the two 45-tick takeoff nudges from tests/replay/training.cpp. The WebGPU pilot presses A or D after the initial climb and then returns to the on-screen instructions. The player sends the key on the first visible frame at or after the start tick.",
+    "tick": 1040, "seconds": 0.75
+  },
   "missed_tanker": {
     "_source": "Northern Going Bananas arrival on the 5f1f9de WebGPU run, tick 45093. Brief left input then wings level places the Tangent outside refueling range. The CPU replay with 16 to 22 ticks of reaction delay reached no closer than 563 m on that pass.",
     "left_s": 1, "level_s": 20

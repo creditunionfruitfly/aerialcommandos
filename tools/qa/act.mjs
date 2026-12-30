@@ -15,6 +15,9 @@ const json=file=>JSON.parse(readFileSync(file))
 const rate=json('data/flight/easy.json').tick_hz
 const recordSound=process.env.RECORD_ACT==='1'
 const alternate=process.env.ALT_ROUTE==='1'
+const early=process.env.EARLY_BANK
+if(early)assert.ok(['left','right'].includes(early),'EARLY_BANK must be left or right')
+const drift=early?{...json('data/measurement.json').early_bank,input:early==='left'?'a':'d'}:null
 const swan=json('data/missions/swan-song.json').flight
 const resume=process.env.CHECK_RESUME==='1'
   ?json('data/strings.json')[json('data/flags.json').defaults.swan_route?'m02.tail':'m02.pair']
@@ -70,7 +73,7 @@ function observeMixer() {
 
 // Run next to the display callbacks, so input never waits for a round trip
 // to the test process. Never set a score, pilot position or checkpoint.
-async function flyChapter({mission,rate,ticks,checkpoint,alternate,maxSeconds,missTanker}) {
+async function flyChapter({mission,rate,ticks,checkpoint,alternate,maxSeconds,missTanker,drift}) {
   // Follow the same on-screen instructions that a pilot sees, using
   // the factory bindings and the reaction time in data/flight/act-one.json.
   function controlFor(s) {
@@ -234,10 +237,12 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,maxSeconds,mi
       release=['v','t','g','f'].includes(choice)?s.ticks+Math.round(rate/12):Infinity
       cues.push({input:choice,after:s.ticks-since,...observation})
       if(choice&&!has('first-action'))capture('first-action',s)
+      if(drift&&s.advice?.endsWith('to center the marked duck.')&&!has('correct'))capture('correct',s)
       if(mission===1&&choice==='space'&&!has('shoot'))capture('shoot',s)
       if(mission===1&&choice==='d'&&!has('turn'))capture('turn',s)
     }
-    set(command?command.split(' '):[])
+    if(drift&&s.ticks>=drift.tick&&s.ticks<drift.tick+Math.round(drift.seconds*rate))set([drift.input])
+    else set(command?command.split(' '):[])
   }
   set([])
 
@@ -330,7 +335,7 @@ async function play(page,url) {
       const id='m0'+mission
       if(recordSound)await page.evaluate(()=>window.takeSound())
       const {photos,...report}=await page.evaluate(flyChapter,{
-        mission,rate,ticks,checkpoint:mission===2?resume?.caption:null,
+        mission,rate,ticks,drift,checkpoint:mission===2?resume?.caption:null,
         alternate,maxSeconds:2*swan.route_limit_s
       })
       if(recordSound) {
@@ -378,6 +383,15 @@ async function play(page,url) {
         const hit=timeOf('m01.first_hit.01'),twins=timeOf('m01.parade')
         assert.ok(twins-hit>=Math.floor(lines['m01.first_hit.01'].duration_s*rate),
           'The first-hit line and caption must finish before the twins are announced')
+        if(drift) {
+          const nudge=report.cues.find(c=>c.advice?.endsWith('to center the marked duck.'))
+          assert.ok(nudge&&nudge.tick>drift.tick&&nudge.tick<hit,'No correction before firing')
+          assert.equal(nudge.input,drift.input==='a'?'d':'a','Correction banked away from the duck')
+          assert.ok(photos.some(p=>p.name==='correct'))
+          assert.deepEqual(errors,[])
+          console.log('Recovered from the early bank to the',early,'at tick',nudge.tick)
+          return
+        }
       }
       if(mission!==1&&mission!==3)assert.ok(stop.fleetLoaded>0)
       assert.ok(!heard.some(v=>mission!==1&&v.includes('m01_first_hit')))

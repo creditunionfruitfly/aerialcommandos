@@ -117,9 +117,12 @@ async function keyboardTips({state,key,select,shot}) {
 
   await edit()
   await select('Edit bindings')
-  // Inverted pitch uses the forward part of the physical stick for nose up.
-  await select('Nose down')
+  // Rebind by the effect the menu promises with pitch inverted.
+  await select('Nose up')
   await key('j')
+  await select('Nose down')
+  await key('u')
+  await shot('inverted-bindings')
   await select('Power up')
   await key('k')
   await key('Escape') // Controls
@@ -128,6 +131,16 @@ async function keyboardTips({state,key,select,shot}) {
   const tip=await shot('remapped')
   assert.ok(tip.grounded&&tip.throttle>s.throttle,'Rebound power key did not move the throttle')
   assert.equal(tip.advice,takeoff('K','J'))
+
+  // Reversing the axis again must exchange the two remapped directions.
+  await edit()
+  await select('Invert pitch')
+  await resume()
+  assert.equal((await state()).advice,takeoff('K','U'))
+  await edit()
+  await select('Restore bindings')
+  await resume()
+  assert.equal((await state()).advice,takeoff('Left Shift','S'))
 }
 
 function checkPrompts(trace,win) {
@@ -202,6 +215,12 @@ async function rehearse(browser,url,which) {
       await freeFlightTips(ui)
       assert.deepEqual(errors,[])
       return
+    }
+    if(which==='keyboard') {
+      await select('Flight Manual')
+      const manual=await shot('keyboard-defaults')
+      assert.deepEqual([manual.page,manual.selected],['help','View or edit bindings'])
+      await ui.key('Escape')
     }
     await select('Campaign')
     await select('Flight model')

@@ -202,7 +202,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             adjust(Action::source,"Device",bindings.source==BindingMenu::Source::keyboard?"Keyboard":bindings.source==BindingMenu::Source::pad?"Gamepad":"Flight stick");
             for(std::size_t i=0;i<controlSlots.size();++i) {
                 if(bindings.source!=BindingMenu::Source::keyboard && controlSlots[i].slot>0) continue;
-                add(Action::rebind,controlSlots[i].name,bindings.value(int(i),pilot),int(i));
+                add(Action::rebind,controlSlots[i].label(o.invert),bindings.value(int(i),pilot),int(i));
             }
             backRow();
             hint=bindings.note.empty()?"Select a control to change it. Press Esc to go back.":bindings.note;

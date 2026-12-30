@@ -67,6 +67,11 @@ struct ControlSlot {
     const char* name;
     unsigned part=0;
     unsigned slot=0;
+    constexpr const char* label(bool inverted) const {
+        // The stored binding stays on its physical stick direction.
+        if(id==Do::pitch&&inverted)return part==0?"Nose up":"Nose down";
+        return name;
+    }
 };
 inline constexpr std::array controlSlots{
     ControlSlot{Do::pitch,"Nose down",0}, ControlSlot{Do::pitch,"Nose up",2},

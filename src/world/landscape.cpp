@@ -6,6 +6,7 @@
 #include "district_cover.hpp"
 #include "eola.hpp"
 #include "tile_lod.hpp"
+#include "parcel_pool.hpp"
 
 #include <algorithm>
 #include <glm/gtc/matrix_transform.hpp>
@@ -126,9 +127,9 @@ void fill(std::span<Vertex> vertices, Patch p) {
     }
 }
 
-Scene build(std::span<const Patch> patches) {
+Scene build(std::span<const Patch> patches,cover::field::Plan& plan) {
     MeshBuilder builder;
-    const auto maps = detail::groundMaps(builder);
+    const auto maps = detail::groundMaps(builder,&plan);
     const auto material = builder.material(detail::groundMaterial("Florida coast and cover",ground_detail::roughness),maps);
     Geometry shape;
     std::vector<std::uint32_t> sections;
@@ -150,11 +151,16 @@ Scene build(std::span<const Patch> patches) {
 }
 } // namespace
 
+TerrainSurface::TerrainSurface() : blocks(std::make_unique<neighborhood::Pool>()) {}
+TerrainSurface::~TerrainSurface()=default;
+
 void TerrainSurface::load(engine::stage::Stage& stage, const std::filesystem::path& content) {
     stream.load(content);
     rings.reset(fort(), 0);
     const auto patches = rings.patches();
-    model = stage.load(build(patches), "Florida terrain");
+    cover::field::Plan plan;
+    model = stage.load(build(patches,plan), "Florida terrain");
+    blocks->load(stage,plan);
     object = stage.spawn(model);
     displayed.assign(patches.begin(), patches.end());
     publication.reset(patches.size());
@@ -181,7 +187,9 @@ bool TerrainSurface::warm(engine::stage::Stage& stage, vec3 position) {
 bool TerrainSurface::publish(engine::stage::Stage& stage, Projected eye, float height, vec3 origin) {
     bool dirty = origin != shift;
     if (dirty) {
-        (void)stage.move(object, glm::translate(glm::mat4(1), -origin), engine::stage::Motion::teleport);
+        const auto at=glm::translate(glm::mat4(1),-origin);
+        (void)stage.move(object,at,engine::stage::Motion::teleport);
+        (void)stage.move(blocks->object,at,engine::stage::Motion::teleport);
         shift = origin;
     }
     const bool moving = rings.advance(eye, height);
@@ -200,6 +208,7 @@ bool TerrainSurface::publish(engine::stage::Stage& stage, Projected eye, float h
         }
         displayed[i] = next;
     }
+    if (blocks->update(stage,eye,height)) dirty=true;
     if (dirty) ++displayedRevision;
     return dirty;
 }

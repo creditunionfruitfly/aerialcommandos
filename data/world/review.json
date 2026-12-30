@@ -3,5 +3,6 @@
   "width": 1280, "height": 720, "vertical_fov_deg": 60,
   "near_m": 0.3, "far_m": 50000, "south_ratio": 0.6,
   "cruise_m": 6800, "high_m": 3000, "approach_m": 780, "pass_m": 55,
-  "sweep_samples": 120
+  "sweep_samples": 120,
+  "lake_run_m": [3400,362,-3400], "tampa_run_m": [1650,362,1950]
 }

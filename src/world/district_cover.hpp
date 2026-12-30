@@ -7,15 +7,15 @@
 // District meshes and moving terrain share one projected surface. Keep its
 // texture bit-identical so Stage can share the image across all three models.
 namespace world::detail {
-inline engine::render::Texture groundTexture() {
+inline engine::render::Texture groundTexture(cover::field::Plan* plan) {
     constexpr unsigned side=cover::field::width;
     return {"Florida ground cover",side,side,std::bit_width(side),engine::render::Format::srgb8,
-            cover::field::texture()};
+            cover::field::texture(plan)};
 }
 
 // This is the same three-map budget as the previous surface. Only the
 // albedo needs individual roof and canopy marks at flight altitude.
-inline MeshBuilder::Maps groundMaps(MeshBuilder& builder) {
+inline MeshBuilder::Maps groundMaps(MeshBuilder& builder,cover::field::Plan* plan=nullptr) {
     using namespace engine::render;
     namespace lod = tile_lod;
     namespace d = ground_detail;
@@ -23,7 +23,7 @@ inline MeshBuilder::Maps groundMaps(MeshBuilder& builder) {
     constexpr unsigned side = unsigned(lod::surface_pixels);
     constexpr unsigned step = width/side;
     static_assert(std::has_single_bit(side) && width%side==0);
-    auto color=groundTexture();
+    auto color=groundTexture(plan);
     Texture normal{"Canopy relief",side,side,std::bit_width(side),Format::rgba8,{}};
     Texture orm{"Soil texture",side,side,std::bit_width(side),Format::rgba8,{}};
     const auto sample=[&](unsigned x,unsigned z) {

@@ -47,6 +47,21 @@ struct Surface {
     float developed;
 };
 
+inline vec2 shift(vec2 world) {
+    namespace d = ground_detail;
+    return d::warp_m*vec2(detail::bank::field(world/d::drift_m),
+                          detail::bank::field((world+vec2(d::offset_m,0))/d::drift_m));
+}
+
+inline vec2 coordinates(vec2 at) {
+    // Orient the surface in metres, with V south. Small, smooth variations
+    // in local scale hide the repeating footprint. Neither UV nor the warp
+    // depends on the terrain grid currently available or on a render origin.
+    namespace d = ground_detail;
+    const vec2 world(at.x+d::axis*at.y,d::axis*at.x-at.y);
+    return (world+shift(world))/(d::pixels*d::metres_per_pixel);
+}
+
 // Share the projected surface between all four families. This costs
 // no extra stream, per-tile map or draw call.
 // Work in projected metres so the same site always has the same finish.
@@ -65,14 +80,8 @@ inline Surface paint(const Ground& site, vec2 at) {
     }
     const auto value = sand*style::shell + grass*style::shoots + wetland*style::reed + built*style::roof;
     const float speck = detail::noise(int(at.x),int(at.y))*ink::land_variation;
-    // Orient the surface in metres, with V south. Small, smooth variations
-    // in local scale hide the repeating footprint. Neither UV nor the warp
-    // depends on the terrain grid currently available or on a render origin.
     namespace d = ground_detail;
-    const vec2 world(at.x+d::axis*at.y,d::axis*at.x-at.y);
-    const auto offset=vec2(detail::bank::field(world/d::drift_m),
-                           detail::bank::field((world+vec2(d::offset_m,0))/d::drift_m));
-    const auto uv=(world+d::warp_m*offset)/(d::pixels*d::metres_per_pixel);
+    const auto uv=coordinates(at);
     const auto color = site.tint*(1.f+speck+value);
     // A low but dry neighborhood should keep the same surface detail as
     // upland streets. Only the interval below the lowest encoded dry

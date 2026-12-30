@@ -23,6 +23,7 @@ class Deck {
     std::string_view coast{"shore"};
     bool primed{},airborne{},inSeat{},paused{},underwater{},important{};
     unsigned variant{};
+    void prepare(int mission);
     void music(int index);
     void startVoice();
     s::Voice loop(std::string_view cue,s::Group group);
@@ -32,7 +33,7 @@ class Deck {
     explicit Deck(const std::filesystem::path& root);
     void gains(const ui::Options& options);
     void playTitle();
-    void prepare(int mission);
+    void brief(int mission);
     void reveal();
     void boss(float from,float to);
     void endBoss();

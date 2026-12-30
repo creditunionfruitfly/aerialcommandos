@@ -109,6 +109,16 @@ void Deck::prepare(int mission) {
            (mission==act::submarine&&line.id==act::peelRadio::sonar))
             (void)sounds.load(line.file);
 }
+void Deck::brief(int mission) {
+    silence();
+    prepare(mission);
+    if(host::quiet)return;
+    // The ramp belongs to Fort Loofah even before an air start elsewhere.
+    // The engines bus ducks for the bottle and speech. Launch and skip
+    // fade it with the other effects before the flight loops take over.
+    (void)sounds.play("loops/loop_tangent_idle",{.volume=m::brief_idle,.pitch=m::idle_pitch_min,
+                                                .loop=true,.fade=m::fade_s,.group=engines});
+}
 void Deck::music(int index) {
     if(musicCue==index)return;
     static constexpr std::array coastScore{"music/mus_act1_calm","music/mus_act1_fight","music/mus_act1_finale"};

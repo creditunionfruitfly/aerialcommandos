@@ -217,8 +217,7 @@ class Commandos final : public host::Game {
     }
     void briefing() {
         warmingGround=false;
-        deck.silence();
-        deck.prepare(session.fight.mission);
+        deck.brief(session.fight.mission);
         views.reset();
         rig->jet=session.shown;
         brief.begin(world,session.shown,session.fight.mission);

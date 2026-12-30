@@ -56,8 +56,7 @@ struct Shape final : engine::animation::Finish {
 };
 
 struct Actor : Prop {
-    enum class Finish { plain, gold, collectible };
-    Finish finish{};
+    bool tinted{};
     std::shared_ptr<Shape> shape;
     void create(Stage& stage, Model model, bool pressure=false) {
         id=stage.spawn(model);
@@ -83,19 +82,16 @@ struct Actor : Prop {
         }
         return this;
     }
-    void place(Stage& stage, const sim::Vessel& v, float lag, float time) {
-        const auto paint=formation::crown(v)?Finish::gold:
-                         v.hidden&&v.kind==sim::Kind::duck?Finish::collectible:Finish::plain;
-        if(finish!=paint) {
-            finish=paint;
-            (void)stage.tint(id,paint==Finish::gold?fleet_art::gold:vec3(1));
-            (void)stage.glow(id,paint==Finish::gold?fleet_art::gold_glow:
-                                paint==Finish::collectible?fleet_art::duck_glow:vec3(0));
+    void place(Stage& stage,const sim::Vessel& v,float lag,float time,bool gilded=false) {
+        const bool crowned=formation::crown(v);
+        if(tinted!=(crowned&&!gilded)) {
+            tinted=crowned&&!gilded;
+            (void)stage.tint(id,tinted?fleet_art::gold:vec3(1));
         }
         if(shape) {
             shape->time=time;
             shape->fold=v.fold;
-            shape->crowned=paint==Finish::gold;
+            shape->crowned=crowned;
             for(int i=0;i<v.chambers;++i) {
                 const auto& cell=v.hull[std::size_t(i)];
                 shape->scale[std::size_t(i)]=sim::radius(cell)/cell.radius;
@@ -115,7 +111,7 @@ struct Sortie::Scene {
     Fleet fleet;
     Course course;
     Breach breach;
-    bool reserved{};
+    bool reserved{},gilded{};
     int prepared{};
     Model barge,peelboat;
     std::array<Actor,4> ducks;
@@ -179,6 +175,21 @@ struct Sortie::Scene {
         for(auto& s:chutes)s.hide(stage);
         originalTanker.hide(stage); tanker.hide(stage); rescue.hide(stage); visible=0;
     }
+    // The pearl and gold swans share a rig. During the outgoing pair's last
+    // fold only tint the incoming swan. Then dye the vinyl alone, leaving
+    // the crew, beak, badges and black eye masks in their original materials.
+    void plumage(const sim::Encounter& f) {
+        if(f.mission!=sim::campaign::swans)return;
+        const bool gold=formation::crown(f.vessels[0])&&!formation::visible(f.vessels[1])&&
+                        !formation::visible(f.vessels[2]);
+        if(gilded==gold)return;
+        const auto model=fleet.model(stage,sim::Kind::swan);
+        if(auto* panel=stage.material(model,"Panel")) {
+            panel->base=gold?glm::vec4(fleet_art::gold,1):glm::vec4(1);
+            panel->roughness=gold?fleet_art::crown_gloss:1.f;
+            gilded=gold;
+        }
+    }
     Actor* select(const sim::Encounter& f,std::size_t i) {
         const auto& v=f.vessels[i];
         if(!formation::visible(v))return nullptr;
@@ -214,6 +225,7 @@ struct Sortie::Scene {
         if(prepared!=fight.mission)prepare(fight.mission);
         else fleet.prepare(stage,fight.mission);
         if(flight) {
+            plumage(fight);
             course.place(stage,fight,lag);
             breach.place(stage,fight,origin,lag);
         } else {
@@ -225,7 +237,7 @@ struct Sortie::Scene {
             if(active[i]&&actor!=active[i])active[i]->hide(stage);
             active[i]=actor;
             if(actor) {
-                actor->place(stage,fight.vessels[i],lag,time);
+                actor->place(stage,fight.vessels[i],lag,time,gilded);
                 ++visible;
             }
         }

@@ -7,8 +7,7 @@
   },
   "fleet": {
     "request_s": 15, "max_bytes": 2097152, "spare_bytes": 524288, "spare_draws": 12,
-    "gold": [1, 0.56, 0.054], "gold_glow": [0.14, 0.051, 0.003],
-    "duck_glow": [0.35, 0.13, 0.007], "gold_roughness": 0.31,
+    "gold": [1, 0.59, 0.061], "gold_roughness": 0.31, "crown_gloss": 0.79,
     "ivory": [0.89, 0.91, 0.81], "ink": [0.011, 0.042, 0.092],
     "swan_oval": [22.5, 12.9, 25.4],
     "swan_neck": [0, 6, -11.6], "swan_bow": [0, 16.4, -16.5], "swan_curve": [0, 25.4, -11.2],

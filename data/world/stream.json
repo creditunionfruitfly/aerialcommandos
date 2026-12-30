@@ -55,6 +55,8 @@
     "height_scale": 10, "aerial_pixels": 1640, "strip_samples": 16384, "format_version": 1
   },
   "lod": {
+    "_source": "Design budgets for the resident grids and fixed terrain mesh. At a 160 m mesh interval the Low opening views put 18 to 24 pixels across a cell. Shore fitting ranks same-side 40 m samples by distance from an illustrative bank, in horizontal metres per vertical metre. The two slopes and changeover are design values selected from the coast and lake comparisons in docs/references/approaches.md. They never supply an elevation.",
+    "shore_step_m": 160, "bank_height_m": 3.5, "bank_run": 35, "bluff_run": 6.25,
     "region_blend_m": 1200, "theater_blend_m": 850, "region_lead_m": 19000, "theater_lead_m": 23500,
     "region_fade_m": 2700, "theater_fade_m": 2300, "resident_regions": 6, "resident_theaters": 4,
     "decode_budget_us": 720, "pool_mib": 154, "verify_samples": 16384, "uploads_per_frame": 3, "retry_s": 20, "cache_margin_m": 1800,

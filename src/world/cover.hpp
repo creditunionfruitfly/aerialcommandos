@@ -6,6 +6,7 @@
 #include "floodplain.hpp"
 #include "river_grid.hpp"
 #include "terrain.hpp"
+#include "tile_encoding.hpp"
 
 namespace world::cover {
 using glm::vec2, glm::vec3, glm::vec4;
@@ -40,6 +41,14 @@ inline Class classify(std::uint8_t kind, float depth) {
                              glm::smoothstep(0.f,ink::deep_m,depth)),sand};
         default: return {ink::channel,sand};
     }
+}
+
+inline Ground node(storage::Sample value, int spacing) {
+    namespace code = tile_encoding;
+    const float elevation = float(value.height) / code::height_scale;
+    const auto material = classify(value.land,-elevation);
+    const auto shore = (float(value.coast)-code::coast_bias)*float(spacing)/code::coast_scale;
+    return {elevation,shore,material.tint,material.layers,material.woody};
 }
 
 struct Surface {

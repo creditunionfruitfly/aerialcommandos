@@ -29,6 +29,30 @@ The preliminary M3 player uses [distance thresholds with hysteresis](../../src/w
 
 For the cloud and mist review, study the skydive and space station drop only in the owner’s [HoldMyHand Git repository](https://github.com/creditunionfruitfly/holdmyhand). Keep the repository read-only. Compare the depth, light and motion of each layer during descent. Use the sequences for visual reference only and build the game’s effects with original assets.
 
+## Reading the banks from the air
+
+On the lake and Gulf approaches, one 160 m cell could span 18 to 24 pixels at 960 × 540. Look for a string of right angles along an otherwise curved bank. The [terrain builder](../../src/world/shoreline.hpp) can now move a coarse vertex one 40 m survey step along either axis, staying on the same side of the waterline. The [two bank slopes](../../data/world/stream.json) rank nearby samples. The selected point takes its height, shore distance and material from the same source as contact. The collision field is unchanged.
+
+Only a patch entirely within one loaded 40 m grid can use this fit. Its first two rows on each side stay fixed to preserve straight joins and edge normals. The fit also skips the source blend, all 10 m theater footprints, Fort Loofah and the Skyway reserve. Rebuilding a patch uses the existing four sample reads. There is no extra pass or transfer. The 298 terrain slots still contain 106,386 vertices and 190,720 triangles including skirts, or 9,097,344 bytes of vertices and indices.
+
+For the [saved Easy views](../../data/world/review.json), project pixel centers onto mean water level. Count where the 160 m triangles disagree with the contact field about land or water. This local CPU comparison against `5f1f9de` includes unchanged seams and ignores occlusion, lighting and waves.
+
+| View | Samples | Disagreements before → after | CPU µs per patch before → after |
+| --- | ---: | ---: | ---: |
+| Swan Song, trail | 30,584 | 1,207 → 926 | 128.5 → 102.1 |
+| Swan Song, course | 21,355 | 381 → 339 | 132.2 → 101.4 |
+| High Tide, open Gulf | 45,003 | 0 → 0 | 90.3 → 64.3 |
+| High Satsuma approach | 56,290 | 1,389 → 1,227 | 111.3 → 84.6 |
+| High formation turn | 81,643 | 499 → 472 | 94.9 → 69.0 |
+| Low Satsuma approach | 6,246 | 0 → 0 | — |
+| Low formation turn | 15,429 | 56 → 52 | — |
+
+An independent sweep at 10 m intervals against the interpolated regional grids reduced disagreements from 4,919,957 to 4,664,414. All 42 regions with banks improved. The three open-water grids stayed identical. At 55 m altitude the nearest changed vertices were 3,037 m away over the Gulf and 3,091 m away over the lakes. Five views along the bridge, including the pass at 31.3 m, retained every original vertex.
+
+Each rebuild time is the upper median of 16 alternating CPU batches of 27 patches after two warmups using the player tile sampler on an Apple M5. Other work was running on the machine. These timings exclude capture and rendering.
+
+Run `ctest --preset cpu -R '^shoreline$' -V` with the Florida tiles present. The [regression](../../tests/world/shoreline.cpp) isolates changed patch interiors in the saved views and checks winding, shared edges, contact heights and low passes. Fly the same routes to check the change to finer geometry and measure frame time.
+
 ## Tree shapes in Act One
 
 The first low projection over the eastern cove showed crossing sheets of leaves nearly reaching the ground. They hid the trunks. The [new stands](../../src/world/foliage.cpp) put shorter sprays around the shoulder and flatter tufts above it. That exposes the forks and the gaps between the stems. From above, solid crowns with a [broadleaf map](../../src/world/bark.hpp) hold the mass of each grove even when the individual leaflets become too small to resolve.

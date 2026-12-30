@@ -122,13 +122,9 @@ Ground lookup(const Tile& tile, std::size_t i, float u, float v) {
     const auto j = i + std::size_t(spec.cols);
     const auto fetch = [&](std::size_t at) {
         auto value = tile.grid[at];
-        Ground point{float(value.height) / code::height_scale, 0, {}};
+        Ground point{};
         if constexpr (color) {
-            point.shore = (float(value.coast) - code::coast_bias) * float(spec.spacing) / code::coast_scale;
-            const auto material = cover::classify(value.land,-point.elevation);
-            point.tint = material.tint;
-            point.layers = material.layers;
-            point.woody = material.woody;
+            point = cover::node(value,spec.spacing);
             if (!tile.photo.empty()) {
                 const unsigned sample = tile.photo[at];
                 if (sample) {
@@ -142,7 +138,7 @@ Ground lookup(const Tile& tile, std::size_t i, float u, float v) {
                                           submerged ? ink::floor_mix : ink::color_mix);
                 }
             }
-        }
+        } else point.elevation = float(value.height) / code::height_scale;
         return point;
     };
     const auto blend = [](const Ground& a, const Ground& b, float w) {
@@ -191,7 +187,7 @@ Atlas::Atlas()
             std::uint64_t(lod::pool_mib) << 20) {}
 
 std::size_t Atlas::size() const { return pool_.ready(); }
-bool Atlas::contains(const Spec& spec) const { return pool_.find(id(spec)) != nullptr; }
+const Tile* Atlas::resident(const Spec& spec) const { return pool_.find(id(spec)); }
 
 void Atlas::forget(std::uint64_t key) {
     if (std::erase_if(wanted_, [=](const auto& item) { return item.page.id == key; }))
@@ -298,8 +294,9 @@ void Atlas::link() {
     ++revision_;
 }
 
-bool Atlas::contains(const Spec& spec) const {
-    return std::ranges::any_of(entries_, [&](const auto& item) { return item.tile.spec == &spec; });
+const Tile* Atlas::resident(const Spec& spec) const {
+    for (const auto& entry : entries_) if (entry.tile.spec == &spec) return &entry.tile;
+    return nullptr;
 }
 
 void Atlas::insert(Tile&& tile) {

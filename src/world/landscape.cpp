@@ -7,6 +7,7 @@
 #include "eola.hpp"
 #include "tile_lod.hpp"
 #include "parcel_pool.hpp"
+#include "shoreline.hpp"
 
 #include <algorithm>
 #include <glm/gtc/matrix_transform.hpp>
@@ -96,16 +97,27 @@ cover::Surface surfaceAt(Patch p, int i, int j) {
             std::lerp(a.developed,b.developed,w)};
 }
 
-void fill(std::span<Vertex> vertices, Patch p) {
+template<bool fit>
+void surfaceVertices(std::span<Vertex> vertices, Patch p, const storage::Tile* region) {
     const auto home = fort();
     for (unsigned j = 0; j < across; ++j) {
         for (unsigned i = 0; i < across; ++i) {
-            const auto surface = surfaceAt(p,int(i),int(j));
-            const auto site = p.point(int(i),int(j));
+            auto site = p.point(int(i),int(j));
+            cover::Surface surface;
+            if (fit && shoreline::interior(i,j)) {
+                const auto sample = shoreline::sample(*region,site);
+                surface = cover::paint(sample,int(site.east),int(site.north));
+            } else surface = surfaceAt(p,int(i),int(j));
             const auto at = vec3(local(site,home,surface.height));
             vertices[j*across+i] = {at,detail::up,surface.uv,{1,0,0,-1},{surface.tint,surface.developed}};
         }
     }
+}
+
+void fill(std::span<Vertex> vertices, Patch p) {
+    // Select once per rebuilt patch. Ordinary levels retain their original inner loop.
+    if (const auto* region = shoreline::source(p)) surfaceVertices<true>(vertices,p,region);
+    else surfaceVertices<false>(vertices,p,nullptr);
     for (unsigned j = 0; j < across; ++j) {
         for (unsigned i = 0; i < across; ++i) {
             const auto k = j * across + i;

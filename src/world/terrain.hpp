@@ -25,7 +25,9 @@ class Atlas {
   public:
     Atlas();
     void insert(storage::Tile&& tile);
-    bool contains(const storage::Spec& spec) const;
+    // Borrow only until the next stream update.
+    const storage::Tile* resident(const storage::Spec& spec) const;
+    bool contains(const storage::Spec& spec) const { return resident(spec) != nullptr; }
     void evict(const storage::Spec& spec);
     void clear();
     std::uint32_t revision() const { return revision_; }

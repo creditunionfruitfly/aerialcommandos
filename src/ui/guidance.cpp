@@ -191,15 +191,35 @@ std::string direction(const ::game::Guidance& guide,const sim::State& jet,const 
     if(jet.stall)return "Stall    /    Ease the nose down and add power";
     if(jet.bailed)return "Rescue boat on the way";
     const auto& h=f.hud;
+    if(guide.cue==C::service||guide.cue==C::escort) {
+        if(guide.supply&&jet.speed>swan_data::tank_approach_mps)
+            return jet.mode==sim::Mode::easy?"Release boost. Approach the blimp at cruise.":
+                pairKey(controls,Do::throttle,false)+"    Reduce power for the refuel.";
+        using H=::game::Guidance::Height;
+        if(guide.height==H::release)return jet.mode==sim::Mode::easy?"Release pitch. Let the nose settle.":
+                                                                     "Level the nose. Hold this height.";
+        if(guide.height!=H::hold) {
+            const bool up=guide.height==H::climb;
+            return std::string(up?"Climb with ":"Descend with ")+pitch(controls,up,inverted)+
+                (guide.supply?" to meet Juice Box.":" to enter the sonar gate.");
+        }
+    }
     switch(guide.cue) {
         case C::blocked:return "Climb or circle east for a clear line over the lake.";
         case C::turn:
+            if(guide.supply||f.mission==route::submarine) {
+                const bool right=guide.angle>0;
+                const auto turn=bankKey(controls,right)+(right?"    Turn right":"    Turn left");
+                if(guide.supply)return turn+" to Juice Box for a refill.";
+                if(route::survey(f))return turn+(jet.position.z<guide.mark.z?
+                    ". Circle south and cross heading north.":" toward the green sonar gate.");
+                return turn+(route::boss(f)?" toward Big Peel.":" toward the marked escort.");
+            }
             if(f.mission==route::barges&&h.releaseIn<0)return "Circle back. Align with the barge before the drop.";
-            if(f.mission==route::submarine&&route::survey(f))
-                return "Circle south of the green gate. Cross heading north.";
             return "Follow the arrow to line up another pass.";
-        case C::service:return "Fly beside the blimp for "+integer(juice_data::rearm_s)+" seconds to rearm.";
-        case C::stay:return "Stay alongside Juice Box. Hold your height.";
+        case C::service:return "Center the diamond. Fly beside Juice Box for "+integer(juice_data::rearm_s)+" seconds.";
+        case C::stay:return "Fly straight. Hold this height until the refill is complete.";
+        case C::escort:return "Fly through the green sonar gate heading north.";
         case C::travel:
             if(f.mission==route::barges)return "Orange away. Watch for the splash.";
             if(f.mission==route::submarine&&route::boss(f))return "Chambers marked. Watch for incoming fruit.";
@@ -211,7 +231,7 @@ std::string direction(const ::game::Guidance& guide,const sim::State& jet,const 
         case C::launch:
             if(route::boss(f))return "Send one missile per cell as each lock completes.";
             return "Full lock. Press "+key(controls,Do::missile)+" once to launch.";
-        case C::gun:return "Out of missiles. Aim at the lead dot and fire short bursts.";
+        case C::gun:return key(controls,Do::guns)+"    Aim at the lead dot. Fire short bursts.";
         case C::correct:return "Adjust your course. Keep the drop cross on the barge.";
         case C::drop:return "Press "+key(controls,Do::orange)+" now.";
         case C::gate:
@@ -242,12 +262,16 @@ void routePanel(Canvas& c,const ::game::Guidance& g,const sim::State& jet,const 
     c.label(objective(g,f),left+13,top+9,15,ready?ink:aqua,Canvas::Align::left,.8f);
     c.centerText(guidePrompt(g,f,metric,controls),center.x,top+7,17,text,.3f);
     c.right(distance(g.range),left+width-13,top+9,15,text);
-    // The moving bar communicates direction without relying on a hue change.
+    // Once attached, the tanker will pass behind the pilot. Show refill
+    // progress instead of asking for a U-turn in the middle of the hose.
     const float scale=width*.5f-12;
-    const auto cursor=center.x+scale*std::clamp(g.angle/dims::turn_cue_deg,-1.f,1.f);
     c.rect(center.x-scale,top+35,scale*2,1,fade(text,.36f));
-    c.rect(center.x-1,top+32,2,7,text);
-    c.rect(cursor-4,top+32,8,6,ready?ink:amber,1);
+    if(g.cue==C::stay)c.rect(center.x-scale,top+32,scale*2*f.stock.rearm,6,aqua,1);
+    else {
+        const auto cursor=center.x+scale*std::clamp(g.angle/dims::turn_cue_deg,-1.f,1.f);
+        c.rect(center.x-1,top+32,2,7,text);
+        c.rect(cursor-4,top+32,8,6,ready?ink:amber,1);
+    }
     if(g.offCourse||g.cue==C::turn) {
         const float angle=glm::radians(g.angle);
         const V2 dir(std::sin(angle),-std::cos(angle)),wing(dir.y,-dir.x);

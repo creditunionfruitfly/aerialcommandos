@@ -119,8 +119,11 @@ class RoutePilot {
                 next.axis.roll=h.angle>0?1.f:-1.f;
         } else if(f.mission==route::submarine) {
             attack(next.press,h.cue==Cue::launch,game::flareWindow(r.jet,f));
-            steady=launching||h.cue==Cue::travel;
-            if(!steady&&std::abs(h.angle)>swan_data::turn_hold_deg)next.axis.roll=h.angle>0?1.f:-1.f;
+            next.press.guns=h.cue==Cue::gun;
+            steady=launching||h.cue==Cue::travel||h.cue==Cue::stay;
+            if(h.cue==Cue::turn)next.axis.roll=h.angle>0?1.f:-1.f;
+            next.axis.pitch=float(h.height==Height::climb)-float(h.height==Height::descend);
+            if(next.axis.pitch!=0)mark.y=h.altitude;
         }
     }
 

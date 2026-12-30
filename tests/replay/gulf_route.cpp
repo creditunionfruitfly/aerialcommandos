@@ -136,10 +136,52 @@ bool recover() {
     }
     return empty.log.rearmed&&f.stock.missiles==int(missile_data::carried)&&outbound::boats(f);
 }
+
+// Rounded pose relative to Juice Box at tick 45093 of the first northern
+// WebGPU flight (5f1f9de). Both escorts are clear. The nose is just five
+// degrees off, enough to miss the entire refill window if we only see ALT.
+bool tanker(Mode mode,bool miss) {
+    using Cue=game::Guidance::Cue;
+    Sortie r(route::submarine,mode,Jet::tangent,Beat::range);
+    auto& f=r.f;
+    r.jet=airStart(mode,f.juiceBox+glm::vec3(-32,67.5f,4534),glm::radians(-4.84f),easy::cruise_mps,Jet::tangent);
+    f.stock.missiles=2;
+    r.shiftIfNeeded();
+    RoutePilot pilot(r,false,usual);
+    const auto initial=game::guidance(r.jet,f);
+    if(!initial.supply||initial.cue!=Cue::turn||initial.angle<=0)return false;
+    bool emptyTurn=false,attached=false,clearBeforeReveal=false;
+    for(int tick=0;tick<play::ticks(230)&&f.result==Result::flying;++tick) {
+        if(r.cinematic) {
+            r.advance({},{});
+            continue;
+        }
+        const auto g=game::guidance(r.jet,f);
+        if(g.supply&&g.range>juice_data::rearm_distance_m&&
+           std::abs(g.angle)>swan_data::turn_hold_deg&&g.cue!=Cue::turn)return false;
+        if(g.supply&&g.cue==Cue::turn&&f.stock.missiles==0)emptyTurn=true;
+        if(g.cue==Cue::stay) {
+            if(!g.supply||g.offCourse||f.stock.rearm<=0)return false;
+            attached=true;
+        }
+        clearBeforeReveal|=route::survey(f)&&r.log.rearmed>0;
+        // Ignore the first refill on the second flight. Recover with the
+        // empty rack by following the prompts all the way back to the boss.
+        if(miss&&route::survey(f)&&g.supply)r.advance({},{});
+        else pilot.fly(r);
+    }
+    if(f.result==Result::won&&f.hits>=3&&r.log.rearmed==1&&attached&&
+       clearBeforeReveal!=miss&&emptyTurn==miss)return true;
+    std::fprintf(stderr,"Tanker mode %d, miss %d, beat %d, hits %d, refills %d, reason %d\n",
+                 int(mode),miss,int(f.beat),f.hits,r.log.rearmed,int(f.reason));
+    return false;
+}
 } // namespace
 
 int main() {
     if(!recover())return 1;
+    for(const auto mode:{Mode::easy,Mode::sim})for(bool miss:{false,true})
+        if(!tanker(mode,miss))return 7;
     world::Stream stream;
     const bool mapped=world::test::available();
     if(mapped)stream.load(world::test::directory());

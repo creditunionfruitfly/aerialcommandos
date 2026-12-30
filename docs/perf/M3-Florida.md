@@ -29,8 +29,6 @@ These runs used Auto on an Apple M5 with 16 GB of memory. Each row covers 360 di
 | Naples Pier | 60.00 | 17.5 | 60.00 | 16.7 |
 | Key West | 60.00 | 17.4 | 60.00 | 16.8 |
 
-The [long flight](../../tests/flights/skyway.json) separately measures GPU time, tile arrivals and the committed WebAssembly heap. The owner selects [reference machines](machines.md) for qualification.
-
 ## Cloud lighting during a bank
 
 Small changes in altitude were resetting the renderer’s lighting history. The [chase camera fit](../../src/render/sun-fit.hpp) now keeps its last shadow distances through one metre of drift. The sun still follows the camera every frame. The next climb beyond that margin, a cut, a close-up or a preset change gets a fresh fit. At 320 m the maximum difference in reach is 7.68 m, less than 0.3%. Both runs used three 1024 px shadow cascades.
@@ -47,6 +45,20 @@ The five millisecond cutoff isolates the expensive work in `Clouds and their lig
 | Continuous refit | One metre tolerance |
 | --- | --- |
 | ![Coarse edges on the clouds during the bank to the northwest](../images/M3-bank-a.png) | ![Smooth edges on the same clouds at the same heading and bank](../images/M3-bank-b.png) |
+
+## Fort Loofah to the Skyway and back
+
+All three [scripted round trips](../../tests/flights/skyway.json) passed the [GPU, memory and streaming checks](../../tools/qa/route.py) on Apple M5 with WebGPU on Metal at [df919ce](https://github.com/creditunionfruitfly/aerialcommandos/commit/df919ce4ec2f56299c543db3782cb770fab60020). The flight uses Medium at 960 × 540, with 30,302 draws per run. The first 60 warm the player. Each run recorded 30,239 GPU times, three pending readbacks at exit and zero lost samples. The peak committed WebAssembly heap was 755,236,864 bytes. All 90 tile arrivals stayed below twice the median wall time. No terrain request went unresolved.
+
+| Run | GPU p95 ms | GPU p99 ms | Wall median ms | Wall p95 ms | Wall maximum ms | Slowest tile arrival / wall median | Profiler hitches |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 14.60 | 15.89 | 13.90 | 19.00 | 53.39 | 1.351 | 2 |
+| 2 | 15.87 | 19.27 | 15.52 | 21.67 | 64.10 | 1.366 | 6 |
+| 3 | 16.03 | 18.37 | 15.61 | 22.06 | 80.72 | 1.598 | 13 |
+
+RaySynapse reported a median GPU p95 of 15.87 ms against the 16.6 ms budget. The median GPU p99 was 18.37 ms. The [owner’s reference machines](machines.md) still need their own runs.
+
+**Long frames remain visible in the timing data.** Of 21 flagged intervals, three were the final draw. The [web recorder](../../host/web/host.js) waits for outstanding queue submissions before ending that frame. The other 18 occurred at different frames on each pass. None coincided with a tile arrival. One was four draws later, at frame 25,339 on run 3. Recording commands took 3.2 ms there, compared with the usual 0.9 ms. The slowest interval came 306 frames before the nearest tile change, with 14.62 ms on the CPU and 10.59 ms on the GPU. The trace does not account for the rest of that interval. The stricter hitch-free flight goal remains open.
 
 ## Camera continuity
 

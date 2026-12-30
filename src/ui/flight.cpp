@@ -100,7 +100,10 @@ std::string_view tip(const sim::State& jet,const sim::Encounter& f) {
             case sim::Beat::departure:return wet_copy::departure;
             case sim::Beat::range:return wet_copy::range;
             case sim::Beat::parade:return wet_copy::parade;
-            case sim::Beat::approach:return f.returning && jet.mode==sim::Mode::sim?wet_copy::sim_final:wet_copy::approach;
+            case sim::Beat::approach:
+                if(!f.returning||jet.mode!=sim::Mode::sim)return wet_copy::approach;
+                if(jet.gear>0&&jet.flaps>0)return "Gear and flaps down. Track the runway and ease the nose up to land.";
+                return wet_copy::sim_final;
         }
     }
     if(jet.grounded)return wet_copy::departure;
@@ -296,6 +299,9 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     const bool tipOn=menu.options.hints||jet.stall||jet.bailed||f.hud.incoming;
     if(mission) {
         if(tipOn)messageLine(c,c.h-44,ui::direction(guide,jet,f,menu.options.invert,controls),f.hud.incoming?amber:white);
+        if(menu.options.captions)messageLine(c,c.h-100,caption,aqua);
+    } else if(f.campaign&&jet.mode==sim::Mode::easy) {
+        if(tipOn)messageLine(c,c.h-44,trainingAdvice(jet,f,origin,menu.options.invert,controls),white);
         if(menu.options.captions)messageLine(c,c.h-100,caption,aqua);
     } else {
         if(tipOn)strip(c,c.h-91,tip(jet,f));

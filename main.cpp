@@ -682,6 +682,9 @@ class Commandos final : public host::Game {
             if(menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)
                 out.text("advice",ui::direction(guide,jet,f,menu.options.invert,player));
             out.number("waypointHeight_m",guide.altitude);
+        } else if(playing()&&f.mission==1&&jet.mode==sim::Mode::easy&&f.result==sim::Result::flying&&
+                  (menu.options.hints||jet.stall||jet.bailed)) {
+            out.text("advice",ui::trainingAdvice(jet,f,session.origin,menu.options.invert,player));
         }
         out.number("bank_rad",jet.bank); out.number("throttle",jet.throttle);
         out.number("gear",jet.gear); out.flag("grounded",jet.grounded);

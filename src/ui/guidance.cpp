@@ -1,5 +1,6 @@
 #include "ui/guidance.hpp"
 #include "flares_data.hpp"
+#include "game/training.hpp"
 
 namespace ui {
 namespace {
@@ -35,6 +36,49 @@ std::string objective(const ::game::Guidance& g,const sim::Encounter& f) {
     return std::string(noun)+"   "+count(g.current,g.total);
 }
 } // namespace
+
+std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::vec3 origin,
+                           bool inverted,const Controls& controls) {
+    using L=::game::Lesson;
+    const auto stick=[&](bool right) {
+        const auto binding=controls.prompt(Do::roll).binding;
+        if(binding.size()==4)return controls.text(engine::input::Binding(binding.parts[right?3:1]));
+        return std::string(right?"stick right":"stick left");
+    };
+    const auto thrust=[&] {
+        const auto binding=controls.prompt(Do::throttle).binding;
+        if(binding.size()==2)return controls.text(engine::input::Binding(binding.parts[1]));
+        return key(controls,Do::throttle);
+    };
+    if(jet.stall)return "Stall. Ease the nose down and add power.";
+    const auto clue=::game::lesson(jet,f,origin);
+    const auto turn=clue==L::right||clue==L::circleRight;
+    switch(clue) {
+        case L::power:return "Hold "+thrust()+" for take-off power.";
+        case L::rotate:return "Keep power on. Hold "+pitch(controls,true,inverted)+" to climb.";
+        case L::level:return "Release the controls. Close in on the duck.";
+        case L::holdFire:return "Hold steady while the missile locks.";
+        case L::fire:return "Hold "+key(controls,Do::guns)+" to fire carrots.";
+        case L::missile:return "Locked. Tap "+key(controls,Do::missile)+" to launch.";
+        case L::switchTarget:return "Tap "+key(controls,Do::lock)+" for the other duck.";
+        case L::crossing:return "Missiles away. Keep the wings level.";
+        case L::steam:return "Release the trigger to cool the guns.";
+        case L::climb:return "Climb with "+pitch(controls,true,inverted)+" to get clear.";
+        case L::descend:return "Descend with "+pitch(controls,false,inverted)+" toward the water.";
+        case L::circleRight: case L::circleLeft:
+            return "Hold "+stick(turn)+" to turn back to the ducks.";
+        case L::extend:return "Fly straight to make room for a turn.";
+        case L::right: case L::left:
+            return "Hold "+stick(turn)+(f.returning?" to turn north to the runway.":" to turn south.");
+        case L::south:return "Release the bank. Fly south past the field.";
+        case L::release:return "Release all controls for landing assist.";
+        case L::final:return "Landing assist on. Keep the controls free.";
+        case L::brakes:return "Wheels down. Let the jet roll to a stop.";
+        case L::goAround:return "Missed the gate. Hold "+key(controls,Do::reset)+" to retry.";
+        case L::rescue:return "Rescue boat on the way.";
+    }
+    return {};
+}
 
 std::string guidePrompt(const ::game::Guidance& g,const sim::Encounter& f,bool metric,const Controls& controls) {
     const auto& h=f.hud;

@@ -1,5 +1,5 @@
 {
-  "_source": "README The campaign, data/campaign.json and docs/canon.md. Fort Loofah and these airborne bath toys are invented. Timing, dialogue, geometry, safe training limits and waves are game design values. All positions are metres east, up and south of Fort Loofah.",
+  "_source": "README The campaign, data/campaign.json and docs/canon.md. Fort Loofah and these airborne bath toys are invented. Timing, dialogue, geometry, safe training limits and waves are game design values. Easy training prompts use the 80 m/s launch cue, measured pitch and bank lead, and design margins tested with the three airframes between zero and one second of input delay. All positions are metres east, up and south of Fort Loofah.",
   "id": "wet-feet",
   "theater": "fort-loofah",
   "flight": {
@@ -10,6 +10,9 @@
     "downwind": [2550, 235, 4050],
     "turn_radius_m": 1230,
     "approach_lock_m": 1150,
+    "pull_mps": 80, "lead_up_s": 1.94, "level_m": 142, "lower_m": 75, "upper_m": 255,
+    "roll_out_deg": 0.4, "straight_deg": 8.25, "final_deg": 12,
+    "intercept_deg": 40, "wings_level_deg": 10, "turn_start_m": 4000, "aim_m": 1650,
     "first_gag_s": 24, "gulp_fraction": 0.74
   },
   "duck": {

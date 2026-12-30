@@ -38,6 +38,8 @@ Look at the bottom right before leaving. **Progress lasts until exit** means the
 
 Follow the captions and flight markers. Hold **Space** for carrots. In **Practice Range**, press **T** to select a target, wait for a lock and press **V** to fire a missile. **G** drops an orange. Hold **R** for one second to retry.
 
+If you drift after takeoff in Easy, follow the correction toward the marked duck. Level the wings when the prompt changes and fire when the lead dot is in place. In Sim, lower the gear and extend the flaps on final. Watch the airspeed and slow toward **175 kt** (**90 m/s**) before easing the nose up to land. The landing prompt uses your own bindings and units.
+
 ## Fly Act 1
 
 At the debrief choose **Next mission**. Leave flight tips on for the first run. Follow the lower line for the next control. The bar above the jet counts targets or gates.
@@ -45,6 +47,8 @@ At the debrief choose **Next mission**. Leave flight tips on for the first run. 
 The duck arrow above the radar points to an optional bonus. Fly within 180 m of the hidden duck and finish the mission to earn its call-sign badge. You can collect it without firing.
 
 The last four missions each offer two routes. Fly toward either marker, or tap **T** at the fork to switch the compass. In Easy, release the turn key when the card calls for level wings. Keep going between checkpoints. After returning to the title, **Continue** restarts from the last safe approach.
+
+When **Juice Box** appears, aim at the ring to the left of the blimp. Match the indicated height. Once rearming starts, hold your course for three seconds while the countdown runs. The tanker will pass on your right.
 
 | Mission | What to watch |
 | --- | --- |

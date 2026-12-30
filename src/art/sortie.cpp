@@ -233,7 +233,7 @@ struct Sortie::Scene {
         else fleet.prepare(stage,fight.mission);
         if(flight) {
             plumage(fight);
-            course.place(stage,fight,lag);
+            course.place(stage,fight,lag,jet.position);
             breach.place(stage,fight,origin,lag);
         } else {
             course.hide(stage);

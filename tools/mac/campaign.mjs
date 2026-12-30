@@ -20,9 +20,12 @@ const movie=join(contents,'Resources/app/web/bath-times-over.mp4')
 const film=existsSync(movie)
 const folder=process.env.EVIDENCE_DIR??resolve('builds',milestone,'campaign')
 const profile=mkdtempSync(join(tmpdir(),'capy-campaign-'))
-const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio'],timeout:90000})
+const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile],timeout:90000})
 try {
   const page=await testWindow(app)
+  // Keep the decoder's audio clock running. Process-wide muting stalled
+  // the MP4 at frame zero in a hidden window on the M5.
+  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].webContents.setAudioMuted(true))
   const {errors,interrupt,skipMovie,expectRetry}=campaignEvents(page,film?statSync(movie).size:0)
   page.on('console',msg=>{if(msg.text().includes('so it was skipped'))errors.push(msg.text())})
   // The test profile supplies both answers to the native confirmation. Never

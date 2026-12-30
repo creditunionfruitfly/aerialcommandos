@@ -182,14 +182,18 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
         }
         if(chart())paintChart(c,jet,origin);
         if(page==Page::debrief&&!sparring) {
-            c.label("WET FEET     /     "+std::to_string(points)+" POINTS",x,151,18,amber);
+            const auto chapter=std::string(sim::campaign::name(number).label);
+            c.label(chapter+"    /    "+std::to_string(points)+" POINTS",x,151,17,amber);
             constexpr std::array badges{"FINISH","CLEAN RUN","HIDDEN DUCK"};
+            constexpr std::array rewards{"Camouflage","Nose art","Call sign"};
             for (int i=0;i<3;++i) {
                 const float cx=x+width*(float(i)+.5f)/3;
                 const bool earned=(medals&(1<<i))!=0;
                 c.ring({cx,225},20,2,earned?amber:ash,32);
                 c.centerText(earned?"+":"-",cx,203,27,earned?amber:ash);
                 c.centerText(badges[std::size_t(i)],cx,258,13,earned?white:ash,1);
+                if(features::act_one&&(added&(1<<i)))
+                    c.centerText(rewards[std::size_t(i)],cx,281,14,aqua);
             }
         }
     }
@@ -211,7 +215,20 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
         }
         const float labelX=x+(focus?33:17);
         c.label(r.label,labelX,top+(line-4-size*1.34f)/2,size,fg,Canvas::Align::left,.3f);
-        if(!r.value.empty()) {
+        if(page==Page::missions&&index<::game::available&&r.enabled()) {
+            const int bits=saves.pilot.medals[std::size_t(index)];
+            c.right(r.value,x+width-111,top+(line-4-21)/2,15,focus?ink:aqua);
+            for(int j=0;j<3;++j) {
+                const V2 at(x+width-82+float(j)*29,top+(line-4)/2);
+                const bool earned=bits&(1<<j);
+                const Color edge=focus?ink:earned?amber:ash;
+                c.ring(at,9,1.5f,edge,20);
+                if(earned) {
+                    c.line(at+V2(-4,0),at+V2(-1,3),2,edge);
+                    c.line(at+V2(-1,3),at+V2(5,-4),2,edge);
+                }
+            }
+        } else if(!r.value.empty()) {
             const Color valueColor=focus?ink:r.enabled()?aqua:fog;
             const int available=int((width-(labelX-x)-float(r.label.size())*size*.54f-36)/9);
             auto value=trimLine(r.value,std::size_t(std::max(6,available)));

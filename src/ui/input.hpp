@@ -8,7 +8,9 @@
 
 namespace ui {
 enum class Key { up, down, left, right, accept, back, quick, pick, tap, scrollUp, scrollDown,
-                 look, chart, photo, photoLight, photoFilter, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR, near, far, open, shut, faster, slower, fullscreen, reel, testView };
+                 look, chart, photo, photoLight, photoFilter, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR,
+                 near, far, open, shut, faster, slower, fullscreen, reel, testView,
+                 reel2,reel3,reel4,reel5,recordV,recordG,recordT,recordF };
 inline std::vector<engine::input::Action> navigation() {
     using namespace engine::input;
     using K=engine::input::Key;
@@ -24,6 +26,16 @@ inline std::vector<engine::input::Action> navigation() {
         {Key::back,"back",Type::button,{K::escape,K::backspace,Pad::east}},
         {Key::testView,"testView",Type::button,{K::digit5}},
         {Key::reel,"opening",Type::button,{K::digit6}},
+        // Replay files can only send the starter keys. Read these aliases
+        // exclusively in a quiet player, never in the live bindings.
+        {Key::reel2,"reel2",Type::button,{K::digit1}},
+        {Key::reel3,"reel3",Type::button,{K::digit2}},
+        {Key::reel4,"reel4",Type::button,{K::digit3}},
+        {Key::reel5,"reel5",Type::button,{K::digit4}},
+        {Key::recordV,"recordV",Type::button,{K::up}},
+        {Key::recordG,"recordG",Type::button,{K::down}},
+        {Key::recordT,"recordT",Type::button,{K::right}},
+        {Key::recordF,"recordF",Type::button,{K::left}},
         {Key::quick,"quick",Type::button,{K::space}},
         {Key::pick,"pick",Type::button,{Mouse::left}},
         {Key::tap,"tap",Type::button,{Touch::tap}},

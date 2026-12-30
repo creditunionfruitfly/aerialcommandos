@@ -176,11 +176,20 @@ class Commandos final : public host::Game {
     }
     void takeoff() {
         warmingGround=false;
+        const auto old=session.origin;
+        const bool boarding=session.onRamp;
+        session.depart(saves);
+        if(boarding) {
+            setOrigin(old);
+            selectAircraft();
+            sortie.reset();
+            scenery.resetWater(session.shownTime);
+        }
         views.reset();
         views.update(session.shown,session.fight,menu.options,0);
         place();
         deck.launch(session.fight);
-        if(session.fight.campaign&&session.fight.beat==sim::Beat::departure)deck.say("m01.takeoff.01",true);
+        if(session.fight.mission==1&&session.fight.beat==sim::Beat::departure)deck.say("m01.takeoff.01",true);
         page(Page::none);
     }
     void screening(bool replay) {
@@ -200,9 +209,11 @@ class Commandos final : public host::Game {
 #endif
         page(Page::none);
     }
-    void launch(Command what,bool showBriefing=false) {
+    void launch(Command what,bool showBriefing=false,int chapter=1) {
         const auto old=session.origin;
-        session.start(what,menu,saves,flying);
+        session.start(what,menu,saves,flying,chapter);
+        const bool scene=session.fight.campaign&&(showBriefing||(!host::quiet&&session.needsBriefing));
+        if(scene)session.board();
         selectAircraft();
         sortie.reset();
         setOrigin(old);
@@ -224,7 +235,7 @@ class Commandos final : public host::Game {
         if(newCampaign&&features::opening_film) {
             screening(false);
             page(Page::none);
-        } else if(newCampaign||showBriefing||(!host::quiet&&what==Command::finish))briefing();
+        } else if(scene)briefing();
         else takeoff();
     }
     void title() {
@@ -245,6 +256,11 @@ class Commandos final : public host::Game {
             case Command::flyTo:case Command::resumeFree:case Command::range:
             case Command::newGame:case Command::continueGame:case Command::finish:
             case Command::checkpoint:launch(result.action);break;
+            case Command::startMission:case Command::advanceMission:
+                launch(result.action,false,result.argument);break;
+            case Command::equip:
+                saves.pilot.equip(std::size_t(result.argument),result.direction);
+                saves.request();break;
             case Command::reel:screening(true);break;
             case Command::waypoint:hud.waypoint=true;page(Page::none);break;
             case Command::close:page(Page::none);break;
@@ -299,6 +315,13 @@ class Commandos final : public host::Game {
         if(host::quiet&&nav.pressed(ui::Key::accept)&&features::campaign&&!f.campaign) {
             // Recorded flights use the starter's small replay key set.
             if(nav.down(ui::Key::left))menu.options.mode=sim::Mode::sim;
+            if(features::act_one) {
+                constexpr std::array keys{ui::Key::reel2,ui::Key::reel3,ui::Key::reel4,ui::Key::reel5};
+                for(std::size_t i=0;i<keys.size();++i)if(nav.down(keys[i])) {
+                    launch(Command::startMission,nav.down(ui::Key::up),int(i)+2);
+                    return;
+                }
+            }
             launch(nav.down(ui::Key::right)?Command::range:Command::newGame,nav.down(ui::Key::up));
             return;
         }
@@ -307,7 +330,13 @@ class Commandos final : public host::Game {
         hud.board=k.down(Do::squad);
         hud.noticeLeft=std::max(0.f,hud.noticeLeft-sim::tick);
         const auto in=session.read(k,menu.options.invert);
-        const auto buttons=session.triggers(k,deck.order());
+        auto buttons=session.triggers(k,deck.order());
+        if(host::quiet&&f.mission>=sim::campaign::swans) {
+            buttons.missile|=nav.pressed(ui::Key::recordV);
+            buttons.orange|=nav.pressed(ui::Key::recordG);
+            buttons.lock|=nav.pressed(ui::Key::recordT);
+            buttons.flares|=nav.pressed(ui::Key::recordF);
+        }
         views.beforeTick(f);
         session.simulate(in,buttons,saves,menu.destination);
         scenery.waterStep(sim::tick);
@@ -321,7 +350,7 @@ class Commandos final : public host::Game {
                 scenery.impact(position,event.speed,event.subject==int(sim::Shot::orange));
         }
         for(const auto& v:f.vessels)
-            if(v.active&&!v.flat&&(v.kind==sim::Kind::barge||v.kind==sim::Kind::peelboat))
+            if(v.active&&!v.flat&&(v.kind==sim::Kind::barge||v.kind==sim::Kind::peelboat||v.kind==sim::Kind::bigPeel))
                 scenery.wake(v.position+session.origin,v.velocity,2*v.hull[0].radius);
         deck.step(session.current,session.previous,in,f);
         if(session.current.body.guard>0)hud.message("Terrain clearance");
@@ -568,6 +597,11 @@ class Commandos final : public host::Game {
             out.number("chartElevation_m",place.position.y);
         }
         out.flag("campaign",f.campaign&&flying);out.integer("beat",int(f.beat));
+        out.integer("mission",flying?f.mission:0);out.integer("gate",f.hud.gate);
+        out.flag("secret",f.secret);out.flag("safe",!sim::campaign::armed(f));
+        out.flag("dropReady",f.hud.inBasket);out.number("releaseIn",f.hud.releaseIn);
+        out.flag("obstructed",f.hud.obstructed);out.integer("chamber",f.hud.chamber);
+        out.integer("reason",int(f.reason));out.number("reveal",f.reveal);
         out.flag("range",f.sparring&&flying);out.integer("target",f.hud.target);out.number("lock",f.stock.lock);
         out.integer("wakeRows",scenery.peakWakeRows());
         out.integer("hits",f.hits);out.integer("impacts",f.impacts);
@@ -587,6 +621,11 @@ class Commandos final : public host::Game {
         out.integer("result",int(f.result));out.integer("medals",f.medals);
         out.flag("logbook",saves.ready);out.flag("bookmark",saves.pilot.freeFlight);
         out.flag("savedCampaign",saves.pilot.campaign);
+        out.integer("savedMission",saves.pilot.mission);out.integer("savedBeat",saves.pilot.beat);
+        out.flag("briefPending",saves.pilot.briefPending);
+        for(int n=1;n<=::game::available;++n)out.integer("medals0"+std::to_string(n),saves.pilot.medals[std::size_t(n-1)]);
+        out.integer("camouflage",saves.pilot.livery[0]);out.integer("noseArt",saves.pilot.livery[1]);
+        out.integer("badge",saves.pilot.livery[2]);
         const auto& cache=::world::streaming();
         out.integer("resident",cache.resident);out.integer("pending",cache.pending);
         out.integer("misses",cache.misses);out.text("lastMiss",cache.lastMiss);

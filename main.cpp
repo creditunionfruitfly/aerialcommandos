@@ -325,7 +325,7 @@ class Commandos final : public host::Game {
             menuInput(nav);
             return;
         }
-        hud.sample(k,player);
+        hud.sample(k,player,menu.options.invert);
         if(views.photo) {
             if(k.pressed(Do::pause)||nav.pressed(ui::Key::back)||nav.pressed(ui::Key::photo)) {
                 views.photo=views.snap=false;

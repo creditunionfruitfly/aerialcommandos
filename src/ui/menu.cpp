@@ -276,7 +276,7 @@ void Menu::change(const Row& r,int by,Command& request,engine::input::Actions& p
             o.upscale=cycle(o.upscale,by,int(Options::scaling.size()));
             if(o.upscale)o.msaa=false;
             request.graphics=true;break;
-        case Action::rebind: bindings.begin(r.arg,pilot);return;
+        case Action::rebind: bindings.begin(r.arg,pilot,o.invert);return;
         case Action::source:
             bindings.source=bindings.source==BindingMenu::Source::keyboard?BindingMenu::Source::pad:
                 bindings.source==BindingMenu::Source::pad?BindingMenu::Source::joystick:BindingMenu::Source::keyboard;

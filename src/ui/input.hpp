@@ -5,8 +5,14 @@
 #include <array>
 #include <algorithm>
 #include <cmath>
+#include <string>
 
 namespace ui {
+// Nose up is positive in both the flight controls and the input history.
+inline float pitchInput(const engine::input::State& state,bool inverted) {
+    return (inverted?1.f:-1.f)*state.stick(Do::pitch).y;
+}
+
 enum class Key { up, down, left, right, accept, back, quick, pick, tap, scrollUp, scrollDown,
                  look, chart, photo, photoLight, photoFilter, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR,
                  near, far, open, shut, faster, slower, fullscreen, reel, testView,
@@ -122,18 +128,19 @@ struct BindingMenu {
         }
         return "Unbound";
     }
-    void begin(int n,engine::input::Actions& actions) {
+    void begin(int n,engine::input::Actions& actions,bool inverted) {
         pending=n;
         const auto slot=controlSlots[std::size_t(n)];
         actions.listen(slot.id,source,slot.slot,slot.part);
-        note="Select a new control or press Esc to cancel.";
+        note=std::string("Rebind ")+slot.label(inverted)+". Press Esc to cancel.";
     }
-    bool listening(engine::input::Actions& actions) {
+    bool listening(engine::input::Actions& actions,bool inverted) {
         if(pending<0) return false;
         if(const auto change=actions.heard()) {
             const bool bound=actions.bind(*change);
             if(bound) host::settings().set("controls",actions.save());
-            note=bound?"Binding saved":"That control cannot be combined with this action.";
+            note=std::string(controlSlots[std::size_t(pending)].label(inverted))+
+                 (bound?" binding saved.":" cannot use that control.");
             pending=-1;
         } else if(actions.listening()==0) {
             pending=-1; note.clear();

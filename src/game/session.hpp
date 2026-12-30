@@ -156,7 +156,7 @@ class Session : public Snapshot {
         return true;
     }
     sim::Input read(const engine::input::State& k,bool inverted) {
-        return {(inverted?1.f:-1.f)*k.stick(Do::pitch).y,k.stick(Do::roll).x,k.axis(Do::yaw),
+        return {ui::pitchInput(k,inverted),k.stick(Do::roll).x,k.axis(Do::yaw),
                 k.axis(Do::throttle),k.down(Do::brakes),k.pressed(Do::gear),edge(k.axis(Do::flaps),flaps),
                 edge(k.axis(Do::trim),trim),k.pressed(Do::reset)};
     }

@@ -95,7 +95,7 @@ class Menu {
     std::string_view currentPage() const;
     std::string_view description() const {return hint;}
     void sampleAxes();
-    bool hearing(engine::input::Actions& pilot) {return bindings.listening(pilot);}
+    bool hearing(engine::input::Actions& pilot) {return bindings.listening(pilot,options.invert);}
     Command step(const Keys& key,engine::input::Actions& pilot,const ::game::Saves& saves,const Layout& view);
     void draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& saves,
               const sim::State& jet,glm::vec3 origin,bool blocked);

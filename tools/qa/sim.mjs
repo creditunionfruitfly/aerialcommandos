@@ -91,7 +91,7 @@ async function play({inputs,ticksPerSample,hz}) {
 
 const takeoff=(power,up)=>power+' for power. Raise the nose with '+up+' at 156 kt / 80 m/s.'
 
-async function keyboardTips({state,key,select,shot}) {
+async function keyboardTips({state,key,hold,select,shot}) {
   const end=Date.now()+120000
   let s=await state()
   while(s.mode==='briefing'||!s.viewReady) {
@@ -100,6 +100,17 @@ async function keyboardTips({state,key,select,shot}) {
   }
   assert.ok(s.mode==='sim'&&s.grounded&&s.campaign)
   assert.equal(s.advice,takeoff('Left Shift','S'))
+  const pitchHistory=async(down,up)=>{
+    // Read the rendered action history. Exercise both signs on each
+    // setting so a previous entry cannot satisfy the next assertion.
+    for(const [button,sign] of [[down,'-'],[up,'+']]) {
+      await hold(button,12)
+      const footer=(await state()).actions
+      assert.ok(footer.split(/\s{2,}/).includes('pitch '+sign),
+        button+' should show pitch '+sign+', saw '+footer)
+    }
+  }
+  await pitchHistory('w','s')
   const edit=async()=>{
     await key('Escape')
     await select('Options')
@@ -114,15 +125,17 @@ async function keyboardTips({state,key,select,shot}) {
   await select('Invert pitch')
   await resume()
   assert.equal((await state()).advice,takeoff('Left Shift','W'))
+  await pitchHistory('s','w')
 
   await edit()
   await select('Edit bindings')
   // Rebind by the effect the menu promises with pitch inverted.
   await select('Nose up')
+  assert.equal((await shot('inverted-waiting')).selected,'Nose up')
   await key('j')
   await select('Nose down')
   await key('u')
-  await shot('inverted-bindings')
+  assert.equal((await shot('inverted-bindings')).selected,'Nose down')
   await select('Power up')
   await key('k')
   await key('Escape') // Controls
@@ -131,16 +144,19 @@ async function keyboardTips({state,key,select,shot}) {
   const tip=await shot('remapped')
   assert.ok(tip.grounded&&tip.throttle>s.throttle,'Rebound power key did not move the throttle')
   assert.equal(tip.advice,takeoff('K','J'))
+  await pitchHistory('u','j')
 
   // Reversing the axis again must exchange the two remapped directions.
   await edit()
   await select('Invert pitch')
   await resume()
   assert.equal((await state()).advice,takeoff('K','U'))
+  await pitchHistory('j','u')
   await edit()
   await select('Restore bindings')
   await resume()
   assert.equal((await state()).advice,takeoff('Left Shift','S'))
+  await pitchHistory('w','s')
 }
 
 function checkPrompts(trace,win) {

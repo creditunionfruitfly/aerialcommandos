@@ -464,13 +464,15 @@ class Commandos final : public host::Game {
             return;
         }
         const bool closeUp=views.inside()||views.photo||brief.active()||portrait;
-        auto effects=raster::frame(jet.position,false,controls.output,*pipeline,closeUp);
+        const auto change=views.cameras.changed();
+        const bool sameShot=change==camera::Change::none||change==camera::Change::blend;
+        if(!sameShot)controls.sunFit.reset();
+        auto effects=raster::frame(jet.position,false,controls.output,*pipeline,controls.sunFit,closeUp);
 #ifdef RAYSYNAPSE_CONTINUOUS_PROBES
         // The same flight can pause or blend while its probe grid settles.
         // A new shot or chart jump still needs the full lighting reset.
         if(flying&&!intro.active()&&!brief.active()&&!views.photo&&raster::bounces()) {
-            const auto change=views.cameras.changed();
-            continuousProbes=change==camera::Change::none||change==camera::Change::blend;
+            continuousProbes=sameShot;
             effects.diffuseLight=gpu::DiffuseLight::probes;
             effects.continuousProbes=continuousProbes;
         }

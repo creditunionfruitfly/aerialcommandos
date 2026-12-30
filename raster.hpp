@@ -3,6 +3,7 @@
 #include "loofah.hpp"
 #include "render/materials.hpp"
 #include "render/sampling.hpp"
+#include "render/sun-fit.hpp"
 #include "world/water.hpp"
 #include "features.hpp"
 #include "sun_data.hpp"
@@ -265,12 +266,12 @@ inline engine::gpu::Lighting lighting(const host::World& world) {
 }
 
 inline engine::gpu::Effects frame(glm::vec3 player, bool motionFilter, host::OutputSwitch& output,
-                                  engine::gpu::Pipeline& pipeline, bool closeUp = false) {
+                                  engine::gpu::Pipeline& pipeline, SunFit& sunFit, bool closeUp = false) {
     auto fx = effects();
     if(cascades()) {
         // At altitude the wide default first split can cover the entire jaw
         // in a texel. Keep the near pages fine and stable as the pilot climbs.
-        const auto t=closeUp?1.f:std::clamp(player.y/sun_data::ceiling_m,0.f,1.f);
+        const auto t=sunFit.scale(player.y,closeUp);
         auto sun=engine::render::shadows::Options::sun(level().cascades,
                       std::lerp(sun_data::start_m,sun_data::end_m,t),
                       std::lerp(sun_data::ground_reach_m,sun_data::reach_m,t));
@@ -311,10 +312,12 @@ inline void toggle(engine::gpu::Pipeline& pipeline) {
 }
 struct Controls {
     host::OutputSwitch output;
+    SunFit sunFit;
     bool motionFilter = false;
     host::Preset active = host::preset;
 
     void choose(engine::gpu::Pipeline& pipeline, std::string& problem) {
+        sunFit.reset();
         try {
             select(pipeline);
             active = host::preset;
@@ -338,6 +341,7 @@ struct Controls {
             return q;
         });
         output.configured = nullptr;
+        sunFit.reset();
         select(*pipeline);
         active = host::preset;
     }

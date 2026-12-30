@@ -1,5 +1,7 @@
 #include "skyline.hpp"
-#include "materials.hpp"
+#include "arcades.hpp"
+#include "cladding_map.hpp"
+#include "roofwork.hpp"
 #include "city_paint.hpp"
 #include "city_windows.hpp"
 #include <array>
@@ -37,13 +39,18 @@ MeshBuilder::Maps windows(MeshBuilder& builder, bool ribbon) {
             const int col = int(uv.x), row = int(uv.y);
             const auto tint = noise(col, row);
             const auto blind = noise(row, -col);
+            const bool lit=noise(col,-row)+.5f<arcade::late_office;
             const bool glass = gap.x >= 0 && gap.y >= 0;
             const bool shade = blind + .5f < w::blinds_chance && pane.y > blind + w::closed_panels;
             vec3 albedo = ribbon ? w::panel : w::frame;
             vec2 relief(0.f);
             float ao = 1;
             if (glass) {
-                albedo = shade ? w::blinds : glm::mix(w::gray, w::sky, .5f + pane.y);
+                const auto slat=glm::fract(uv.y*arcade::slats);
+                const auto interior=lit ? arcade::sunset : w::blinds;
+                const auto glazing=glm::mix(w::gray,w::sky,.5f+pane.y);
+                albedo=shade ? interior*(1.f+arcade::slat_gain*(slat-.5f))
+                             : (lit ? glm::mix(interior,glazing,pane.y+.5f) : glazing);
                 albedo *= 1.f + w::drift*tint;
                 relief = pane * w::ripple;
                 if (gap.x < texel.x) relief.x -= glm::sign(pane.x)*w::recess;
@@ -68,13 +75,17 @@ void facade(Batch& batch, const Tier& tier, int i, vec3 tint) {
     const auto id = batch.next();
     batch.quad(a, b, c0, d0, tint);
     const auto width = std::max(1.f, std::round(glm::distance(b,a) / w::bay_m));
-    const auto floors = std::max(1.f, std::round((tier.high - tier.low) / w::floor_m));
-    const auto start = vec2(float(i), float(i % int(w::rows))*w::pane_row_scale);
+    const float y=std::max(tier.low,tier.building.lot.ground);
+    const auto floors = std::max(1.f, std::round((tier.high-y)/w::floor_m));
+    const auto origin=tier.building.lot.center;
+    const auto start=vec2(float((i+int(origin.x))%int(w::panes)),
+                          float((i+int(origin.y))%int(w::rows))*w::pane_row_scale);
     for (unsigned v = 0; v < 4; ++v) {
         auto& p = batch.mesh.vertices[id+v];
         const float above = glm::clamp((p.position.y - tier.building.lot.ground) / tier.building.lot.height, 0.f, 1.f);
         p.color *= vec4(vec3(std::lerp(d::skirt_shade, 1.f, std::sqrt(above))),1);
-        const vec2 tile((v == 1 || v == 2) ? width : 0.f, v >= 2 ? floors : 0.f);
+        if (tier.skin!=Skin::pane && tier.skin!=Skin::ribbon) continue;
+        const vec2 tile((v==1||v==2)?width:0.f,floors*(p.position.y-y)/(tier.high-y));
         p.uv = (start + tile) / vec2(w::panes,w::rows);
     }
 }
@@ -147,65 +158,21 @@ void crown(Batch& trim, const Tier& tier) {
     }
 }
 
-// Billboards and signs stay out. Parapets, access hatches and fans break up
-// the largest shapes in a view from the cockpit.
-void equipment(Batch& metal, Batch& trims, const Tier& tier, Random& random) {
-    const auto& b = tier.building;
-    if (tier.skin == Skin::copper || b.lot.form == Form::crown || b.lot.form == Form::step) return;
-    // Keep the smaller edge roofs flat. Their surveyed height already
-    // includes the roofline and the window and parapet meshes remain.
-    if (b.lot.form==Form::block && b.lot.height<d::low_m.x) return;
-    const auto lift = b.roof();
-    const auto startMetal = metal.next();
-    const auto startTrim = trims.next();
-    const auto shade = 1.f - d::detail_variation * random.unit();
-    const auto shift = vec3(random.range(-1,1) * tier.cap.x, 0, random.range(-1,1) * tier.cap.y) * d::house_shift;
-    const auto mount = b.lot.form == Form::block ? d::skylight_m : d::roof_room_m;
-    const float pitch = d::vent_pitch_m;
-    const auto end = int(random.unit() * (d::vent_rows+1));
-    metal.box(shift + up*(mount.y*.5f), mount, c::metal * shade);
-    metal.slab(shift + up*(mount.y + d::sunshade_m), mount.x, mount.z, c::bitumen);
-    const auto count = std::min(end,int((tier.cap.x - std::abs(shift.x))*2.f/pitch));
-    for (int i = 0; i < count; ++i) {
-        const auto x = (float(i) - .5f*float(count-1))*pitch;
-        const auto z = shift.z > 0 ? -pitch : pitch;
-        if (tier.cap.y <= pitch + d::vent_m.z*.5f) break;
-        const vec3 foot(x + shift.x, 0, z);
-        metal.box(foot + up*(d::vent_m.y*.5f), d::vent_m, c::metal);
-        const auto lip = foot + up*d::vent_m.y;
-        trims.rod(lip, lip + up*d::sunshade_m, d::intake_m, d::grille_m, c::grille, 8, true);
-    }
-    if (count && tier.cap.x > mount.x && tier.cap.y > mount.z) {
-        const auto a = shift + vec3(-mount.x, d::sunshade_m, 0);
-        const auto z = shift + vec3(mount.x, d::sunshade_m, 0);
-        trims.rod(a,z,d::sunshade_m,d::sunshade_m,c::metal,4);
-    }
-    const auto axis = [&](vec3 v) {
-        return vec3(b.right.x*v.x + b.along.x*v.z, v.y, b.right.y*v.x + b.along.y*v.z);
-    };
-    const auto place = [&](Batch& batch, std::uint32_t start) {
-        for (auto index = start; index < batch.next(); ++index) {
-            auto& v = batch.mesh.vertices[index];
-            v.position = axis(v.position) + b.at(vec2(0.f), lift);
-            v.normal = axis(v.normal);
-            v.tangent = {axis(vec3(v.tangent)),v.tangent.w};
-        }
-    };
-    place(metal, startMetal);
-    place(trims, startTrim);
-}
 } // namespace
 
 static Scene skyline(std::span<const Building> sites) {
-    Batch stone, panes, bands, metal;
+    Batch stone, panes, bands, metal, glass;
     stone.repeat = d::roof_pitch_m;
+    metal.repeat = arcade::sheet_spacing_m;
     for (const auto& building : sites) {
         const auto tint = paint(building);
         urban::tiers(building, [&](const Tier& tier) {
             for (int i = 0; i < tier.sides(); ++i) {
                 const auto shade = 1.f - d::side_shade*(.5f + noise(i, int(building.lot.center.x)));
                 switch (tier.skin) {
-                case Skin::stone: facade(stone, tier, i, tint*shade); break;
+                case Skin::stone:
+                    if (!streetfront::podium(stone,glass,tier,i,tint*shade)) facade(stone,tier,i,tint*shade);
+                    break;
                 case Skin::ribbon: facade(bands, tier, i, tint*shade); break;
                 case Skin::pane: facade(panes, tier, i, tint*shade); break;
                 case Skin::copper: facade(metal, tier, i, c::copper*shade); break;
@@ -221,25 +188,40 @@ static Scene skyline(std::span<const Building> sites) {
     }
     MeshBuilder mesh;
     stone.submit(mesh, {.name="Pale stone", .roughness=c::concrete_roughness}, aggregate(mesh,unsigned(w::edge),true));
-    panes.submit(mesh, {.name="Recessed glazing", .metallic=1}, windows(mesh,false));
+    const auto glazing=windows(mesh,false);
+    panes.submit(mesh, {.name="Recessed glazing", .metallic=1}, glazing);
+    glass.submit(mesh, {.name="Sheltered entries",.emissive=arcade::inside,.metallic=1},glazing);
     bands.submit(mesh, {.name="Spandrel ribbon", .metallic=1}, windows(mesh,true));
-    metal.submit(mesh, {.name="Copper and zinc", .roughness=c::metal_roughness, .metallic=c::metallic});
+    metal.submit(mesh, {.name="Copper and zinc", .roughness=c::metal_roughness, .metallic=c::metallic},rolled(mesh));
     return mesh.finish();
 }
 
 static Scene fixtures(std::span<const Building> sites) {
-    Batch trim, metal;
+    std::array<Layered,4> roofs;
+    Layered metal;
+    metal.repeat=alloy::metres;
     Random random{std::uint32_t(d::seed)};
     for (const auto& building : sites) {
+        const auto p=building.lot.center;
+        auto& trim=roofs[(p.x>0?1u:0u)+(p.y>0?2u:0u)];
+        trim.repeat=alloy::metres;
         urban::tiers(building, [&](const Tier& tier) {
-            crown(trim, tier);
-            if (tier.high == building.roof()) equipment(metal, trim, tier, random);
+            const auto start=trim.mark();
+            crown(trim,tier);
+            if (start!=trim.mark() && (tier.skin==Skin::ribbon || tier.skin==Skin::pane))
+                trim.omitDistant(start,d::rib_width_m);
+            streetfront::lobby(trim,tier,paint(building));
+            if (tier.high!=building.roof()) return;
+            streetfront::coping(trim,tier,paint(building));
+            roofwork::fit(metal,trim,tier,random);
         });
     }
-    MeshBuilder mesh;
-    trim.submit(mesh, {.name="Window rails", .roughness=c::roof_roughness});
-    metal.submit(mesh, {.name="Roof fans", .roughness=c::metal_roughness, .metallic=c::metallic});
-    return mesh.finish();
+    Levels builder;
+    const auto panels=rolled(builder.mesh);
+    const auto rail=builder.mesh.material({.name="Window rails",.roughness=c::roof_roughness},panels);
+    for (auto& trim : roofs) builder.add(trim,rail);
+    builder.add(metal,{.name="Roof fans",.roughness=c::metal_roughness,.metallic=c::metallic},panels);
+    return builder.finish();
 }
 Scene downtown() { return skyline(urban::downtown()); }
 Scene rooftops() { return fixtures(urban::downtown()); }

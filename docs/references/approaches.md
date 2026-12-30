@@ -50,6 +50,19 @@ Build the review tool as below, then run `python -B tools/map/review.py eola --l
 
 These are local measurements with a 1,280 × 720 viewport and 60° vertical lens. The camera looks toward each group's origin from the south. The figures include every planting batch admitted to that view by the test. The player's visibility, actual camera, terrain streaming and GPU cost require a separate flight review. The projection used to inspect leaf shapes omits the player's lighting, wind, shadows and reflections.
 
+## Reading the skyline
+
+The first close projection along the river at Tampa showed dark plinths with no doors. The [entries](../../src/world/arcades.hpp) now follow the grade beneath the measured towers in both districts. Tall glazed bays and pairs of doors sit under projecting rain covers. Each opening replaces part of the stone wall so a second surface cannot shimmer through the pane. Look for warm rooms among the cooler windows at dusk and the brighter horizontal lines of the awnings at noon.
+
+Bank over a flat roof and look for the lip along the perimeter, pressed seams on the access rooms, hooded vents and six pitched blades in the [condensers](../../src/world/roofwork.hpp). Climb away in the same light. The outer rim of each fan becomes simpler, followed by the fine ribs and ledges. The towers retain their footprints, stepped profiles and [curtain wall maps](../../src/world/downtown.cpp). Equipment and shading details remain decorative. Collision uses the existing surveyed masses.
+
+| Buildings, triangles before culling | 3,000 m | 780 m | 55 m |
+| --- | ---: | ---: | ---: |
+| Tampa skyline and fixtures | 18,960 | 42,424 | 53,892 |
+| Orlando skyline and fixtures | 16,070 | 36,460 | 46,556 |
+
+The [same flight](#repeating-the-measurement) drives both groups. Each district shares one set of glazing maps between the entries and upper floors. Four sectors let the stage choose different levels across a district on the same approach.
+
 ## Static geometry in Blender
 
 The optional [review tool](../../tools/map/review.cpp) calls the same mesh builders as the player. The [packer](../../tools/map/review.py) preserves positions, normals, UVs, tangent frames, vertex colors, lamp emission and material maps in [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) with [emission strength](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md) for bright lamps.

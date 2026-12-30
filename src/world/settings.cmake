@@ -123,6 +123,9 @@ file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/bridge_trace.inc" CO
 capy_settings(district data/world/downtown.json layout)
 capy_settings(city_paint data/world/downtown.json palette)
 capy_settings(city_windows data/world/downtown.json windows)
+capy_settings(alloy data/world/streetscape.json panels)
+capy_settings(arcade data/world/streetscape.json arcade)
+capy_settings(roof_plant data/world/streetscape.json plant)
 
 capy_settings(central data/world/lakefront.json layout)
 capy_settings(street_paint data/world/lakefront.json streets)

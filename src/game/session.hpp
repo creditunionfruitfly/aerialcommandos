@@ -144,7 +144,7 @@ class Session : public Snapshot {
         needsBriefing=false;
     }
     void remember(Saves& saves,int point) {
-        if(!saves.ready||saves.readOnly||current.bailed||fight.sparring)return;
+        if(!saves.ready||saves.readOnly()||current.bailed||fight.sparring)return;
         if(!fight.campaign)saves.pilot.mark(current,origin,point);
         saves.request();
         autoSave=0;

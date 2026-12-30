@@ -256,7 +256,7 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
                       mission?guide.mark:f.campaign?f.hud.waypoint:place.position-origin;
     const auto warn=mission?sim::campaign::plan(f.mission).warning:wet_flight::edge_warning_m;
     const bool boundary=(armed||mission)&&sim::campaign::margin(f,jet.position+origin)<warn;
-    const auto status=flightNotice(boundary,noticeLeft>0,saves.notice>0,saves.confirmed);
+    const auto status=flightNotice(boundary,noticeLeft>0,saves.notice>0,saves.confirmed());
     // Keep even an off-axis target and its range above the confirmation.
     if(status==FlightNotice::saved)saved(c,saves.note);
     if(!views.cameras.live(flight_camera::View::portrait))sights(c,camera,jet,f,beacon,!outbound&&marker);

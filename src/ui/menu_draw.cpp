@@ -97,11 +97,12 @@ void titleScreen(Canvas& c,int selected,const ::game::Saves& saves,bool captions
     hint(left,"SPACE","Quick flight");
     hint(left+183,"ENTER","Select");
     const auto build=std::string(GAME_COMMIT).substr(0,8);
-    const auto message=saves.notice>0?saves.note:"FORT LOOFAH     /     "+build;
+    const auto warning=saves.warning();
+    const auto message=warning.empty()?(saves.notice>0?saves.note:"FORT LOOFAH     /     "+build):std::string(warning);
     // The orange throttle catches the light directly behind the build number.
     constexpr auto plate=display::deck_build;
-    if(saves.notice<=0)c.rect(c.w-left-plate.x+10,c.h-52,plate.x,plate.y,fade(ink,plate.z),4);
-    c.right(message,c.w-left,c.h-48,13,fog,1,true);
+    if(saves.notice<=0||!warning.empty())c.rect(c.w-left-plate.x+10,c.h-52,plate.x,plate.y,fade(ink,plate.z),4);
+    c.right(message,c.w-left,c.h-48,13,warning.empty()?fog:amber,warning.empty()?1.f:0.f,true);
 }
 }
 
@@ -287,6 +288,8 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
     c.rect(0,sh-51,sw,1,fade(fog,.27f));
     c.label("ESC    Back      /      ENTER    Select      /      Arrows    Navigate",x,sh-36,15,white);
     const std::string build=std::string(GAME_COMMIT).substr(0,8);
-    c.right(saves.notice>0?saves.note:"FORT LOOFAH     /     "+build,sw-x,sh-35,13,fog,1);
+    if(const auto warning=saves.warning();!warning.empty())
+        c.right(warning,sw-x,sh-35,15,amber);
+    else c.right(saves.notice>0?saves.note:"FORT LOOFAH     /     "+build,sw-x,sh-35,13,fog,1);
 }
 } // namespace ui

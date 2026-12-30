@@ -75,7 +75,8 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             break;
         case Page::missions:
             header="MISSION LOGBOOK";
-            hint="Replay for medals. Your campaign checkpoint stays saved.";
+            hint=saves.warning().empty()?"Replay for medals. Your campaign checkpoint stays saved.":
+                "Replay for medals. Keep your place in this session.";
             for(int n=1;n<=::game::available;++n) {
                 const auto title=std::string(sim::campaign::name(n).row);
                 switch(::game::chapters.entry(p,n)) {
@@ -140,7 +141,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             add(Action::close,"Resume flight");
             if(!mission&&!sparring) {
                 next(Page::chart,"Florida chart","M");
-                add(saves.ready && !saves.readOnly ? Action::savePosition:Action::locked,"Save position");
+                add(saves.ready && !saves.readOnly() ? Action::savePosition:Action::locked,"Save position");
             }
             if(features::photo) add(Action::photo,"Photo mode","P");
             add(Action::checkpoint,mission?"Retry checkpoint":"Restart flight");

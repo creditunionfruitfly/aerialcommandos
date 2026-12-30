@@ -743,6 +743,7 @@ class Commandos final : public host::Game {
         out.integer("pops",f.popped);out.integer("score",f.score);
         out.number("bottleSeconds",f.bottle.seconds);out.flag("bottle",f.bottle.visible);out.integer("gulps",f.bottle.mouthfuls);
         out.integer("result",int(f.result));out.integer("medals",f.medals);
+        out.text("saveWarning",saves.warning());
         out.flag("logbook",saves.ready);out.flag("bookmark",saves.pilot.freeFlight);
         out.flag("savedCampaign",saves.pilot.campaign);
         out.integer("savedMission",saves.pilot.mission);out.integer("savedBeat",saves.pilot.beat);

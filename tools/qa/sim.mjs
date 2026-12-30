@@ -2,7 +2,7 @@
 // Each flight uses a real WebGPU player with a fresh, isolated logbook.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {existsSync,writeFileSync} from 'node:fs'
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {chromium} from 'playwright'
 import {serve} from '../site/serve.mjs'
@@ -210,6 +210,48 @@ async function freeFlightTips({state,key,select,shot}) {
   }
 }
 
+// Refuse only this disposable profile's pilot storage. Settings, assets,
+// the campaign and the input stream use their ordinary paths.
+const noticeMs=1000*JSON.parse(readFileSync('data/play.json','utf8')).simulation.notice_s
+function disabledStorage() {
+  const open=IDBFactory.prototype.open
+  IDBFactory.prototype.open=function(name,...args) {
+    if(String(name).startsWith('raysynapse/'))throw new DOMException('Storage unavailable','SecurityError')
+    return open.call(this,name,...args)
+  }
+}
+
+async function checkWriteRecovery(page,{key,select,state,shot,ready}) {
+  // Make an explicit save fail, then allow the next save on the same slot.
+  await page.evaluate(()=>{
+    const normal=IDBDatabase.prototype.transaction
+    IDBDatabase.prototype.transaction=function(stores,mode,...args) {
+      if(this.name.startsWith('raysynapse/')&&mode==='readwrite')
+        throw new DOMException('Insufficient space','QuotaExceededError')
+      return normal.call(this,stores,mode,...args)
+    }
+    window.restoreQuota=()=>{IDBDatabase.prototype.transaction=normal}
+  })
+  const save=async failed=>{
+    await select('Save position')
+    const end=Date.now()+10000
+    while(Boolean((await state()).saveWarning)!==failed)assert.ok(Date.now()<end,'Save status did not change')
+    await key('Escape')
+  }
+  await key('Escape')
+  await save(true)
+  await page.waitForTimeout(noticeMs+500)
+  assert.equal((await shot('full-disk')).saveWarning,'Save failed. Progress at risk')
+  await page.evaluate(()=>restoreQuota())
+  await save(false)
+  assert.equal((await shot('retry-save')).saveWarning,'')
+  await page.reload()
+  await ready()
+  const end=Date.now()+20000
+  while(!(await state()).logbook)assert.ok(Date.now()<end,'Retry did not reopen')
+  assert.equal((await state()).bookmark,true)
+}
+
 async function rehearse(browser,url,which) {
   const folder=resolve(process.env.EVIDENCE_DIR??'builds/qa/sim',which)
   const tape=which==='win'||which==='loss'?JSON.parse(execFileSync(pilot,[which],{encoding:'utf8'})):null
@@ -222,13 +264,20 @@ async function rehearse(browser,url,which) {
       writeFileSync(join(folder,'pad.json'),JSON.stringify(tape))
       await page.addInitScript(attachController)
     }
+    if(which==='loss')await page.addInitScript(disabledStorage)
     await page.goto(url)
     await ready()
     const end=Date.now()+120000
     while(!(await state()).logbook)assert.ok(Date.now()<end,'Logbook did not open')
     assert.equal((await state()).savedCampaign,false)
+    const warning=which==='loss'?'Progress lasts until exit':''
+    if(warning) {
+      await page.waitForTimeout(noticeMs+500)
+      assert.equal((await shot('session-only')).saveWarning,warning)
+    }
     if(which==='free') {
       await freeFlightTips(ui)
+      await checkWriteRecovery(page,ui)
       assert.deepEqual(errors,[])
       return
     }
@@ -239,6 +288,7 @@ async function rehearse(browser,url,which) {
       await ui.key('Escape')
     }
     await select('Campaign')
+    assert.equal((await shot('campaign')).saveWarning,warning)
     await select('Flight model')
     await select('New Campaign')
     if((await state()).mode==='opening')await skipMovie('Sim '+which+' skip',async()=>{
@@ -258,6 +308,7 @@ async function rehearse(browser,url,which) {
     console.log(which,s.ticks,'ticks',s.hits,'hits',s.pops,'pops',s.medals,'medal mask',s.commit)
     assert.deepEqual(errors,[])
     assert.equal(endState.page,'debrief')
+    assert.equal(endState.saveWarning,warning)
     assert.equal(s.result,which==='win'?1:2)
     assert.equal(s.medals,which==='win'?3:0)
     checkPrompts(trace,which==='win')

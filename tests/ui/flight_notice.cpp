@@ -1,4 +1,5 @@
 #include "ui/flight_notice.hpp"
+#include "game/save_status.hpp"
 #include "ui/layout.hpp"
 #include "gag_data.hpp"
 #include "gesture.hpp"
@@ -7,6 +8,23 @@
 #include <algorithm>
 #include <cstdio>
 #include <utility>
+
+constexpr bool saveFailures() {
+    game::SaveStatus slot;
+    if(slot.readOnly()||slot.confirmed()||!slot.warning().empty())return false;
+    slot.wrote(true);
+    if(!slot.confirmed()||!slot.warning().empty())return false;
+    slot.wrote(false);
+    if(slot.confirmed()||slot.warning().empty()||slot.readOnly())return false;
+    slot.wrote(true);
+    if(!slot.confirmed()||!slot.warning().empty())return false;
+    slot.unavailable();
+    if(!slot.readOnly()||slot.confirmed()||slot.warning().empty())return false;
+    slot.protect();
+    slot.wrote(true);
+    return slot.readOnly()&&!slot.confirmed()&&!slot.warning().empty();
+}
+static_assert(saveFailures());
 
 int main() {
     using ui::flightNotice,ui::FlightNotice,ui::savedRow;

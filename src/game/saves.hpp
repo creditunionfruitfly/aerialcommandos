@@ -1,5 +1,6 @@
 #pragma once
 #include "game/bookmark.hpp"
+#include "game/save_status.hpp"
 #include "features.hpp"
 #include "host/game.hpp"
 #include "world/geo.hpp"
@@ -25,33 +26,33 @@ inline void fields(engine::save::Fields& f, Logbook& v) {
     f("heading",v.heading); f("speed",v.speed); f("grounded",v.grounded); f("destination",v.destination);
 }
 
-class Saves {
+class Saves : public SaveStatus {
     bool dirty = false;
     double elapsed{};
     engine::save::Store store{host::saveOptions()};
 
     void flush() {
-        if (!ready || !dirty || readOnly || !pilot.valid(int(::world::places().size()))) return;
+        if (!ready || !dirty || readOnly() || !pilot.valid(int(::world::places().size()))) return;
         engine::save::Parts parts;
         parts.put("pilot",pilot);
         dirty=false;
         const auto place=pilot.campaign?std::string(sim::campaign::name(pilot.mission).title):"Free Flight";
         store.save("pilot", parts, {.title="Commando",.place=place,.played=elapsed},
             [this](const auto& result) {
-                confirmed=bool(result);
+                wrote(bool(result));
                 note=result ? "Progress saved" : result.message;
                 notice=play_data::notice_s;
             });
     }
   public:
     Logbook pilot;
-    bool ready=false, readOnly=false, confirmed=false;
+    bool ready=false;
     std::string note;
     float notice{};
     Saves() {
         store.list([this](const auto& status,std::span<const engine::save::Entry> list) {
             if (!status) {
-                note=status.message; readOnly=true; ready=true; notice=play_data::notice_s;
+                note="Storage unavailable. Progress lasts until exit."; unavailable(); ready=true; notice=play_data::notice_s;
                 return;
             }
             for(const auto& item : list) if(item.slot=="pilot") {
@@ -61,7 +62,7 @@ class Saves {
                         if(features::act_one)restored.upgrade();
                         pilot=std::move(restored); elapsed=data.entry.played;
                     } else {
-                        note="Save unreadable. Original kept."; readOnly=true; notice=play_data::notice_s;
+                        note="Save unreadable. Original kept."; protect(); notice=play_data::notice_s;
                     }
                     ready=true;
                 });
@@ -70,7 +71,7 @@ class Saves {
             ready=true;
         });
     }
-    void request() { if(!host::quiet) dirty=true; }
+    void request() { if(!host::quiet&&!readOnly()) dirty=true; }
     void leave() { flush(); store.finish(); }
     void advance(float seconds,bool playing) {
         store.update();

@@ -86,33 +86,6 @@ void photo(Canvas& c,const Views& views,const Menu& menu) {
     const auto take=menu.photo.captureReady()?"Enter   Take photo":"Preparing light";
     c.centerText(std::string("J L   Focus     I K   Iris     U O   Shutter     ")+take+"     P   Fly",c.w*.5f,c.h-37,16,amber);
 }
-std::string_view tip(const sim::State& jet,const sim::Encounter& f) {
-    if(jet.bailed)return "Rescue boat on the way";
-    if(f.hud.incoming)return "Incoming fruit    /    F   Drop flares";
-    if(jet.intake>0&&jet.flapJam>0)return "Sticky flaps and intake    /    Fly beside Juice Box to rinse";
-    if(jet.intake>0)return "Sticky intake    /    Power reduced";
-    if(jet.flapJam>0)return "Sticky flaps    /    Reduced travel";
-    if(f.stock.rearm>0)return "Stay alongside Juice Box to rinse and rearm";
-    if(jet.stall)return "Stall    /    Ease the nose down and add power";
-    if(jet.landed)return "Wheels down    /    Hold B and X to stop";
-    if(jet.landing)return wet_copy::easy_final;
-    if(f.campaign) {
-        switch(f.beat) {
-            case sim::Beat::departure:return wet_copy::departure;
-            case sim::Beat::range:return wet_copy::range;
-            case sim::Beat::parade:return wet_copy::parade;
-            case sim::Beat::approach:
-                if(!f.returning||jet.mode!=sim::Mode::sim)return wet_copy::approach;
-                if(jet.gear>0&&jet.flaps>0)return "Gear and flaps down. Track the runway and ease the nose up to land.";
-                return wet_copy::sim_final;
-        }
-    }
-    if(jet.grounded)return wet_copy::departure;
-    if(float(jet.ticks)*sim::tick>display::tip_s)return {};
-    if(f.sparring)return "T   Target    /    Space   Guns    /    V   Missile    /    G   Orange";
-    if(jet.gear>0 && jet.mode==sim::Mode::sim)return wet_copy::sim_final;
-    return "W S   Pitch     A D   Bank     Shift   Power     X   Slow down     Z   Camera";
-}
 }
 
 void FlightHud::instruments(Canvas& c,const sim::State& jet,bool metric) const {
@@ -145,8 +118,9 @@ void FlightHud::instruments(Canvas& c,const sim::State& jet,bool metric) const {
     c.rect(c.w-189,109,165,35,fade(ink,.79f),5);
     c.label(jet.mode==sim::Mode::easy?"EASY":"SIM",c.w-174,116,14,amber,Canvas::Align::left,1.5f);
     c.right(decimal(jet.load)+" G",c.w-37,116,15);
-    if(jet.gear>0||jet.flaps>0||jet.airbrake>0||jet.trim!=0) {
-        const std::string levers=std::string(jet.gear>.5f?"GEAR   ":"")+(jet.flaps>0?"FLAPS "+integer(100*jet.flaps)+"%   ":"")+
+    const bool moving=jet.gear!=float(jet.body.gearTarget);
+    if(moving||jet.gear>0||jet.flaps>0||jet.airbrake>0||jet.trim!=0) {
+        const std::string levers=std::string(moving?"GEAR MOVING   ":jet.gear>=1?"GEAR DOWN   ":"")+(jet.flaps>0?"FLAPS "+integer(std::floor(100*jet.flaps))+"%   ":"")+
             (jet.airbrake>0?"BRAKE   ":"")+(jet.trim!=0?"TRIM "+decimal(jet.trim):"");
         c.right(levers,c.w-27,152,14,white,0,true);
     }
@@ -301,16 +275,13 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
         if(!mission)c.centerText("SCORE   "+std::to_string(f.score),c.w*.5f,74,14,white,1.2f,true);
     } else if(waypoint)c.centerText(place.name,c.w*.5f,78,16,amber,1,true);
     const bool tipOn=menu.options.hints||jet.stall||jet.bailed||f.hud.incoming;
-    if(mission) {
-        if(!outbound&&tipOn)messageLine(c,c.h-44,ui::direction(guide,jet,f,menu.options.invert,controls),f.hud.incoming?amber:white);
-        if(menu.options.captions)messageLine(c,c.h-100,caption,aqua);
-    } else if(f.campaign&&jet.mode==sim::Mode::easy) {
-        if(tipOn)messageLine(c,c.h-44,trainingAdvice(jet,f,origin,menu.options.invert,controls),white);
-        if(menu.options.captions)messageLine(c,c.h-100,caption,aqua);
-    } else {
-        if(tipOn)strip(c,c.h-91,tip(jet,f));
-        if(menu.options.captions)strip(c,c.h-139,caption,aqua);
+    if(tipOn&&!outbound) {
+        const bool inverted=menu.options.invert;
+        const auto advice=mission?ui::direction(guide,jet,f,inverted,controls):
+                          f.campaign?trainingAdvice(jet,f,origin,inverted,controls):flightAdvice(jet,f,inverted,controls);
+        messageLine(c,c.h-44,advice,f.hud.incoming?amber:white);
     }
+    if(menu.options.captions)messageLine(c,c.h-100,caption,aqua);
     const float noticeY=mission?131.f:116.f;
     const auto warn=mission?sim::campaign::plan(f.mission).warning:wet_flight::edge_warning_m;
     if((armed||mission)&&sim::campaign::margin(f,jet.position+origin)<warn)
@@ -321,13 +292,17 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     c.rect(0,c.h-36,c.w,36,fade(ink,.75f));
     c.label(f.campaign?sim::campaign::name(f.mission).label:f.sparring?"PRACTICE RANGE":"FREE FLIGHT",
             24,c.h-28,13,amber,Canvas::Align::left,1.2f);
-    std::string center=actions.empty()?(f.campaign||f.sparring?"P    Photo      /      ESC    Pause":"M    Chart      /      P    Photo      /      ESC    Pause"):std::string(actions);
-    if(mission&&actions.empty()) {
-        const int seconds=int(std::ceil(f.secondsLeft));
-        center=std::to_string(seconds/60)+(seconds%60<10?":0":":")+std::to_string(seconds%60)+
-            (c.w>1000?"     /     P   Photo     /     ESC   Pause":"     /     ESC   Pause");
+    std::string center(actions);
+    if(actions.empty()) {
+        if(mission) {
+            const int seconds=int(std::ceil(f.secondsLeft));
+            center=std::to_string(seconds/60)+(seconds%60<10?":0":":")+std::to_string(seconds%60)+"     /     ";
+        } else if(!f.campaign&&!f.sparring&&c.w>1000)center="M    Chart     /     ";
+        if(!mission||c.w>1000)center+="P    Photo     /     ";
+        center+=controls.prompt(Do::pause).text+"    Pause";
     }
-    if(mission&&float(center.size())*8>c.w-510)center=center.substr(0,std::size_t((c.w-510)/8)-3)+"...";
+    const auto room=std::size_t(std::max(3.f,(c.w-510)/8));
+    if(center.size()>room)center=center.substr(0,room-3)+"...";
     c.centerText(center,c.w*.5f,c.h-28,14,white,.4f);
     c.right("BUILD    "+std::string(GAME_COMMIT).substr(0,std::size_t(display::build_digits)),c.w-24,c.h-28,13,fog,.5f);
     if(board)strip(c,185,std::string(Options::plane(jet.jet))+"     /     COMMANDO      •      "+

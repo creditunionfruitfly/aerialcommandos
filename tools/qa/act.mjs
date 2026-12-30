@@ -220,8 +220,13 @@ async function play(page,url) {
     if(/^(?:audio-|swan\.pack|guide\.pack|big_peel\.pack)/.test(file))requests.push(file)
   })
   if(recordSound)await page.addInitScript(observeMixer)
-  if(installed)await page.reload()
-  else await page.goto(url)
+  // Electron starts its first navigation before Playwright attaches.
+  // Finish that load before measuring a complete document with the
+  // network probes and, if requested, an audio tap installed from boot.
+  if(installed) {
+    await ready()
+    await page.reload()
+  } else await page.goto(url)
   await ready()
   const wait=async(test,why)=>{
     const until=Date.now()+180000

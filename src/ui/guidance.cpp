@@ -1,6 +1,7 @@
 #include "ui/guidance.hpp"
 #include "flares_data.hpp"
 #include "game/training.hpp"
+#include "wet_copy.hpp"
 
 namespace ui {
 namespace {
@@ -18,6 +19,51 @@ std::string pitch(const Controls& controls,bool up,bool inverted) {
     if(prompt.binding.size()>=3)
         return controls.text(engine::input::Binding(prompt.binding.parts[forward?0:2]));
     return forward?"stick forward":"stick back";
+}
+std::string part(const Controls& controls,Do action,bool positive) {
+    const auto binding=controls.prompt(action).binding;
+    if(binding.size()!=2)return key(controls,action);
+    using namespace engine::input;
+    const auto control=binding.parts[positive?1:0];
+    // In a window the browser owns Left Control. Prefer the second
+    // keyboard pair (X by default) unless the pilot rebound the first.
+    const auto leftControl=[](Control candidate) {
+        return candidate.kind==Kind::key&&candidate.code==Control(engine::input::Key::leftControl).code;
+    };
+    if(action==Do::throttle&&!positive&&leftControl(control)) {
+        for(const auto& option:controls.list()[unsigned(action)].bindings) {
+            if(option.size()!=2)continue;
+            const auto alt=option.parts[0];
+            if((alt.kind==Kind::key||alt.kind==Kind::mouse)&&!leftControl(alt))
+                return controls.text(Binding(alt));
+        }
+    }
+    return controls.text(Binding(control));
+}
+std::string bankKey(const Controls& controls,bool right) {
+    const auto binding=controls.prompt(Do::roll).binding;
+    if(binding.size()==4)return controls.text(engine::input::Binding(binding.parts[right?3:1]));
+    return right?"stick right":"stick left";
+}
+std::string instruction(std::string_view line,bool inverted,const Controls& controls) {
+    std::string message(line);
+    // The sheet names actions. Resolve them against the active device and
+    // its bindings, including a reversed stick, instead of teaching defaults.
+    const auto replace=[&](std::string_view tag,auto describe) {
+        const auto at=message.find(tag);
+        if(at!=std::string::npos)message.replace(at,tag.size(),describe());
+    };
+    replace("{missile}",[&]{return key(controls,Do::missile);});
+    replace("{orange}",[&]{return key(controls,Do::orange);});
+    replace("{lock}",[&]{return key(controls,Do::lock);});
+    replace("{flare}",[&]{return key(controls,Do::flares);});
+    replace("{down}",[&]{return pitch(controls,false,inverted);});
+    replace("{up}",[&]{return pitch(controls,true,inverted);});
+    replace("{guns}",[&]{return key(controls,Do::guns);});
+    replace("{power}",[&]{return part(controls,Do::throttle,true);});
+    replace("{idle}",[&]{return part(controls,Do::throttle,false);});
+    replace("{brakes}",[&]{return key(controls,Do::brakes);});
+    return message;
 }
 std::string height(float m,bool metric) {
     return metric?integer(m)+" m":integer(m/display::metres_per_ft)+" ft";
@@ -37,24 +83,49 @@ std::string objective(const ::game::Guidance& g,const sim::Encounter& f) {
 }
 } // namespace
 
+std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool inverted,const Controls& controls) {
+    const auto tell=[&](std::string_view text){return instruction(text,inverted,controls);};
+    if(jet.bailed)return "Rescue boat on the way.";
+    if(f.hud.incoming)return tell("Incoming fruit. Drop flares with {flare}.");
+    if(jet.intake>0&&jet.flapJam>0)return "Sticky flaps and intake. Fly beside Juice Box to rinse.";
+    if(jet.intake>0)return "Sticky intake. Power reduced.";
+    if(jet.flapJam>0)return "Sticky flaps. Reduced travel.";
+    if(f.stock.rearm>0)return "Stay alongside Juice Box to rinse and rearm.";
+    if(jet.stall)return "Stall. Ease the nose down and add power.";
+    if(jet.landed)return jet.mode==sim::Mode::sim?tell(wet_copy::sim_final):"Wheels down. Let the jet roll to a stop.";
+    if(jet.landing)return tell(wet_copy::easy_final);
+    if(f.campaign) {
+        switch(f.beat) {
+            case sim::Beat::departure:return tell(wet_copy::departure);
+            case sim::Beat::range:return tell(wet_copy::range);
+            case sim::Beat::parade:return tell(wet_copy::parade);
+            case sim::Beat::approach:
+                if(!f.returning)return tell(wet_copy::approach);
+                switch(::game::landingCue(jet)) {
+                    using enum ::game::LandingCue;
+                    case moving:return "Gear or flaps moving. Hold steady.";
+                    case gear:return "Press "+key(controls,Do::gear)+" to lower the gear.";
+                    case flaps:return "Tap "+part(controls,Do::flaps,true)+" until the flaps reach 100%.";
+                    case ready:return "Gear and flaps down. Track the runway and ease the nose up to land.";
+                }
+        }
+    }
+    if(jet.grounded)return tell(wet_copy::departure);
+    if(float(jet.ticks)*sim::tick>display::tip_s)return {};
+    if(f.sparring)return tell("{lock}   Target    /    {guns}   Guns    /    {missile}   Missile    /    {orange}   Orange");
+    if(jet.gear>0&&jet.mode==sim::Mode::sim)return "Landing gear    /    "+key(controls,Do::gear);
+    return tell("{up}   Climb     {power}   Power     {idle}   Slow down     ")+key(controls,Do::camera)+"   Camera";
+}
+
 std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::vec3 origin,
                            bool inverted,const Controls& controls) {
     using L=::game::Lesson;
-    const auto stick=[&](bool right) {
-        const auto binding=controls.prompt(Do::roll).binding;
-        if(binding.size()==4)return controls.text(engine::input::Binding(binding.parts[right?3:1]));
-        return std::string(right?"stick right":"stick left");
-    };
-    const auto thrust=[&] {
-        const auto binding=controls.prompt(Do::throttle).binding;
-        if(binding.size()==2)return controls.text(engine::input::Binding(binding.parts[1]));
-        return key(controls,Do::throttle);
-    };
+    if(jet.mode==sim::Mode::sim)return flightAdvice(jet,f,inverted,controls);
     if(jet.stall)return "Stall. Ease the nose down and add power.";
     const auto clue=::game::lesson(jet,f,origin);
     const auto turn=clue==L::right||clue==L::circleRight;
     switch(clue) {
-        case L::power:return "Hold "+thrust()+" for take-off power.";
+        case L::power:return "Hold "+part(controls,Do::throttle,true)+" for take-off power.";
         case L::rotate:return "Keep power on. Hold "+pitch(controls,true,inverted)+" to climb.";
         case L::level:return "Release the controls. Close in on the duck.";
         case L::holdFire:return "Hold steady while the missile locks.";
@@ -66,10 +137,10 @@ std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::ve
         case L::climb:return "Climb with "+pitch(controls,true,inverted)+" to get clear.";
         case L::descend:return "Descend with "+pitch(controls,false,inverted)+" toward the water.";
         case L::circleRight: case L::circleLeft:
-            return "Hold "+stick(turn)+" to turn back to the ducks.";
+            return "Hold "+bankKey(controls,turn)+" to turn back to the ducks.";
         case L::extend:return "Fly straight to make room for a turn.";
         case L::right: case L::left:
-            return "Hold "+stick(turn)+(f.returning?" to turn north to the runway.":" to turn south first. Land heading north.");
+            return "Hold "+bankKey(controls,turn)+(f.returning?" to turn north to the runway.":" to turn south first. Land heading north.");
         case L::south:return "Level the wings. Fly south past the runway first.";
         case L::release:return "Release all controls for landing assist.";
         case L::final:return "Landing assist on. Keep the controls free.";
@@ -152,20 +223,7 @@ std::string direction(const ::game::Guidance& guide,const sim::State& jet,const 
         case C::level:return "Ease out of the bank. Keep the lead centered.";
         default:break;
     }
-    std::string message(route::scene(f).instruction);
-    // The sheet names actions. Resolve them against the active device and
-    // its bindings, including a reversed stick, instead of teaching defaults.
-    const auto replace=[&](std::string_view tag,auto describe) {
-        const auto at=message.find(tag);
-        if(at!=std::string::npos)message.replace(at,tag.size(),describe());
-    };
-    replace("{missile}",[&]{return key(controls,Do::missile);});
-    replace("{orange}",[&]{return key(controls,Do::orange);});
-    replace("{lock}",[&]{return key(controls,Do::lock);});
-    replace("{flare}",[&]{return key(controls,Do::flares);});
-    replace("{down}",[&]{return pitch(controls,false,inverted);});
-    replace("{up}",[&]{return pitch(controls,true,inverted);});
-    return message;
+    return instruction(route::scene(f).instruction,inverted,controls);
 }
 
 void routePanel(Canvas& c,const ::game::Guidance& g,const sim::State& jet,const sim::Encounter& f,

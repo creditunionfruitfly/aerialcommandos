@@ -35,3 +35,24 @@ Use a clean checkout and install with `pnpm install --frozen-lockfile`. Run `./d
 Set `CHECK_RESUME=1` to stop at Swan Song’s first regional call. The pilot returns to the title screen, reloads the logbook and picks Continue. Over HTTP the test holds the radio download open through a pause, then checks that the resumed speech keeps its whole caption. It repeats the flight with a late delivery to make sure an expired order stays silent. The Electron check reads the installed sound through the app’s own file handler.
 
 Windows packaging runs in CI. A reference Windows hardware flight and a first-time human playthrough remain owner checks. Rendering ran concurrently during the first automated campaign, so the flight times above establish gameplay progression only.
+
+## Wet Feet with a controller
+
+At `6263ebc`, run `node tools/qa/sim.mjs` after the CPU build and the pinned web package. Four isolated WebGPU profiles check a missed takeoff, a clean landing, the [inverted keyboard](../images/S3-sim-controls.png) and three power-down bindings. The controller is a recording delivered through the browser's Gamepad API. Physical stick feel remains a separate check.
+
+The first pilot ran off the runway at tick 1,484 and reached Retry checkpoint. The second popped all three ducks, turned north and stopped at tick 10,531. On return the cue asked for D-pad left at tick 5,840. At 7,388 the gear and flaps were both moving. The first sampled confirmation at 7,476 had both levers and both surfaces fully extended. The rollout cue asked for the right side of the D-pad and the left trigger.
+
+With inverted pitch, the third pilot changed the forward binding to J and power to K. The runway card named both controls, and K raised the throttle. The last pilot checked the actual throttle response in Free Flight with X, then J as the alternate, then I as the primary. The active alternate matters because a windowed browser can reserve Left Control.
+
+## Reference pass on the Mac
+
+The Apple Silicon Electron package at `a07d5dfe` passed a second uninterrupted keyboard flight from the runway through the fifth debrief. This time the pilot skipped the opening and moved the isolated profile's sound sliders to full. All 20 briefing lines played, the flight log recorded no missed calls or truncated captions, and ten medals and both paint choices survived reload. On the first puncture Commando finished speaking before Satsuma came in.
+
+The five stereo files, joined without the menus, measured 577.98 seconds, −18.6 LUFS integrated, 8.6 LU loudness range and −1.0 dBTP in FFmpeg's EBU R128 meter. The individual readings were −18.4, −19.3, −19.6, −18.7 and −17.7 LUFS. The internal limiter's largest reduction was 2.15 dB during Wet Feet. These short approaches leave the reference recording 22 seconds shy of the sound bible's ten minutes.
+
+The timing run used Electron 45.8.2, WebGPU on Apple M5 Metal and Auto at 1264 × 729 with Performance lighting. Blender was off the GPU. These are intervals between displayed frames, including the display clock. They establish 60 Hz delivery on this Mac. The README's per-preset GPU budgets require separate measurements on the reference machines.
+
+| Flight | Frames | Submitted fps | Median | 95th | 99th | Longest | Over twice median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Departure | 240 | 60.01 | 16.7 ms | 18.1 ms | 18.6 ms | 18.7 ms | 0 |
+| Tampa Bay | 360 | 60.00 | 16.7 ms | 18.2 ms | 18.5 ms | 18.7 ms | 0 |

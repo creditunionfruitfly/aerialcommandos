@@ -3,7 +3,6 @@
 #include "display.hpp"
 #include "ui/menu.hpp"
 #include "views.hpp"
-#include "wet_copy.hpp"
 #include "sim/flight.hpp"
 #include <array>
 #include <cmath>

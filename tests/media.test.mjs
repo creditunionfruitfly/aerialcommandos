@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {media,interval} from '../tools/mac/range.cjs'
 import {EventEmitter} from 'node:events'
-import {events,sampleDisplay} from '../tools/qa/scenario.mjs'
+import {events,sampleDisplay,startupSettled} from '../tools/qa/scenario.mjs'
 import {campaignEvents,movieSize} from '../tools/qa/interruptions.mjs'
 import {report} from '../tools/qa/briefing.mjs'
 
@@ -20,6 +20,19 @@ test('Briefing report retains preparation cost and time from the initial command
   assert.equal(groups.briefingTotal.seconds,1.04)
   assert.equal(groups.briefingTotal.frames,3)
   assert.equal(groups.easy.frames,1)
+})
+
+test('The pilot waits through cloud preparation even if frames have been submitted',()=>{
+  const cover={hidden:false}
+  const surface={document:{getElementById:id=>id==='cover'?cover:null}}
+  assert.equal(startupSettled(surface),false)
+  surface.game={state:'playing',frames:180}
+  assert.equal(startupSettled(surface),false)
+  cover.hidden=true
+  assert.equal(startupSettled(surface),true)
+  cover.hidden=false
+  surface.game={state:'failed',frames:0}
+  assert.equal(startupSettled(surface),true)
 })
 
 test('Display cadence and submitted game frames share one timing window',async()=>{

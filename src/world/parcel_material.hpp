@@ -64,8 +64,8 @@ inline Texel finish(Finish kind,vec2 uv,float grain) {
     case Finish::metal:
         return grainy(corrugation(uv.x),k::mortar);
     case Finish::white: {
-        const auto side=glm::min(uv,1.f-uv);
-        const bool curb=std::min(side.x,side.y)<k::border;
+        const auto rimDistance=glm::min(uv,1.f-uv);
+        const bool curb=std::min(rimDistance.x,rimDistance.y)<k::border;
         const bool joint=groove(uv.x*k::shed_bays)<k::border;
         const float v=curb ? 1.f : (light-(joint?k::sash:0.f));
         return {vec3(v),v*float(curb)+dust,v,k::shingle};

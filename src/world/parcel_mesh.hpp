@@ -60,10 +60,10 @@ struct Mesh {
         const auto wallTint=glm::mix(paint::sage,paint::shell,sun)*site.tint;
         const auto wall=shop ? Finish::warehouse : upper ? Finish::duplex : Finish::cottage;
         const auto end=shop ? Finish::storefront : upper ? Finish::duplex : Finish::garage;
-        const auto side=shop || upper ? wall : Finish::shutters;
-        plane(side,a-depth,b-depth,b,a,wallTint,k::base);
+        const auto flankFinish=shop || upper ? wall : Finish::shutters;
+        plane(flankFinish,a-depth,b-depth,b,a,wallTint,k::base);
         plane(end,b-depth,c-depth,c,b,wallTint,k::base);
-        plane(side,c-depth,d-depth,d,c,wallTint,k::base);
+        plane(flankFinish,c-depth,d-depth,d,c,wallTint,k::base);
         plane(wall,d-depth,a-depth,a,d,wallTint,k::base);
 
         if (shop) {

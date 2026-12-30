@@ -355,8 +355,8 @@ struct Yard {
             steel.box(grille,h::grill_m,a::rubber);
             for (int k=0;k<int(h::grill_bars);++k) {
                 const auto offset=float(k)-.5f*(h::grill_bars-1.f);
-                const auto at=grille+east*(sign*h::grill_m.x*.5f)+up*(offset*h::grill_spacing_m);
-                steel.box(at,{h::fastener_m,h::fastener_m,h::grill_m.z},a::rail);
+                const auto barCenter=grille+east*(sign*h::grill_m.x*.5f)+up*(offset*h::grill_spacing_m);
+                steel.box(barCenter,{h::fastener_m,h::fastener_m,h::grill_m.z},a::rail);
             }
             for (float side : {-1.f,1.f}) {
                 const auto corner=cabin+frame*vec3(sign,0,side)*.5f;

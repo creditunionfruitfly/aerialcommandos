@@ -1,0 +1,13 @@
+{
+  "fps": 20,
+  "size": [960, 540],
+  "quality": "medium",
+  "steps": [
+    { "hold": "shift", "frames": 242 },
+    { "shot": "lake" },
+    { "hold": ["shift", "a"], "frames": 251 },
+    { "shot": "northwest" },
+    { "hold": "shift", "frames": 387 },
+    { "shot": "westbound" }
+  ]
+}

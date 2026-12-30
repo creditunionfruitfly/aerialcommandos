@@ -31,6 +31,23 @@ These runs used Auto on an Apple M5 with 16 GB of memory. Each row covers 360 di
 
 The [long flight](../../tests/flights/skyway.json) separately measures GPU time, tile arrivals and the committed WebAssembly heap. The owner selects [reference machines](machines.md) for qualification.
 
+## Cloud lighting during a bank
+
+Small changes in altitude were resetting the renderer’s lighting history. The [chase camera fit](../../src/render/sun-fit.hpp) now keeps its last shadow distances through one metre of drift. The sun still follows the camera every frame. The next climb beyond that margin, a cut, a close-up or a preset change gets a fresh fit. At 320 m the maximum difference in reach is 7.68 m, less than 0.3%. Both runs used three 1024 px shadow cascades.
+
+The [short replay](../../tests/flights/skyway-bank.json) starts with the acceleration and bank from the full route and holds power for another 387 frames. Both builds used the same P8 renderer on Apple M5 at Medium, 960 × 540. The script advances the simulation by 1/20 s per draw. Timings measure the work to draw each frame. RaySynapse excludes the first 60 frames and reports the median of three runs. Each run supplied 817 GPU timestamps for 820 timed frames, with three outstanding at exit.
+
+| Build | GPU p95 | GPU p99 | GPU frames over 20 ms in each run | Cloud lighting passes over 5 ms in each trace |
+| --- | ---: | ---: | --- | --- |
+| [Continuous refit](https://github.com/creditunionfruitfly/aerialcommandos/commit/90896f9727f108c655db87c84b5fd70d62367d11) | 21.87 ms | 26.82 ms | 74, 83, 65 | 79, 79, 79 |
+| [One metre tolerance](https://github.com/creditunionfruitfly/aerialcommandos/commit/22a580ea78f3e28d7f59ce1b93644be6c0c72f37) | 15.11 ms | 17.32 ms | 1, 1, 1 | 2, 2, 2 |
+
+The five millisecond cutoff isolates the expensive work in `Clouds and their light` in each complete trace. The longer flight retains the [project budgets](../../data/measurement.json). At all three capture points the aircraft position, controls, flight state and camera matched. The cloud edges above the right wing now remain smooth during the roll. Full frame mean luma changed by less than one code value out of 255 in all three pairs.
+
+| Continuous refit | One metre tolerance |
+| --- | --- |
+| ![Coarse edges on the clouds during the bank to the northwest](../images/M3-bank-a.png) | ![Smooth edges on the same clouds at the same heading and bank](../images/M3-bank-b.png) |
+
 ## Camera continuity
 
 The trip to Green Banana Hole exposed a jump on entering Photo between simulation ticks. The camera inherited flight velocity while the aircraft was paused. The director now receives a stationary subject and the current jump counter on every Photo draw. The [camera regression](../../tests/camera/uneven.cc) starts with a 16 ms frame, moves the eye, resumes flight and checks a coordinate shift. It also verifies that a real unexplained jump still registers.
@@ -45,6 +62,8 @@ Run from the repository root on a WebGPU machine. The second run requires an exi
 ./dev package --web --pinned
 EVIDENCE_DIR=builds/qa/web-chart node tools/qa/chart.mjs --coasts --glints
 EVIDENCE_DIR=builds/qa/mac-chart node tools/qa/chart.mjs M3 --coasts --glints
+./dev shot --web --input tests/flights/skyway-bank.json --json
+./dev measure --web --input tests/flights/skyway-bank.json --runs 3 --budget 16.6 --out builds/qa/bank --json
 ./dev measure --web --input tests/flights/skyway.json --runs 3 --budget 16.6 --timeout 3600 --out builds/qa/skyway --json
 for i in 1 2 3
 do

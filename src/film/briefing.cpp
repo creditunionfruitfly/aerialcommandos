@@ -72,7 +72,7 @@ void Briefing::begin(host::World& world,const sim::State& jet) {
     };
     place(actor,officer::position,officer::yawDeg);
     place(stairs,stairs_data::position,stairs_data::yawDeg);
-    place(cover,{},0);
+    place(cover,vec3(0.f),0);
     if(!stage.play(actor,"idle",true,0))throw std::runtime_error("Missing officer's idle");
     skip.reset(); speaker=-1;
     cut.play();

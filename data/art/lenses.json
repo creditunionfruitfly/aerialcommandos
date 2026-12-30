@@ -1,5 +1,5 @@
 {
-  "_source": "Cinematography design values for the delivery grade of Bath Time's Over. Measured concentrations of reflected light, moving leaves, glazing, the bottle label and wet fur in the 320 by 180 contact print of the Cycles plates. Frames count from one. Bounds and feather in contact-print pixels. Shoulder, saturation and local contrast are creative trims after AgX, in 8-bit display values. Motion is drawn by the original camera. Shutter fraction and sample count are design values for the original Cycles vector pass as the camera passes the bunks. The shutter closes on the exact outgoing frame so vectors to the hangar cannot affect the last print. Title exposure and cool balance are design trims in linear stops based on the measured handoff between the sunlit apron and the Cinematic and Auto cameras on the steps. The upper-right blue sky needs less correction.",
+  "_source": "Cinematography design values for the delivery grade of Bath Time's Over. Measured concentrations of reflected light, sunrise beneath the bridge, passing rails, moving leaves, glazing, the bottle label and wet fur in the 320 by 180 contact print of the Cycles plates. Frames count from one. Bounds and feather in contact-print pixels. Shoulder, saturation and local contrast are creative trims after AgX, in 8-bit display values. Motion is drawn by the original camera. Shutter fraction and sample count are design values for the original Cycles vector pass as the camera passes the bunks. The shutter closes on the exact outgoing frame so vectors to the hangar cannot affect the last print. Title exposure and cool balance are design trims in linear stops based on the measured handoff between the sunlit apron and the Cinematic and Auto cameras on the steps. The upper-right blue sky needs less correction.",
   "cuts": {
     "F04_Two": {
       "sigma": [3.5, 1.8],
@@ -32,9 +32,13 @@
     "F06_Causeway": {
       "sigma": [3.75, 0.9],
       "zones": [
+        { "light": [1394,1412,1472,1499], "bounds": [0, 142, 320, 180], "feather": 21,
+          "focus": 0.15, "temporal": 0.21, "limit": 8, "knee": 145, "slope": 0.87, "saturation": 0.8 },
         { "light": [1474,1515,1680,1680], "bounds": [0, 40, 320, 180], "feather": 30,
           "pull": { "light": [1553,1573,1591,1606], "bounds": [0, 47, 320, 120], "feather": 17, "amount": 0.81 },
-          "focus": 0.68, "temporal": 0.3, "limit": 14, "knee": 140, "slope": 0.66, "saturation": 1 }
+          "focus": 0.68, "temporal": 0.3, "limit": 14, "knee": 140, "slope": 0.66, "saturation": 1 },
+        { "light": [1564,1585,1610,1635], "bounds": [0, 153, 320, 180], "feather": 19,
+          "focus": 0, "temporal": 0, "limit": 0, "knee": 104, "slope": 0.6, "saturation": 1 }
       ]
     },
     "F07_Barracks": {

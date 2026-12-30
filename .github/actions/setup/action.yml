@@ -39,14 +39,14 @@ runs:
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
       with:
         path: .git/lfs/objects
-        key: imports-${{ hashFiles('theaters/florida/*.tile','theaters/*/models/*.glb','theaters/*/sounds/**/*.ogg','theaters/*/sounds/**/*.wav','art/ui/*.png','art/review/title.png','models/**', 'levels/*.glb','film/out/bath-times-over.mp4','sounds/**') }}
+        key: imports-${{ hashFiles('theaters/florida/*.tile','theaters/*/models/*.glb','theaters/*/sounds/**/*.ogg','theaters/*/sounds/**/*.wav','art/ui/*.png','art/review/title.png','art/jets/livery.png','models/**', 'levels/*.glb','film/out/bath-times-over.mp4','sounds/**') }}
     - if: inputs.player != 'cpu'
       shell: bash
       env:
         CHANNEL: ${{ inputs.channel }}
         PROJECT: ${{ github.workspace }}
       run: |
-        git lfs pull --include="theaters/florida/*.tile,theaters/*/models/*.glb,theaters/*/sounds/**/*.ogg,theaters/*/sounds/**/*.wav,art/ui/*.png,art/review/title.png,models/**,levels/*.glb,film/out/bath-times-over.mp4,sounds/*.wav,sounds/*.ogg,sounds/*.mp3,sounds/**/*.wav,sounds/**/*.ogg,sounds/**/*.mp3" --exclude=""
+        git lfs pull --include="theaters/florida/*.tile,theaters/*/models/*.glb,theaters/*/sounds/**/*.ogg,theaters/*/sounds/**/*.wav,art/ui/*.png,art/review/title.png,art/jets/livery.png,models/**,levels/*.glb,film/out/bath-times-over.mp4,sounds/*.wav,sounds/*.ogg,sounds/*.mp3,sounds/**/*.wav,sounds/**/*.ogg,sounds/**/*.mp3" --exclude=""
         echo "RAYSYNAPSE_BASIS_DIR=$PROJECT/out/tools/basis-1.50.0.2" >> "$GITHUB_ENV"
         node tools/site/channel.mjs "$CHANNEL"
     - if: inputs.player == 'web'

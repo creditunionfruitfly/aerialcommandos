@@ -1,5 +1,6 @@
 #include "actions.hpp"
 #include "art/controls.hpp"
+#include "art/livery.hpp"
 #include "art/sortie.hpp"
 #include "film/briefing-cast.hpp"
 #include "film/opening.hpp"
@@ -45,6 +46,7 @@ class Commandos final : public host::Game {
     engine::stage::Object airframe;
     std::shared_ptr<art::Controls> rig;
     art::Sortie sortie;
+    art::Livery livery;
     art::Pellets pellets;
     ui::Inset inset;
     ::film::Briefing brief;
@@ -108,6 +110,7 @@ class Commandos final : public host::Game {
         if(brief.active())brief.showOfficer(world.stage,cast.officer);
         const bool showJet=cast.aircraft&&!jet.bailed;
         if(world.stage.visible(airframe)!=showJet)(void)world.stage.show(airframe,showJet);
+        livery.place(world.stage,airframe,jet.jet,saves.pilot.livery,showJet);
         const auto lag=replay.active()?replay.frame.lag:
             float(std::clamp(double(session.current.ticks)*sim::tick-session.shownTime,0.,double(sim::tick)));
         views.lag=lag;
@@ -121,6 +124,7 @@ class Commandos final : public host::Game {
         if(auto result=world.animate(elapsed);!result)problem=result.message();
     }
     void prepare() {
+        livery.reset();
         scenery.load(world.stage,content);
         for(std::size_t i=1;i<world.models.size();++i)(void)world.stage.show(world.models[i].object,false);
         sortie.load(world,content);
@@ -542,6 +546,7 @@ class Commandos final : public host::Game {
         pipeline->resize(width,height);
         const bool portrait=playing() && session.fight.bottle.visible && !menu.options.steady
             && !views.cameras.live(flight_camera::View::portrait);
+        if(menu.page==Page::hangar)menu.swatches=livery.swatches(world.stage,saves.pilot.livery);
         (void)world.stage.sync(*pipeline);
         canvas.begin(width,height);
         const auto& jet=replay.active()?replay.frame.jet:session.shown;

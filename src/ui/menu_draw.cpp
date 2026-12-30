@@ -13,6 +13,42 @@ void accent(Canvas& c,float x,float y,float width) {
     c.rect(x,y,width,.9f,fade(fog,.48f));
     c.rect(x,y-1,width*.15f,2,amber);
 }
+// The same three textures go on the plane and into the paint samples.
+// Keep the stock and still-locked slots legible in the smallest layout.
+void paintSamples(Canvas& c,V2 start,float width,const std::array<int,3>& swatches,
+                  const std::vector<Row>& rows,int selected) {
+    constexpr std::array names{"CAMOUFLAGE","NOSE ART","CALL SIGN"};
+    const auto top=start.y+32;
+    const float gap=10,panel=(width-2*gap)/3;
+    const float height=(panel-12)*.5f;
+    c.label("FLIGHT LINE",start.x,start.y,14,aqua,Canvas::Align::left,1.6f);
+    c.right("ALL THREE JETS",start.x+width,start.y,13,fog,1);
+    for(std::size_t i=0;i<names.size();++i) {
+        const bool active=selected==int(i),available=rows[i].enabled();
+        const auto rim=active?amber:available?aqua:ash;
+        const float left=start.x+float(i)*(panel+gap),center=left+panel*.5f;
+        c.rect(left,top,panel,height+45,fade(deep,.95f),4);
+        c.rect(left,top,panel,active?4.f:2.f,rim);
+        if(swatches[i]>=0) {
+            // Preserve the square camouflage texels by taking a half-height crop.
+            const auto uv=i==0?glm::vec4(0,.25f,1,.5f):glm::vec4(0,0,1,1);
+            c.image(unsigned(swatches[i]),left+6,top+10,panel-12,height,Color(1),uv);
+        } else {
+            const auto mid=top+height*.5f+10;
+            if(available) {
+                c.line({center-30,mid-12},{center+30,mid-12},1,ash);
+                c.line({center-30,mid+12},{center+30,mid+12},1,ash);
+                c.centerText("FACTORY",center,mid-9,13,fog,1);
+            } else {
+                c.ring({center,mid-12},5,2,fog,16);
+                c.rect(center-8,mid-12,16,11,fog,2);
+                c.rect(center-1,mid-9,2,5,ink);
+                c.centerText("LOCKED",center,mid+3,12,fog,1);
+            }
+        }
+        c.centerText(names[i],center,top+height+19,13,active?amber:available?white:fog,1);
+    }
+}
 std::string trimLine(std::string s,std::size_t limit) {
     if (s.size()>limit) return s.substr(0,limit-2)+"..";
     return s;
@@ -181,6 +217,7 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
             if(!index)c.label("Move a stick or pedal",start,156,16,fog,Canvas::Align::left,0,false,cell*2);
         }
         if(chart())paintChart(c,jet,origin);
+        if(page==Page::hangar)paintSamples(c,{x,y+line*float(visible)+79},width,swatches,rows,selected);
         if(page==Page::debrief&&!sparring) {
             const auto chapter=std::string(sim::campaign::name(number).label);
             c.label(chapter+"    /    "+std::to_string(points)+" POINTS",x,151,17,amber);

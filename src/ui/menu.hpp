@@ -4,6 +4,7 @@
 #include "ui/input.hpp"
 #include "ui/options.hpp"
 #include "features.hpp"
+#include <array>
 #include <optional>
 #include <vector>
 
@@ -72,6 +73,7 @@ class Menu {
     void arrange(const Layout& view);
 
   public:
+    std::array<int,3> swatches{-1,-1,-1};
     photography::Panel photo;
     Options options;
     Page page=Page::title;

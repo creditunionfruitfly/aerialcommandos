@@ -10,12 +10,13 @@ class Sortie {
     struct Scene;
     std::unique_ptr<Scene> scene;
   public:
+    enum class TankerView { flight, boarding, hidden };
     Sortie();
     ~Sortie();
     void load(host::World& world);
     void reset();
     void event(const sim::Event& cue, const sim::Encounter& fight, glm::vec3 origin);
-    void place(const sim::Encounter& fight, const sim::State& jet, glm::vec3 origin, float lag, float dt, bool boarding);
+    void place(const sim::Encounter& fight, const sim::State& jet, glm::vec3 origin, float lag, float dt, TankerView view);
     unsigned hulls() const;
     unsigned visibleTankers() const;
     unsigned projectiles() const;

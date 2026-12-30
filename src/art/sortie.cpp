@@ -124,16 +124,16 @@ struct Sortie::Scene {
         for(auto& s:chutes)s.hide(stage);
         originalTanker.hide(stage); tanker.hide(stage); rescue.hide(stage); visible=0;
     }
-    void place(const sim::Encounter& fight, const sim::State& jet, glm::vec3 origin, float lag, float dt, bool boarding) {
+    void place(const sim::Encounter& fight, const sim::State& jet, glm::vec3 origin, float lag, float dt, TankerView view) {
         const float time=float(fight.ticks)*sim::tick-lag;
         visible=0;
         // Tangent begins the pose buffer, so its span can only shrink by
         // keeping the earlier slot until bailout. Both idle clocks advance
         // while hidden and slots change only at an intentional camera cut.
-        const bool original=boarding||(!jet.bailed&&jet.jet==sim::Jet::tangent);
+        const bool original=view==TankerView::boarding||(!jet.bailed&&jet.jet==sim::Jet::tangent);
         tanker.shape->time=time;
         const auto placeTanker=[&](Prop& object,bool active) {
-            if(active&&fight.tanker)object.pose(stage,glm::translate(mat4(1),fight.juiceBox));
+            if(active&&fight.tanker&&view!=TankerView::hidden)object.pose(stage,glm::translate(mat4(1),fight.juiceBox));
             else object.hide(stage);
         };
         placeTanker(originalTanker,original);
@@ -175,8 +175,8 @@ void Sortie::reset() { scene->reset(); }
 void Sortie::event(const sim::Event& cue,const sim::Encounter& fight,glm::vec3 origin) {
     scene->fruit.event(cue,fight,origin);
 }
-void Sortie::place(const sim::Encounter& fight,const sim::State& jet,glm::vec3 origin,float lag,float dt,bool boarding) {
-    scene->place(fight,jet,origin,lag,dt,boarding);
+void Sortie::place(const sim::Encounter& fight,const sim::State& jet,glm::vec3 origin,float lag,float dt,TankerView view) {
+    scene->place(fight,jet,origin,lag,dt,view);
 }
 unsigned Sortie::hulls() const { return scene->visible; }
 unsigned Sortie::visibleTankers() const {

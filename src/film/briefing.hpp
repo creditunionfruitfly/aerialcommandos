@@ -20,6 +20,7 @@ class Briefing {
     std::string_view shot() const;
     void load(host::World& world);
     void begin(host::World& world,const sim::State& jet);
+    void showOfficer(engine::stage::Stage& stage,bool visible) const;
     void end(host::World& world,art::Controls& pilot);
     bool update(FirstPose::Step step,host::World& world,art::Controls& pilot,audio::Deck& deck,
                 flight_camera::Rigs& views,const ui::Options& options);

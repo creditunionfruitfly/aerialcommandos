@@ -1,6 +1,7 @@
 #include "actions.hpp"
 #include "art/controls.hpp"
 #include "art/sortie.hpp"
+#include "film/briefing-cast.hpp"
 #include "film/opening.hpp"
 #include "game/session.hpp"
 #include "host/game.hpp"
@@ -90,11 +91,20 @@ class Commandos final : public host::Game {
         const auto model=jetPose(jet);
         pellets.place(world.stage,rig->action,model);
         (void)world.stage.move(airframe,model);
-        if(world.stage.visible(airframe)==jet.bailed)
-            (void)world.stage.show(airframe,!jet.bailed);
+        // Set visibility after the director advances but before Stage::update.
+        // Hidden clips keep time and resume with fresh motion history.
+        ::film::BriefingCast cast;
+        if(brief.active() && menu.options.quality==0 && host::preset==host::Preset::low) {
+            cast=::film::briefingCast(brief.shot(),platform::automaticAspect(),jet,session.fight,session.origin);
+        }
+        if(brief.active())brief.showOfficer(world.stage,cast.officer);
+        const bool showJet=cast.aircraft&&!jet.bailed;
+        if(world.stage.visible(airframe)!=showJet)(void)world.stage.show(airframe,showJet);
         const auto lag=float(std::clamp(double(session.current.ticks)*sim::tick-session.shownTime,0.,double(sim::tick)));
         views.lag=lag;
-        sortie.place(session.fight,jet,session.origin,lag,elapsed,brief.active());
+        using Tanker=art::Sortie::TankerView;
+        const auto tanker=!brief.active()?Tanker::flight:cast.tanker?Tanker::boarding:Tanker::hidden;
+        sortie.place(session.fight,jet,session.origin,lag,elapsed,tanker);
         scenery.place(world.stage,jet.position+session.origin,session.origin,session.shownTime,unsigned(host::preset));
         if(auto result=world.animate(elapsed);!result)problem=result.message();
     }

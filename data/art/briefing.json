@@ -3,6 +3,11 @@
   "fps": 24, "end": 270, "near": 0.1, "sensor": 36,
   "actor": {"model":"marmalade.glb", "position":[-3,-0.071,-3], "yawDeg":-103.5},
   "stairs": {"model":"stairs.glb", "position":[-3,-1.8,-3], "yawDeg":0},
+  "web_visibility": {
+    "_source": "Fort Loofah camera and shadow survey in docs/perf/M3-briefing.md. The tested frame range is 4:3 through 2.35:1. Positions in metres record the launch pose from data/flight/runway.json and Juice Box from data/ai.json. A change to either position restores the full cast.",
+    "min_width": 4, "min_height": 3, "max_width": 47, "max_height": 20,
+    "jet": [0,6.8,1060], "tanker": [1850,265,-2600]
+  },
   "equipment": {
     "platform": [1.37,1.238,1.729], "steps": 9, "run": 2.468, "tread": 1.035,
     "rail": 0.906, "roller": 0.112, "caster": 0.078,

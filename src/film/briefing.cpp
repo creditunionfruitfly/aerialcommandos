@@ -78,6 +78,11 @@ void Briefing::begin(host::World& world,const sim::State& jet) {
     cut.play();
 }
 
+void Briefing::showOfficer(engine::stage::Stage& stage,bool visible) const {
+    if(stage.visible(actor)==visible)return;
+    for(auto object:{actor,stairs})(void)stage.show(object,visible);
+}
+
 void Briefing::end(host::World& world,art::Controls& pilot) {
     cut.stop();
     for(auto object:{actor,stairs,cover})(void)world.stage.show(object,false);

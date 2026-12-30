@@ -38,13 +38,14 @@ class Saves {
         const auto place=pilot.campaign?std::string(sim::campaign::name(pilot.mission).title):"Free Flight";
         store.save("pilot", parts, {.title="Commando",.place=place,.played=elapsed},
             [this](const auto& result) {
+                confirmed=bool(result);
                 note=result ? "Progress saved" : result.message;
                 notice=play_data::notice_s;
             });
     }
   public:
     Logbook pilot;
-    bool ready=false, readOnly=false;
+    bool ready=false, readOnly=false, confirmed=false;
     std::string note;
     float notice{};
     Saves() {

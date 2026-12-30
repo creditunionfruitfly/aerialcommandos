@@ -745,7 +745,7 @@ aerialcommandos/
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/creditunionfruitfly/aerialcommandos.git
 cd aerialcommandos
-git lfs pull --include "models/**,levels/*.glb,sounds/**,art/ui/*.png,art/review/title.png,theaters/florida/*.tile,film/out/bath-times-over.mp4" --exclude ""
+git lfs pull --include="theaters/florida/*.tile,theaters/*/models/*.glb,theaters/*/sounds/**/*.ogg,theaters/*/sounds/**/*.wav,art/ui/*.png,art/review/title.png,art/jets/livery.png,models/**,levels/*.glb,film/out/bath-times-over.mp4,film/out/meanwhile-in-the-keys.mp4,sounds/*.wav,sounds/*.ogg,sounds/*.mp3,sounds/**/*.wav,sounds/**/*.ogg,sounds/**/*.mp3" --exclude=""
 pnpm install --frozen-lockfile
 
 ./dev doctor                 # what is installed and what is missing

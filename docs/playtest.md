@@ -6,6 +6,8 @@ On the title screen, press **↑ / ↓** or **W / S** to move between choices. *
 
 ## A short flight
 
+The Flight Manual shows keyboard defaults. Use **View or edit bindings** to check your controls. Flight tips follow your bindings and pitch setting.
+
 1. Bank with **A** and **D**. Press **S** to raise the nose or **W** to lower it. Hold **Shift** for power and **X** to slow down. Start in Easy.
 2. Tap **Z** to look over Commando’s shoulder, again to face him, and once more to return to the chase camera. Watch the edge of his jaw during a turn.
 3. Press **M**. Choose a destination with the arrow keys or click a marker. **Set waypoint** keeps you where you are. **Fly from here** places you on approach. Try the Sunshine Skyway, downtown Tampa and Lake Eola. The [coverage sheet](references/free-flight.md) shows where to expect buildings and where to expect terrain alone.
@@ -38,11 +40,13 @@ Follow the captions and flight markers. Hold **Space** for carrots. In **Practic
 
 At the debrief choose **Next mission**. Leave flight tips on for the first run. Follow the lower line for the next control. The bar above the jet counts targets or gates.
 
+The duck arrow above the radar points to an optional bonus. Fly within 180 m of the hidden duck and finish the mission to earn its call-sign badge. You can collect it without firing.
+
 The last four missions each offer two routes. Fly toward either marker, or tap **T** at the fork to switch the compass. In Easy, release the turn key when the card calls for level wings. Keep going between checkpoints. After returning to the title, **Continue** restarts from the last safe approach.
 
 | Mission | What to watch |
 | --- | --- |
-| Swan Song | Trail the caller and listen until the signal fills. Take the high marsh or low lake route into Orlando. Let the lock close, tap **V** once, then tap **T** when the swans split. |
+| Swan Song | Trail the caller until the signal fills. Take the high marsh or low lake route into Orlando. Fire once per swan with **V** at full lock. When the pair appears, tap **T** after the first launch and wait for the next lock. |
 | High Tide | Sweep the wakes offshore. Take a wide turn for a longer run at the decks or try the tight line. Lead each moving barge and tap **G** at **DROP**. |
 | Thread the Needle | Keep Satsuma in sight on the high sweep or low weave. Use short taps of **W** and **S** on the descent. Fly the gates with weapons safe. |
 | Going Bananas | Level the wings over each sonar pulse. Pick the high northern or low southern contact, intercept the scouts and rearm beside Juice Box. Follow the wake out to Big Peel. |

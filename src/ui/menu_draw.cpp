@@ -54,6 +54,7 @@ std::string trimLine(std::string s,std::size_t limit) {
     return s;
 }
 void manual(Canvas& c,float x,float y,float breadth) {
+    c.right("KEYBOARD DEFAULTS",x+breadth,y,14,fog,1);
     constexpr std::array labels{"FLIGHT", "CAMERA", "CARRIAGE", "RECOVERY"};
     constexpr std::array copy{
         "Shift adds power. X slows down. Pull S at 156 kt for take-off. W lowers the nose. A and D bank. Q and E steer.",

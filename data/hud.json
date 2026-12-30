@@ -53,5 +53,23 @@
   "lock_stroke": 2, "locked_arc": 0.71, "lead_marker": 7, "aim_shadow": 0.72,
   "splats": 9, "splatter_radius": 27, "splatter_arc": 0.24,
   "splatter_slide": 135, "splatter_opacity": 0.75, "splatter_highlight": [1, 0.9, 0.5],
-  "splash_tint": [1.0, 0.26, 0.014]
+  "splash_tint": [1.0, 0.26, 0.014],
+  "deck_width": 500,
+  "deck_ribbon": 80,
+  "deck_tool": 60,
+  "deck_locked": 44,
+  "deck_options": [14, 252, 138],
+  "deck_manual": [157, 252, 195],
+  "deck_extras": [357, 252, 129],
+  "deck_offline_y": 322,
+  "deck_origin": [36, 241, 21],
+  "deck_scale": [0.80, 1.02, 1260],
+  "deck_inset": [31, 5, 4],
+  "deck_art": {
+    "_source": "Original flight deck poster design values. All dimensions in 720-high canvas points. Options, manual and extras give x, y and width in the left half of the sprite sheet. Origin gives left margin, button top and logo top. Scale gives min, max and reference width. Inset gives the ribbon end, ribbon edge and tool edge hit margins.",
+    "density": 2,
+    "ink": "#081727", "petrol": "#0D4057", "turquoise": "#50DDDE",
+    "ivory": "#FFF5D9", "coral": "#FF4934", "gold": "#FFB528",
+    "pale": "#FFFDF0", "chrome": "#BCDAD8", "slate": "#90A3AE"
+  }
 }

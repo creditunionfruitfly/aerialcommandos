@@ -52,31 +52,46 @@ inline Lesson trainingRange(const sim::State& jet,const sim::Encounter& f) {
         for(int i:{1,2})if(i!=h.target&&!covered(i))return L::switchTarget;
         return L::crossing;
     }
+    // Finish a burst normally. Once the leader is leaking, never ask
+    // for another burst or a turn back through the collapsing duck.
+    const bool firing=f.stock.gunWait>0&&!f.stock.overheated;
+    if(!pair&&f.stock.missiles>0&&(!firing||h.distance<=duck_data::body_m)&&
+       f.vessels[std::size_t(h.target)].hull.front().leak>0)return L::holdFire;
     if(missiles&&f.stock.lock>=1)return L::missile;
     if(!missiles&&f.stock.overheated)return L::steam;
-    const auto d=h.aim-jet.position;
-    const auto error=std::remainder(glm::degrees(std::atan2(d.x,-d.z)-jet.heading),360.f);
+    const auto bearing=[&](glm::vec3 d) {
+        return std::remainder(glm::degrees(std::atan2(d.x,-d.z)-jet.heading),360.f);
+    };
+    const auto course=bearing(h.aim-jet.position);
     // Straight out past a missed target, then back in with room for a turn.
     // Keep banking through the reciprocal heading instead of switching sides.
-    if(std::abs(error)>guidance_data::turn_cue_deg) {
-        if(std::abs(error)>90&&h.distance<2*wet_flight::turn_radius_m&&
+    if(std::abs(course)>guidance_data::turn_cue_deg) {
+        if(std::abs(course)>90&&h.distance<2*wet_flight::turn_radius_m&&
            std::abs(glm::degrees(jet.bank))<guidance_data::bank_level_deg)return L::extend;
-        if(std::abs(error)>180-guidance_data::turn_cue_deg)
+        if(std::abs(course)>180-guidance_data::turn_cue_deg)
             return jet.bank<0?L::circleLeft:L::circleRight;
-        return error<0?L::circleLeft:L::circleRight;
+        return course<0?L::circleLeft:L::circleRight;
     }
-    // Use the duck's angular size, reserving half the Easy gun assist
-    // for small drift. Once turning, aim inside the body before release.
+    // The lead marker accounts for both velocities and the carrot's arc.
+    // Once in range, teach the pilot to put that marker inside the duck's
+    // angular width, leaving the assist available for height and drift.
+    const bool sight=!pair&&h.hasLead;
+    const auto mark=h.lead-jet.position;
+    const auto error=sight?bearing(mark):course;
+    const auto range=sight?std::hypot(mark.x,mark.z):h.distance;
     const bool steering=jet.body.stick.y*error>0;
-    const float margin=replay_data::gun_start_m*std::tan(glm::radians(guns_data::assist_deg)*.5f);
-    const float radius=duck_data::body_m+(steering?0.f:margin);
+    const float reserve=guns_data::assist_deg*.5f;
+    const float margin=replay_data::gun_start_m*std::tan(glm::radians(reserve));
+    const float radius=duck_data::body_m+(steering||sight?0.f:margin);
     const auto tolerance=missiles?missile_data::cone_deg*guidance_data::gate_tolerance:
-        glm::degrees(std::atan2(radius,h.distance));
+        glm::degrees(std::atan2(radius,range));
     // Use Swan Song's turn lead. Let the wings settle before calling
     // the opposite direction or asking the player to fire.
     const float rate=air_data::gravity_mps2*std::abs(std::tan(jet.bank))/std::max(jet.speed,easy::slow_mps);
     const float lead=jet.bank*error>0?glm::degrees(rate)*swan_data::turn_rate_lead_s:0.f;
-    if(std::abs(error)>tolerance+lead&&(!banked||steering)) {
+    // Avoid undoing the correction as soon as the stick starts moving.
+    const bool starting=sight&&steering&&std::abs(glm::degrees(jet.bank))<wet_flight::wings_level_deg;
+    if(std::abs(error)>tolerance+(starting?lead-reserve:lead)&&(!banked||steering)) {
         if(!pair&&covered(h.target))return L::level;
         return error>0?L::aimRight:L::aimLeft;
     }

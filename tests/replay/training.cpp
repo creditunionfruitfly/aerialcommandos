@@ -1,10 +1,12 @@
 #include "act.hpp"
 #include "game/training.hpp"
+#include "sim/fruit.hpp"
 #include <deque>
 
 namespace {
 using namespace act_rehearsal;
 using L=game::Lesson;
+enum class Timing { queued,readAim,readCircuit };
 
 // These bearings used to ask for gunfire outside the duck, or a
 // steady hold just outside the missile lock cone. Mirror both cases.
@@ -20,6 +22,7 @@ bool aiming(Beat beat,float distance,float angle) {
     for(float side:{-1.f,1.f}) {
         const float yaw=run.jet.heading+side*glm::radians(angle);
         h.aim=run.jet.position+glm::vec3(std::sin(yaw),0,-std::cos(yaw))*distance;
+        h.lead=fruit::lead(run.jet,h.aim,{});
         if(game::trainingRange(run.jet,run.f)!=(side<0?L::aimLeft:L::aimRight))return false;
     }
     return true;
@@ -27,7 +30,7 @@ bool aiming(Beat beat,float distance,float angle) {
 
 // Follow only what the training HUD asks. No access to the scoring,
 // the replay's key times or the positions of the ducks and runway.
-bool fly(Jet type,Beat from,int reaction,int nudge=0,bool readFirst=false) {
+bool fly(Jet type,Beat from,int reaction,int nudge=0,Timing timing=Timing::queued) {
     Sortie run(1,Mode::easy,type,from);
     std::deque<L> queued(std::size_t(reaction),L::level);
     auto previous=L::level;
@@ -38,15 +41,19 @@ bool fly(Jet type,Beat from,int reaction,int nudge=0,bool readFirst=false) {
     auto seen=L::power;
     for(int i=0;i<limit&&run.f.result==Result::flying;++i) {
         const auto advice=game::lesson(run.jet,run.f,run.origin);
-        if(nudge&&!readFirst&&advice!=seen&&run.f.beat!=Beat::approach) {
+        if(nudge&&timing!=Timing::readCircuit&&advice!=seen&&run.f.beat!=Beat::approach) {
             // No one-frame prompts or conflicting banks during recovery.
             if(i-since<play::ticks(guidance_data::target_time_s))return false;
+            if(timing==Timing::readAim) {
+                if(i-since<=reaction)return false;
+                if(advice==L::fire&&!corrected)return false;
+            }
             if(advice==L::aimRight||advice==L::aimLeft) {
                 if(seen!=L::level||(!corrected&&((advice==L::aimLeft)!=(nudge>0))))return false;
                 corrected=true;
             }
         }
-        if(readFirst&&run.f.returning&&advice!=seen&&(advice==L::right||advice==L::left)) {
+        if(timing==Timing::readCircuit&&run.f.returning&&advice!=seen&&(advice==L::right||advice==L::left)) {
             // On each side the southbound cue must stay readable until
             // the turn toward the runway. No last-second counter-bank.
             if(seen!=L::south||i-since<reaction||advice!=(nudge>0?L::right:L::left)) {
@@ -60,7 +67,7 @@ bool fly(Jet type,Beat from,int reaction,int nudge=0,bool readFirst=false) {
         queued.push_back(advice);
         // A pilot who needs time to read ignores a prompt that vanished
         // before the reaction window ended, keeping the previous input.
-        const auto cue=readFirst&&i-since<reaction?previous:queued.front();
+        const auto cue=timing!=Timing::queued&&i-since<reaction?previous:queued.front();
         queued.pop_front();
         Input in;
         in.throttle=cue==L::power||cue==L::rotate?1.f:0.f;
@@ -87,9 +94,16 @@ bool fly(Jet type,Beat from,int reaction,int nudge=0,bool readFirst=false) {
 
 int main() {
     bool ok=aiming(Beat::range,1400,10)&&aiming(Beat::parade,2500,21);
+    // The 53-tick pilot previously missed the leader by less than a metre,
+    // overheated, then received the first correction too late to respond.
+    ok&=aiming(Beat::range,1469,3.13f);
     for(int delay:{play::ticks(guidance_data::target_time_s),play::ticks(.6f)})
         for(int side:{-1,1})ok&=fly(Jet::tangent,Beat::departure,delay,side);
-    for(int side:{-1,1})ok&=fly(Jet::tangent,Beat::departure,play::ticks(.9f),side,true);
+    for(int side:{-1,1}) {
+        ok&=fly(Jet::tangent,Beat::departure,53,side,Timing::readAim);
+        ok&=fly(Jet::zephyrPeel,Beat::departure,40,side,Timing::readAim);
+        ok&=fly(Jet::tangent,Beat::departure,play::ticks(.9f),side,Timing::readCircuit);
+    }
     for(auto type:{Jet::tangent,Jet::pulpWagon,Jet::zephyrPeel})
         for(auto start:{Beat::departure,Beat::range,Beat::parade,Beat::approach})
             for(int delay:{0,play::ticks(guidance_data::target_time_s),play::ticks(.6f),play::ticks(1.f)})

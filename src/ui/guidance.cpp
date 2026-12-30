@@ -133,7 +133,7 @@ std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::ve
         case L::power:return "Hold "+pairKey(controls,Do::throttle,true)+" for take-off power.";
         case L::rotate:return "Keep power on. Hold "+pitch(controls,true,inverted)+" to climb.";
         case L::level:return "Release the controls. Close in on the duck.";
-        case L::holdFire:return "Hold steady while the missile locks.";
+        case L::holdFire:return "Hold steady for the next missile lock.";
         case L::fire:return "Hold "+key(controls,Do::guns)+" to fire carrots.";
         case L::missile:return "Locked. Tap "+key(controls,Do::missile)+" to launch.";
         case L::switchTarget:return "Tap "+key(controls,Do::lock)+" for the other duck.";

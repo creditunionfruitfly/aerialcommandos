@@ -1,0 +1,5 @@
+source: "Sim takeoff lesson loss with unavailable storage at 4b8767a. The message remains in the debrief after the first notice expires."
+tool: "RaySynapse WebGPU, tools/qa/sim.mjs in Playwright Chromium"
+date: "2026-12-30"
+license: original
+role: master

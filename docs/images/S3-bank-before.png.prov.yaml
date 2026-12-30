@@ -1,0 +1,5 @@
+source: "Tampa Bay reference flight before shoreline shading at 8130417. The Satsuma turn at tick 5080 on Low, 960 by 540."
+tool: "RaySynapse ./dev shot --web"
+date: "2026-12-30"
+license: original
+role: master

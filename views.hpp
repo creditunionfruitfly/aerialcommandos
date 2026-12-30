@@ -26,7 +26,7 @@ class Views : public flight_camera::Rigs {
             if(!ride)cycle();
             waitingForZ=false;
         }
-        if(key.pressed(Do::reset)) {view=View::chase; glance={};}
+        if(key.pressed(Do::reset)) {view=View::chase; glance=glm::vec2(0.f);}
         ride=key.heldFor(Do::camera)>=play_data::camera_hold_s;
         track=key.heldFor(Do::lock)>=play_data::camera_hold_s;
         looking=key.down(Do::free_look);
@@ -35,7 +35,7 @@ class Views : public flight_camera::Rigs {
             float limit=glm::radians(rig_view::look_max_deg);
             glance.y=std::clamp(glance.y,-limit,limit);
             if(view!=View::chase)glance.x=std::clamp(glance.x,-limit,limit);
-        } else glance={};
+        } else glance=glm::vec2(0.f);
     }
     void enterPhoto(const sim::State& jet) {
         photo=true; hide=snap=false;
@@ -74,7 +74,7 @@ class Views : public flight_camera::Rigs {
         studio.sight=jet.position;
         studio.jumps=jet.discontinuities;
 #ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
-        studio.sightVelocity=glm::vec3{};
+        studio.sightVelocity=glm::vec3(0.f);
 #endif
         cameras.offer(View::photo,studio,{int(cam_photo::priority),cam_photo::blend_s,cam_photo::blend_s,"Photo"});
     }

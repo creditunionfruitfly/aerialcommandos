@@ -9,7 +9,7 @@ namespace game {
 struct Snapshot {
     sim::State current=sim::airStart(sim::Mode::easy,{0,easy::start_height_m,0});
     sim::Encounter fight=sim::practice();
-    glm::vec3 origin{};
+    glm::vec3 origin{0.f};
 };
 
 class Session : public Snapshot {
@@ -39,7 +39,7 @@ class Session : public Snapshot {
         if(action==ui::Action::checkpoint) {
             static_cast<Snapshot&>(*this)=this->checkpoint;
         } else {
-            origin={};
+            origin=glm::vec3(0.f);
             fight=sim::practice(selected,action==A::range);
             const auto spawn=glm::vec3(0,easy::start_height_m,0);
             if(action==A::newGame||action==A::continueGame||action==A::finish) {
@@ -119,7 +119,7 @@ class Session : public Snapshot {
     }
     glm::vec3 rebase() {
         const glm::vec3 flat{current.position.x,0,current.position.z};
-        if(glm::length(flat)<play_data::step_m)return {};
+        if(glm::length(flat)<play_data::step_m)return glm::vec3(0.f);
         const glm::vec3 delta=glm::round(flat);
         origin+=delta; current.position-=delta;
         previous.position-=delta;shown.position-=delta;

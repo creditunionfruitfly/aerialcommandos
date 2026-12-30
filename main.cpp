@@ -342,7 +342,7 @@ class Commandos final : public host::Game {
         deck.gains(menu.options);
         if(host::quiet){flying=true;page(Page::none);}else title();
         graphics(true);
-        raster::origin={};
+        raster::origin=glm::vec3(0.f);
         prepare();
         pipeline=std::make_unique<gpu::Pipeline>(world.stage.scene(),config,raster::prepared(sky,world.stage.scene()));
         choose();
@@ -415,7 +415,7 @@ class Commandos final : public host::Game {
             else {briefStart.cancel();takeoff();}
         } else if(playing()) {
             const auto old=session.origin;
-            if(session.rebase()!=glm::vec3{})setOrigin(old);
+            if(session.rebase()!=glm::vec3(0.f))setOrigin(old);
             // The interpolator, director, models, sky and water share one clock.
             const auto elapsed=session.interpolate(behind);
             if(session.rescued) {

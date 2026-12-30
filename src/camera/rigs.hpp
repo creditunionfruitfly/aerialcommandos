@@ -40,12 +40,12 @@ class Rigs {
     float bank{};
     struct Steering {
         int slot{-1}, ticks{};
-        glm::vec3 velocity{};
+        glm::vec3 velocity{0.f};
     } last;
   public:
     cam::Director cameras;
     View view=View::chase;
-    glm::vec2 glance{};
+    glm::vec2 glance{0.f};
     bool track{}, ride{}, looking{};
     unsigned guesses{};
     float lag{}; // Time between the displayed pose and the last completed tick.
@@ -63,11 +63,11 @@ class Rigs {
         cameras.farClip=clipping::far_m;
     }
     void reset() {
-        bank=lag=0; last={}; glance={}; track=ride=looking=false; cameras.cut();
+        bank=lag=0; last={}; glance=glm::vec2(0.f); track=ride=looking=false; cameras.cut();
     }
     void cycle() {
         view=view==View::chase?View::cockpit:view==View::cockpit?View::portrait:View::chase;
-        glance={};
+        glance=glm::vec2(0.f);
     }
     void offer(const sim::State& jet,const sim::Encounter& fight,float dt,float fov,bool steady,bool cinema) {
         using namespace rig_view;

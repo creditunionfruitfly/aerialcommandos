@@ -11,7 +11,7 @@ int main() {
     for(auto mode:{sim::Mode::easy,sim::Mode::sim})for(auto jet:{sim::Jet::tangent,sim::Jet::pulpWagon,sim::Jet::zephyrPeel}) {
         auto pilot=sim::onRunway(mode,jet);
         auto fight=sim::wetFeet(pilot);
-        auto expect=[&](const char* shot,double aspect,BriefingCast wanted,glm::vec3 origin={}) {
+        auto expect=[&](const char* shot,double aspect,BriefingCast wanted,glm::vec3 origin=glm::vec3(0.f)) {
             if(film::briefingCast(shot,aspect,pilot,fight,origin)!=wanted) {
                 std::fprintf(stderr,"Wrong cast for %s, aspect %.17g, jet %d, mode %d\n",shot,aspect,int(jet),int(mode));
                 std::abort();

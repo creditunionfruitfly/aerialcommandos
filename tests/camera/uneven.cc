@@ -22,12 +22,12 @@ static bool testSky() {
             const double clock=(hour-cfg::hour_utc)*3600.;
             const auto ref=placeSky({.latitude=pin.latitude,.longitude=pin.longitude},
                 {.year=int(cfg::year),.month=int(cfg::month),.day=int(cfg::day),.hour=hour});
-            const auto here=daylight_sky::morning(at,{},clock,SkyTier::high);
+            const auto here=daylight_sky::morning(at,glm::vec3(0.f),clock,SkyTier::high);
             const auto moved=daylight_sky::morning(at-shift,shift,clock,SkyTier::high);
             validateOpenSky(here);
             if (glm::distance(ref.sun,here.sun)>1e-6f || glm::distance(here.sun,moved.sun)>1e-6f ||
                 moved.time!=clock || moved.driftX+shift.x!=here.driftX || moved.driftZ+shift.z!=here.driftZ ||
-                moved.clouds.seed!=here.clouds.seed || !(here==daylight_sky::morning(at,{},clock,SkyTier::high))) {
+                moved.clouds.seed!=here.clouds.seed || !(here==daylight_sky::morning(at,glm::vec3(0.f),clock,SkyTier::high))) {
                 std::cerr<<"Sky changed at "<<pin.id<<" hour "<<hour<<"\n";
                 return false;
             }
@@ -88,8 +88,15 @@ bool testStations() {
 // presses Photo immediately. A short following draw has no input tick.
 static bool testChartPhoto(const std::array<float,12>& intervals) {
     using namespace flight_camera;
+    const glm::vec3 zero(0.f);
     game::Session flight;
     Views views;
+    if(flight.origin!=zero||views.glance!=glm::vec2(0.f))return false;
+    for(int i=0;i<3;++i) {
+        views.glance={1.f,-1.f};
+        views.cycle();
+        if(views.glance!=glm::vec2(0.f))return false;
+    }
     const auto show=[&](float dt) {
         views.offer(flight.shown,flight.fight,dt,choices::fov_deg,false,false);
         if(views.photo)views.offerPhoto(flight.shown);
@@ -101,12 +108,24 @@ static bool testChartPhoto(const std::array<float,12>& intervals) {
         if(pin==pins.end())return false;
         const auto old=flight.origin;
         flight={};
+        if(flight.origin!=zero)return false;
         const auto from=pin->position+glm::vec3(0,play_data::arrival_height_m,play_data::approach_offset_m);
         flight.current=sim::airStart(sim::Mode::easy,from,0,easy::cruise_mps);
-        if(flight.rebase()==glm::vec3{})return false;
+        if(flight.rebase()==zero)return false;
+        // A second call in the new frame must leave every pose and the
+        // accumulated world offset intact.
+        const auto shifted=flight.origin;
+        const auto position=flight.current.position;
+        const auto prior=flight.previous.position;
+        const auto drawn=flight.shown.position;
+        if(flight.rebase()!=zero||flight.shifts!=1||flight.origin!=shifted||
+           flight.current.position!=position||flight.previous.position!=prior||flight.shown.position!=drawn)
+            return false;
         engine::shiftOrigin(old-flight.origin,views.cameras);
         flight.previous=flight.shown=flight.current;
+        views.glance={-1.f,1.f};
         views.reset();
+        if(views.glance!=glm::vec2(0.f))return false;
         show(0);
         if(views.cameras.changed()!=cam::Change::first)return false;
     }
@@ -119,7 +138,7 @@ static bool testChartPhoto(const std::array<float,12>& intervals) {
             behind-=sim::tick;
         }
         const auto by=flight.rebase();
-        if(by!=glm::vec3{})engine::shiftOrigin(-by,views.cameras);
+        if(by!=zero)engine::shiftOrigin(-by,views.cameras);
         if(const auto elapsed=flight.interpolate(behind);elapsed>0)show(elapsed);
     };
     for(int i=0;i<5;++i)advance(sim::tick);
@@ -136,7 +155,7 @@ static bool testChartPhoto(const std::array<float,12>& intervals) {
         std::cerr<<"Photo before next tick. "<<views.cameras.why()<<"\n";
         return false;
     }
-    if(views.cameras.shown().sight!=held||views.cameras.shown().sightVelocity!=glm::vec3{})return false;
+    if(views.cameras.shown().sight!=held||views.cameras.shown().sightVelocity!=zero)return false;
     // The next tick closes Photo. The simulation resumes with that same
     // remainder, then crosses the next grid boundary on uneven intervals.
     views.photo=false;

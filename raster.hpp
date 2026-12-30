@@ -23,7 +23,7 @@ inline constexpr auto upscaler=Upscaler::onRequest;
 inline constexpr auto upscaler=Upscaler::atStartup;
 #endif
 inline Sampling sampling{1,upscaler!=Upscaler::unavailable};
-inline glm::vec3 origin{};
+inline glm::vec3 origin{0.f};
 
 // Set true to reserve both profiles at startup and switch with Enter.
 inline constexpr bool switchQuality = false;

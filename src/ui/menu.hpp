@@ -12,7 +12,7 @@ enum class Page { none,title,campaign,confirm,free,range,chart,pause,options,sou
 enum class Action { no,close,submenu,back,backToTitle,locked,launch,checkpoint,resumeFree,savePosition,runway,approach,
                     newGame,continueGame,range,flyTo,waypoint,photo,mode,aircraft,difficulty,metric,hints,invert,slider,captions,
                     quality,msaa,scale,photoLight,steady,fov,comfort,restore,source,rebind,selectPoint,finish,reel,
-                    startMission,advanceMission,equip };
+                    startMission,advanceMission,equip,watchPass };
 struct Row {
     Action action{};
     std::string label, value;
@@ -77,7 +77,7 @@ class Menu {
     Page page=Page::title;
     int selected{}, destination{};
     int medals{},points{},added{},number=1;
-    bool victory{};
+    bool victory{},hasPass{};
     std::string outcome;
     void filmUnavailable() {message("This device couldn’t play the film.");}
     bool active() const {return page!=Page::none;}

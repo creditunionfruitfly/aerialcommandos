@@ -213,6 +213,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             if(!victory)add(Action::checkpoint,"Retry checkpoint");
             else if(number<::game::available)
                 add(Action::advanceMission,"Next mission",std::string(sim::campaign::name(number+1).title));
+            if(victory&&hasPass)add(Action::watchPass,"Watch best pass");
             add(Action::finish,"Replay "+std::string(sim::campaign::name(number).title));
             add(Action::backToTitle,"Return to title");
             break;

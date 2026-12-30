@@ -4,6 +4,7 @@
 #include "film/briefing-cast.hpp"
 #include "film/opening.hpp"
 #include "game/reveal.hpp"
+#include "game/replay.hpp"
 #include "game/session.hpp"
 #include "host/game.hpp"
 #include "host/state.hpp"
@@ -49,6 +50,7 @@ class Commandos final : public host::Game {
     ::film::FirstPose briefStart;
     ::film::Opening intro;
     ::game::Reveal reveal;
+    ::game::Replay replay;
     input::Actions player{*host::devices,actions()}, navigation{*host::devices,ui::navigation()};
     ::game::Session session;
     ::game::Saves saves;
@@ -83,12 +85,13 @@ class Commandos final : public host::Game {
         (void)world.stage.show(airframe,!session.shown.bailed);
     }
     void place(float elapsed=0.f) {
-        const auto& jet=session.shown;
-        const auto& scene=reveal.active()?reveal.staged:session.fight;
+        const auto& jet=replay.active()?replay.frame.jet:session.shown;
+        const auto& scene=replay.active()?replay.frame.fight:reveal.active()?reveal.staged:session.fight;
+        const auto sceneTime=replay.active()?replay.frame.time:session.shownTime;
         rig->jet=jet;
         rig->load(scene);
         if(!brief.active()) {
-            rig->time=float(session.shownTime);
+            rig->time=float(sceneTime);
             rig->action=reveal.active()&&reveal.portrait()?::game::bossGesture(reveal.time()):
                                                           ::game::gestureAt(scene.bottle);
         }
@@ -104,13 +107,14 @@ class Commandos final : public host::Game {
         if(brief.active())brief.showOfficer(world.stage,cast.officer);
         const bool showJet=cast.aircraft&&!jet.bailed;
         if(world.stage.visible(airframe)!=showJet)(void)world.stage.show(airframe,showJet);
-        const auto lag=float(std::clamp(double(session.current.ticks)*sim::tick-session.shownTime,0.,double(sim::tick)));
+        const auto lag=replay.active()?replay.frame.lag:
+            float(std::clamp(double(session.current.ticks)*sim::tick-session.shownTime,0.,double(sim::tick)));
         views.lag=lag;
         using Tanker=art::Sortie::TankerView;
         const auto tanker=!brief.active()?Tanker::flight:cast.tanker?Tanker::boarding:Tanker::hidden;
         sortie.place(scene,jet,session.origin,lag,elapsed,tanker);
         const auto centre=reveal.active()&&!reveal.portrait()?scene.vessels[2].position:jet.position;
-        scenery.place(world.stage,centre+session.origin,session.origin,session.shownTime,unsigned(host::preset));
+        scenery.place(world.stage,centre+session.origin,session.origin,sceneTime,unsigned(host::preset));
         if(auto result=world.animate(elapsed);!result)problem=result.message();
     }
     void prepare() {
@@ -216,6 +220,8 @@ class Commandos final : public host::Game {
         page(Page::none);
     }
     void launch(Command what,bool showBriefing=false,int chapter=1) {
+        replay.reset();
+        menu.hasPass=false;
         const auto old=session.origin;
         session.start(what,menu,saves,flying,chapter);
         const bool scene=session.fight.campaign&&(showBriefing||(!host::quiet&&session.needsBriefing));
@@ -251,6 +257,11 @@ class Commandos final : public host::Game {
         page(Page::title);
         deck.playTitle();
     }
+    void bestPass() {
+        replay.play(views,session.origin);
+        sortie.reset();
+        scenery.resetWater(replay.frame.time);
+    }
     void menuInput(const input::State& nav) {
         if(reading)return;
         const auto result=menu.step(nav,player,saves,canvas);
@@ -268,6 +279,7 @@ class Commandos final : public host::Game {
                 saves.pilot.equip(std::size_t(result.argument),result.direction);
                 saves.request();break;
             case Command::reel:screening(true);break;
+            case Command::watchPass:bestPass();break;
             case Command::waypoint:hud.waypoint=true;page(Page::none);break;
             case Command::close:page(Page::none);break;
             case Command::backToTitle:title();break;
@@ -281,7 +293,7 @@ class Commandos final : public host::Game {
         if(!host::quiet&&nav.pressed(ui::Key::fullscreen))fullscreen.toggle(config.window,content.parent_path());
 #endif
         auto& f=session.fight;
-        if(intro.active()||brief.active())return;
+        if(intro.active()||brief.active()||replay.active())return;
         if(reveal.active()&&!views.photo) {
             if(features::photo&&nav.pressed(ui::Key::photo))views.enterPhoto(reveal.photoSubject(session.shown));
             return;
@@ -351,6 +363,7 @@ class Commandos final : public host::Game {
         views.beforeTick(f);
         const bool wasBoss=sim::campaign::boss(f);
         session.simulate(in,buttons,saves,menu.destination);
+        if(features::act_one&&f.campaign)replay.record(session.current,f,session.origin);
         scenery.waterStep(sim::tick);
         for(const auto& splash:scenery.splashes())deck.splash(splash.at-session.origin);
         for(int i=0;i<f.eventCount;++i) {
@@ -377,6 +390,8 @@ class Commandos final : public host::Game {
             hud.message("Free Flight    /    Weapons safe");
         if(f.result!=sim::Result::flying) {
             session.debrief(menu,saves);
+            menu.hasPass=menu.victory&&replay.prepare(session.origin);
+            if(menu.hasPass)bestPass();
             platform::active(false,false);
         }
     }
@@ -461,6 +476,19 @@ class Commandos final : public host::Game {
                                                !briefStart.preparing()||pipeline->compiling()==0);
             if(brief.update(step,world,*rig,deck,views,menu.options))place(step.scene);
             else {briefStart.cancel();takeoff();}
+        } else if(replay.active()) {
+            deck.time(seconds);
+            if(replay.update(seconds,views,menu.options.steady)) {
+                scenery.waterStep(replay.delta);
+                place(replay.delta);
+            } else {
+                session.shown=session.current;
+                session.shownTime=double(session.current.ticks)*sim::tick;
+                sortie.reset();
+                scenery.resetWater(session.shownTime);
+                views.update(session.shown,session.fight,menu.options,0);
+                place();
+            }
         } else if(reveal.active()&&!views.photo) {
             if(reveal.update(seconds,session.shown,views,deck,menu.options.steady)) {
                 if(!reveal.portrait()) {
@@ -499,8 +527,10 @@ class Commandos final : public host::Game {
             scenery.place(world.stage,views.cameras.shown().eye+session.origin,session.origin,session.shownTime,unsigned(host::preset));
         }
         const bool stopped=!playing()&&menu.page!=Page::debrief&&(!reveal.active()||views.photo);
-        deck.render(session.shown,session.fight,reveal.active()?reveal.portrait():views.inside(),stopped);
-        deck.sounds.listen(views.cameras.shown().view(1.f),0,session.shown.position);
+        const auto& subject=replay.active()?replay.frame.jet:session.shown;
+        deck.render(subject,replay.active()?replay.frame.fight:session.fight,
+                    !replay.active()&&(reveal.active()?reveal.portrait():views.inside()),stopped);
+        deck.sounds.listen(views.cameras.shown().view(1.f),0,subject.position);
         deck.sounds.update(seconds);
         if(warmingGround)warmGround(seconds,previousTime);
     }
@@ -510,11 +540,12 @@ class Commandos final : public host::Game {
             && !views.cameras.live(flight_camera::View::portrait);
         (void)world.stage.sync(*pipeline);
         canvas.begin(width,height);
-        const auto& jet=session.shown;
+        const auto& jet=replay.active()?replay.frame.jet:session.shown;
         const auto shot=views.cameras.frame(width,height);
         if(intro.active())intro.paint(canvas,menu.options.captions);
         else if(brief.active())brief.paint(canvas,deck,menu.options.captions,briefStart.delayed());
         else if(reveal.active()&&!views.photo)reveal.paint(canvas,deck,menu.options.captions);
+        else if(replay.active())replay.paint(canvas,menu.options.captions?deck.caption():std::string_view{});
         else if(menu.active())menu.draw(canvas,player,saves,jet,session.origin,deck.blocked());
         else {
             hud.caption=deck.caption();
@@ -532,7 +563,8 @@ class Commandos final : public host::Game {
             if(viewReady)platform::submitted(menu.page==Page::video);
             return;
         }
-        const bool closeUp=views.inside()||views.photo||brief.active()||portrait||(reveal.active()&&reveal.portrait());
+        const bool closeUp=(!replay.active()&&views.inside())||views.photo||brief.active()||portrait||
+                           (reveal.active()&&reveal.portrait());
         const auto change=views.cameras.changed();
         const bool sameShot=change==camera::Change::none||change==camera::Change::blend;
         if(!sameShot)controls.sunFit.reset();
@@ -555,7 +587,8 @@ class Commandos final : public host::Game {
         }
         effects.packedMotion=true;
         effects.finish.blur(shot.blur);
-        const float time=intro.active()?intro.time():brief.active()?brief.time():float(session.shownTime);
+        const float time=intro.active()?intro.time():brief.active()?brief.time():
+                         float(replay.active()?replay.frame.time:session.shownTime);
         const auto still=menu.photo.plan(views.photo,menu.options.photos,raster::sampling.count,menu.options.upscale,
                                          views.photo?photography::revision(scenery):0);
         photography::apply(effects,still,session.origin);
@@ -615,10 +648,13 @@ class Commandos final : public host::Game {
         out.flag("briefPreparing",briefStart.preparing());
         out.flag("movie",intro.decoded());
         out.flag("filmReady",features::opening_film);
-        out.text("scene",intro.active()?intro.shot():brief.active()?brief.shot():reveal.active()?reveal.shot():std::string_view{});
-        out.number("sceneSeconds",intro.active()?intro.time():brief.active()?brief.time():reveal.active()?reveal.time():0);
+        out.text("scene",intro.active()?intro.shot():brief.active()?brief.shot():reveal.active()?reveal.shot():
+                 replay.active()?replay.shot():std::string_view{});
+        out.number("sceneSeconds",intro.active()?intro.time():brief.active()?brief.time():reveal.active()?reveal.time():
+                   replay.active()?replay.time():0);
         out.text("mode",intro.active()?"opening":brief.active()?"briefing":!flying?"title":views.photo?"photo":
-                 reveal.active()?"boss":menu.active()?"paused":jet.mode==sim::Mode::sim?"sim":"easy");
+                 reveal.active()?"boss":replay.active()?"replay":menu.active()?"paused":jet.mode==sim::Mode::sim?"sim":"easy");
+        out.flag("hasPass",menu.hasPass);
         out.text("page",menu.currentPage());out.text("selected",menu.selectedLabel());
         out.text("camera",views.cameras.why());out.integer("guesses",views.guesses);
         out.flag("upscalePrepared",raster::sampling.upscalePrepared);

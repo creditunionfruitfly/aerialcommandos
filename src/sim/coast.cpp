@@ -64,15 +64,27 @@ void enter(Encounter& f,Phase phase,vec3 origin,const State& jet,bool resume=fal
     }
 }
 
+// Follow the compass until the pilot has flown more than halfway down
+// the other line and is pointing through that opening. The two legs have
+// different lengths, so distance to the nearer gate alone is misleading.
+vec3 guidePoint(const Encounter& f,const State& jet,vec3 origin) {
+    if(f.route.phase!=Phase::display)return f.hud.waypoint;
+    const auto toGate=f.route.alternate-jet.position;
+    const auto fromFork=jet.position-local(d::coast_split,origin);
+    const auto ahead=forward(jet.heading,0);
+    const vec3 right(-ahead.z,0,ahead.x);
+    const bool pastHalf=std::hypot(toGate.x,toGate.z)<std::hypot(fromFork.x,fromFork.z);
+    const bool aligned=glm::dot(toGate,ahead)>0&&std::abs(glm::dot(toGate,right))<d::gate_radius_m;
+    return pastHalf&&aligned?f.route.alternate:f.hud.waypoint;
+}
+
 // The lead keeps a loose wing position through the arcs. Satsuma banks
 // into a bounded acceleration, sees the new course before the pilot, and
 // returns to the channel centerline for the last descent.
 void fly(Encounter& f,const State& jet,vec3 origin) {
     auto& wing=f.vessels.front();
-    auto point=f.hud.waypoint;
+    const auto point=guidePoint(f,jet,origin);
     const auto where=jet.position;
-    if(f.route.phase==Phase::display&&glm::distance(where,f.route.alternate)<glm::distance(where,point))
-        point=f.route.alternate;
     const vec3 aim(point.x-where.x,0,point.z-where.z);
     const auto heading=glm::length(aim)>0?glm::normalize(aim):forward(jet.heading,0);
     const auto courseAxis=bearing({0,0,-1});
@@ -101,11 +113,7 @@ void fly(Encounter& f,const State& jet,vec3 origin) {
     wing.pitch=std::atan2(wing.velocity.y,std::hypot(wing.velocity.x,wing.velocity.z));
 }
 
-void display(Encounter& f,const State& jet,bool change,vec3 origin) {
-    if(change) {
-        f.route.high=!f.route.high;
-        std::swap(f.route.alternate,f.hud.waypoint);
-    }
+void display(Encounter& f,const State& jet,vec3 origin) {
     for(auto phase:{Phase::highPass,Phase::lowPass}) {
         const auto delta=local(start(phase,0),origin)-jet.position;
         if(std::hypot(delta.x,delta.z)<d::gate_radius_m&&std::abs(delta.y)<d::gate_height_m) {
@@ -210,8 +218,12 @@ Encounter launch(State& jet,Phase phase,int station) {
 
 void advance(Encounter& f,const State& jet,bool change,vec3 origin) {
     const auto phase=f.route.phase;
+    if(phase==Phase::display&&change) {
+        f.route.high=!f.route.high;
+        std::swap(f.route.alternate,f.hud.waypoint);
+    }
     fly(f,jet,origin);
-    if(phase==Phase::display)return display(f,jet,change,origin);
+    if(phase==Phase::display)return display(f,jet,origin);
     const auto delta=f.hud.waypoint-jet.position;
     award(f,jet,delta);
     const bool trimPass=phase==Phase::trim,lowPass=phase==Phase::lowPass;

@@ -91,16 +91,58 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay) {
     return true;
 }
 
-Profile descent() {
-    auto p=promoted(route::precision,Mode::easy,Jet::tangent);
+Profile checkpoint(Phase phase,Mode mode=Mode::easy) {
+    auto p=promoted(route::precision,mode,Jet::tangent);
     p.briefPending=false;
-    auto jet=onRunway();
-    p.record(outbound::launch(jet,route::precision,Phase::trim));
+    auto jet=onRunway(mode,Jet::tangent);
+    p.record(outbound::launch(jet,route::precision,phase));
     return p;
 }
 
+bool flySplit(Sortie& r,Hands hands) {
+    namespace d=needle_data;
+    const auto& guide=r.f.vessels.front();
+    const auto at=guide.position+r.origin,velocity=guide.velocity;
+    const auto bank=guide.bank;
+    r.advance(hands.axis,hands.press);
+    // A selector press may change the requested course, never the
+    // aircraft pose. Check velocity, roll rate and integrated position.
+    return safe(r)&&glm::distance(guide.velocity,velocity)<=d::wing_accel_mps2*tick+.001f&&
+           std::abs(guide.bank-bank)<=glm::radians(d::wing_bank_rate_dps)*tick+.00001f&&
+           glm::distance(at+guide.velocity*tick,guide.position+r.origin)<.05f;
+}
+
+bool selection() {
+    const auto p=checkpoint(Phase::display);
+    Sortie high(p,true),low(p,true);
+    // The low opening is nearer when the fork first appears. It must
+    // not lure the guide away from the selected high route.
+    if(glm::distance(high.jet.position,high.f.route.alternate)>=
+       glm::distance(high.jet.position,high.f.hud.waypoint))return false;
+    for(int i=0;i<play::ticks(2);++i) {
+        if(!flySplit(high,{})||!flySplit(low,{{},{.lock=i==0}}))return false;
+        if(!high.f.route.high||low.f.route.high||
+           high.f.vessels.front().velocity.y<=0||low.f.vessels.front().velocity.y>=0)return false;
+    }
+    for(int i=0;i<play::ticks(5);++i)
+        if(!flySplit(low,{{},{.lock=i==0}}))return false;
+    if(!low.f.route.high||low.f.vessels.front().velocity.y<=0)return false;
+
+    // Fly the lower line by sight on the stick. The guide joins the
+    // descent before the gate even without a selector press.
+    Sortie manual(checkpoint(Phase::display,Mode::sim),true);
+    RoutePilot pilot(manual,true,usual);
+    bool descended=false;
+    for(int i=0;i<play::ticks(60)&&manual.f.route.phase==Phase::display;++i) {
+        const auto hands=pilot.inputs(manual);
+        if(hands.press.lock||!manual.f.route.high||!flySplit(manual,hands))return false;
+        descended|=manual.f.route.phase==Phase::display&&manual.f.vessels.front().velocity.y<0;
+    }
+    return descended&&manual.f.route.phase==Phase::lowPass;
+}
+
 bool fineControls() {
-    auto p=descent();
+    auto p=checkpoint(Phase::trim);
     Sortie r(p,true);
     const auto& jet=r.jet;
     const auto& f=r.f;
@@ -120,7 +162,7 @@ bool fineControls() {
 }
 
 bool missedApproach() {
-    auto p=descent();
+    auto p=checkpoint(Phase::trim);
     if(!p.valid(15))return false;
     auto bad=p;
     bad.section=int(Phase::bay);
@@ -150,7 +192,7 @@ bool missedApproach() {
 // Drift off the descent path and take over halfway to the edge of the
 // opening. The only recovery inputs come from the delayed route cues.
 bool edge(bool right,int delay) {
-    auto p=descent();
+    auto p=checkpoint(Phase::trim);
     Sortie r(p,true);
     const auto& f=r.f;
     const auto heading=r.jet.heading;
@@ -175,6 +217,7 @@ bool edge(bool right,int delay) {
 } // namespace
 
 int main() {
+    if(!selection())return 8;
     if(!fineControls())return 7;
     if(!missedApproach())return 1;
     if(!edge(true,2*usual)||!edge(false,usual))return 6;

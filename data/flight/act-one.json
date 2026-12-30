@@ -17,7 +17,7 @@
     "target_time_s": 0.3, "callsign_size": 17, "corner": 5
   },
   "boss": {
-    "_source": "Canon bottle beat. Outer thread radius and far-side lip points measured on the seated Commando flight export. Lip coordinates are metres from the head joint before jaw rotation. Wrist arc, pour gap and acting angles are design values for the fixed cockpit close-up.",
+    "_source": "Canon bottle beat. Outer thread radius and far-side lip points measured on the seated Commando flight export. Label correction aligns the curved ink in data/art/design.json with the lens at full tip in act-one-cameras.json. Lip coordinates are metres from the head joint before jaw rotation. Wrist arc, pour gap and acting angles are design values for the fixed cockpit close-up.",
     "cap_s": 0.9, "pour_s": 1.5, "cheeks_s": 2.4,
     "hush_s": 3.3, "gulp_s": 3.7, "eyes_s": 4.3,
     "reach_s": 0.18, "lift_s": 0.63, "tip_s": 0.95, "jaw_s": 1.24,
@@ -26,7 +26,7 @@
     "cap_hide_s": 0.53, "shake_start_s": 0.26, "shake_stop_s": 0.81,
     "flow_s": 0.16, "mouth_close_s": 2.55, "bulge_s": 2.75, "lower_s": 3.15,
     "ear_deg": 12, "tilt_deg": 31, "look_deg": 18, "nod_deg": -13,
-    "face_bottle_deg": 47, "pour_deg": -163, "roll_label_deg": -61, "rim_m": 0.04,
+    "face_bottle_deg": 47, "pour_deg": -163, "roll_label_deg": -61, "label_correction_deg": -33.28, "rim_m": 0.04,
     "raised_lip": [-0.0576,-0.0514,-0.3106], "lower_lip": [-0.0556,-0.0611,-0.2931],
     "neck_from_lips": [-0.0314,-0.013,-0.0268], "past_lip": [0.008,-0.014,0.019],
     "arc_m": [-0.13,0.035,0.045], "fall_m": 0.004,

@@ -48,6 +48,8 @@ if(CAPY_CPU_ONLY)
         URL_HASH SHA256=3aa4347b8f13cba882df1c7b61a6ca910c75a875c56ec3d75d7dc9ae8eac34df
         SYSTEM)
     FetchContent_MakeAvailable(glm)
+    capy_settings(bottle_camera data/flight/act-one-cameras.json clips 1 keys 0)
+    capy_settings(jar_ink data/art/design.json characters bottle_label)
     enable_testing()
     add_test(NAME sound-list COMMAND "${CMAKE_COMMAND}" -P tests/film/sounds.cmake
              WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")

@@ -141,7 +141,10 @@ Gesture bossGesture(float seconds) {
     const auto held=glm::mix(g::hold+y*rattle,upended,tip)+a::arc_m*(4*tip*(1-tip));
     pose.bottle=glm::mix(b::bottle,held,pose.strength);
     const auto label=glm::angleAxis(glm::radians(g::label_degrees),y);
-    pose.twist=invert(std::lerp(g::label_degrees,a::roll_label_deg,tip)*pose.strength,a::pour_deg*tip);
+    // Roll the label into the lens near the top of the lift. A local
+    // twist about the neck leaves the stream and the cap release in place.
+    pose.twist=invert(std::lerp(g::label_degrees,a::roll_label_deg,tip)*pose.strength,a::pour_deg*tip)
+               *glm::angleAxis(glm::radians(a::label_correction_deg*tip*tip),y);
 
     // Turn into the pour. Settle in profile, lift the chin to swallow, then meet the camera.
     const float pause=beat(t,a::cheeks_s,a::lower_s,a::gulp_s,a::joy_s);

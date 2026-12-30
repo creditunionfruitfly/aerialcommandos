@@ -1,8 +1,11 @@
 #include "game/gags.hpp"
 #include "bind_pose.hpp"
 #include "boss_data.hpp"
+#include "bottle_camera.hpp"
+#include "jar_ink.hpp"
 #include "gag_data.hpp"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 int main() {
@@ -36,6 +39,18 @@ int main() {
     for(int i=0;i<=int(length*easy::tick_hz);++i) {
         const auto t=i*sim::tick;
         const auto pose=game::bossGesture(t);
+        if(t>=a::pour_s&&t<=a::cheeks_s) {
+            // Project the lens into the jar. The cylinder can hide the C
+            // even while the centre of the label is facing the audience.
+            const auto lens=glm::inverse(pose.twist)*(bottle_camera::eye-pose.bottle);
+            const auto centre=glm::radians(jar_ink::turn_degrees);
+            const auto half=(jar_ink::width+jar_ink::stroke)/(2*jar_ink::radius);
+            for(float angle:{centre-half,centre+half}) {
+                const glm::vec3 normal{-std::sin(angle),0,-std::cos(angle)};
+                if(glm::dot(lens,normal)<=jar_ink::radius)return 10;
+            }
+            if(std::abs(std::atan2(-lens.x,-lens.z)-centre)*jar_ink::radius>jar_ink::stroke)return 11;
+        }
         const auto elbow=b::upperarm_L+pose.shoulder*(b::forearm_L-b::upperarm_L);
         const auto hand=elbow+(pose.shoulder*pose.elbow)*(b::hand_L-b::forearm_L);
         if(!std::isfinite(glm::length(hand))||!std::isfinite(glm::length(pose.lidOffset))||

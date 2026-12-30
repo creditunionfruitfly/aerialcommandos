@@ -76,7 +76,7 @@ void lock(Encounter& f, const State& player, bool cycle, const Environment& worl
         const auto to = hud.aim - player.position;
         hud.distance = glm::length(to);
         hud.lead = fruit::lead(player, hud.aim, v.velocity);
-        hud.hasLead = f.mission != campaign::swans && f.mission != campaign::barges &&
+        hud.hasLead = (f.mission != campaign::swans || outbound::patrol(f)) && f.mission != campaign::barges &&
                       glm::length(hud.lead - player.position) <= gun::muzzle_mps * gun::lifetime_s;
         inside = hud.distance > 0 && hud.distance <= msl::range_m &&
                  glm::dot(forward(player.heading, player.pitch), to) >= std::cos(msl::cone_deg * rad) * hud.distance;
@@ -99,7 +99,8 @@ void trigger(Encounter& f, const State& player, const CombatInput& in) {
         return spawn(f, kind, player.position, velocity, target);
     };
     if (stock.gunWait > 0) --stock.gunWait;
-    if (!in.guns || stock.overheated || f.mission == campaign::swans || f.mission == campaign::barges) {
+    if (!in.guns || stock.overheated || (f.mission == campaign::swans && !outbound::patrol(f)) ||
+        f.mission == campaign::barges) {
         const float delay = stock.overheated ? gun::steam_s : gun::cool_s;
         stock.heatUnits = std::max(0.f, stock.heatUnits - gun::burst_rounds * tick / delay);
         stock.heat = stock.heatUnits / gun::burst_rounds;
@@ -284,7 +285,8 @@ int spawn(Encounter& f, Shot kind, glm::vec3 position, glm::vec3 velocity, int t
         if (shot.active) continue;
         shot = {.active = true, .enemy = enemy, .kind = kind, .position = position,
                 .velocity = velocity, .target = target};
-        if (f.sparring && !enemy && kind != Shot::peel) f.provoked = ticks(ai_pilot::active_duration_s);
+        if ((f.sparring || outbound::patrol(f)) && !enemy && kind != Shot::peel)
+            f.provoked = ticks(ai_pilot::active_duration_s);
         return i;
     }
     return -1;

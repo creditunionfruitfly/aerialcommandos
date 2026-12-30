@@ -188,6 +188,11 @@ float margin(const Encounter& f, vec3 absolute) {
     if (f.mission < swans) return rangeMargin(absolute);
     const auto& sheet = plan(f.mission);
     const auto delta = absolute - sheet.anchor;
+    if (outbound::patrol(f)) {
+        const auto v = delta - swan_data::wing_center;
+        return swan_data::flock_radius_m - glm::length(glm::vec2(v.x,v.z));
+    }
+    if (outbound::active(f)) return swan_data::route_extent_m - glm::length(glm::vec2(delta.x,delta.z));
     return sheet.extent - glm::length(glm::vec2(delta.x,delta.z));
 }
 
@@ -218,7 +223,7 @@ Encounter launch(State& jet, int number, Beat from) {
 }
 
 void patrol(Encounter& f, Vessel& v, int index) {
-    if (v.kind == Kind::guide) return;
+    if (v.kind == Kind::guide || v.pilot >= 0) return;
     for (const auto& target : scene(f).wave) {
         if (target.slot != index) continue;
         const float time = float(f.beatTicks + 1) * tick;
@@ -234,6 +239,19 @@ void patrol(Encounter& f, Vessel& v, int index) {
                     turn * .5f * glm::smoothstep(-turnBand, turnBand, -std::cos(phase));
         return;
     }
+}
+
+void arrive(Encounter& f, const State& player, glm::vec3 origin) {
+    // Change the task, keeping the real pose, speed, clock and camera.
+    f.route.phase = outbound::Phase::arrived;
+    f.route.station = 0;
+    f.vessels = {};
+    f.popped = 0;
+    f.tanker = true;
+    f.juiceBox = local(f.mission,plan(f.mission).tanker,origin);
+    enter(f,Beat::departure,player,origin);
+    emit(f,Cue::checkpoint,player.position,int(f.beat));
+    emit(f,Cue::line,player.position,int(f.beat));
 }
 
 // Every mission can be completed with all three medals without shooting
@@ -253,10 +271,11 @@ void progress(Encounter& f, const State& player, const Environment& world) {
     const auto absolute = player.position + origin;
     const auto& sheet = plan(f.mission);
     ++f.beatTicks;
-    f.secondsLeft = std::max(0.f, sheet.limit - float(f.ticks) * tick);
+    const float limit = f.route.phase == outbound::Phase::arrived ? swan_data::route_limit_s : sheet.limit;
+    f.secondsLeft = std::max(0.f, limit - float(f.ticks) * tick);
     if (player.bounced || player.body.guard > 0) f.clean = false;
     if (player.bailed) return lose(f, player, player.juice >= 1 ? Reason::juiced : Reason::splash);
-    if (f.ticks >= std::uint64_t(ticks(sheet.limit))) return lose(f, player, Reason::timeout);
+    if (f.ticks >= std::uint64_t(ticks(limit))) return lose(f, player, Reason::timeout);
     if (margin(f,absolute) < 0) return lose(f, player, Reason::leftCourse);
     discover(f, player);
     if (survey(f)) return transit(f, player, origin);

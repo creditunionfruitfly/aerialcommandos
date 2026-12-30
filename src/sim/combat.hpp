@@ -98,6 +98,15 @@ struct Advisory {
     bool dropSolution{}, inBasket{}, obstructed{};
 };
 
+struct Route {
+    enum class Phase { none, trail, tail, flock, tank, fork, lakes, marsh, city, arrived };
+    Phase phase{};
+    int station{}, signalTicks{};
+    bool high{true}, tracking{}, heard{};
+    float signal{};
+    glm::vec3 alternate{0.f};
+};
+
 struct Encounter {
     bool campaign{}, sparring{};
     int mission{}; // One-based campaign number, zero in Free Flight and the Practice Range.
@@ -108,6 +117,7 @@ struct Encounter {
     Difficulty difficulty{Difficulty::regular};
     Stock stock{};
     Advisory hud{};
+    Route route{};
     Bottle bottle{};
     std::array<Vessel, int(pool_sizes::vessels)> vessels{};
     std::array<Pilot, int(pool_sizes::pilots)> pilots{};

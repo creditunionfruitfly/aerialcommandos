@@ -1,5 +1,6 @@
 #pragma once
 #include "combat.hpp"
+#include "outbound.hpp"
 #include <span>
 #include <string_view>
 
@@ -51,7 +52,10 @@ constexpr bool survey(const Encounter& f) {
     return f.mission == precision || (f.mission == submarine && f.beat == Beat::range);
 }
 constexpr bool boss(const Encounter& f) { return f.mission == submarine && f.beat == final; }
-constexpr bool armed(const Encounter& f) { return (f.campaign || f.sparring) && !survey(f); }
+constexpr bool armed(const Encounter& f) {
+    if (outbound::active(f)) return outbound::patrol(f);
+    return (f.campaign || f.sparring) && !survey(f);
+}
 
 // Campaign helpers use the same current-origin convention as sim::combat.
 // launch starts the selected authored checkpoint at origin zero.
@@ -60,6 +64,7 @@ float margin(const Encounter& f, glm::vec3 absolute);
 glm::vec3 courseVector(int mission, glm::vec3 offset);
 const Gate& gate(const Encounter& f);
 void discover(Encounter& f, const State& player);
+void arrive(Encounter& f, const State& player, glm::vec3 origin);
 void progress(Encounter& f, const State& player, const Environment& world);
 void patrol(Encounter& f, Vessel& vessel, int slot);
 void defend(Encounter& f, const State& player);

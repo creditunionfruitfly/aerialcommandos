@@ -129,7 +129,12 @@ void Deck::music(int index) {
     const bool sub=chapter==act::submarine, travel=chapter>=act::swans;
     const auto name=(sub?gulf:travel?coastScore:fort)[std::size_t(index)];
     if(!bank.ready(sounds,name))return;
-    const s::Music score{.layers={{name,m::music_volume}},.tempo=sub?m::banana_bpm:travel?m::act1_bpm:m::tempo};
+    // Lift the quieter coastal approaches. Keep the unarmed span pass
+    // and every finale at the existing level.
+    const bool coastal=chapter>=act::swans&&chapter<=act::precision;
+    const auto layerGain=coastal&&index==0?m::coast_calm:
+                         coastal&&chapter!=act::precision&&index==1?m::coast_fight:m::music_volume;
+    const s::Music score{.layers={{name,layerGain}},.tempo=sub?m::banana_bpm:travel?m::act1_bpm:m::tempo};
     sounds.music(score,{.when=musicCue<0?s::When::now:s::When::bar,.fade=m::music_fade_s,.along=musicCue>=0});
     musicCue=index;
 }

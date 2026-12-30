@@ -18,6 +18,7 @@ struct Ground {
     float shore; // horizontal metres to shore, positive on water
     glm::vec3 tint;
     glm::vec4 layers{1,0,0,0}; // mineral, organic, wetland and built
+    float woody = 0; // NLCD 90 share within wetland, kept out of the open reed beds
 };
 
 class Atlas {

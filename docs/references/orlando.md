@@ -87,6 +87,14 @@ Across the eight grids, 118,041 horizontal and vertical sample pairs cross a sho
 
 Run `pnpm map` for the byte and seam checks, `ctest --preset cpu -R 'destinations|tiles'` for the loaded approaches and `python tests/world/map_cache.py` in the artist environment for the bed limits. A fresh statewide bake uses `pnpm map --rebuild`.
 
+### Marsh canopy and open reeds
+
+At 1,160 m, look for alternating pockets of olive canopy and sunlit sedge on the inland side of the water. At 385 m, the first trees should resolve along the dark patches as the jet clears the water. Compare the [Lake Kissimmee assessment photos](https://www.sfwmd.gov/sites/default/files/documents/lass_portfolio_kissokee_kcol.pdf#page=42) and the [Hal Scott floodplain](https://www.sjrwmd.com/streamlines/explore-central-floridas-best-kept-secret-hal-scott-regional-preserve-and-park/). These are visual references only.
+
+[Wetland colors](../../data/world/ground.json) and tree groups share projected ground coordinates. Annual NLCD 90 allows crowns on dry wooded margins. Class 95 leaves reeds open. The low pass reuses the textured trees, sectors and distance fade of the neighborhoods. The 3,000 m check keeps only the painted variation. These decorative trees have no effect on flight or targeting.
+
+The [neighborhood test](../../tests/world/neighborhood.cpp) checks the first fade at boost speed, the mixed shore and the higher marsh approach. A local CPU replay over 48,225 updates retained the same 146,995 vertices, 8.97 MiB pool and 211.25 KiB maximum sector. The 95th percentile of sector update time was 0.133 ms. This excludes tile decoding, player rendering and GPU transfers.
+
 ## Exclusions
 
 The city identifies the central fountain as a memorial. Omit it, other memorials, public artworks, real signs, insignia, schools, hospitals, places of worship and cemeteries. Leave real birds, visitors, boats and buildings out of all target selection. Stage no real incident. The campaign blockade uses fictional inflatables only.

@@ -7,6 +7,15 @@
     "shell": [0.23, 0.18, 0.16], "shoots": [0.51, 0.35, 0.26],
     "reed": [0.54, 0.46, 0.31], "roof": [0.37, 0.35, 0.31]
   },
+  "floodplain": {
+    "_source": "World Artist design for the dusk approach in docs/references/orlando.md. USGS Annual NLCD 2024 classes 90 and 95 distinguish woody wetlands from open emergent vegetation. Extent and fade in projected EPSG 3086 metres around the lake chain and eastern marsh. Palette entries are relative multipliers in linear light, inspired by the South Florida Water Management District lake assessment photographs. The broad and middle fields list east and north scales in metres and a shear. The two ranges list smoothstep ends and the influence of the other field. The same patch controls the dark canopy tint and the tree threshold. All trees are decorative.",
+    "west_m": 634000, "east_m": 699000, "south_m": 405000, "north_m": 509000, "fade_m": 8500,
+    "basin": [516, 736, -0.48], "grove": [209, 145, 0.71],
+    "dry_edge_m": 125, "reed_blend": 0.32, "open_range": [-0.31, 0.34, 0.73],
+    "crown_range": [-0.26, 0.31, 0.24], "root_cover": 0.54, "tree_scale": 1.23, "tree_tint": 0.66,
+    "sedge": [0.53, 0.315, -0.041], "mud": [-0.54, -0.352, -0.066],
+    "sunlit": [0.348, 0.217, 0.084], "shade": [-0.537, -0.398, -0.162]
+  },
   "detail": {
     "_source": "Original design for a 2 m material, based on the eight 384 m public NAIP windows in docs/references/free-flight.md. The street, lot, crown and roof dimensions are art direction in pixels. The morning sun gives a westward shadow with a small southward component. Surface triples from pavement through concrete, van and diverter give light level and red and blue offsets around the neutral grain. Age and wear vary brightness. The same contrast sets the peak-to-peak rise of the distant parcel relief in metres, before normalizing its slope. The projection varies by up to half the warp distance along each axis. Warp and drift were selected from six designs using the 14-pin repeat study in docs/references/free-flight.md. Balance preserves the M3 reference RGB and alpha means within one byte. The relative brightness bounds at 2, 16 and 32 m enclose the measured NAIP range. Artwork is restricted to the developed Annual NLCD cover weights and fades out at the waterline. The dry taper ends at the first encoded dry grade in stream.json, 0.35 m rounded to a decimetre. The underwater taper retains 2.4 m of graded bottom. The established checks retain at least 0.05 standard deviation on 16 m cells, less than 1.25 times the ordinary contrast at seams and projected wrap correlation below 0.45 for natural cover and 0.20 for developed cover. District and river fades preserve the mapped grades and channel depth.",
     "reference_rgb": [0.850303,0.852491,0.854263],

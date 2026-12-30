@@ -1,0 +1,23 @@
+author_role: sound
+continues: audio/takes/act1_satsuma.wav
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Continue this same pilot’s close, dry studio recording. The flight lead is giving a friend
+  pointers on formation flying over the coast in an air show. Gentle authority, calm natural rhythm, clear endings. Maintain the
+  same voice and distance in all three readings. Leave clean quiet air between calls.","language":"en"},"seconds":64.8,"transcript":[{"start":0.4,"end":2.65,"text":"Take
+  my wing. Match my height."},{"start":3.44,"end":5.65,"text":"Ease into the bank. Hold it."},{"start":6.45,"end":8.92,"text":"[encouraging]
+  High sweep or low pass. Your call."},{"start":9.62,"end":11.91,"text":"Climb with me. Watch the coast."},{"start":12.67,"end":15,"text":"Follow
+  the curves. Keep it smooth."},{"start":15.71,"end":17.98,"text":"Back in formation. Level off."},{"start":18.71,"end":21.04,"text":"[gently]
+  Ease down. Small corrections."},{"start":22,"end":24.25,"text":"Take my wing. Match my height."},{"start":25.04,"end":27.25,"text":"Ease
+  into the bank. Hold it."},{"start":28.05,"end":30.52,"text":"[encouraging] High sweep or low pass. Your call."},{"start":31.22,"end":33.51,"text":"Climb
+  with me. Watch the coast."},{"start":34.27,"end":36.6,"text":"Follow the curves. Keep it smooth."},{"start":37.31,"end":39.58,"text":"Back
+  in formation. Level off."},{"start":40.31,"end":42.64,"text":"[gently] Ease down. Small corrections."},{"start":43.6,"end":45.85,"text":"Take
+  my wing. Match my height."},{"start":46.64,"end":48.85,"text":"Ease into the bank. Hold it."},{"start":49.65,"end":52.12,"text":"[encouraging]
+  High sweep or low pass. Your call."},{"start":52.82,"end":55.11,"text":"Climb with me. Watch the coast."},{"start":55.87,"end":58.2,"text":"Follow
+  the curves. Keep it smooth."},{"start":58.91,"end":61.18,"text":"Back in formation. Level off."},{"start":61.91,"end":64.24,"text":"[gently]
+  Ease down. Small corrections."}]}'
+role: sound
+sha256: 2047261b1339acd5f76f57ea391e4c8bc2579390560e208695b660efe88d20c4
+source: chatgpt-sound-generator
+take: act1_satsuma_span
+tool: Sound by OpenAI

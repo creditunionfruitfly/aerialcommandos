@@ -1,9 +1,16 @@
 {
   "_source": "Edit decisions measured in seconds on the original 48 kHz Sound by OpenAI sessions on 30 December 2026. Missions and wording follow the four named files in data/missions and docs/sound-bible.md. Cue and cut points, gains, filter choices and pitch are editorial design values. Score tempos and 16-bar switches follow the sound bible.",
   "missions": ["swan-song", "high-tide", "thread-the-needle", "going-bananas"],
-  "departure_radio": ["m02.trail"],
+  "departure_radio": ["m02.trail", "m04.form"],
   "mission_score": ["act1", "act1", "act1", "banana"],
   "voice": {
+    "m04.form": ["satsuma_span", 0.3, 2.71],
+    "m04.bank": ["satsuma_span", 24.96, 27.35],
+    "m04.display": ["satsuma_span", 6.4, 8.97],
+    "m04.high": ["satsuma_span", 52.82, 55.2],
+    "m04.low": ["satsuma_span", 34.21, 36.62],
+    "m04.join": ["satsuma_span", 15.61, 17.91],
+    "m04.trim": ["satsuma_span", 61.8, 64.31],
     "m03.outer": ["tangelo_channel", 0.42, 2.52],
     "m03.rack": ["tangelo_channel", 12.63, 15.01],
     "m03.wide": ["tangelo_channel", 6.31, 8.85],

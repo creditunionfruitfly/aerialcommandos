@@ -448,5 +448,53 @@
     "file": "vo/vo_tangelo_m03_wide",
     "duration_s": 2.78,
     "theater": "tampa-bay"
+  },
+  "m04.form": {
+    "speaker": "Satsuma",
+    "caption": "Take my wing. Match my height.",
+    "file": "vo/vo_satsuma_m04_form",
+    "duration_s": 2.65
+  },
+  "m04.bank": {
+    "speaker": "Satsuma",
+    "caption": "Ease into the bank. Hold it.",
+    "file": "vo/vo_satsuma_m04_bank",
+    "duration_s": 2.63,
+    "theater": "tampa-bay"
+  },
+  "m04.display": {
+    "speaker": "Satsuma",
+    "caption": "High sweep or low pass. Your call.",
+    "file": "vo/vo_satsuma_m04_display",
+    "duration_s": 2.81,
+    "theater": "tampa-bay"
+  },
+  "m04.high": {
+    "speaker": "Satsuma",
+    "caption": "Climb with me. Watch the coast.",
+    "file": "vo/vo_satsuma_m04_high",
+    "duration_s": 2.62,
+    "theater": "tampa-bay"
+  },
+  "m04.low": {
+    "speaker": "Satsuma",
+    "caption": "Follow the curves. Keep it smooth.",
+    "file": "vo/vo_satsuma_m04_low",
+    "duration_s": 2.65,
+    "theater": "tampa-bay"
+  },
+  "m04.join": {
+    "speaker": "Satsuma",
+    "caption": "Back in formation. Level off.",
+    "file": "vo/vo_satsuma_m04_join",
+    "duration_s": 2.54,
+    "theater": "tampa-bay"
+  },
+  "m04.trim": {
+    "speaker": "Satsuma",
+    "caption": "Ease down. Small corrections.",
+    "file": "vo/vo_satsuma_m04_trim",
+    "duration_s": 2.75,
+    "theater": "tampa-bay"
   }
 }

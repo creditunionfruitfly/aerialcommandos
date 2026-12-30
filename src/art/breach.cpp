@@ -1,7 +1,6 @@
 #include "breach.hpp"
 #include "formation.hpp"
 #include "breach_art.hpp"
-#include "peel_data.hpp"
 #include "pressure_data.hpp"
 #include "sea_settings.hpp"
 #include "spray_settings.hpp"
@@ -172,16 +171,24 @@ void Breach::place(Stage& stage,const sim::Encounter& f,vec3 origin,float lag) {
         return;
     }
     prepare(stage);
-    const float t=float(f.ticks)*sim::tick-lag+f.reveal*peel_data::reveal_s;
-    auto center=boss?sub.position-sub.velocity*lag:route::plan(f.mission).anchor-origin;
-    center.y=-origin.y-b::depth_m;
-    const auto water=glm::translate(mat4(1),center);
-    echo.pose(stage,glm::rotate(water,t*turn*b::sweep_hz,up));
-    const auto pulse=std::lerp(b::ambient,b::peak,.5f+.5f*std::sin(turn*t*b::glow_hz));
-    (void)stage.glow(echo.id,b::glow*pulse);
-    if(!boss)bubbles.pose(stage,water);
-    else bubbles.hide(stage);
-    if(boss&&f.reveal>b::spray_start&&f.reveal<1) {
+    // The sonar sweep marks an unseen contact. Hand off to the hull and
+    // the sheet of spray on the first frame of the reveal.
+    if(!boss) {
+        const float t=float(f.ticks)*sim::tick-lag;
+        auto center=route::plan(f.mission).anchor-origin;
+        center.y=-origin.y-b::depth_m;
+        const auto water=glm::translate(mat4(1),center);
+        echo.pose(stage,glm::rotate(water,t*turn*b::sweep_hz,up));
+        const auto pulse=std::lerp(b::ambient,b::peak,.5f+.5f*std::sin(turn*t*b::glow_hz));
+        (void)stage.glow(echo.id,b::glow*pulse);
+        bubbles.pose(stage,water);
+        curtain.hide(stage);
+        return;
+    }
+    echo.hide(stage);
+    bubbles.hide(stage);
+    if(f.reveal>b::spray_start&&f.reveal<1) {
+        auto center=sub.position-sub.velocity*lag;
         const float age=b::jet_duration_s*(f.reveal-b::spray_start)/(1-b::spray_start);
         center.y=-origin.y;
         curtain.pose(stage,glm::rotate(glm::translate(mat4(1),center),-sub.heading,up));

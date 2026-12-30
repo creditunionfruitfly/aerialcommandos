@@ -3,6 +3,12 @@
 namespace {
 using namespace route_rehearsal;
 
+// Only Guidance::Cue::pair asks for a switch. The line shown during
+// lock acquisition must not ask the pilot to reset that same lock.
+constexpr auto pairLine=route::plan(route::swans).beats[std::size_t(Beat::range)].instruction;
+static_assert(pairLine.find("{lock}")==std::string_view::npos&&
+              pairLine.find("{missile}")!=std::string_view::npos);
+
 Profile firstFlight(Mode mode,Jet type) {
     Profile p;
     p.start(mode,int(Difficulty::regular),type);
@@ -49,7 +55,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool retrie
     RoutePilot pilot(r,low,delay);
     const auto& f=r.f;
     int calls=0,previews=0;
-    bool tookLow=false,tookHigh=false;
+    bool tookLow=false,tookHigh=false,waitedForPop=false;
     std::vector<Profile> saved;
     for(int i=0;i<play::ticks(swan_data::route_limit_s)&&f.result==Result::flying;++i) {
         const auto pos=r.jet.position+r.origin;
@@ -59,7 +65,15 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool retrie
         const auto phase=f.route.phase;
         if(outbound::active(f)) {
             if(outbound::line(f).empty()||route::armed(f)!=outbound::patrol(f))return false;
-            if(game::outboundGuide(r.jet,f).preview)++previews;
+            const auto cue=game::outboundGuide(r.jet,f);
+            if(cue.preview)++previews;
+            if(outbound::patrol(f)&&f.hud.target>=0&&play::slot(f.vessels,f.hud.target).hull.front().leak>0) {
+                if(cue.task!=Task::wait) {
+                    std::fprintf(stderr,"Asked for another shot at a punctured aircraft on tick %d\n",i);
+                    return false;
+                }
+                waitedForPop=true;
+            }
         }
         pilot.fly(r);
         if(f.secondsLeft>clock||glm::distance(pos,r.jet.position+r.origin)>r.jet.speed*tick+.25f)return false;
@@ -82,7 +96,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool retrie
                 low?"lakes":"marsh",int(mode),int(type),delay,seconds,saved.size(),f.hits,f.medals,int(f.result));
     if(f.result!=Result::won||f.popped!=4||r.log.rearmed<1||r.log.shifts<2||!r.recording.ready()||
        tookLow!=low||tookHigh==low||calls!=7||previews<hz||seconds<12*60||seconds>18*60)return false;
-    if(f.medals!=3||r.log.discoveries)return false;
+    if(f.medals!=3||r.log.discoveries||!waitedForPop)return false;
     if(!p.award(f,false,route::last)||p.mission!=3||p.section||p.station||!p.briefPending)return false;
     // A replay can improve medals while Continue still belongs to an
     // unfinished campaign on the same city approach.

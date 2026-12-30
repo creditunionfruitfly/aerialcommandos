@@ -119,7 +119,10 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
             return shot.active&&!shot.enemy&&shot.kind==Shot::missile&&shot.target==h.target;
         });
         const bool close=h.hasLead&&h.distance<v::pilot_fire_m;
-        if(inbound)cue.task=Task::wait;
+        // The missile disappears at impact. Its single-chamber target
+        // can still be locked until it finishes deflating.
+        const bool punctured=h.target>=0&&f.vessels[std::size_t(h.target)].hull.front().leak>0;
+        if(inbound||punctured)cue.task=Task::wait;
         else if(f.stock.missiles>0)cue.task=f.stock.lock>=1?Task::launch:Task::lock;
         else if(close)cue.task=Task::gun;
         else cue.supply=true;

@@ -117,7 +117,7 @@
       "id": "m02.pair",
       "speaker": "Satsuma",
       "caption": "Two more, side by side.",
-      "instruction": "Tap {lock} to change swans. Send one missile each.",
+      "instruction": "Keep one swan centered. Press {missile} at full lock.",
       "checkpoint": [2880,382,-2880],
       "heading_deg": 225,
       "wave": [

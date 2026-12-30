@@ -781,7 +781,6 @@ pnpm site                    # the web build under /aerialcommandos/, as Pages s
 **Mac playtest.** The Electron app carries the packaged WebGPU player and serves it locally, including range requests for terrain and the film. On a Mac with the browser tools installed, run these commands from the project root. Keep the checkout at the same commit through both packaging steps. The ad hoc signature is for a local playtest.
 
 ```bash
-git lfs pull --include "art/review/commando-icon.png" --exclude ""
 pnpm --dir tools/mac install --frozen-lockfile
 ./dev package --web --pinned
 pnpm package:mac local

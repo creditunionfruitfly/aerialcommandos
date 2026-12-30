@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { hosting, serve } from './serve.mjs'
+import sizes from '../../data/art/icon.json' with { type: 'json' }
 
 const local = process.argv[2] ? null : await serve()
 const url = new URL(local?.url ?? process.argv[2])
@@ -20,6 +21,15 @@ try {
       failures.push(res.status() + ' ' + address.href)
   })
   await page.goto(url.href)
+  // Chromium may skip the browser tab icon entirely on headless runners.
+  // Decode the actual link, including on a machine with no graphics adapter.
+  const icon = await page.locator('link[rel="icon"]').evaluate(async link => {
+    const mark = new Image()
+    mark.src = link.href
+    await mark.decode()
+    return [mark.src, mark.naturalWidth, mark.naturalHeight]
+  })
+  assert.deepEqual(icon, [new URL('pilot.png', url).href, sizes.faviconPixels, sizes.faviconPixels])
   await page.waitForFunction(() => window.game?.state === 'failed' ||
     (window.game?.state === 'playing' && game.frames >= 3 && document.querySelector('#cover').hidden),
     null, { timeout: 120000 })

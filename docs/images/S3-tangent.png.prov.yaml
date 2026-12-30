@@ -1,0 +1,5 @@
+source: "Original Tangent app icon in the macOS iconset and browser. Each optical size is shown on light and dark at its own resolution."
+tool: "tools/mac/icon.mjs, resvg 2.6.2 and iconutil round trip"
+date: "2026-12-30"
+license: original
+role: character

@@ -203,6 +203,39 @@ test('A failed decoder releases the screen and cannot stop a fresh showing',asyn
   assert.equal(film.state,'idle')
 })
 
+test('A failed packaged decoder gets one fresh read on selection, with no automatic download',()=>{
+  for(const protocol of ['capy:','https:','http:']){
+    const dom=new Document()
+    dom.location={protocol}
+    const screen=new FilmScreen(dom,labels)
+    const src='./bath-times-over.mp4'
+    screen.play(.6,true)
+    const first=screen.movie
+    assert.equal(first.src,src)
+    first.emit('error')
+    assert.equal(screen.movie,first)
+    for(const n of [1,2]){
+      screen.stop()
+      assert.equal(screen.movie,null)
+      screen.play(.6,true)
+      assert.equal(screen.movie.src,protocol==='capy:'?src+'?retry='+n:src)
+      assert.equal(screen.movie.children[0].src,'./bath-times-over.en.vtt')
+      if(n===1)screen.movie.emit('error')
+    }
+    first.emit('error') // Late signal from the old decoder.
+    screen.movie.emit('ended')
+    screen.play(.6,true)
+    assert.equal(screen.movie.src,src)
+    screen.stop() // Ordinary skip.
+    screen.play(.6,true)
+    assert.equal(screen.movie.src,src)
+    screen.movie.children[0].emit('error')
+    screen.play(.6,true)
+    assert.equal(screen.movie.src,src)
+    screen.stop()
+  }
+})
+
 test('Autoplay retries in a gesture, keeps captions and leaves other keys for skip',async()=>{
   const dom=new Document()
   const denied=new DOMException('Needs a gesture','NotAllowedError')

@@ -67,13 +67,13 @@ test('Only the exact Mac movie read interrupted by the current skip or decoder e
   const movie='capy://game/aerialcommandos/bath-times-over.mp4'
   const aborted='net::ERR_ABORTED'
   const strict=events(page) // Full playback uses this unqualified observer.
-  const {errors,interrupt}=campaignEvents(page,100)
+  const {errors,interrupt,expectRetry}=campaignEvents(page,100)
   function read({url=movie,status=206,range='bytes=5-',type='media',error=aborted}={}) {
     const request={url:()=>url,method:()=>'GET',resourceType:()=>type,headers:()=>({range}),
       failure:()=>({errorText:error})}
     page.emit('request',request)
     page.emit('response',{request:()=>request,url:()=>url,status:()=>status,
-      headers:()=>({'content-range':'bytes 5-99/100'})})
+      headers:()=>({'content-range':range==='bytes=0-'?'bytes 0-99/100':'bytes 5-99/100'})})
     return ()=>page.emit('requestfailed',request)
   }
   for(const reason of ['campaign skip','forced decoder failure','Extras skip']){
@@ -97,6 +97,15 @@ test('Only the exact Mac movie read interrupted by the current skip or decoder e
     const failure=[options.url??movie,options.error??aborted]
     assert.deepEqual(errors.slice(before),options.status===416?[[416,movie],failure]:[failure])
   }
+  const retry=expectRetry()
+  assert.equal(retry.url,movie+'?retry=1')
+  const initial='bytes=0-'
+  read({url:movie,range:initial})
+  assert.equal(retry.range,undefined)
+  const early=read({url:retry.url,range:initial})
+  assert.equal(retry.range,initial)
+  early() // A real abort on replay, before the next interruption, stays fatal.
+  assert.deepEqual(errors.at(-1),[retry.url,aborted])
 })
 
 test('Web campaign skips keep the request that predates the hold, even while awaiting headers',async()=>{

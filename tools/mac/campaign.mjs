@@ -22,7 +22,7 @@ const profile=mkdtempSync(join(tmpdir(),'capy-campaign-'))
 const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio'],timeout:90000})
 try {
   const page=await testWindow(app)
-  const {errors,interrupt,skipMovie}=campaignEvents(page,film?statSync(movie).size:0)
+  const {errors,interrupt,skipMovie,expectRetry}=campaignEvents(page,film?statSync(movie).size:0)
   page.on('console',msg=>{if(msg.text().includes('so it was skipped'))errors.push(msg.text())})
   // The test profile supplies both answers to the native confirmation. Never
   // leave an interactive dialog behind when a failing test closes the player.
@@ -208,8 +208,23 @@ try {
       await wait('decoder recovery',s=>s.page==='extras'&&s.mode==='title'&&heard(s,'title'))
     })
     await shot('unavailable')
+    const retry=expectRetry()
     await select('Bath Time’s Over')
     await wait('fresh screening',s=>s.mode==='opening'&&s.movie&&s.sceneSeconds>1)
+    const decoded=await page.locator('#opening-film').evaluate(movie=>{
+      const q=movie.getVideoPlaybackQuality()
+      const buffered=Array.from({length:movie.buffered.length},(_,i)=>[movie.buffered.start(i),movie.buffered.end(i)])
+      return {currentSrc:movie.currentSrc,seconds:movie.currentTime,buffered,ready:movie.readyState,
+        frameReady:movie.readyState>=movie.HAVE_CURRENT_DATA,network:movie.networkState,error:movie.error?.code,paused:movie.paused,ended:movie.ended,
+        presented:q.totalVideoFrames-q.droppedVideoFrames,size:[movie.videoWidth,movie.videoHeight]}
+    })
+    console.log('Fresh Extras read',retry.range,decoded)
+    assert.deepEqual(errors,[])
+    assert.ok(retry.range,'No new validated range after decoder failure')
+    assert.equal(decoded.currentSrc,retry.url)
+    assert.deepEqual(decoded.size,JSON.parse(readFileSync('data/art/opening.json')).delivery)
+    assert.ok(decoded.frameReady&&!decoded.error&&!decoded.paused&&!decoded.ended&&decoded.presented>0&&decoded.seconds>1)
+    assert.ok(decoded.buffered.some(([a,b])=>a<=decoded.seconds&&decoded.seconds<=b))
     await skip('Extras skip')
     await wait('Extras return',s=>s.page==='extras'&&heard(s,'title'))
   }else assert.equal(screening.selected,'Credits')

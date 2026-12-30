@@ -4,6 +4,8 @@ export class FilmScreen {
   constructor(dom, labels) {
     this.dom = dom
     this.labels = labels
+    this.failures = 0
+    this.retry = ''
     this.state = 'idle'
   }
   play(gain, captions) {
@@ -29,10 +31,15 @@ export class FilmScreen {
     track.src = './bath-times-over.en.vtt'
     movie.appendChild(track)
     const on = (kind, state) => {
-      const set = () => {
+      const set = event => {
         if (this.movie !== movie || this.state === 'error') return
         if (Number.isFinite(movie.currentTime)) this.position = movie.currentTime
         this.state = state
+        // Chromium can reuse the local media buffer after a failed decoder.
+        // Reopen the packaged bytes on the next selection only. The capy:
+        // handler resolves the pathname, so this never changes the file.
+        if (state === 'error' && event?.target !== track && this.dom.location?.protocol === 'capy:')
+          this.retry = '?retry=' + ++this.failures
         this.dismiss?.()
       }
       movie.addEventListener(kind, set)
@@ -42,7 +49,8 @@ export class FilmScreen {
     if (captions) track.addEventListener('error', fail)
     on('playing', 'playing')
     on('ended', 'ended')
-    movie.src = './bath-times-over.mp4'
+    movie.src = './bath-times-over.mp4' + this.retry
+    this.retry = ''
     this.dom.body.appendChild(movie)
     if (track.track) track.track.mode = captions ? 'showing' : 'disabled'
     this.skip(0)

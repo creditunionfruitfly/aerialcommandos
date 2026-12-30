@@ -161,7 +161,7 @@ test('A confirmed skip waits for its exact pending read to finish or abort after
     const media=read('net::ERR_ABORTED')
     let delivered=false
     await skipMovie('Sim skip',()=>setImmediate(()=>{
-      page.emit('requestfinished',{}) // Another resource must not release the wait.
+      page.emit('requestfinished',{url:()=>root+'other.bin'}) // Another resource must not release the wait.
       setImmediate(()=>{
         delivered=true
         page.emit(result,media)

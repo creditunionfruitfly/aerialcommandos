@@ -1,5 +1,5 @@
 // Header-only renderer integration test. The GLM-only cpu preset stays independent.
-#include "camera/rigs.hpp"
+#include "views.hpp"
 #include "game/session.hpp"
 #include "missile_data.hpp"
 #include "play_data.hpp"
@@ -84,6 +84,82 @@ bool testStations() {
 }
 
 #ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
+// The chart tour relocates from Lake Eola to Green Banana Hole, then
+// presses Photo immediately. A short following draw has no input tick.
+static bool testChartPhoto(const std::array<float,12>& intervals) {
+    using namespace flight_camera;
+    game::Session flight;
+    Views views;
+    const auto show=[&](float dt) {
+        views.offer(flight.shown,flight.fight,dt,choices::fov_deg,false,false);
+        if(views.photo)views.offerPhoto(flight.shown);
+        views.step(dt);
+    };
+    for(auto id:{"orlando-lake-eola","green-banana-hole"}) {
+        const auto pins=world::places();
+        const auto pin=std::find_if(pins.begin(),pins.end(),[&](const auto& p){return p.id==id;});
+        if(pin==pins.end())return false;
+        const auto old=flight.origin;
+        flight={};
+        const auto from=pin->position+glm::vec3(0,play_data::arrival_height_m,play_data::approach_offset_m);
+        flight.current=sim::airStart(sim::Mode::easy,from,0,easy::cruise_mps);
+        if(flight.rebase()==glm::vec3{})return false;
+        engine::shiftOrigin(old-flight.origin,views.cameras);
+        flight.previous=flight.shown=flight.current;
+        views.reset();
+        show(0);
+        if(views.cameras.changed()!=cam::Change::first)return false;
+    }
+    double behind=0;
+    const auto advance=[&](float dt) {
+        behind+=dt;
+        while(behind>=sim::tick) {
+            flight.previous=flight.current;
+            sim::step(flight.current,{});
+            behind-=sim::tick;
+        }
+        const auto by=flight.rebase();
+        if(by!=glm::vec3{})engine::shiftOrigin(-by,views.cameras);
+        if(const auto elapsed=flight.interpolate(behind);elapsed>0)show(elapsed);
+    };
+    for(int i=0;i<5;++i)advance(sim::tick);
+    const auto number=views.cameras.frame(1280,720).number;
+    const auto held=flight.shown.position;
+    views.enterPhoto(flight.shown);
+    show(sim::tick);
+    if(views.cameras.changed()!=cam::Change::blend)return false;
+    // The next 16 ms draw reuses the exact entry pose before Fly::update.
+    behind+=.016f;
+    if(behind>=sim::tick)return false;
+    show(float(behind));
+    if(views.guesses||views.cameras.frame(1280,720).number!=number) {
+        std::cerr<<"Photo before next tick. "<<views.cameras.why()<<"\n";
+        return false;
+    }
+    if(views.cameras.shown().sight!=held||views.cameras.shown().sightVelocity!=glm::vec3{})return false;
+    // The next tick closes Photo. The simulation resumes with that same
+    // remainder, then crosses the next grid boundary on uneven intervals.
+    views.photo=false;
+    advance(0);
+    if(!views.cameras.live(View::chase)||views.cameras.changed()!=cam::Change::blend)return false;
+    unsigned frames=0;
+    while(flight.shifts<2) {
+        advance(intervals[frames++%intervals.size()]);
+        if(frames>2000||views.guesses||views.cameras.frame(1280,720).number!=number)return false;
+    }
+    // The rig must recover the aircraft's velocity after pause and still
+    // distinguish a declared jump from an unannounced displacement.
+    if(views.cameras.shown().sightVelocity!=flight.shown.velocity)return false;
+    views.enterPhoto(flight.shown);
+    show(sim::tick);
+    ++flight.shown.discontinuities;
+    show(.016f);
+    if(views.cameras.changed()!=cam::Change::jump||views.guesses)return false;
+    flight.shown.position.x+=runway::width_m;
+    show(.016f);
+    return views.guesses==1&&views.cameras.changed()==cam::Change::guess;
+}
+
 // Dive from the chart arrival height over open water. Depending on cadence,
 // the recovery may be the final tick of a draw or fall between two draws.
 static bool testRecovery(flight_camera::View view,const std::array<float,12>& timing) {
@@ -147,6 +223,8 @@ int main() {
     }
     const sim::Encounter fight{};
 #ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
+    if(!testChartPhoto(intervals))return 12;
+    std::cout<<"Chart relocation, Photo before next tick, resume and rebase. Unannounced jump detected.\n";
     // High at native Retina during film rendering. Reproduce the long frames
     // and stick reversals that caused seven false cuts in each Easy camera.
     constexpr std::array<float,12> slow{.1f,.1f,.0834f,.1f,.05f,.0167f,.1f,.0333f,.1f,.1f,.0833f,.0167f};

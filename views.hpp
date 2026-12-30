@@ -40,7 +40,6 @@ class Views : public flight_camera::Rigs {
     void enterPhoto(const sim::State& jet) {
         photo=true; hide=snap=false;
         studio=cameras.shown();
-        studio.sight=jet.position;
         fly.begin(studio); fly.speed=rig_view::photo_speed;
         fly.lens.stop=rig_view::aperture;
         roll=studio.roll;
@@ -65,18 +64,26 @@ class Views : public flight_camera::Rigs {
                           k.look(Key::look),sim::tick);
         if(glm::distance(fly.eye,jet.position)>photo_move_limit)
             studio.eye=fly.eye=jet.position+glm::normalize(fly.eye-jet.position)*photo_move_limit;
-        // The subject stays still while the photographer moves. At low frame
-        // rates a lateral key press alone can move the eye by over 25 cm.
-        studio.sight=jet.position;
         studio.focus=studio.eye+studio.forward()*focus;
         studio.roll=roll;
+    }
+    void offerPhoto(const sim::State& jet) {
+        // Entry inherits the flight camera until the next input tick. The
+        // aircraft is already paused, even on a draw with no tick or when
+        // the photographer moves the eye independently of the aircraft.
+        studio.sight=jet.position;
+        studio.jumps=jet.discontinuities;
+#ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
+        studio.sightVelocity=glm::vec3{};
+#endif
+        cameras.offer(View::photo,studio,{int(cam_photo::priority),cam_photo::blend_s,cam_photo::blend_s,"Photo"});
     }
     void update(const sim::State& jet,const sim::Encounter& fight,const ui::Options& options,float dt) {
         const auto& effects=options.comfort;
         cameras.comfort=options.steady?engine::camera::Comfort{0,0,0}:
                                       engine::camera::Comfort{effects[0],effects[1],effects[2]};
         offer(jet,fight,dt,options.fov,options.steady,options.quality==4);
-        if(photo)cameras.offer(View::photo,studio,{int(cam_photo::priority),cam_photo::blend_s,cam_photo::blend_s,"Photo"});
+        if(photo)offerPhoto(jet);
         step(dt);
     }
 };

@@ -34,7 +34,20 @@ Choose **Campaign → New Campaign** to watch *Bath Time’s Over* before the li
 
 Follow the captions and flight markers. Hold **Space** for carrots. In **Practice Range**, press **T** to select a target, wait for a lock and press **V** to fire a missile. **G** drops an orange. Hold **R** for one second to retry.
 
-This playtest ends with the debrief for *Wet Feet*. The rest of Act 1 awaits the owner's review. Squadron Ops and Versus stay offline.
+## Fly Act 1
+
+At the debrief choose **Next mission**. Leave flight tips on for the first run. The lower line tells you what to do now. The bar above the jet counts targets or gates.
+
+| Mission | What to watch |
+| --- | --- |
+| Swan Song | Keep the selected swan ahead until the lock closes. Tap **V** once. Tap **T** to change targets when the two swans split. |
+| High Tide | Watch the time above the drop guide. Tap **G** when it reads **DROP**. An orange takes time to reach a moving barge. |
+| Thread the Needle | Follow the leader and read the height window on the left. Use short taps of **W** and **S**. Fly the gates with weapons safe. |
+| Going Bananas | Clear both escorts, rearm by Juice Box and cross the sonar gate. Watch what Commando does when he sees Big Peel. |
+
+Choose **Campaign → Mission logbook** to replay an unlocked sortie without replacing a later checkpoint. **Hangar** lets you mix a finish medal’s camouflage, a clean flight’s nose art and a hidden duck’s call-sign badge. The decorations work on every jet. When you’ve finished the act the logbook is the first campaign choice.
+
+The second film belongs after Mission 6. Squadron Ops and Versus stay offline.
 
 ## What to report
 

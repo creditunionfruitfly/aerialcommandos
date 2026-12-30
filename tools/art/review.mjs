@@ -188,13 +188,16 @@ const fleet = json('data/art/vessels.json')
 
 function reviewFlightRig (g, binary, name, joints, controls, primitives) {
   const attached = new Set()
+  let gusset = false
   for (const { attributes: attrs } of primitives) {
     const ids = decode(g, binary, attrs.JOINTS_0)
     const weights = decode(g, binary, attrs.WEIGHTS_0)
     assert.equal(ids.length, weights.length)
     for (const [i, row] of weights.entries()) {
       assert.ok(Math.abs(row.reduce((a,b) => a+b) - 1) < 1e-5)
-      for (const [j, weight] of row.entries()) if (weight > 0) attached.add(joints[ids[i][j]].name)
+      const parents = ids[i].filter((id, k) => row[k] > 0).map(id => joints[id].name)
+      for (const parent of parents) attached.add(parent)
+      if (parents.includes('front') && parents.includes('rear')) gusset = true
     }
     for (const key of ['NORMAL', 'TEXCOORD_0', 'POSITION'])
       assert.equal(decode(g, binary, attrs[key]).length, ids.length)
@@ -210,6 +213,25 @@ function reviewFlightRig (g, binary, name, joints, controls, primitives) {
     const [solo, pair, finale] = from('swan-song').beats
     for (const target of [...solo.wave, ...pair.wave]) assert.equal(swan.body[0], target.radius_m)
     assert.ok(finale.wave[0].radius_m > swan.body[0])
+  } else if (fleet.boats[name]) {
+    const { pressure } = json('data/weapons.json')
+    const plan = from(name === 'barge' ? 'high-tide' : 'going-bananas')
+    const poses = plan.beats.flatMap(b => b.wave ?? []).filter(v => v.kind === name)
+    assert.ok(poses.length, name + ' missing from the water course')
+    for (const { radius_m: radius } of poses) {
+      if (name === 'barge') {
+        for (const [i, key] of ['front', 'rear'].entries())
+          assert.deepEqual(fleet.hulls.barge[key], [radius, 0, (1-2*i)*radius*pressure.chamber_spacing, 0])
+      } else assert.deepEqual(fleet.hulls.peelboat.body, [radius, 0, 0, 0])
+    }
+    if (name === 'barge') assert.ok(gusset, 'The two pressure bags need a flexible joint')
+    const deck = joints.find(j => j.name === (name === 'barge' ? 'front' : 'body'))
+    const seated = deck.children.map(i => g.nodes[i].name)
+    const moving = g.animations.find(a => a.name === 'idle').channels.map(c => g.nodes[c.target.node].name)
+    for (const key of ['crew', ...fleet.boats[name].controls]) {
+      assert.ok(seated.includes(key), name + ' floating ' + key)
+      if (key !== 'propeller') assert.ok(moving.includes(key), name + ' missing motion on ' + key)
+    }
   } else if (name === 'big_peel') {
     const { pressure } = json('data/weapons.json')
     const [{ radius_m: radius }] = from('going-bananas').beats.at(-1).wave
@@ -225,7 +247,9 @@ export function reviewVessel(bytes, name) {
   const joints = g.skins[0].joints.map(i => g.nodes[i])
   const required = ['root', ...Object.keys(hulls)]
   if (name !== 'duck') required.push('crew', 'wave')
-  if (['pith', 'juicebox', 'rindcraft', 'peelboat', 'big_peel'].includes(name)) required.push('propeller')
+  const boat = fleet.boats[name]
+  if (boat) required.push(...boat.controls)
+  if (['pith', 'juicebox', 'rindcraft', 'big_peel'].includes(name)) required.push('propeller')
   if(name==='swan') required.push('neck','wing_L','wing_R','crown')
   if(name==='big_peel') required.push('periscope','rudder','captain','mate')
   if(name==='guide') required.push('elevon_L','elevon_R','rudder_L','rudder_R','canopy','nozzle')
@@ -240,11 +264,12 @@ export function reviewVessel(bytes, name) {
   assert.ok(primitives.length <= fleet.max_draws, name + ' exceeds the draw budget')
   for (const p of primitives) for (const key of ['NORMAL', 'TEXCOORD_0', 'JOINTS_0', 'WEIGHTS_0'])
     assert.ok(p.attributes[key] !== undefined, name + ' missing ' + key)
-  assert.equal(g.images.length, fleet.theater[name] ? 3 : 1, name + ' maps')
+  const mapped = boat?.maps ?? (fleet.theater[name] ? ['Panel'] : [])
+  assert.equal(g.images.length, 1 + mapped.length * 2, name + ' maps')
   assert.ok(g.images.every(im=>im.bufferView!==undefined&&!im.uri))
-  if (fleet.theater[name]) {
-    reviewFlightRig(g, binary, name, joints, required, primitives)
-    const panel = g.materials.find(m => m.name === 'Panel')
+  if (mapped.length) reviewFlightRig(g, binary, name, joints, required, primitives)
+  for (const paint of mapped) {
+    const panel = g.materials.find(m => m.name === paint)
     assert.ok(panel?.normalTexture && panel.pbrMetallicRoughness.baseColorTexture)
     assert.ok(panel.pbrMetallicRoughness.metallicRoughnessTexture)
   }

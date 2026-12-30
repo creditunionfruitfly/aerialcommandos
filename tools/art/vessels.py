@@ -1,4 +1,4 @@
-"""Original inflatable fleet for Wet Feet. Each vessel is sculpted in units of
+"""Original inflatable fleet for the first act. Each vessel is sculpted in units of
 its own pressure radius then converted to metres at the armature boundary.
 """
 import argparse
@@ -45,6 +45,64 @@ def vinyl():
         t.links.new(materials.texture(t,normal,(-570,-222)),bump.inputs["Color"])
         shader=t.nodes["Principled BSDF"]
         t.links.new(bump.outputs[0],shader.inputs["Normal"])
+
+
+BOATS=DATA["boats"]
+
+
+def laminates(name):
+    """Three pairs of small tileable maps. Share the vinyl grain normal.
+    Fluted air skirt below, stitched canvas above, slatted lockers on the barge.
+    """
+    style=BOATS[name]
+    rng=np.random.default_rng(BOATS["seed"])
+    n=BOATS["texels"]
+    v,u=np.mgrid[:n,:n]/n
+    for paint in style["maps"]:
+        grain=materials.noise(rng,n,24)
+        if paint==DUSK:
+            flute=.5-.5*np.cos(tau*6*u)
+            crease=np.exp(-flute*20)
+            welt=np.exp(-np.square(np.sin(pi*3*v)*7))
+            light=.76+.26*flute-.26*crease+.15*welt
+            rough=.18+.62*flute+.31*crease
+        elif paint==CARGO:
+            line=np.minimum(1.,np.sin(6*pi*u)**2*7)
+            frame=np.exp(-np.square(np.sin(pi*2*v)*8))
+            fastener=np.exp(-np.square(np.sin(pi*6*u+.44)*3))*frame
+            light=.55+.37*line+.36*frame+.62*fastener
+            rough=.9-.6*frame+.2*line
+        else:
+            piping=np.exp(-np.square(np.sin(3*pi*u)*7))
+            seam=np.exp(-np.square(np.sin(2*pi*v)*10))
+            stitch=(np.cos(23*tau*u)>.08)*np.exp(-np.square(np.sin(2*pi*(v-.024))*21))
+            light=.94-.125*piping-.22*seam+.34*stitch
+            rough=.11+.49*piping+.63*seam+.8*stitch
+        color=style["locker_color"] if paint==CARGO else DATA["colors"][paint]
+        # bitmap writes RGB bytes. Apply the coating in linear light, then encode.
+        lit=np.array(materials.srgb(color))*np.maximum(light+.056*grain,0)[...,None]
+        albedo=np.where(lit<=.0031308,lit*12.92,1.055*lit**(1/2.4)-.055)
+        gloss=BOATS["rubber_roughness"]+BOATS["gloss_range"]*(rough+grain*.19)
+        gloss=gloss.reshape(n//2,2,n//2,2).mean(axis=(1,3))
+        orm=np.stack([np.ones_like(gloss),gloss,np.zeros_like(gloss)],axis=2)
+        diffuse=materials.bitmap(paint+"_welds",albedo)
+        roughness=materials.bitmap(paint+"_coating",orm,True)
+        tree=bpy.data.materials[paint].node_tree
+        shader=tree.nodes["Principled BSDF"]
+        tree.links.new(materials.texture(tree,diffuse,(-458,422)),shader.inputs["Base Color"])
+        split=tree.nodes.new("ShaderNodeSeparateColor")
+        split.location=(-266,101)
+        tree.links.new(materials.texture(tree,roughness,(-544,98)),split.inputs[0])
+        tree.links.new(split.outputs[1],shader.inputs["Roughness"])
+
+
+class Deck(Mesh):
+    tip_spacing=0
+
+    def oval(self,mat,p,size,n=14,m=9,**kw):
+        if self.bone=="mate":
+            n,m=max(5,n-2),max(3,m-1)
+        return super().oval(mat,p,size,n,m,**kw)
 
 
 def trim(g,p,u,v,scale,base=EGG):
@@ -252,55 +310,224 @@ def blimp(g,bones,tanker):
     crew(g,bones,V((1.022,.927,-.55)),.373,mate=True)
 
 
-def peelboat(g,bones):
-    g.bone="body"
-    c=V((0,0,-.438))
-    g.oval(DUSK,c,(.78,1.052,.286),24,10,power=.59)
-    seam(g,c+Z*.091,X*.781,Y*1.053,.057,PEEL,25,.61)
-    g.oval(WATER,c+Z*.208,(.723,.91,.184),21,9,power=.69)
+def bag(g,kind,cy,has_face):
+    """Continuous rounded corners and a pleated skirt into the water."""
+    design=BOATS[kind]
+    width,length,power=design["beam"],design["half_length"],design["round"]
+    n=32
+    def corner(i,r,z):
+        x,y=cos(tau*i/n),sin(tau*i/n)
+        k=r/(abs(x)**power+abs(y)**power)**(1./power)
+        return V((x*width*k,cy+y*length*k,z))
+    stations=[(.827,-.727),(.963,-.623),(.999,-.547),(1.,-.462),
+              (.985,-.445),(.988,-.411),(.971,-.367),(.963,-.137),
+              (.934,-.076),(.863,-.041)]
+    shade=[DUSK,DUSK,DUSK,CREAM,PEEL,PEEL,WATER,WATER,WATER]
+    g.rows(lambda i,j:shade[i],[[corner(i,r,z) for i in range(n)] for r,z in stations],
+           caps=(DUSK,WATER),uv=lambda j,i,p:(j*6/n,(p.z+.724)*2.6))
+    if not has_face:
+        # The tail has broad yellow handles, readable when coming up from behind.
+        for side in SIDES:
+            p=V((side*.449,cy-length*.963,-.212))
+            g.oval(CREAM,p,(.211,.042,.101),10,5,power=.6)
+            g.oval(PEEL,p-Y*.034,(.151,.035,.058),10,4,power=.68)
+        return
+    # A raised face sewn onto the bow, above the water line. The squint on
+    # the smaller boat gives its driver a look of delighted surprise.
+    fill=design["bow_color"]
+    anchor=V((0,cy+.947*length,-.238))
+    g.oval(fill,anchor,(.526,.107,.197),22,10,power=.721)
     for side in SIDES:
-        p=V((.536*side,.039,-.152))
-        g.oval(EGG,p,(.134,.871,.148),16,7,power=.688)
-        for i in (-1,0,1):
-            g.ring(CREAM,p+Y*i*.403,Y,.149,.018,10,4)
-    g.oval(PEEL,(0,.672,-.079),(.482,.291,.161),18,9,power=.737)
-    trim(g,V((0,.603,.091)),X,Y,.183)
-    g.oval(DUSK,(0,.192,-.047),(.369,.336,.112),13,7)
-    g.tube(DUSK,(0,-.701,-.257),(0,-.701,.315),.098,8)
-    fan(g,bones,V((0,-.58,.325)),.465,"body")
-    crew(g,bones,V((0,.173,.081)),.615)
+        eye=anchor+V((side*.287,.089,.039))
+        g.oval(DUSK,eye,(.107,.051,.124),11,7)
+        g.oval(CREAM,eye+Y*.027,(.089,.053,.103),11,6)
+        pupil=eye+V((-side*.016,.072,.01))
+        g.oval(DARK,pupil,(.059,.043,.079),10,5)
+        g.oval(CREAM,pupil+V((.018,.038,.031)),(.02,.01,.021),7,4)
+        g.oval(PEEL if fill==EGG else EGG,eye+V((side*.088,.01,-.099)),(.063,.016,.026),8,4)
+    p=anchor+Y*.113-Z*.024
+    if kind=="peelboat":
+        g.oval(DUSK,p,(.126,.023,.095),12,6,power=.855)
+        g.oval(PEEL,p+Y*.017-Z*.056,(.08,.017,.031),10,5)
+        g.line(CREAM,[p+V((x,.029,.037+.98*x*x)) for x in (-.082,0,.082)],.016,5)
+    else:
+        cols=[-.155,-.126,-.078,0,.078,.126,.155]
+        def smile(t,depth):
+            return p+V((t,.003-.149*t*t,.044-(.17*t*t)-depth*(1-(t/.162)**2)))
+        g.rows(DUSK,[[smile(t,.151) for t in cols],[smile(t,0) for t in cols]],
+               closed=False,flip=True)
+        g.line(CREAM,[smile(t,.031)+Y*.004 for t in cols],.014,4)
+        g.oval(PEEL,p+Y*.014-Z*.078,(.082,.01,.026),10,5)
+
+
+def pontoon(g,p,r,length,shade):
+    """One sealed side float. Sew bands into the skin to avoid floating rings."""
+    stations=[(-1,.22),(-.958,.65),(-.841,.94),(-.618,1.022),
+              (-.543,1.022),(-.048,1),(.048,1),(.543,1.022),(.618,1.022),
+              (.841,.94),(.958,.65),(1,.22)]
+    colors={3,5,7}
+    def vertex(y,s,i):
+        phi=tau*i/9
+        return p+V((-r*s*cos(phi),length*y,r*s*sin(phi)))
+    g.rows(lambda i,j:CREAM if i in colors else shade,
+           [[vertex(y,s,i) for i in range(9)] for y,s in stations],caps=(DUSK,DUSK))
+
+
+def disk(g,p,r):
+    """A glossy orange slice with a raised lip on every crate and nose."""
+    phases=[k*tau/14 for k in range(14)]
+    g.rows(DUSK,[[p+V((s*cos(t),s*sin(t),z))*r for t in phases]
+                 for s,z in ((1,-.16),(.982,.035),(.878,.111))],caps=(None,CREAM))
+    for k in range(6):
+        phi=tau*k/6
+        g.poly(PEEL,[p+V((cos(phi+a)*s,sin(phi+a)*s,.127))*r
+                    for a,s in ((0,.105),(-.421,.762),(0,.793),(.421,.762))])
+
+
+def launcher(g,bones,side,cy):
+    name="launcher_L" if side<0 else "launcher_R"
+    g.bone="front"
+    p=V((side*.473,cy+.161,.131))
+    g.oval(DUSK,p-Z*.106,(.228,.216,.174),14,7,power=.654)
+    g.oval(CREAM,p-Z*.032,(.222,.219,.054),13,5,power=.538)
+    bones[name]=("front",p)
+    g.bone=name
+    g.oval(WATER,p,(.204,.201,.191),15,7,power=.768)
+    for k in SIDES:
+        q=p+X*(k*.174)
+        g.tube(DUSK,q,q+X*(.036*k),.106,9)
+        g.tube(EGG,q+X*(.029*k),q+X*(.049*k),.071,9)
+    axis=V((0,.872,.489)).normalized()
+    a=-X
+    b=axis.cross(a)
+    stations=[(.132,.126),(.216,.116),(.277,.114),(.452,.123),(.485,.166),
+              (.563,.164),(.596,.138),(.586,.103),(.496,.099)]
+    def ring(t,r):
+        return [p+axis*t+r*(a*cos(tau*j/13)+b*sin(tau*j/13)) for j in range(13)]
+    shades=[DUSK,EGG,PEEL,DUSK,EGG,EGG,CREAM,DUSK]
+    g.rows(lambda i,j:shades[i],[ring(t,r) for t,r in stations],caps=(None,DUSK))
+    g.oval(PEEL,p+axis*.492,(.089,)*3,11,6)
+
+
+def locker(g,p):
+    # A slatted container with radiused corners, raised edge, four latches,
+    # straps around the front and back, and an embossed fruit seal on top.
+    def panel(d,z):
+        return [p+V((x*d,y*d,z)) for x,y in
+                ((1,-.855),(1,.855),(.855,1),(-.855,1),(-1,.855),(-1,-.855),(-.855,-1),(.855,-1))]
+    steps=[(.256,-.05),(.284,-.004),(.284,.222),(.292,.232),(.292,.273),(.269,.304)]
+    g.rows(lambda i,j:[DUSK,CARGO,DUSK,WATER,CARGO][i],[panel(*s) for s in steps],
+           smooth=False,caps=(None,CARGO),uv=lambda j,i,p:(j/2,p.z*3.71))
+    for side in SIDES:
+        strap=p+X*(side*.178)
+        path=[(-.29,.019),(-.305,.271),(-.269,.316),(.269,.316),(.305,.271),(.29,.019)]
+        g.rows(EGG,[[strap+V((x,y,z)) for x in (-.031,.031)] for y,z in path],closed=False)
+        for y in SIDES:
+            # A stamped buckle sits directly on the strap.
+            for mat,w,z,relief in ((DUSK,.044,.037,.311),(CREAM,.026,.013,.318)):
+                g.poly(mat,[strap+V((u*w,y*relief,.182+h*z))
+                            for u,h in ((-1,-1),(1,-1),(1,1),(-1,1))],flip=y>0)
+    disk(g,p+Z*.315,.145)
+
+
+def skipper(g,bones,p,s,seat,*,mate=False):
+    """Sun visors perch between the ears, well above the line of sight."""
+    crew(g,bones,p,s,mate=mate,joint="mate" if mate else "crew",seat=seat)
+    cap=p+V((0,.013,.691))*s
+    g.oval(EGG if not mate else CREAM,cap,(.195*s,.194*s,.083*s),10,5,power=.82)
+    g.oval(WATER if not mate else PEEL,cap+Y*(.168*s),(.193*s,.144*s,.023*s),10,4)
+    g.oval(PEEL,cap+Z*(.081*s),(.04*s,.04*s,.026*s),6,3)
+
+
+def gusset(g):
+    """A flexible, pressure-weighted joint between the two independent bags."""
+    rail=[(-.782,-.13),(-.783,-.338),(-.706,-.483),(.706,-.483),
+          (.783,-.338),(.782,-.13),(.623,-.073),(-.623,-.073)]
+    rings=[(-.192,1),(-.059,1.025),(0,.918),(.059,1.025),(.192,1)]
+    weights=["rear",{"rear":.8,"front":.2},{"rear":.5,"front":.5},
+             {"front":.8,"rear":.2},"front"]
+    g.rows(DUSK,[[V((x*k,y,z)) for x,z in rail] for y,k in rings],bones=weights,flip=True)
 
 
 def barge(g,bones):
-    for sign,part in ((1,"front"),(-1,"rear")):
+    gusset(g)
+    for part in ("front","rear"):
         g.bone=part
         cy=bones[part][1].y
-        c=V((0,cy,-.403))
-        g.oval(DUSK,c,(.942,.91,.313),20,9,power=.446)
-        g.oval(WATER,c+Z*.108,(.945,.886,.267),20,9,power=.41)
+        bag(g,"barge",cy,part=="front")
         for side in SIDES:
-            p=V((.852*side,cy,-.085))
-            g.oval(PEEL,p,(.143,.869,.143),15,6,power=.703)
-            for i in (-1,0,1):
-                g.ring(CREAM,p+Y*i*.437,Y,.147,.024,10,4)
+            pontoon(g,V((.846*side,cy,-.079)),.143,.788,PEEL)
             if part=="rear":
-                for j in (-1,1):
-                    g.box(CARGO,(.405*side,cy+j*.329,.094),(.55,.554,.291),bevel=.045)
-                    g.box(EGG,(.405*side,cy+j*.329,.219),(.12,.575,.066),bevel=.011)
-                    for x in (-.181,.181):
-                        g.box(DUSK,(.405*side+x,cy+j*.329,.133),(.041,.565,.222),bevel=.009)
+                for j in SIDES:
+                    locker(g,V((.346*side,cy+j*.326,0)))
             else:
-                p=V((side*.47,cy+.209,.077))
-                g.oval(DUSK,p,(.224,.214,.186),12,6)
-                q=V((0,.319,.197))
-                g.tube(WATER,p,p+q,.078,10)
-                g.tube(EGG,p+q*.77,p+q*.88,.089,10)
-                g.tube(DUSK,p+q,p+q*1.08,.089,10)
+                launcher(g,bones,side,cy)
     g.bone="front"
-    g.box(CREAM,(0,.389,.014),(.832,.531,.188),bevel=.033)
-    g.box(DUSK,(0,.389,.102),(.866,.566,.061),bevel=.026)
-    crew(g,bones,V((-.177,.385,.169)),.449)
-    crew(g,bones,V((.177,.385,.169)),.449,mate=True)
+    for y in (1.152,1.336):
+        for side in SIDES:
+            g.poly(CREAM,[V((x*side,y+dy,-.036)) for x,dy in
+                          ((0,0),(.212,-.102),(.212,-.023),(0,.079))],flip=side<0)
+    # The two skippers stand on their own inflatable bridge with a padded rail.
+    station=V((0,.428,0))
+    g.box(CREAM,station+Z*.063,(.965,.524,.246),bevel=.061)
+    g.box(DUSK,station+Z*.144,(.981,.546,.061),bevel=.024)
+    g.line(EGG,[station+V((x,y,z)) for x,y,z in
+        ((-.46,.071,.16),(-.46,.268,.28),(-.382,.291,.291),
+         (.382,.291,.291),(.46,.268,.28),(.46,.071,.16))],.025,7)
+    for side in SIDES:
+        g.box(WATER,station+V((side*.225,.259,.064)),(.386,.043,.106),bevel=.018)
+        g.tube(DUSK,station+V((side*.105,.276,.144)),station+V((side*.105,.276,.291)),.018,6)
+    skipper(g,bones,station-X*.184+Z*.218,.474,"front")
+    skipper(g,bones,station+X*.184+Z*.218,.474,"front",mate=True)
+    # The pennant swings above the two crew. Its forked peel points astern.
+    g.bone="front"
+    mast=station-Y*.222+Z*.876
+    g.tube(DUSK,station-Y*.222+Z*.128,mast,.029,8)
+    g.oval(EGG,mast,(.062,)*3,8,4)
+    bones["pennant"]=("front",mast)
+    g.bone="pennant"
+    for side in SIDES:
+        pane=[[mast+V((x+.005*side,y,z)) for x,y,z in
+              ((0,0,-.272),(.131,-.119,-.294),(.161,-.232,-.265),(.217,-.544,-.226))],
+              [mast+V((x+.005*side,y,z)) for x,y,z in
+              ((0,0,-.18),(.131,-.119,-.204),(.161,-.232,-.174),(.190,-.378,-.117))],
+              [mast+V((x+.005*side,y,z)) for x,y,z in
+              ((0,0,-.084),(.131,-.119,-.117),(.161,-.232,-.091),(.217,-.544,.019))]]
+        g.rows(lambda i,j:CREAM if j==1 else PEEL,pane,closed=False,flip=side>0)
+
+
+def peelboat(g,bones):
+    g.bone="body"
+    bag(g,"peelboat",0,True)
+    for side in SIDES:
+        pontoon(g,V((.607*side,.011,-.063)),.161,.866,EGG)
+        # Two upswept fins and a split support for the fan shroud.
+        tip=V((side*.615,-.734,.386))
+        bottom=V((side*.52,-.415,-.053))
+        rings=[(bottom,.094,.375),(bottom.lerp(tip,.14),.11,.402),
+               (bottom.lerp(tip,.81),.065,.331),(tip,.044,.289)]
+        g.rows(lambda i,j:[DUSK,EGG,PEEL][i],[[q+V((w*x,d*y,0))
+               for x,y in ((-1,.02),(-.62,-.134),(.62,-.134),(1,.02),(.409,.842),(0,1),(-.409,.842))]
+               for q,w,d in rings],caps=(None,PEEL))
+        g.tube(CREAM,tip,tip+Y*.266,(.038,.016),7)
+        g.tube(CREAM,bottom,V((side*.374,-.588,.223)),.037,7)
+    g.oval(PEEL,(0,.596,.019),(.479,.346,.166),18,8,power=.717)
+    disk(g,V((0,.578,.188)),.213)
+    g.oval(DUSK,(0,.085,.012),(.441,.379,.157),15,7,power=.687)
+    g.oval(WATER,(0,.087,.089),(.372,.337,.147),14,7)
+    g.tube(DUSK,(0,-.656,-.071),(0,-.656,.393),.104,8)
+    c=V((0,-.602,.411))
+    fan(g,bones,c,.495,"body")
+    g.ring(PEEL,c-Y*.071,Y,.474,.054,24,6)
+    for angle in (0,pi/3,2*pi/3):
+        d=(X*cos(angle)+Z*sin(angle))*.461
+        g.tube(CREAM,c-Y*.097-d,c-Y*.097+d,.014,5,caps=False)
+    g.tube(DUSK,c-Y*.151,c-Y*.078,.138,11)
+    g.tube(EGG,c-Y*.164,c-Y*.144,.099,11)
+    # Hard steering yoke in front of the actual left paw.
+    g.tube(DUSK,(0,.414,.071),(0,.298,.256),.031,7)
+    g.ring(PEEL,(0,.332,.245),Y+.42*Z,.168,.024,14,5)
+    skipper(g,bones,V((0,.114,.247)),.675,"body")
 
 
 def rescue(g,bones,umbrella):
@@ -356,7 +583,11 @@ def build(name):
     bones={"root":(None,V((0,0,0)))}
     for part,params in shapes.items():
         bones[part]=("root",V(params[1:])/radius)
-    g=Mesh(name)
+    if name in ("barge","peelboat"):
+        laminates(name)
+        g=Deck(name)
+    else:
+        g=Mesh(name)
     if name=="duck": duck(g,bones)
     elif name=="rindcraft": rindcraft(g,bones)
     elif name in ("pith","juicebox"): blimp(g,bones,name=="juicebox")
@@ -374,6 +605,15 @@ def build(name):
         turn=sin(i*tau/4)
         angle=.246 if motion=="wave" else .046
         pose(rig,motion,1+i*9,(turn*angle*.57,0,turn*angle))
+        if name in ("barge","peelboat"):
+            bob=radians(BOATS["bob_deg"])*turn
+            pose(rig,"crew",1+i*9,(bob,0,0))
+            if name=="barge":
+                pose(rig,"mate",1+i*9,(-bob,bob,0))
+                pose(rig,"pennant",1+i*9,(0,radians(BOATS["pennant_deg"])*turn,0))
+                for joint,side in (("launcher_L",-1),("launcher_R",1)):
+                    yaw=radians(BOATS["search_deg"])*cos(i*tau/8)
+                    pose(rig,joint,1+i*9,(side*bob,yaw,0))
     scene=bpy.context.scene
     scene.frame_start=1
     scene.frame_end=73
@@ -393,14 +633,16 @@ def publish(name,freeze):
         if glb.stat().st_size>DATA['max_bytes']:
             raise ValueError(f"{name} exceeds the download budget")
         save(f"art/vessels/{name}.blend")
-        sidecar(f"art/vessels/{name}.blend","Original rubber hulls, crew and motion from tools/art/vessels.py")
+        date=BOATS["date"] if name in ("barge","peelboat") else None
+        sidecar(f"art/vessels/{name}.blend","Original rubber hulls, crew and motion from tools/art/vessels.py",date=date)
         shutil.copyfile(glb,ROOT/f"art/export/{name}.glb")
-        sidecar(f"art/export/{name}.glb",f"Original export from art/vessels/{name}.blend via tools/art/vessels.py")
+        sidecar(f"art/export/{name}.glb",f"Original export from art/vessels/{name}.blend via tools/art/vessels.py",date=date)
 
 
 def preview(name,radius,width,spp):
     size=radius*(1.6 if name in ("pith","juicebox","barge") else 1.0)
     scene=review.settings(width,width,spp)
+    scene.cycles.device='CPU'
     review.world("849bad",.82)
     for key,(p,e,color,w) in review.LOOK['stage'].items():
         review.area(key,V(p)*size,e*size**2,color,w*size)

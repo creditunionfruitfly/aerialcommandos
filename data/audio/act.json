@@ -4,6 +4,9 @@
   "departure_radio": ["m02.trail"],
   "mission_score": ["act1", "act1", "act1", "banana"],
   "voice": {
+    "m03.outer": ["tangelo_channel", 0.42, 2.52],
+    "m03.rack": ["tangelo_channel", 12.63, 15.01],
+    "m03.wide": ["tangelo_channel", 6.31, 8.85],
     "m02.trail": ["satsuma_eola", 31.62, 34.02],
     "m02.tail": ["satsuma_eola", 19.06, 21.46],
     "m02.flock": ["satsuma_eola", 6.61, 8.78],

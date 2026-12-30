@@ -427,5 +427,26 @@
     "file": "vo/vo_satsuma_m02_city",
     "duration_s": 2.65,
     "theater": "orlando"
+  },
+  "m03.outer": {
+    "speaker": "Tangelo",
+    "caption": "Two barges! I packed snacks.",
+    "file": "vo/vo_tangelo_m03_outer",
+    "duration_s": 2.34,
+    "theater": "tampa-bay"
+  },
+  "m03.rack": {
+    "speaker": "Tangelo",
+    "caption": "Juice Box! I'll take a refill!",
+    "file": "vo/vo_tangelo_m03_rack",
+    "duration_s": 2.62,
+    "theater": "tampa-bay"
+  },
+  "m03.wide": {
+    "speaker": "Tangelo",
+    "caption": "Room for a nice big swing!",
+    "file": "vo/vo_tangelo_m03_wide",
+    "duration_s": 2.78,
+    "theater": "tampa-bay"
   }
 }

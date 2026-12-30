@@ -723,6 +723,8 @@ class Commandos final : public host::Game {
         out.flag("savedCampaign",saves.pilot.campaign);
         out.integer("savedMission",saves.pilot.mission);out.integer("savedBeat",saves.pilot.beat);
         out.flag("briefPending",saves.pilot.briefPending);
+        out.flag("actComplete",saves.pilot.actComplete);
+        out.flag("replayMission",session.replayMission());
         for(int n=1;n<=::game::available;++n)out.integer("medals0"+std::to_string(n),saves.pilot.medals[std::size_t(n-1)]);
         out.integer("camouflage",saves.pilot.livery[0]);out.integer("noseArt",saves.pilot.livery[1]);
         out.integer("badge",saves.pilot.livery[2]);

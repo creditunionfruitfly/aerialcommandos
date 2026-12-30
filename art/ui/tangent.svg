@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256" stroke-linejoin="round" stroke-linecap="round">
+  <title>Tangent climb</title>
+  <defs>
+    <rect id="plate" x="9" y="9" width="238" height="238" rx="53"/>
+    <clipPath id="crop"><use href="#plate"/></clipPath>
+    <clipPath id="day"><path d="M0 10H256V149H0ZM0 155H256V168H0ZM0 175H256V185H0ZM0 195H256V201H0Z"/></clipPath>
+    <radialGradient id="sky" cx=".68" cy=".28" r=".83">
+      <stop stop-color="#137792"/>
+      <stop offset=".6" stop-color="#0c354f"/>
+      <stop offset="1" stop-color="#061425"/>
+    </radialGradient>
+    <linearGradient id="rim" x1=".38" y1="0" x2=".62" y2="1">
+      <stop stop-color="#c5feff" stop-opacity=".53"/>
+      <stop offset=".65" stop-color="#84ddff" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#062135" stop-opacity=".6"/>
+    </linearGradient>
+    <linearGradient id="warm" x1=".5" y1="0" x2=".5" y2="1">
+      <stop stop-color="#ffe88c"/>
+      <stop offset=".4" stop-color="#ffac28"/>
+      <stop offset=".76" stop-color="#ff4825"/>
+      <stop offset="1" stop-color="#eb1849"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".54" y1="0" x2=".38" y2=".95">
+      <stop stop-color="#6efee4"/>
+      <stop offset=".22" stop-color="#13babb"/>
+      <stop offset=".52" stop-color="#117798"/>
+      <stop offset=".82" stop-color="#114967"/>
+      <stop offset="1" stop-color="#0a273c"/>
+    </linearGradient>
+    <linearGradient id="shell" x1=".27" y1=".6" x2=".9" y2=".95">
+      <stop stop-color="#ffffe9"/>
+      <stop offset=".48" stop-color="#b8ebdf"/>
+      <stop offset="1" stop-color="#69b6c3"/>
+    </linearGradient>
+    <linearGradient id="red" x1=".7" y1=".18" x2=".36" y2="1">
+      <stop stop-color="#ff7526"/>
+      <stop offset=".42" stop-color="#ff4425"/>
+      <stop offset="1" stop-color="#ca2738"/>
+    </linearGradient>
+    <path id="spark" d="M-1-2L0-10L1-2L8 0L1 2L0 9L-1 2L-8 0Z"/>
+    <!-- Optical drawings for Finder and browser tabs. The smallest uses a wider tail and one light wing plane. -->
+    <path id="smallJet" d="M14.2 1.8Q11.3 1.75 8.1 5.1L2.8 4L1.3 5.5L5.7 8.8L5 9.5L2.6 9.1L2 10.55L4.55 11.45L5.45 14L6.9 13.4L6.5 11L7.2 10.3L10.5 14.7L12 13.2L10.9 7.9Q14.25 4.7 14.2 1.8Z"/>
+    <g id="smallSky">
+      <g clip-path="url(#day)">
+        <circle cx="135" cy="123" r="94" fill="url(#warm)"/>
+      </g>
+      <path fill="#ff4327" d="M0 181L89 151L112 194L70 262H-9Z"/>
+      <path fill="#ffbd26" d="M0 202L89 162L105 187L44 251H6Z"/>
+      <path fill="#fff8ce" d="M6 220L90 167L93 174L24 250Z"/>
+    </g>
+    <g id="smallPaint">
+      <path fill="#90c9c5" d="M2.6 6.1L7 6.15L5.9 8.65ZM9.9 13.4L9.85 9L7.35 10.1ZM4.3 10L5.6 9.4L6.6 10.4L6 11.7L4.75 11.25Z"/>
+      <path fill="#ff4225" d="M2.9 4.3L4.65 4.7L3 6.5L1.75 5.5ZM11.7 13.1L11.3 11.35L9.5 13L10.5 14.25Z"/>
+    </g>
+    <g id="tiny">
+      <circle cx="132" cy="116" r="88" fill="url(#warm)"/>
+      <path fill="#ff4327" d="M3 181L89 151L112 194L70 262H-9Z"/>
+      <path fill="#ffbd26" d="M0 202L89 162L105 187L44 251H6Z"/>
+      <path fill="#fff8ce" d="M6 220L90 167L93 174L24 250Z"/>
+      <g transform="scale(16)">
+        <path fill="#fffde0" stroke="#031428" stroke-width=".65" d="M14.4 1.6Q10.9 1.5 8 5L2.8 3.9L1 5.5L5.45 8.5L4.8 9.6L2.5 9L1.6 10.6L4.6 11.4L5.4 14.4L7 13.5L6.4 11.2L7.5 10.55L10.5 15L12.1 13.2L11 8Q14.5 5.1 14.4 1.6Z"/>
+        <path fill="#ff3b2a" d="M2.9 4.2L4.3 4.65L3 6.25L1.75 5.5ZM11.8 13.1L11.35 11.7L9.75 13L10.5 14.25Z"/>
+        <path fill="#061932" d="M12.15 3.85Q12 7.3 7.5 8.5Q8.7 4 12.15 3.85Z"/>
+        <path fill="#1de2d6" d="M11.5 4.5Q11.3 6.3 9 7Q9.7 4.7 11.5 4.5Z"/>
+      </g>
+    </g>
+    <g id="small">
+      <use href="#smallSky"/>
+      <g transform="scale(16)">
+        <use href="#smallJet" fill="#fffad6" stroke="#031428" stroke-width=".53"/>
+        <use href="#smallPaint"/>
+        <path fill="#ff4929" d="M7.9 6.6L9.4 8.1L6.6 10.5L5.5 9.4Z"/>
+        <path fill="#061932" d="M12.2 3.8Q12.4 6.8 7 9Q9.2 3.6 12.2 3.8Z"/>
+        <path fill="#26d5cf" d="M11.4 4.6Q11.2 6.6 8.3 7.7Q9.4 4.8 11.4 4.6Z"/>
+      </g>
+    </g>
+    <g id="medium">
+      <use href="#smallSky"/>
+      <g transform="translate(9.6 9.6) scale(14.8)">
+        <use href="#smallJet" fill="#fff7d8" stroke="#fff7d8" stroke-width="1.14"/>
+        <use href="#smallJet" fill="#fffad6" stroke="#031428" stroke-width=".6"/>
+        <use href="#smallPaint"/>
+        <path fill="#124865" d="M3.75 6.8L6.4 7L5.8 8.55ZM9.2 12.25L9 9.6L7.45 10.2Z"/>
+        <path fill="#ff4929" stroke="#071727" stroke-width=".38" d="M8 6L10 8L6.2 11L5 9.8Z"/>
+        <path fill="#ffbd32" d="M8.4 6.9L6.1 9.9L9.1 7.6Z"/>
+        <path fill="#ff5427" d="M2.88 9.4L4.2 9.68L3.33 10.7L2.4 10.37ZM6.6 13.12L6.32 11.8L5.3 12.67L5.63 13.6Z"/>
+        <path fill="#061932" d="M12.1 3.9Q12.3 6.8 7.2 8.8Q9.2 3.7 12.1 3.9ZM12.35 2.4L14 1.95L13.6 3.65Z"/>
+        <path fill="url(#glass)" d="M11.6 4.4Q11 6.7 8.3 7.7Q9.3 5 11.6 4.4Z"/>
+        <path fill="#fffce0" d="M11 4L11.3 4.7L12 5L11.3 5.3L11 6L10.7 5.3L10 5L10.7 4.7Z"/>
+      </g>
+    </g>
+    <!-- Full artwork for the Dock and Retina previews. -->
+    <g id="display">
+      <g clip-path="url(#day)">
+        <circle cx="134" cy="121" r="92" fill="url(#warm)"/>
+        <path d="M47 91A92 92 0 0 1 212 72Q191 44 146 39Q84 34 47 91" fill="#fff9b2"/>
+        <path d="M183 132Q203 128 207 119Q217 121 220 113Q225 116 226 121Q225 125 217 126L199 128ZM194 134L220 131L213 134Z" fill="#fff3a1"/>
+        <path d="M154 155H215L162 164ZM46 149H100L47 143ZM185 178L207 175H191Z" fill="#f88728"/>
+      </g>
+      <path d="M-8 125L60 104L-2 132ZM253 62L219 74L264 67ZM249 74L230 80L256 76Z" fill="#06172a"/>
+      <use href="#spark" fill="#fffad0" transform="translate(61 39) scale(.77)"/>
+      <use href="#spark" fill="#fffad0" transform="translate(219 159) scale(.58)"/>
+      <g transform="translate(128 128) rotate(43) scale(.9 1.01) translate(-128 -128)">
+        <path d="M97 188Q84 248 33 318L136 359Q164 277 154 192Z" fill="#f6462d"/>
+        <path d="M108 189Q100 252 44 329L129 356Q158 261 146 192Z" fill="#ffa31e"/>
+        <path d="M111 199Q107 247 69 319L85 306L100 317Q131 274 143 197Z" fill="#ffe97f"/>
+        <path d="M112 200Q111 233 100 264L118 244L123 257L137 200Z" fill="#fffbc0"/>
+        <path d="M93 209Q77 258 43 290L81 236L65 254ZM162 214Q170 239 165 274L164 260Z" fill="#f8482b"/>
+        <defs>
+          <path id="airframe" d="M128 1Q151 27 151 87L197 124L239 142L241 159L158 160L185 187L184 203L146 196L145 205L111 205L110 196L72 203L71 187L98 160L15 159L17 142L59 124L105 87Q105 27 128 1Z"/>
+          <clipPath id="skin"><use href="#airframe"/></clipPath>
+          <g id="wing">
+            <path d="M15 159L17 142L59 124L105 87L112 160Z" fill="url(#shell)"/>
+            <path d="M15 150L48 136L68 127L107 96L104 88L59 124L17 142Z" fill="#fffff1"/>
+            <path d="M33 159L66 136L103 109L93 136L110 151L112 160Z" fill="#75b4be"/>
+            <path d="M52 157L75 140L105 111L110 123L113 159Z" fill="#356782"/>
+            <path d="M15 159L16 151L57 152L90 141L105 109L113 161Z" fill="#0a273e"/>
+            <path d="M39 144L64 130L78 120L66 136Z" fill="#bae7dd"/>
+            <path d="M15 141L57 121L37 160L12 160Z" fill="url(#red)"/>
+            <path d="M15 140L48 126L40 135L15 147Z" fill="#ff903c"/>
+            <path d="M44 126L51 123L33 160L25 160Z" fill="#ffc739"/>
+            <path d="M71 187L99 158L111 195L72 203Z" fill="#15344c"/>
+            <path d="M71 187L95 164L84 201L72 203Z" fill="url(#red)"/>
+            <path d="M71 188L94 165L91 176L72 194Z" fill="#ff7827"/>
+          </g>
+          <g id="fin">
+            <path d="M94 177L87 139L99 152L112 175L113 197L100 195Z" fill="#071c2b"/>
+            <path d="M96 177L91 150L102 170L105 191L101 188Z" fill="#ceffe5"/>
+            <path d="M96 177L100 168L105 191L101 188Z" fill="#5eaabb"/>
+          </g>
+        </defs>
+        <use href="#airframe" stroke="#fff7d9" stroke-width="20"/>
+        <use href="#airframe" stroke="#071626" stroke-width="10" fill="#071626"/>
+        <g clip-path="url(#skin)">
+          <path fill="#114255" d="M131 5Q154 40 152 129L150 149L144 196L128 200L113 196L107 155L104 109Q105 33 128 4Z"/>
+          <use href="#wing"/>
+          <use href="#wing" transform="translate(256 0) scale(-1 1)"/>
+          <path fill="#fff8d6" d="M104 90Q104 46 128 6L143 52L133 126L110 145L103 126Z"/>
+          <path fill="#16889a" d="M142 32Q153 71 152 125L141 149L129 134L138 70Z"/>
+          <path fill="#0c2237" d="M108 45Q114 16 128 1Q142 17 149 44L128 31Z"/>
+          <path fill="#2b7288" d="M117 25L128 4L124 19Z"/>
+          <path fill="#9cfeeb" d="M121 17L128 4L125 12Z"/>
+          <path fill="#092138" d="M111 107L145 107L148 142L143 183L130 192L115 186L107 168Z"/>
+          <path fill="url(#red)" d="M113 119L143 116L143 157L130 177L118 174L111 159Z"/>
+          <path fill="#ffc443" d="M113 119L130 126L123 166L115 145Z"/>
+          <path fill="#ffd779" d="M113 120L122 129L117 143Z"/>
+          <path stroke="#071626" stroke-width="6" fill="url(#glass)" d="M128 46Q155 60 143 113L128 141L113 113Q101 60 128 46Z"/>
+          <path fill="#6effe1" d="M114 83Q114 58 129 50L136 58L124 72L119 90L116 94Z"/>
+          <path fill="#fffde5" d="M113 78Q113 56 129 49L120 61Z"/>
+          <path fill="#138997" d="M142 79L142 106L129 131L133 114Z"/>
+          <path fill="#269ea7" d="M114 70L119 78L135 81L142 74L135 84L113 88Z"/>
+          <path fill="#5cd7c6" d="M114 78L119 80L115 87Z"/>
+          <path stroke="#071626" stroke-width="4" d="M110 89Q127 80 146 89" fill="none"/>
+          <path fill="url(#shell)" d="M111 161L123 177L133 177L145 161L142 177L133 184L123 184L114 177Z"/>
+          <path fill="#5d9eac" d="M113 189L143 189L145 203L111 203Z"/>
+          <path fill="#a5d9d1" d="M113 189L143 189L144 193L112 193Z"/>
+          <path stroke="#0e2d41" stroke-width="4" d="M121 193L121 205M135 193L135 205"/>
+        </g>
+        <use href="#fin"/>
+        <use href="#fin" transform="translate(256 0) scale(-1 1)"/>
+        <use href="#spark" fill="#fffdea" transform="translate(135 58) scale(1.64)"/>
+      </g>
+    </g>
+  </defs>
+  <use href="#plate" fill="url(#sky)"/>
+  <g clip-path="url(#crop)">
+    <use href="#display"/>
+  </g>
+  <use href="#plate" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+</svg>

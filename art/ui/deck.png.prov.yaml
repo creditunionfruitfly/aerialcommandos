@@ -1,0 +1,5 @@
+source: Original die-cut flight deck ribbons, icons and hand-drawn lettering for the main title
+tool: tools/mac/deck.mjs with resvg 2.6.2 and data/hud.json
+date: 2026-12-30
+license: original
+role: gameplay

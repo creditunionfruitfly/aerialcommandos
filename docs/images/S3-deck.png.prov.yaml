@@ -1,0 +1,5 @@
+source: "Original game capture at 2aff354, M3-deck Apple Silicon Electron on WebGPU"
+tool: "tools/qa/deck.mjs"
+date: "2026-12-30"
+license: original
+role: gameplay

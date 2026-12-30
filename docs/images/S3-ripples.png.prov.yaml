@@ -1,0 +1,5 @@
+source: "Original Medium glint frame 1200, after at 63b83520124aebd5cd47be3880e3da664cf0acec. Input tests/flights/sea-motion.json."
+tool: "RaySynapse shot, WebGPU on Apple M5"
+date: "2026-12-30"
+license: original
+role: rendering

@@ -1,0 +1,11 @@
+{
+  "_source": "The macOS iconset sizes and scales are the existing Electron packager inputs. The optical cuts, browser tab size and illustrations are original design values. The Tangent silhouette and livery follow data/art/design.json.",
+  "points": [16, 32, 128, 256, 512],
+  "scales": [1, 2],
+  "faviconPixels": 32,
+  "cuts": [
+    { "through": 16, "layer": "tiny" },
+    { "through": 32, "layer": "small" },
+    { "through": 64, "layer": "medium" }
+  ]
+}

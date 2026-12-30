@@ -7,7 +7,7 @@
 #include <cmath>
 
 namespace ui {
-enum class Key { up, down, left, right, accept, back, quick, pick, scrollUp, scrollDown,
+enum class Key { up, down, left, right, accept, back, quick, pick, tap, scrollUp, scrollDown,
                  look, chart, photo, photoLight, photoFilter, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR, near, far, open, shut, faster, slower, fullscreen, reel, testView };
 inline std::vector<engine::input::Action> navigation() {
     using namespace engine::input;
@@ -25,7 +25,8 @@ inline std::vector<engine::input::Action> navigation() {
         {Key::testView,"testView",Type::button,{K::digit5}},
         {Key::reel,"opening",Type::button,{K::digit6}},
         {Key::quick,"quick",Type::button,{K::space}},
-        {Key::pick,"pick",Type::button,{Mouse::left,Touch::tap}},
+        {Key::pick,"pick",Type::button,{Mouse::left}},
+        {Key::tap,"tap",Type::button,{Touch::tap}},
         {Key::scrollUp,"scrollUp",Type::button,{Mouse::wheelUp}},
         {Key::scrollDown,"scrollDown",Type::button,{Mouse::wheelDown}},
         {Key::look,"look",Type::look,{Mouse::move,Pad::rightStick,Touch::look}},

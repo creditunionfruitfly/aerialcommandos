@@ -114,7 +114,7 @@ Capybaras [cannot make their own vitamin C](https://en.wikipedia.org/wiki/Capyba
 >
 > Mid-campaign cutscene — Meanwhile, in the Florida Keys…
 >
-> NEWS ANCHOR: "Following this morning's catastrophic CapyX launch failure, we go live to Central Command."
+> NEWS ANCHOR: "Following this morning's catastrophic CapyX launch failure, we go live to Citrus Command."
 >
 > GENERAL: "The siege of Florida continues. We are asking every able-bodied capybara to do his part."
 >
@@ -130,4 +130,4 @@ Capybaras [cannot make their own vitamin C](https://en.wikipedia.org/wiki/Capyba
 
 ### How it is built
 
-It runs 44 seconds between missions 6 and 7, the middle of the campaign, and is rendered like the opening film. [The shot sheet](meanwhile-in-the-keys.md) has shots, timing, set, sound and two questions that only the owner can answer.
+It runs 44 seconds between missions 6 and 7, the middle of the campaign, and is rendered like the opening film. On 30 December 2026 the owner chose **Citrus Command** for the anchor’s line and captions, and kept the **lit cigarettes** in the ashtray as shown in the reference. The [shot sheet](meanwhile-in-the-keys.md) records both choices. The owner moved the Blender production, edit, voices, music, foley and final mix into M6. Its place in the story stays the same.

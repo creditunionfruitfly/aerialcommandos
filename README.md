@@ -311,7 +311,7 @@ Three operations ship first, each on a theater that Act 1 has finished: the *Sou
 | Tangelo | Strike lead | Singed whiskers, enormous smile |
 | Kumquat | Escort lead | The smallest helmet in the service |
 | Admiral Rind | The villain | A cape, epaulettes, a dry towel |
-| The General | Central Command, on every channel | A gold citrus wreath on the cap, three microphones |
+| The General | Citrus Command, on every channel | A gold citrus wreath on the cap, three microphones |
 | The viewer | A trailer in the Keys | A torn undershirt, a remote, orange juice from the carton |
 
 **One head, two bodies.** All characters share one head topology. The four-legged rig serves the bath and the wildlife; the upright rig serves the uniformed cast. The head carries the 52 ARKit-style face shapes and 15 `viseme_*` mouth shapes that RaySynapse's [faces](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/faces.md) and [speech-driven mouths](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/speech.md) read by name. Human shapes are translated to a muzzle in `art/characters/head/shape-notes.md`: a smile lifts the cheek pads, a frown lowers the brow pads and folds the ears, surprise flares the nostrils.
@@ -781,7 +781,6 @@ pnpm site                    # the web build under /aerialcommandos/, as Pages s
 **Mac playtest.** The Electron app carries the packaged WebGPU player and serves it locally, including range requests for terrain and the film. On a Mac with the browser tools installed, run these commands from the project root. Keep the checkout at the same commit through both packaging steps. The ad hoc signature is for a local playtest.
 
 ```bash
-git lfs pull --include "art/review/commando-icon.png" --exclude ""
 pnpm --dir tools/mac install --frozen-lockfile
 ./dev package --web --pinned
 pnpm package:mac local
@@ -800,7 +799,7 @@ Give each milestone its own folder by substituting `M2` or `M3` for `local`. The
 - [ ] Name the reference machines in `docs/perf/machines.md`: one Windows PC with a DXR 1.1 card, and the Mac or PC whose browser counts.
 - [x] Sound generation in Codex is available for this project.
 - [ ] Before Milestone 7, open a Cloudflare account and approve the room directory's deployment. TURN and R2 are separate, later decisions.
-- [ ] Before Milestone 7, answer the [two questions](docs/meanwhile-in-the-keys.md#two-questions-for-the-owner) about the Keys film: the lit cigarettes and the name "Central Command".
+- [x] The owner chose lit cigarettes and the fictional name “Citrus Command” for the [Keys film](docs/meanwhile-in-the-keys.md#owner-decisions).
 
 ## Playtest builds and CI/CD
 
@@ -838,7 +837,7 @@ Actions are pinned to full commit hashes. Emscripten is pinned at 7.0.5 the way 
 
 Work moves in daily sprints; a milestone closes when its exit check passes on both builds, not on a date. The Master writes `docs/sprints/S<n>.md` each morning and records the review each evening.
 
-**Current playtest order.** The owner brought M5’s visual work into M1–M3, including the cast, cockpits, water, presets, photography and opening film. Stop for the first official playtest when M3 reaches Pages. After owner feedback, M6 covers all five single-player missions of Act 1. Revisit the multiplayer code and infrastructure after M6. Keep Squadron Ops and Versus disabled until the owner approves network play after protocol and readiness tests. The milestone numbers and exit checks below stay available for release tracking.
+**Current playtest order.** The owner brought M5’s visual work into M1–M3, including the cast, cockpits, water, presets, photography and opening film. The first official playtest reached Pages at `960bb12`. The owner requested three refinements before Act 1. Increase the motion of the sea where frame times permit, give the title menu more room and character, and make the app icon read at Finder size. M6 covers the five single-player missions of Act 1 and full production of the Keys film, including animation, lighting, sound and post-production. The film retains its story position between missions 6 and 7. Revisit the multiplayer code and infrastructure after M6. Keep Squadron Ops and Versus disabled until the owner approves network play after protocol and readiness tests. The milestone numbers and exit checks below stay available for release tracking.
 
 | # | Milestone | What exists at the end | Exit check |
 | --- | --- | --- | --- |
@@ -848,8 +847,8 @@ Work moves in daily sprints; a milestone closes when its exit check passes on bo
 | M3 | Florida | The map pipeline, the state base, rings, patch 2; Tampa Bay on real terrain; the sea; Free Flight | Fly from Fort Loofah to the Skyway and back with no long frame |
 | M4 | Rooms | Protocol, prediction, browser and Windows hosts, lobby; stages P0 and P1 | Four players on two networks finish a dogfight; reconnect works |
 | M5 | The look | Commando with his gulp, Marmalade and the Tangent final; fur, canopy, water, sky, patches 3 and 4; all presets, MSAA, photo mode | Look-dev frames approved against references; the path tracer's tests pass; presets hold their goals on Tampa Bay |
-| M6 | Act 1 | Missions 1 to 5 final, with the first whole bottle at *Big Peel*; the opening film; voices, foley and score for Act 1; the Keys film previsualized | A new player goes from the film to the end of mission 5 without help |
-| M7 | Squadrons | Squadron Ops, three versus modes, stages P2 and P3; the Keys film rendered | Complete measured matches at 8 and then 16 players; the cap ships at the size that passed |
+| M6 | Act 1 | Missions 1 to 5 final, with the first whole bottle at *Big Peel*; the opening film; voices, foley and score for Act 1; the Keys film rendered and mixed | A new player goes from the film to the end of mission 5 without help |
+| M7 | Squadrons | Squadron Ops, three versus modes, stages P2 and P3 | Complete measured matches at 8 and then 16 players; the cap ships at the size that passed |
 | M8 | Acts 2 and 3 | Missions 6 to 12 with the Keys film between 6 and 7, all theaters, credits; Path Traced in play if it holds its goal; comfort, content and legal audits | The whole campaign plays on both builds; `v1.0.0` |
 
 **M0 in detail** is the Day 1 bootstrap in [AGENTS.md](AGENTS.md) and [docs/kickstart-day1.md](docs/kickstart-day1.md).

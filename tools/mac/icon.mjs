@@ -1,37 +1,31 @@
-import {readFileSync,writeFileSync} from 'node:fs'
-import {Resvg} from '@resvg/resvg-js'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { Resvg } from '@resvg/resvg-js'
+import sizes from '../../data/art/icon.json' with { type: 'json' }
 
-const pilot=readFileSync('art/review/commando-icon.png').toString('base64')
-
-// One dark instrument face behind the Blender portrait at every Finder size.
-const dial=Array.from({length:60},(_,i)=>{
-  const major=i%5===0
-  return '<path transform="rotate('+i*6+' 512 512)" d="M512 110v'+(major?39:16)+'" stroke-width="'+(major?7:4)+'"/>'
-}).join('')
+const source = readFileSync(new URL('../../art/ui/tangent.svg', import.meta.url), 'utf8')
+const favicon = new URL('../../art/ui/app-icon.png', import.meta.url)
 
 export function icon(pixels) {
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-    <defs>
-      <linearGradient id="bezel" x1=".12" y1="0" x2=".85" y2="1">
-        <stop stop-color="#a2becc"/><stop offset=".3" stop-color="#314959"/>
-        <stop offset=".8" stop-color="#071320"/><stop offset="1" stop-color="#345063"/>
-      </linearGradient>
-      <radialGradient id="night" cx=".38" cy=".31" r=".76">
-        <stop stop-color="#375f79"/><stop offset=".61" stop-color="#0c2439"/><stop offset="1" stop-color="#030b16"/>
-      </radialGradient>
-      <rect id="plate" x="49" y="49" width="926" height="926" rx="204"/>
-      <clipPath id="mask"><use href="#plate"/></clipPath>
-    </defs>
-    <use href="#plate" fill="url(#night)" stroke="url(#bezel)" stroke-width="14"/>
-    <g clip-path="url(#mask)">
-      <g fill="none" stroke="#a7d5eb" opacity=".28">
-        <circle cx="512" cy="512" r="413" stroke-width="3"/>
-        ${dial}
-      </g>
-      <image href="data:image/png;base64,${pilot}" x="43" y="28" width="968" height="968"/>
-    </g>
-  </svg>`
-  return new Resvg(svg,{fitTo:{mode:'width',value:pixels}}).render().asPng()
+  if (!Number.isSafeInteger(pixels) || pixels < 1) throw RangeError('Expected a positive icon width in pixels')
+  // The SVG opens on its full illustration. Select a new drawing before
+  // rasterising so even the 16 px Finder entry has a distinct silhouette.
+  const layer = sizes.cuts.find(cut => pixels <= cut.through)?.layer ?? 'display'
+  if (!source.includes('id="' + layer + '"')) throw Error('Missing icon drawing ' + layer)
+  const svg = source.replace('href="#display"', 'href="#' + layer + '"')
+  return new Resvg(svg, { fitTo: { mode: 'width', value: pixels }, font: { loadSystemFonts: false } }).render().asPng()
 }
 
-if(import.meta.main)writeFileSync(process.argv[2],icon(Number(process.argv[3]||512)))
+export function writeIconset(directory) {
+  mkdirSync(directory)
+  for (const size of sizes.points) for (const scale of sizes.scales) {
+    const suffix = scale === 1 ? '' : '@' + scale + 'x'
+    const file = 'icon_' + size + 'x' + size + suffix + '.png'
+    writeFileSync(join(directory, file), icon(size * scale))
+  }
+}
+
+if (import.meta.main) {
+  if (process.argv[2] === '--favicon') writeFileSync(favicon, icon(sizes.faviconPixels))
+  else writeFileSync(process.argv[2], icon(Number(process.argv[3] ?? sizes.points.at(-1))))
+}

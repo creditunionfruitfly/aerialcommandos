@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { packager } from '@electron/packager'
-import { icon as drawIcon } from './icon.mjs'
+import { writeIconset } from './icon.mjs'
 
 if (process.platform !== 'darwin') throw Error('Run the Mac packaging step on macOS')
 const milestone = process.argv[2] ?? 'local'
@@ -19,21 +19,7 @@ const work = mkdtempSync(join(tmpdir(), 'capy-mac-'))
 const dir = join(work, 'player')
 mkdirSync(dir)
 const iconset = join(work, 'Capy.iconset')
-mkdirSync(iconset)
-// Render the fur and whiskers once at the largest Retina size. Sampling
-// the embedded portrait directly at 16 or 32 px leaves isolated bright pixels.
-const portrait = join(work, 'portrait.png')
-writeFileSync(portrait, drawIcon(1024))
-const sizes = new Map([[1024, portrait]])
-for (const size of [16,32,128,256,512]) for (const scale of [1,2]) {
-  const pixels = size * scale
-  const file = join(iconset, 'icon_' + size + 'x' + size + (scale === 2 ? '@2x' : '') + '.png')
-  if (sizes.has(pixels)) cpSync(sizes.get(pixels), file)
-  else {
-    execFileSync('sips', ['--resampleHeightWidth', String(pixels), String(pixels), portrait, '--out', file])
-    sizes.set(pixels, file)
-  }
-}
+writeIconset(iconset)
 const icon = join(work, 'Capy.icns')
 execFileSync('iconutil', ['-c','icns',iconset,'-o',icon])
 const version = '0.' + (milestone.match(/^M(\d+)/)?.[1] ?? 0) + '.0'

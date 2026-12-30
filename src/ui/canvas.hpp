@@ -20,7 +20,7 @@ inline std::string decimal(float n) {
 }
 
 struct Art {
-    unsigned command{}, crest{}, title{}, chart{}, gradient{};
+    unsigned command{}, crest{}, deck{}, title{}, chart{}, gradient{};
     static unsigned install(host::World& world, std::string name, unsigned w, unsigned h, std::vector<std::uint8_t> pixels) {
         using namespace engine::render;
         MeshBuilder b;
@@ -46,6 +46,7 @@ struct Art {
         };
         command=read("command");
         crest=read("crest");
+        deck=read("deck");
 #ifdef CAPY_TITLE_SCENE
         title=read("title");
 #endif

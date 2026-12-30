@@ -48,6 +48,7 @@ void verify(unsigned w,unsigned h,bool range) {
 int main() {
     for(bool range:{true,false}) {
         verify(800,720,range);
+        verify(960,720,range);
         verify(960,540,range);
         verify(1280,720,range);
         verify(1440,900,range);

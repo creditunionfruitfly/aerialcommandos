@@ -65,7 +65,8 @@
   "deck_origin": [36, 241, 21],
   "deck_scale": [0.80, 1.02, 1260],
   "deck_inset": [18, 4, 4],
-  "deck_frame": [0.75, 0.79, 0.715],
+  "deck_frame": [0.75, 0.818, 0.715],
+  "deck_build": [238, 26, 0.73],
   "deck_wide_margin": 0.08,
   "deck_art": {
     "_source": "Original flight deck poster design values. All dimensions in 720-high canvas points. Options, manual and extras give x, y and width in the left half of the sprite sheet. Origin gives left margin, button top and logo top. Scale gives min, max and reference width. Inset gives the ribbon end, ribbon edge and tool edge hit margins. Frame gives crop anchor, desired eye position and measured eye position in art/review/title.png as fractions of the width.",

@@ -2,6 +2,8 @@
 
 Start at **Free Flight → Air start** for a first look. Space on the title screen takes the same shortcut. With a new pilot, the Tangent starts level over Fort Loofah. Leave the controls alone for a moment to see the runway and the edge of the island.
 
+On the title screen, press **↑ / ↓** or **W / S** to move between choices. **← / →** and **A / D** move along the Options, Flight Manual and Extras row. Press **Enter** to select and **Esc** to go back. A controller uses the left stick or D-pad, the lower face button to select and the right face button to go back. You can also point and click. The Continue badge on Campaign means your pilot has a saved flight. Squadron Ops and Versus stay offline.
+
 ## A short flight
 
 1. Bank with **A** and **D**. Press **S** to raise the nose or **W** to lower it. Hold **Shift** for power and **X** to slow down. Start in Easy.

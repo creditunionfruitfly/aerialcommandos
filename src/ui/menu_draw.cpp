@@ -61,6 +61,9 @@ void titleScreen(Canvas& c,int selected,const ::game::Saves& saves,bool captions
     hint(left+183,"ENTER","Select");
     const auto build=std::string(GAME_COMMIT).substr(0,8);
     const auto message=saves.notice>0?saves.note:"FORT LOOFAH     /     "+build;
+    // The orange throttle catches the light directly behind the build number.
+    constexpr auto plate=display::deck_build;
+    if(saves.notice<=0)c.rect(c.w-left-plate.x+10,c.h-52,plate.x,plate.y,fade(ink,plate.z),4);
     c.right(message,c.w-left,c.h-48,13,fog,1,true);
 }
 }

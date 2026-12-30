@@ -1,4 +1,5 @@
 #include "sea-field.slang"
+#include "shore.slang"
 
 void materialVertex(MaterialVertexInput i, inout MaterialVertex v) {
     if (i.parameters.w < 0) {
@@ -17,7 +18,7 @@ void materialVertex(MaterialVertexInput i, inout MaterialVertex v) {
 // attenuated bottom and light scattered back out of the water column.
 static float3 visibleBottom;
 static float3 reflectionTint;
-static float froth;
+static float openWater;
 
 float3 waterPath(Behind hit, float3 ray, float3 absorption, float traceWeight) {
     float reach = -ray.y > 0 ? max(0, hit.depth) / -ray.y : max(0, hit.distance);
@@ -37,7 +38,9 @@ float3 waterPath(Behind hit, float3 ray, float3 absorption, float traceWeight) {
 }
 
 void materialSurface(MaterialInput i, inout MaterialSurface s) {
-    float footprint = max(length(ddx(i.uv)), length(ddy(i.uv)));
+    float2 dx = ddx(i.uv), dy = ddy(i.uv);
+    float span2 = max(dot(dx, dx), dot(dy, dy));
+    float footprint = sqrt(span2);
     if (i.parameters.w < 0) {
         float3 pulp = lerp(sea_spray_orange, sea_spray_vivid, i.color.b);
         s.color = i.parameters.w < -1 ? pulp : sea_spray_white;
@@ -85,17 +88,19 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
     s.color = lerp(base * (1 - through), sea_foam, foam);
     s.color = lerp(s.color, lerp(sea_spray_orange, sea_spray_vivid, lace), pulp);
     foam = saturate(foam + pulp);
-    froth = foam;
     float rough = lerp(sea_roughness * (1 - sea_sun_glint * turbulence.x), sea_still_roughness, still);
     s.roughness = lerp(rough, sea_foam_roughness, foam);
     s.metallic = 0;
     s.alpha = 1;
+    // Retire the bottom and reflection tint together as the wet bank takes over.
+    float wet = wetShore(s, span2, depth, 1 - still);
+    openWater = (1 - foam) * (1 - wet);
 }
 
 float3 materialColor(MaterialInput i, MaterialSurface s, float3 view, float3 lit) {
     if (i.parameters.w < 0) return lit;
     float contrast = (1 - sea_index) / (1 + sea_index);
     float fresnel = lerp(contrast * contrast, 1, pow(1 - saturate(dot(s.normal, view)), 5));
-    float3 tint = lerp(float3(1), reflectionTint, fresnel * (1 - froth) * sea_reflection_gain);
-    return lit * tint + visibleBottom * (1 - fresnel) * (1 - froth);
+    float3 tint = lerp(float3(1), reflectionTint, fresnel * openWater * sea_reflection_gain);
+    return lit * tint + visibleBottom * (1 - fresnel) * openWater;
 }

@@ -1,3 +1,5 @@
+#include "shore.slang"
+
 // The sampled albedo already includes the vertex colour and its cover
 // weight. Recover the neutral grain from green. The signed differences
 // in red and blue tint individual roofs and groups of trees.
@@ -14,10 +16,12 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
     // derivatives shrink with the same mip that softens a distant roof.
     // Bound both slopes together so a dark edge cannot turn vertical.
     float3 parcel = float3(i.position.x, shade, i.position.z);
-    float3 slope = cross(ddx(parcel), ddy(parcel));
+    float3 dx = ddx(parcel), dy = ddy(parcel);
+    float3 slope = cross(dx, dy);
     float scale = sign(slope.y) * rsqrt(max(dot(slope, slope), 1e-12));
     float3 developed = i.normal + float3(slope.x, 0, slope.z) * scale;
     s.normal = lerp(i.normal, lerp(s.normal, developed, built), dry);
+    wetShore(s, max(dot(dx.xz, dx.xz), dot(dy.xz, dy.xz)), i.local.y, 1);
     s.alpha = 1;
 }
 

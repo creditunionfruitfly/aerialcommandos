@@ -10,7 +10,7 @@ function requirePositive(row, keys) {
   for (const key of keys) if (!positive(row[key])) throw Error(key + ' must be finite and positive')
 }
 
-function validateStyle({ field, mesh, surface, review }) {
+function validateStyle({ field, mesh, surface, shore, review }) {
   requirePositive(review, ['lake_rms_m', 'gulf_rms_m', 'rms_fraction', 'axis_error_cycles', 'rebase_error_m'])
   if (review.rms_fraction >= 1 || review.axis_error_cycles >= .5) throw Error('Invalid spectrum tolerance')
   requirePositive(field, ['period_m', 'gravity', 'inner_m', 'outer_m', 'detail_m', 'level_m', 'iterations'])
@@ -37,6 +37,13 @@ function validateStyle({ field, mesh, surface, review }) {
   if (!(surface.trace_start_m < surface.trace_end_m && surface.trace_wide_m < surface.trace_fade_m &&
         finite(surface.patch_fade) && surface.patch_fade >= 0 && surface.patch_fade < 1))
     throw Error('Invalid water filter transition')
+  for (const key of ['shore_span_m', 'shore_grade_m']) {
+    const edge = shore[key]
+    if (!Array.isArray(edge) || edge.length !== 2 || !edge.every(positive) || Math.fround(edge[0]) >= Math.fround(edge[1]))
+      throw Error(key + ' needs increasing positive edges')
+  }
+  vector('shore_silt', shore.shore_silt, v => finite(v) && v >= 0 && v <= 1)
+  if (!positive(shore.shore_roughness) || shore.shore_roughness > 1) throw Error('Invalid shore_roughness')
 }
 
 export function spectrum(lake, gulf, style) {

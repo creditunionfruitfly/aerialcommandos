@@ -25,13 +25,20 @@ cpp += 'inline constexpr Wave waves[] = {\n'
 for (const row of table) cpp += '    {' + row.map(v => num(v) + 'f').join(', ') + '},\n'
 cpp += '};\n} // namespace world::sea::table\n'
 commit('src/world/waves.hpp', cpp)
-let shader = notice
+function constants(values) {
+  let text = notice
+  for (const [key, value] of Object.entries(values)) {
+    if (key === '_source') continue
+    const type = Array.isArray(value) ? 'float' + value.length : 'float'
+    const literal = Array.isArray(value) ? type + '(' + value.map(num).join(', ') + ')' : num(value)
+    text += 'static const ' + type + ' sea_' + key + ' = ' + literal + ';\n'
+  }
+  return text
+}
+commit('shaders/shore-table.slang', constants(style.shore))
 const spray = source('effects').spray
 const spraySurface = Object.fromEntries(Object.entries(spray).map(([key, value]) => ['spray_' + key, value]))
-for (const [key, value] of Object.entries({ ...field, anchor_step_m: mesh.anchor_step_m, ...surface, ...spraySurface })) {
-  if (Array.isArray(value)) shader += 'static const float3 sea_' + key + ' = float3(' + value.map(num).join(', ') + ');\n'
-  else shader += 'static const float sea_' + key + ' = ' + num(value) + ';\n'
-}
+let shader = constants({ ...field, anchor_step_m: mesh.anchor_step_m, ...surface, ...spraySurface })
 shader += 'static const int sea_count = ' + table.length + ';\n'
 shader += 'static const SeaWave sea_waves[' + table.length + '] = {\n'
 for (const row of table) shader += '    {' + row.map(num).join(', ') + '},\n'

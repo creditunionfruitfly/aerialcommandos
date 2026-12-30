@@ -1,9 +1,9 @@
 // Read the very same bytes that will be copied to models/. No Blender install needed.
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
-import { inspectFlight, inspectInstruments } from './geometry.mjs'
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { decode, inspectFlight, inspectInstruments } from './geometry.mjs'
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -185,14 +185,49 @@ export function review(bytes, type = 'tangent') {
 
 const fleet = json('data/art/vessels.json')
 
+function reviewFlightRig (g, binary, name, joints, controls, primitives) {
+  const attached = new Set()
+  for (const { attributes: attrs } of primitives) {
+    const ids = decode(g, binary, attrs.JOINTS_0)
+    const weights = decode(g, binary, attrs.WEIGHTS_0)
+    assert.equal(ids.length, weights.length)
+    for (const [i, row] of weights.entries()) {
+      assert.ok(Math.abs(row.reduce((a,b) => a+b) - 1) < 1e-5)
+      for (const [j, weight] of row.entries()) if (weight > 0) attached.add(joints[ids[i][j]].name)
+    }
+    for (const key of ['NORMAL', 'TEXCOORD_0', 'POSITION'])
+      assert.equal(decode(g, binary, attrs[key]).length, ids.length)
+  }
+  for (const key of controls)
+    if (key !== 'root') assert.ok(attached.has(key), name + ' has an unweighted ' + key)
+  const from = label => json('data/missions/' + label + '.json')
+  const { swan, guide, big_peel: sub } = fleet.hulls
+  if (name === 'guide') {
+    assert.ok(![...attached].some(n => n.startsWith('rack_')), 'Guide cannot carry stores')
+    assert.equal(guide.body[0], from('thread-the-needle').flight.guide_radius_m)
+  } else if (name === 'swan') {
+    const [solo, pair, finale] = from('swan-song').beats
+    for (const target of [...solo.wave, ...pair.wave]) assert.equal(swan.body[0], target.radius_m)
+    assert.ok(finale.wave[0].radius_m > swan.body[0])
+  } else if (name === 'big_peel') {
+    const { pressure } = json('data/weapons.json')
+    const [{ radius_m: radius }] = from('going-bananas').beats.at(-1).wave
+    for (const [i, key] of ['front','center','rear'].entries())
+      assert.deepEqual(sub[key], [radius, 0, (1-i)*2*radius*pressure.chamber_spacing, 0])
+  }
+}
+
 export function reviewVessel(bytes, name) {
-  const { gltf: g } = parse(bytes)
+  const { gltf: g, binary } = parse(bytes)
   assert.ok(bytes.length <= fleet.max_bytes, name + ' exceeds the transfer budget')
   const hulls = fleet.hulls[name]
   const joints = g.skins[0].joints.map(i => g.nodes[i])
   const required = ['root', ...Object.keys(hulls)]
   if (name !== 'duck') required.push('crew', 'wave')
-  if (['pith', 'juicebox', 'rindcraft', 'peelboat'].includes(name)) required.push('propeller')
+  if (['pith', 'juicebox', 'rindcraft', 'peelboat', 'big_peel'].includes(name)) required.push('propeller')
+  if(name==='swan') required.push('neck','wing_L','wing_R','crown')
+  if(name==='big_peel') required.push('periscope','rudder','captain','mate')
+  if(name==='guide') required.push('elevon_L','elevon_R','rudder_L','rudder_R','canopy','nozzle')
   for (const key of required) assert.ok(joints.some(n => n.name === key), name + ' missing ' + key)
   for (const [key, [, x, y, z]] of Object.entries(hulls)) {
     const joint = joints.find(node => node.name === key)
@@ -204,7 +239,14 @@ export function reviewVessel(bytes, name) {
   assert.ok(primitives.length <= fleet.max_draws, name + ' exceeds the draw budget')
   for (const p of primitives) for (const key of ['NORMAL', 'TEXCOORD_0', 'JOINTS_0', 'WEIGHTS_0'])
     assert.ok(p.attributes[key] !== undefined, name + ' missing ' + key)
-  assert.ok(g.images.length === 1 && g.images[0].bufferView !== undefined && !g.images[0].uri)
+  assert.equal(g.images.length, fleet.theater[name] ? 3 : 1, name + ' maps')
+  assert.ok(g.images.every(im=>im.bufferView!==undefined&&!im.uri))
+  if (fleet.theater[name]) {
+    reviewFlightRig(g, binary, name, joints, required, primitives)
+    const panel = g.materials.find(m => m.name === 'Panel')
+    assert.ok(panel?.normalTexture && panel.pbrMetallicRoughness.baseColorTexture)
+    assert.ok(panel.pbrMetallicRoughness.metallicRoughnessTexture)
+  }
   return { draws: primitives.length, bytes: bytes.length }
 }
 
@@ -359,7 +401,8 @@ export function reviewStatic (bytes, name) {
 
 function publish(name) {
   const source = 'art/export/' + name + '.glb'
-  const destination = 'models/' + name + '.glb'
+  const zone = fleet.theater[name]
+  const destination = (zone ? 'theaters/'+zone+'/' : '')+'models/'+name+'.glb'
   let bytes = readFileSync(source)
   // CI fetches only the model paths the starter imports. Validate their actual
   // bytes against the original artist export even in a pointer-only checkout.
@@ -378,6 +421,7 @@ function publish(name) {
     const out = destination + suffix
     if (existsSync(out) && readFileSync(out).equals(content)) continue
     assert.ok(!process.argv.includes('--check'), out + ' is stale. Run pnpm art.')
+    mkdirSync(dirname(out), {recursive:true})
     writeFileSync(out, content)
   }
   console.log(name, result)

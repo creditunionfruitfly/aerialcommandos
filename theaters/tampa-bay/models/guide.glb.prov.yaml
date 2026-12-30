@@ -1,0 +1,5 @@
+source: "Rigged glTF export from art/vessels/guide.blend via tools/art/pageant.py"
+tool: "Blender 5.3.1"
+date: "2026-12-30"
+license: original
+role: character

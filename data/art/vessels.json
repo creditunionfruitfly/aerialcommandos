@@ -1,5 +1,5 @@
 {
-  "_source": "Original silhouettes from README Weapons, vessels and pilots. The collision radii and centers mirror data/missions/wet-feet.json, data/ai.json and the flight team pressure model. Dimensions are design values, in Blender metres. Hull entries give radius and Blender center, forward along +Y. The last two actors are rescue props.",
+  "_source": "Original silhouettes from README Weapons, vessels and pilots. The collision radii and centers mirror data/missions/wet-feet.json, data/ai.json and the flight team pressure model. Dimensions are design values, in Blender metres. Hull entries give radius and Blender center, forward along +Y. Ring and umbrella are rescue props. The Act 1 additions use the radii, center spacing and forward direction in data/missions, data/weapons.json and src/sim/inflatables.cpp. The guide follows the Tangent's sections from data/art/design.json without stores. Colors, geometry, animation and material settings are original design choices.",
   "hulls": {
     "duck": {"body": [65,0,0,0], "head": [40,0,40,62], "tail": [30,0,-55,32]},
     "rindcraft": {"body": [13,0,0,0]},
@@ -7,8 +7,24 @@
     "peelboat": {"body": [14,0,0,0]},
     "barge": {"front": [27,0,21.6,0],"rear": [27,0,-21.6,0]},
     "juicebox": {"front": [58,0,46.4,0],"rear": [58,0,-46.4,0]},
+    "swan": {"body": [24,0,0,0]},
+    "big_peel": {"front": [50,0,80,0],"center": [50,0,0,0],"rear": [50,0,-80,0]},
+    "guide": {"body": [6,0,0,0]},
     "ring": {"body": [1,0,0,0]},
     "umbrella": {"body": [1.38,0,0,0]}
+  },
+  "theater": {
+    "swan": "orlando",
+    "big_peel": "green-banana",
+    "guide": "tampa-bay"
+  },
+  "pageant": {
+    "date": "2026-12-30",
+    "intent": "Pearl and golden vinyl with stitched edges gleam on the lake at dusk and out on the open Gulf. Every crew member is busy waving the pilot past.",
+    "seed": 1472, "texels": 96, "guide_number": "04",
+    "panel_color": {"swan": "f2f3e9", "big_peel": "ffd237", "guide": "e78139"},
+    "panel_roughness": 0.27, "fade": 0.13, "seam": 0.16,
+    "swing_deg": 3.8, "dip_deg": 2.4, "tail_deg": 6.0
   },
   "colors": {
     "Rind": "fcc52b", "BloodOrange": "fa6319", "Pith": "ffedbd", "Sail": "227584",

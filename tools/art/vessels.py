@@ -65,11 +65,11 @@ def seam(g,c,u,v,thickness,paint,n=28,power=1):
            thickness,5,loop=True)
 
 
-def crew(g,bones,p,s,mate=False,rest=False):
+def crew(g,bones,p,s,mate=False,rest=False,*,joint="crew",seat="root"):
     """The same forehead and muzzle profile as the hero, sampled sparsely for distance."""
-    if not mate:
-        bones["crew"]=("root",p)
-    g.bone="crew"
+    if not mate or joint != "crew":
+        bones[joint]=(seat,p)
+    g.bone=joint
     def at(x,y,z):
         return p+V((x,y,z))*s
     g.oval(WATER if not mate else PEEL,at(0,0,.043),(.274*s,.227*s,.328*s),10,6,power=.81)
@@ -93,13 +93,13 @@ def crew(g,bones,p,s,mate=False,rest=False):
         if side<0:
             c=at(.278*side,.309,.018)
         elif not mate:
-            bones["wave"]=("crew",b)
+            bones["wave"]=(joint,b)
         g.tube(WATER if not mate else PEEL,a,b,(.09*s,.079*s),7)
         if side>0 and not mate:
             g.bone="wave"
         g.tube(FUR,b,c,(.075*s,.055*s),8)
         g.oval(FUR,c,(.073*s,.061*s,.088*s),7,5)
-        g.bone="crew"
+        g.bone=joint
         if rest:
             g.oval(FUR,at(.127*side,.086,-.236),(.108*s,.164*s,.131*s),7,5)
             g.oval(DARK,at(.127*side,.176,-.307),(.082*s,.113*s,.069*s),7,4)
@@ -414,7 +414,7 @@ def preview(name,radius,width,spp):
 
 def main(argv):
     parser=argparse.ArgumentParser()
-    parser.add_argument("--models",nargs="+",default=list(DATA['hulls']))
+    parser.add_argument("--models",nargs="+",default=[k for k in DATA["hulls"] if k not in DATA["theater"]])
     parser.add_argument("--publish",action="store_true")
     parser.add_argument("--preview",action="store_true")
     parser.add_argument("--width",type=int,default=512)

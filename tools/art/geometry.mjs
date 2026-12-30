@@ -23,7 +23,7 @@ const eyes = [
   })
 ]
 
-function decode (g, bytes, index) {
+export function decode (g, bytes, index) {
   const a = g.accessors[index]
   const components = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type]
   const result = Array.from({ length: a.count }, () => Array(components).fill(0))

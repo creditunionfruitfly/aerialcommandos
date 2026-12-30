@@ -102,7 +102,9 @@ struct Route {
     // Serialized by ordinal. Append new approaches after existing ones.
     enum class Phase { none, trail, tail, flock, tank, fork, lakes, marsh, city, arrived,
                        sweep, outer, breakAway, rack, lines, wide, tight, inlet, bay,
-                       form, bank, display, highPass, lowPass, join, trim };
+                       form, bank, display, highPass, lowPass, join, trim,
+                       search, echoFork, north, south, raceNorth, raceSouth,
+                       refillNorth, refillSouth, wakeNorth, wakeSouth, deep };
     Phase phase{};
     int station{}, signalTicks{};
     bool high{true}, tracking{}, heard{};

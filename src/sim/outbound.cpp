@@ -4,6 +4,8 @@
 #include "ai_pilot.hpp"
 #include "ai_training.hpp"
 #include "coast.hpp"
+#include "gulf.hpp"
+#include "peel_data.hpp"
 #include "needle_data.hpp"
 #include "missile_data.hpp"
 #include "swan_data.hpp"
@@ -220,6 +222,7 @@ bool guided(const Encounter& f) {
 }
 
 float duration(int mission) {
+    if(mission==campaign::submarine)return peel_data::route_limit_s;
     if(mission==campaign::precision)return needle_data::route_limit_s;
     return mission==campaign::barges?tide_data::route_limit_s:s::route_limit_s;
 }
@@ -245,10 +248,19 @@ std::string_view line(const Encounter& f) {
     case Phase::lowPass: return campaign::needleRadio::low;
     case Phase::join: return campaign::needleRadio::join;
     case Phase::trim: return campaign::needleRadio::trim;
+    case Phase::search: return campaign::peelRadio::sonar;
+    case Phase::echoFork: return campaign::peelRadio::fork;
+    case Phase::north: return campaign::peelRadio::north;
+    case Phase::south: return campaign::peelRadio::south;
+    case Phase::raceNorth: case Phase::raceSouth: return campaign::peelRadio::boats;
+    case Phase::refillNorth: case Phase::refillSouth: return campaign::peelRadio::refill;
+    case Phase::wakeNorth: case Phase::wakeSouth: return campaign::peelRadio::wake;
+    case Phase::deep: return campaign::peelRadio::deep;
     default: return {};
     }
 }
 int stations(const Encounter& f) {
+    if(f.mission==campaign::submarine)return gulf::stations(f.route.phase);
     if(f.mission==campaign::precision)return coast::stations(f.route.phase);
     return f.mission==campaign::barges?tide::stations(f.route.phase):int(points(f.route.phase).size());
 }
@@ -264,6 +276,7 @@ bool centered(const State& jet,const Encounter& f) {
 }
 
 vec3 nextLeg(const Encounter& f) {
+    if(f.mission==campaign::submarine)return gulf::nextLeg(f);
     if(f.mission==campaign::precision)return coast::nextLeg(f);
     if(f.mission==campaign::barges)return tide::nextLeg(f);
     const auto path=points(f.route.phase);
@@ -276,12 +289,14 @@ vec3 nextLeg(const Encounter& f) {
 
 bool valid(int mission,int section,int station) {
     if(!section)return station==0;
-    if(section<0||station<0||section>int(Phase::trim))return false;
+    if(section<0||station<0||section>int(Phase::deep))return false;
     const auto phase=Phase(section);
-    if(phase==Phase::arrived)return mission>=campaign::swans&&mission<=campaign::precision&&!station;
+    if(phase==Phase::arrived)return mission>=campaign::swans&&mission<=campaign::submarine&&!station;
     if(mission==campaign::swans&&phase<Phase::arrived)
         return station<std::max(1,int(points(phase).size()));
-    if(mission==campaign::precision&&phase>=Phase::form)
+    if(mission==campaign::submarine&&phase>=Phase::search)
+        return station<std::max(1,gulf::stations(phase));
+    if(mission==campaign::precision&&phase>=Phase::form&&phase<=Phase::trim)
         return station<std::max(1,coast::stations(phase));
     if(mission==campaign::barges&&phase>=Phase::sweep&&phase<=Phase::bay)
         return station<std::max(1,tide::stations(phase));
@@ -289,8 +304,15 @@ bool valid(int mission,int section,int station) {
 }
 
 Encounter launch(State& jet,int mission,Phase phase,int stationIndex) {
-    if(phase==Phase::none)phase=mission==campaign::precision?Phase::form:
-        mission==campaign::barges?Phase::sweep:Phase::trail;
+    if(phase==Phase::none) {
+        switch(mission) {
+        case campaign::swans:phase=Phase::trail;break;
+        case campaign::barges:phase=Phase::sweep;break;
+        case campaign::precision:phase=Phase::form;break;
+        case campaign::submarine:phase=Phase::search;break;
+        default:return campaign::launch(jet,mission);
+        }
+    }
     if(!valid(mission,int(phase),stationIndex))return campaign::launch(jet,mission);
     if(phase==Phase::arrived) {
         auto f=campaign::launch(jet,mission);
@@ -300,6 +322,7 @@ Encounter launch(State& jet,int mission,Phase phase,int stationIndex) {
         return f;
     }
     if(mission==campaign::precision)return coast::launch(jet,phase,stationIndex);
+    if(mission==campaign::submarine)return gulf::launch(jet,phase,stationIndex);
     if(mission==campaign::barges)return tide::launch(jet,phase,stationIndex);
     Encounter f;
     f.mission=campaign::swans;
@@ -330,6 +353,7 @@ void advance(Encounter& f,State& jet,CombatInput input,const Environment& env,co
         emit(f,Cue::failed,jet.position,int(f.reason));
     } else if(f.mission==campaign::barges)tide::advance(f,jet,input,env,terrain);
     else if(f.mission==campaign::precision)coast::advance(f,jet,input.lock,origin);
+    else if(f.mission==campaign::submarine)gulf::advance(f,jet,input,env,terrain);
     else if(pursuit(f))chase(f,jet,origin,env);
     else if(patrol(f)) {
         if(!env.noBail)combatFlight(f,jet,input,origin,env,terrain);
@@ -348,6 +372,7 @@ void advance(Encounter& f,State& jet,CombatInput input,const Environment& env,co
         } else if(f.route.phase==Phase::fork)choose(f,jet,origin,input.lock);
         else listen(f,jet,origin);
     }
-    play::bottle(f,jet,input.order||before!=f.route.phase||env.noBail||f.mission==campaign::precision);
+    const bool display=f.mission==campaign::precision||(f.mission==campaign::submarine&&!boats(f));
+    play::bottle(f,jet,input.order||before!=f.route.phase||env.noBail||display);
 }
 } // namespace sim::outbound

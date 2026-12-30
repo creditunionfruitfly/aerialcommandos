@@ -17,6 +17,17 @@ constexpr bool delivery(const Encounter& f) {
 constexpr bool coastal(const Encounter& f) {
     return f.route.phase==Phase::inlet||f.route.phase==Phase::bay;
 }
+constexpr bool boats(const Encounter& f) {
+    return f.route.phase==Phase::raceNorth||f.route.phase==Phase::raceSouth;
+}
+constexpr bool refill(const Encounter& f) {
+    return f.route.phase==Phase::refillNorth||f.route.phase==Phase::refillSouth;
+}
+constexpr bool sonar(const Encounter& f) {
+    const auto phase=f.route.phase;
+    return phase==Phase::search||phase==Phase::echoFork||phase==Phase::north||phase==Phase::south||
+           phase==Phase::wakeNorth||phase==Phase::wakeSouth||phase==Phase::deep;
+}
 constexpr bool pursuit(const Encounter& f) {
     return f.route.phase == Phase::trail || f.route.phase == Phase::tail;
 }

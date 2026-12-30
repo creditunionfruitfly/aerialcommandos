@@ -100,7 +100,8 @@ class Session : public Snapshot {
                 // Direct quiet exercises keep their focused final approach.
                 const bool enabled=(features::swan_route&&number==sim::campaign::swans)||
                                    (features::tide_route&&number==sim::campaign::barges)||
-                                   (features::needle_route&&number==sim::campaign::precision);
+                                   (features::needle_route&&number==sim::campaign::precision)||
+                                   (features::peel_route&&number==sim::campaign::submarine);
                 const bool full=enabled&&(!host::quiet||!detached||fullApproach);
                 fight=progress.launch(current,number,level,full);
                 menu.number=fight.mission;

@@ -14,6 +14,7 @@
 #include "swan_data.hpp"
 #include "tide_data.hpp"
 #include "tide.hpp"
+#include "gulf.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -189,6 +190,10 @@ float margin(const Encounter& f, vec3 absolute) {
     if (f.mission < swans) return rangeMargin(absolute);
     const auto& sheet = plan(f.mission);
     const auto delta = absolute - sheet.anchor;
+    if (f.mission == submarine && outbound::active(f)) {
+        const float area = peel_data::route_extent_m - glm::length(glm::vec2(delta.x,delta.z));
+        return outbound::boats(f) ? std::min(area,peel_data::arm_east_m-delta.x) : area;
+    }
     if (f.mission == precision && outbound::active(f))
         return needle_data::route_extent_m - glm::length(glm::vec2(delta.x,delta.z));
     if (f.mission == barges && outbound::active(f)) {
@@ -231,8 +236,10 @@ Encounter launch(State& jet, int number, Beat from) {
 
 void patrol(Encounter& f, Vessel& v, int index) {
     if (v.kind == Kind::guide || v.pilot >= 0) return;
-    const bool offshore = f.mission == barges && outbound::active(f);
-    for (const auto& target : offshore ? tide::convoy(f) : scene(f).wave) {
+    const bool offshore = outbound::boats(f) || (f.mission == barges && outbound::active(f));
+    const auto group = !offshore ? scene(f).wave :
+                       f.mission == barges ? tide::convoy(f) : gulf::scouts(f);
+    for (const auto& target : group) {
         if (target.slot != index) continue;
         const float time = float(f.beatTicks + int(!offshore)) * tick;
         const float phase = time * turn / target.period;
@@ -319,7 +326,7 @@ void defend(Encounter& f, const State& player) {
     const int start = ticks(peel_data::first_salvo_s + reaction);
     const int now = f.beatTicks - start;
     if (now < 0 || now % ticks(peel_data::return_fire_s + reaction) != 0) return;
-    for (const auto& target : scene(f).wave) {
+    for (const auto& target : outbound::boats(f) ? gulf::scouts(f) : scene(f).wave) {
         const auto& v = slot(f.vessels, target.slot);
         if (!v.active || v.flat) continue;
         const auto delta = player.position - v.position;

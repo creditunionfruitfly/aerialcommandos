@@ -19,19 +19,22 @@ struct Progress {
     int beat{}, points{}, pops{}, hits{}, mouthfuls{};
     int section{},station{},stores{};
     bool found{};
+    bool savesMissiles(int chapter) const {
+        return section==int(sim::outbound::Phase::tank)||(section&&chapter==sim::campaign::submarine);
+    }
     void record(const sim::Encounter& f) {
         beat=int(f.beat);
         section=beat?0:int(f.route.phase);
         station=section?f.route.station:0;
         stores=section&&f.mission==sim::campaign::barges?f.stock.oranges:
-               section==int(sim::outbound::Phase::tank)?f.stock.missiles:0;
+               savesMissiles(f.mission)?f.stock.missiles:0;
         points=f.score; pops=f.popped; hits=f.hits; mouthfuls=f.bottle.mouthfuls;
         found=f.secret;
     }
     void apply(sim::Encounter& f) const {
         if(!beat&&!section)return;
         if(section&&f.mission==sim::campaign::barges)f.stock.oranges=stores;
-        if(section==int(sim::outbound::Phase::tank))f.stock.missiles=stores;
+        if(savesMissiles(f.mission))f.stock.missiles=stores;
         f.score=points; f.popped=pops; f.hits=hits;
         f.bottle.count=f.bottle.mouthfuls=mouthfuls;
         f.secret=found;
@@ -39,10 +42,10 @@ struct Progress {
     }
     sim::Encounter launch(sim::State& jet,int number,sim::Difficulty level,bool flyRoute=false) const {
         using Phase=sim::outbound::Phase;
-        const bool route=flyRoute&&number>=sim::campaign::swans&&number<=sim::campaign::precision&&!beat;
+        const bool route=flyRoute&&number>=sim::campaign::swans&&number<=sim::campaign::last&&!beat;
         auto f=route?sim::outbound::launch(jet,number,Phase(section),station):
                      sim::campaign::launch(jet,number,sim::Beat(beat));
-        if(flyRoute&&(number==sim::campaign::barges||number==sim::campaign::precision)&&beat) {
+        if(flyRoute&&number>=sim::campaign::barges&&beat) {
             f.route.phase=Phase::arrived;
             f.secondsLeft=sim::outbound::duration(number);
         }
@@ -72,7 +75,7 @@ struct Logbook : Progress {
         if (!sim::campaign::valid(mission,beat) || difficulty<0 || difficulty>2 ||
             mode<0 || mode>1 || freeMode<0 || freeMode>1 || medals.size()!=missions) return false;
         const auto capacity=section&&mission==sim::campaign::barges?sim::loadout(campaignJet).oranges:
-                            section==int(sim::outbound::Phase::tank)?int(missile_data::carried):0;
+                            savesMissiles(mission)?int(missile_data::carried):0;
         if(!sim::outbound::valid(mission,section,station) ||
            (section&&(!campaign||beat||briefPending)) || stores<0||stores>capacity)return false;
         if (points<0 || pops<0 || hits<0 || mouthfuls<0 || points>int(sortie_data::score_ceiling) ||

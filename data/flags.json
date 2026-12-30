@@ -6,6 +6,7 @@
     "swan_route": true,
     "tide_route": true,
     "needle_route": true,
+    "peel_route": false,
     "opening_film": true,
     "rooms": false,
     "range": true,

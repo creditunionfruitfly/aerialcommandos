@@ -2,11 +2,11 @@
 
 Start at **Free Flight → Air start** for a first look. Space on the title screen takes the same shortcut. With a new pilot, the Tangent starts level over Fort Loofah. Leave the controls alone for a moment to see the runway and the edge of the island.
 
-On the title screen, press **↑ / ↓** or **W / S** to move between choices. **← / →** and **A / D** move along the Options, Flight Manual and Extras row. Press **Enter** to select and **Esc** to go back. A controller uses the left stick or D-pad, the lower face button to select and the right face button to go back. You can also point and click. The Continue badge on Campaign means your pilot has a saved flight. Squadron Ops and Versus stay offline.
+On the title screen, press **↑ / ↓** or **W / S** to move between choices. **← / →** and **A / D** move along the Options, Flight Manual and Extras row. Press **Enter** to select and **Esc** to go back. A controller uses the left stick or D-pad, the lower face button to select and the right face button to go back. You can also point and click. The Continue badge on Campaign means your pilot can resume a flight. Squadron Ops and Versus stay offline.
 
 ## A short flight
 
-The Flight Manual shows keyboard defaults. Use **View or edit bindings** to check your controls. Flight tips follow your bindings and pitch setting.
+The Flight Manual shows keyboard defaults. Use **View or edit bindings** to check your controls. Flight tips follow your bindings and pitch setting. **P** opens Photo mode, **M** opens the Free Flight chart and **F11** switches fullscreen on Windows. If an earlier profile used one of those shortcuts for flight, check the repaired key here.
 
 1. Bank with **A** and **D**. Press **S** to raise the nose or **W** to lower it. Hold **Shift** for power and **X** to slow down. Start in Easy.
 2. Tap **Z** to look over Commando’s shoulder, again to face him, and once more to return to the chase camera. Watch the edge of his jaw during a turn.
@@ -33,6 +33,8 @@ Choose **Campaign → New Campaign** to watch *Bath Time’s Over* before the li
 **Extras → Bath Time’s Over** replays the film without touching the logbook. Use **Options → Sound** to change the master level or turn captions on and off. If the browser cannot decode the movie, New Campaign still goes to the live briefing and a replay returns to Extras.
 
 **Continue** uses the campaign checkpoint. Starting a new campaign replaces that checkpoint after confirmation and keeps earned medals. Your Free Flight position has a separate slot.
+
+Look at the bottom right before leaving. **Progress lasts until exit** means the game could not open storage. **Save unreadable** means it kept the original file untouched. In either case you can keep flying until you close the app or reload the page. **Save failed** means the last write failed. The warning clears when a later checkpoint or manual save succeeds.
 
 Follow the captions and flight markers. Hold **Space** for carrots. In **Practice Range**, press **T** to select a target, wait for a lock and press **V** to fire a missile. **G** drops an orange. Hold **R** for one second to retry.
 

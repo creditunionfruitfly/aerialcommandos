@@ -122,7 +122,8 @@ void Menu::arrange(const Layout& view) {
         width=mapX-x-30;
         y=317;
     }
-    const int room=std::max(2,int((view.h-y-100.f)/line));
+    const auto clearance=display::menu_hint_bottom+display::menu_hint_gap;
+    const int room=std::max(2,int((view.h-y-clearance)/line));
     visible=std::min(room,int(rows.size()));
     first=std::clamp(first,std::max(0,selected-visible+1),selected);
     first=std::min(first,int(rows.size())-visible);
@@ -283,7 +284,7 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
         c.rect(x+width+8,y+ratio*float(first)*line,3,ratio*float(visible)*line-4,amber);
     }
     const auto& description=note.empty()?hint:note;
-    c.label(description,x,std::min(sh-109,y+float(visible)*line+9),16,note.empty()?fog:amber,Canvas::Align::left,0,false,width+8);
+    c.label(description,x,std::min(sh-display::menu_hint_bottom,y+float(visible)*line+display::menu_hint_gap),16,note.empty()?fog:amber,Canvas::Align::left,0,false,width+8);
     c.rect(0,sh-51,sw,51,fade(ink,.91f));
     c.rect(0,sh-51,sw,1,fade(fog,.27f));
     c.label("ESC    Back      /      ENTER    Select      /      Arrows    Navigate",x,sh-36,15,white);

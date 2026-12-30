@@ -100,6 +100,7 @@ class RoutePilot {
                 next.press.flares=f.hud.incoming&&f.stock.flares>0&&f.ticks%hz==0;
             else steady=launching||defending||cue.task==Task::wait||cue.task==Task::extend;
         }
+        if(cue.task==Task::stay)steady=true;
     }
 
     void arrival(const Sortie& r,Hands& next,glm::vec3& mark,bool& steady) {

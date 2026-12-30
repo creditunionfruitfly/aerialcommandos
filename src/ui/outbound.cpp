@@ -109,7 +109,7 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
     case Task::wait:return "Missile away. Wait for the pop.";
     case Task::gun:return key(controls,Do::guns)+"    Aim at the lead dot. Fire short bursts.";
     case Task::rearm:return "Fly beside the blimp for "+integer(juice_data::rearm_s)+" seconds to rearm.";
-    case Task::stay:return "Stay alongside Juice Box. Hold this height.";
+    case Task::stay:return "Fly straight. Hold this height until the refill is complete.";
     case Task::choose:
         if(f.mission==sim::campaign::submarine)
             return "Choose either echo. "+key(controls,Do::lock)+" switches the compass.";
@@ -308,8 +308,9 @@ void card(Canvas& c,const Guide& g,const sim::State& jet,const sim::Encounter& f
             bar(31,g.progress);
         }
         line(43,"AIM",height(g.altitude,o.metric));
-        if(g.preview)line(67,"NEXT",std::abs(g.nextAngle)<v::route_preview_deg?"AHEAD":
-                            g.nextAngle<0?"LEFT":"RIGHT",amber);
+        if(g.task==Task::stay)line(67,"TIME LEFT",decimal((1-g.progress)*juice_data::rearm_s)+" s",aqua);
+        else if(g.preview)line(67,"NEXT",std::abs(g.nextAngle)<v::route_preview_deg?"AHEAD":
+                                 g.nextAngle<0?"LEFT":"RIGHT",amber);
         else line(67,"COURSE",heading(g.bearing));
         if(g.centered&&g.preview)line(91,"ON LINE","+"+integer(f.route.phase==Phase::lakes?
                                          v::lake_bonus_points:v::route_bonus_points),aqua);
@@ -351,7 +352,7 @@ void outboundPanel(Canvas& c,const engine::render::Perspective& camera,const sim
         const auto low=sonar?"SOUTH / LOW":display?"LOW / WEAVE":shipping?"TIGHT / LOW":"LOW LAKES";
         marker(c,camera,g,jet,f.route.alternate,false,f.route.high?low:high);
         marker(c,camera,g,jet,g.mark,true,f.route.high?high:low);
-    } else if(!sim::campaign::armed(f)||g.supply||std::abs(g.angle)>dims::turn_cue_deg)
+    } else if(g.task!=Task::stay&&(!sim::campaign::armed(f)||g.supply||std::abs(g.angle)>dims::turn_cue_deg))
         marker(c,camera,g,jet,g.mark,true,g.supply?"JUICE BOX":"");
     const bool danger=f.hud.incoming||jet.stall||jet.bailed;
     if(o.hints||danger)messageLine(c,c.h-44,advice(g,jet,f,o,controls),danger?amber:white);

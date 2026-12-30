@@ -168,7 +168,9 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
        std::abs(cue.angle)>tide_data::approach_reset_deg)cue.task=Task::extend;
     if((cue.task==Task::ping||(racing&&cue.task==Task::lock))&&cue.distance<tide_data::approach_reset_m&&
        std::abs(cue.angle)>tide_data::approach_reset_deg)cue.task=Task::extend;
-    const bool straight=cue.task==Task::extend||(pass&&cue.task!=Task::lineUp)||
+    // A normal refill finishes beyond the centre of the service area.
+    // Hold the entry line as the blimp moves behind the aircraft.
+    const bool straight=cue.task==Task::stay||cue.task==Task::extend||(pass&&cue.task!=Task::lineUp)||
                         (racing&&(cue.task==Task::wait||cue.task==Task::launch||cue.task==Task::flare));
     if(straight)cue.angle=0;
     if(descending&&f.route.station+1==outbound::stations(f)&&

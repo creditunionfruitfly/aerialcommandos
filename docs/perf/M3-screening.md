@@ -37,14 +37,25 @@ The final three BT.709 frames had a median frame mean of 0.178 in linear light. 
 
 The stereo AAC track runs at 48 kHz. Its measured level is −18.0 LUFS integrated, with a true peak of −1.8 dBTP. The QuickTime copy preserves the compressed audio and picture packets. Its English subtitle track round-tripped all 17 cue times and texts.
 
+## Playback and transfer
+
+The approved [movie](../../film/out/bath-times-over.mp4) is 92,544,374 bytes. A full play in Playwright WebKit 27.2 on the M5 led the local HTTP server to write 1,017,002,218 bytes across 69 overlapping responses. On the same server the [indexed player](../../src/film/segments.js) delivered the same cut in 50 consecutive responses totaling 92,481,995 bytes. These are server writes for the movie payload, excluding request headers and the separate 88,710-byte [index](../../film/out/bath-times-over.mse.json). Safari on the owner's Mac still needs a timing pass.
+
+Desktop WebKit with both Media Source interfaces uses a [fragmented MP4 stream](https://www.w3.org/TR/mse-byte-stream-format-isobmff/). Every group starts at a keyframe. The player checks the returned interval, feeds the decoder in order and pauses reads about eight seconds ahead of playback. Skipping aborts the read and revokes the temporary URL. If the host lacks byte ranges, playback can switch to the ordinary MP4 before the first picture. A later failure returns control to the game without repeating a line.
+
+Cinematics reconstructed the stream through the actual JavaScript player and compared all 2,160 video and 4,220 audio packets with FFprobe. Packet bytes, presentation and decode times, keyframes and the 1,024-sample AAC priming edit match. Both tracks end at 90 seconds.
+
+Electron reads that same MP4 from the bundle. During the [campaign test](../../tools/mac/campaign.mjs), an induced decoder failure returned the player to Extras. Selecting the film again requested fresh bytes and presented pictures before the next deliberate skip. A normal replay can use cached data.
+
 ## Repeat the review
 
-With the [game files](../../README.md#getting-started), FFmpeg and FFprobe installed, fetch the movie, Blender scene and ten camera stills. The two Python checks verify the source signatures and the delivery. Run both decoders against any new export. The local QuickTime command refuses to overwrite a previous copy.
+With the [game files](../../README.md#getting-started), FFmpeg and FFprobe installed, fetch the movie, Blender scene and ten camera stills. The Python checks verify the source signatures, the delivery and the indexed packet layout. Run both decoders against any new export. The local QuickTime command refuses to overwrite a previous copy.
 
 ```sh
 git lfs pull --include="film/bath-times-over.blend,film/storyboard/*.png,film/out/bath-times-over.mp4" --exclude=""
 python3 tools/art/cinema/stills.py --check
 python3 tools/film/encode.py --check
+python3 -B tools/film/fragments.py --check
 node tools/art/cinema/scan.mjs --video film/out/bath-times-over.mp4 --bt709
 node tools/art/cinema/scan.mjs --video film/out/bath-times-over.mp4
 python3 tools/film/screening.py

@@ -182,6 +182,8 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,max
       nextReport=s.ticks+rate*30
     }
     if(s.routeGuide&&!has('approach-'+s.outbound))capture('approach-'+s.outbound,s)
+    if(mission===5&&s.routeGuide&&s.sound.music==='music/mus_banana_fight'&&!has('scouts'))capture('scouts',s)
+    if(s.duckHint&&!has('duck'))capture('duck',s)
     if(s.routeChoice&&!has('fork-'+s.highRoute))capture('fork-'+s.highRoute,s)
     if(s.beat!==lastBeat) {
       capture('beat-'+s.beat,s)
@@ -308,7 +310,11 @@ async function play(page,url) {
       console.log(id,stop.ticks,elapsed,stop.result,stop.reason,stop.medals,stop.savedMission,lines.length,'lines',skips,'skipped')
       console.log('Mix',stop.sound.loudness,'LUFS',report.limited,'dB limiting,',report.mixPeak,'peak')
       assert.equal(stop.result,1,id+' lost')
-      if(first.routeGuide&&photos.some(p=>p.name.startsWith('fork-'))) {
+      const route=[null,null,'swan_route','tide_route','needle_route','peel_route'][mission]
+      if(route&&json('data/flags.json').defaults[route]) {
+        assert.ok(first.routeGuide,id+' started on the short approach')
+        if(mission===5)assert.ok(photos.some(p=>p.name==='scouts'),'Missing scout battle score')
+        if(mission===3)assert.ok(photos.some(p=>p.name==='duck'),'Missing channel duck signal')
         assert.ok(photos.some(p=>p.name==='fork-'+!alternate),id+' missed the requested route')
       }
       assert.equal(stop.medals&3,3,id+' clean medal')

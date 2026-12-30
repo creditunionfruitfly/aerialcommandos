@@ -104,7 +104,9 @@ void Deck::prepare(int mission) {
     const auto prefix="m0"+std::to_string(mission)+".brief.";
     for(const auto& line:radio::lines)
         if(line.id.starts_with(prefix)||line.id==act::plan(mission).beats.front().cue||
-           (mission==act::swans&&line.id==act::swanRadio::trail))
+           (mission==act::swans&&line.id==act::swanRadio::trail)||
+           (mission==act::precision&&line.id==act::needleRadio::form)||
+           (mission==act::submarine&&line.id==act::peelRadio::sonar))
             (void)sounds.load(line.file);
 }
 void Deck::music(int index) {
@@ -339,7 +341,10 @@ void Deck::render(const sim::State& jet,const sim::Encounter& f,bool cockpit,boo
     volume(warning,f.hud.incoming?m::warning:0);
     volume(lock,f.stock.lock>=1&&f.stock.missiles>0?m::lock:0);
     volume(seek,f.stock.lock>0&&f.stock.lock<1&&f.stock.missiles>0?m::seek:0);
-    const bool action=f.beat==sim::Beat::range||f.beat==sim::Beat::parade||f.provoked>0;
+    // The new approaches stay on the departure beat even during a battle.
+    // Switch at the next bar for patrols, drop runs and racing scouts.
+    const bool action=f.beat==sim::Beat::range||f.beat==sim::Beat::parade||f.provoked>0||
+                      (sim::outbound::active(f)&&act::armed(f));
     const bool finale=f.beat==sim::Beat::approach||(chapter>=act::swans&&f.beat==act::final);
     music(finale?2:action?1:0);
 }

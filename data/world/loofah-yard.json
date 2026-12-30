@@ -45,6 +45,28 @@
     "turns": 22, "paint_lift_m": 0.008, "seal": [0.132, 0.139, 0.131], "worn": [0.244, 0.232, 0.184],
     "sun": [0.924,0.681,0.119], "drain": [0.101,0.109,0.112], "dashes_m": 18.8
   },
+  "maintenance": {
+    "_source": "Original World Artist details for the fictional citrus training field in docs/references/fort-loofah.md. All distances in metres. Colors are linear and material values are design choices. The painted stripe belongs to the door surface.",
+    "sweep_m": 8.65, "tips_m": 12.4, "band_m": 1.46, "margin_m": 0.63, "pin_m": 0.285,
+    "window_m": [4.15,1.49,0.25], "reveal_m": 0.137, "entry_m": 5.51, "vents": 6,
+    "fastener_m": 0.063, "vent_pitch_m": 0.246, "vent_width_m": 1.91,
+    "casing_m": 0.194, "louver_m": 0.171,
+    "door_m": [0.286,2.52,1.34], "handle_m": 0.038, "door_light_m": 0.464,
+    "sill_tint": [0.242,0.318,0.37], "deck_tint": [0.415,0.511,0.488],
+    "cap_m": 0.163, "trim_m": 0.362, "nose_m": 0.35, "fan_m": 1.26,
+    "lamp_width_m": 0.274, "guard_m": 0.173, "bumper_m": 0.23, "bumper_extension": 1.19,
+    "grill_m": [0.114,0.652,0.964], "grill_bars": 5, "grill_spacing_m": 0.118,
+    "headlight_spacing_m": 0.752, "hood_rise_m": 0.827, "vent_lid": [0.84,0.14,0.78],
+    "cab_offset": [-0.21,1.42,0], "cab_size": [0.43,0.87,0.86],
+    "canopy_size": [0.5,0.12,0.96], "canopy_rise": 1.87,
+    "window_spars": 3, "skirt_m": 0.454,
+    "radio_ring_m": 2.68, "radio_stem_m": 1.43, "radio_radius_m": 0.18,
+    "glass_m": 3.2, "pixels": 128, "haze": 0.173, "dust": 0.068,
+    "frost_cells": 9, "glass_tone": [0.79,0.914,0.961], "optic_gain": 1.43,
+    "glass_power": 0.53, "coating": 0.187, "optic_depth": 0.11,
+    "threads": 48, "mesh_depth": 0.443, "stitch": 0.021, "weave": 0.153,
+    "patch": 0.64
+  },
   "cladding": {
     "_source": "Original hi-vis shutters and pale pressed metal for four aircraft sheds. Design dimensions in metres, material values in linear color. The small radio dish is invented scenery.",
     "size_px": 256, "sheet_m": 8, "ribs": 23, "crest": 0.34, "edge": 0.16, "slope": 0.61,

@@ -77,6 +77,12 @@ Look from 4.85 m south of the pool, 1.63 m above the water, toward the middle la
 | `rail.loofah_roll` | (54, 8, 980) to (54, 12, 400) | 45° | Wheel contact into rotation |
 | `rail.loofah_final` | (−52, 18, 1420) to (−52, 12, 970) | 52° | Threshold lights and touchdown |
 
+## Apron walk
+
+Look west from the service lane toward the near shed. The cream sweep and its fine ochre line continue across the corrugated shutters with a narrow break at each vertical rail. A low row of windows sits under rain hoods. The smaller buildings have louvered gables and service doors. Compare their scale with wheel guards, lamps and grilles on the citrus tugs. Inspect the lookout from both sides of the circular walk and check the open mouth and tail of the woven windsock against the sky.
+
+The [yard details](../../data/world/loofah-yard.json) are fictional. The [approach review](approaches.md#training-island) covers their distance changes.
+
 ## Acceptance
 
 - [ ] High and Cinematic frames reviewed beside the photographs

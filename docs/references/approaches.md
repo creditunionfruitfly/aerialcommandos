@@ -75,6 +75,12 @@ Start at the southwest approach in golden light. Frame the orange-yellow stays a
 
 The [three sections of the crossing](../../src/world/deck_finish.hpp) select their own level but retain a full perimeter at the joins. Climb out while looking back at each join. Watch for a thin opening in the deck, and check that the fan of stays reads continuously on a moving camera. The crossing and its fittings together select 112,332 triangles at 3,000 m, 135,746 at 780 m and 151,566 at 55 m on the [CPU flight](#repeating-the-measurement). The distant view at 6,800 m selects 92,018.
 
+## Training island
+
+The first close projection at the training island showed a blank tail on each tug and upright posts protruding well above the tower handrail. The current [fixtures](../../src/world/structures.cpp) have bumpers, grilles and lamps, and the railing closes at hand height. Use the [apron walk](fort-loofah.md#apron-walk) for the shutters, windows, gables and tapered sleeve. A climb should simplify the railings, fans and window fittings before the citrus stripe recedes.
+
+The facilities alone select 17,630 triangles at 3,000 m, 23,514 at 780 m and 34,760 at 55 m on the [CPU flight](#repeating-the-measurement). An oblique climb past the windsock briefly brings the cloth closer while the hangars recede. The review checks the direction of each draw's level change against its own camera depth so the other buildings cannot hide a reversal.
+
 ## Static geometry in Blender
 
 The optional [review tool](../../tools/map/review.cpp) calls the same mesh builders as the player. The [packer](../../tools/map/review.py) preserves positions, normals, UVs, tangent frames, vertex colors, lamp emission and material maps in [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) with [emission strength](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md) for bright lamps.

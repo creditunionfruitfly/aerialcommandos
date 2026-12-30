@@ -4,6 +4,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <iostream>
 #include <stdexcept>
+#include <vector>
 
 namespace review {
 namespace r = engine::render;
@@ -51,6 +52,11 @@ inline void levels(std::string_view title, const r::Scene& scene) {
     const auto policy=stage.policy();
     const auto projection=glm::perspectiveRH_ZO(glm::radians(cfg::vertical_fov_deg),
                                                 cfg::width/cfg::height,cfg::near_m,cfg::far_m);
+    // An oblique climb can take the eye past outlying objects. The
+    // projected size of each one follows its own absolute clip depth.
+    // A smaller windsock can refine while a hangar is already receding.
+    struct Sample { float depth; unsigned indices; };
+    std::vector<Sample> previous(stage.scene().draws.size());
     const auto sample = [&](float height) {
         const glm::vec3 eye(0,height,cfg::south_ratio*height);
         const auto vp=projection*glm::lookAtRH(eye,glm::vec3(0),glm::vec3(0,1,0));
@@ -62,7 +68,16 @@ inline void levels(std::string_view title, const r::Scene& scene) {
             const auto& material=resident.materials.at(draw.material);
             r::DrawStyle style{material.base,material.emissive};
             policy.configure(i,material,style);
-            if (style.visible) total+=style.indexCount ? style.indexCount : draw.indexCount;
+            if (!style.visible) continue;
+            const auto indices=style.indexCount ? style.indexCount : draw.indexCount;
+            const auto center=(draw.minimum+draw.maximum)*.5f;
+            const float depth=std::abs((vp*glm::vec4(center,1)).w);
+            const auto prior=previous[i];
+            if (prior.indices && ((depth>prior.depth && indices>prior.indices)
+                              || (depth<prior.depth && indices<prior.indices)))
+                throw std::runtime_error("Inverted level change on "+material.name);
+            previous[i]={depth,indices};
+            total+=indices;
         }
         if (!total || total>scene.indices.size()) throw std::runtime_error("Invalid stage index count");
         return total/3;
@@ -71,14 +86,10 @@ inline void levels(std::string_view title, const r::Scene& scene) {
     for (float h : {cfg::cruise_m,cfg::high_m,cfg::approach_m,cfg::pass_m})
         std::cout<<" | "<<h<<" m "<<sample(h);
     std::cout<<'\n';
-    auto prior=sample(cfg::pass_m);
     for (bool climb : {true,false}) {
         for (unsigned i=1; i<=unsigned(cfg::sweep_samples); ++i) {
             const float t=float(i)/cfg::sweep_samples;
-            const auto count=sample(std::lerp(cfg::pass_m,cfg::cruise_m,climb?t:1-t));
-            if ((climb && count>prior) || (!climb && count<prior))
-                throw std::runtime_error("Inverted level change along the review flight");
-            prior=count;
+            (void)sample(std::lerp(cfg::pass_m,cfg::cruise_m,climb?t:1-t));
         }
     }
 }

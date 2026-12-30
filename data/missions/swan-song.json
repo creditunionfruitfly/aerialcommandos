@@ -39,7 +39,7 @@
       "checkpoint": [2880,382,-2880],
       "heading_deg": 225,
       "wave": [
-        {"slot":1,"kind":"swan","anchor":[-101,10,-58],"radius_m":24,"drift":[0,0,27],"period_s":19},
+        {"slot":1,"kind":"swan","anchor":[-76,10,-58],"radius_m":24,"drift":[0,0,27],"period_s":19},
         {"slot":2,"kind":"swan","anchor":[125,10,-45],"radius_m":24,"drift":[0,0,-32],"period_s":24}
       ],
       "gates": []

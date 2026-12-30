@@ -19,10 +19,12 @@ class Deck {
     int musicCue=-1,chapter{};
     bool calledLock{},inReveal{};
     std::string_view currentCall{},followUp{};
+    const radio::Line* pendingVoice{};
     std::string_view coast{"shore"};
     bool primed{},airborne{},inSeat{},paused{},underwater{},important{};
     unsigned variant{};
     void music(int index);
+    void startVoice();
     s::Voice loop(std::string_view cue,s::Group group);
     void effect(std::string_view name,s::Group group=s::groups::effects);
   public:

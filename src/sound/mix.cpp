@@ -53,6 +53,8 @@ void Deck::silence() {
     }
     calledLock=inReveal=false;
     currentCall=followUp={};
+    pendingVoice=nullptr;
+    voice={};
     shore={};
     sounds.stop(g::effects,m::fade_s); sounds.stop(g::speech,m::fade_s);
     sounds.stopMusic({.when=s::When::now,.fade=title_mix::fade_s});
@@ -125,6 +127,14 @@ void Deck::launch(const sim::Encounter& f) {
         music(0);
     }
 }
+void Deck::startVoice() {
+    // Continue can show a checkpoint order before its regional clip has
+    // decoded. The caption is immediate even if that transfer never arrives.
+    if(!pendingVoice||!bank.ready(sounds,pendingVoice->file))return;
+    voice=sounds.play(pendingVoice->file,{.group=g::speech});
+    captionLeft=pendingVoice->length+m::voice_margin_s;
+    pendingVoice=nullptr;
+}
 void Deck::say(std::string_view cue,bool order) {
     if(important&&captionLeft>0&&!order)return;
     // A burst through the first duck can trigger the twins in the same
@@ -138,14 +148,19 @@ void Deck::say(std::string_view cue,bool order) {
         if(voice)(void)sounds.stop(voice,m::attack_s);
         currentCall=line.id;
         followUp=cue=="m04.bridge.01"?"m04.bridge.02":"";
-        if(!host::quiet&&bank.ready(sounds,line.file))voice=sounds.play(line.file,{.group=g::speech});
+        voice={};
         captionLeft=line.length+m::voice_margin_s;
         spoken=line.caption; important=order;
+        // Each new order supersedes an older unspoken one. The generated
+        // table owns the lines for the lifetime of the player.
+        pendingVoice=host::quiet?nullptr:&line;
+        startVoice();
         return;
     }
 }
 void Deck::time(float dt) {
     captionLeft=std::max(0.f,captionLeft-dt);
+    if(!captionLeft)pendingVoice=nullptr;
     if(!captionLeft&&!followUp.empty()) {
         const auto cue=followUp;
         followUp={};
@@ -162,6 +177,7 @@ void Deck::boss(float from,float to) {
     // The edit and the camera use the same clock. One playback head freezes
     // with Photo, so a resumed shot never repeats a click or a swallow.
     using namespace boss_data;
+    pendingVoice=nullptr;
     if(from==0&&to>0&&!host::quiet&&bank.ready(sounds,"fx/fx_whole_bottle_01"))
         vitamin("whole_bottle");
     if(from<hush_s&&to>=hush_s&&!host::quiet)(void)sounds.blend("Hush",1,m::boss_fade_s);
@@ -178,6 +194,7 @@ void Deck::boss(float from,float to) {
     else label(gag_data::boss_seconds,radio::eyes);
 }
 void Deck::endBoss() {
+    pendingVoice=nullptr;
     inReveal=false;
     important=false;
     captionLeft=0;
@@ -286,6 +303,7 @@ void Deck::render(const sim::State& jet,const sim::Encounter& f,bool cockpit,boo
         }
     }
     if(paused)return;
+    startVoice();
     if(cockpit!=inSeat) {
         inSeat=cockpit;
         (void)sounds.blend("Canopy",inSeat?1.f:0.f,m::fade_s);

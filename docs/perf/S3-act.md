@@ -26,4 +26,6 @@ The recording caught Satsuma interrupting Commando after a third of a second on 
 
 Use a clean checkout and install with `pnpm install --frozen-lockfile`. Run `./dev package --web --pinned`. On a WebGPU machine, run `node tools/qa/act.mjs` against that package. A full browser URL or a local Electron build label can be passed as the argument. `RECORD_ACT=1` captures a separate file per chapter. `ACT_REFERENCE=1` sets the isolated profile's in-game sliders to full for the meter. The test profile is deleted on exit.
 
+Set `CHECK_RESUME=1` to stop at Swan Song’s first regional call. The pilot returns to the title screen, reloads the logbook and picks Continue. Over HTTP the test holds the radio download open through a pause, then checks that the resumed speech keeps its whole caption. It repeats the flight with a late delivery to make sure an expired order stays silent. The Electron check reads the installed sound through the app’s own file handler.
+
 Windows packaging runs in CI. A reference Windows hardware flight and a first-time human playthrough remain owner checks. Rendering ran concurrently during the first automated campaign, so the flight times above establish gameplay progression only.

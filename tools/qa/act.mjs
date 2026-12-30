@@ -8,10 +8,14 @@ import {chromium,_electron} from 'playwright'
 import {campaignEvents,movieSize} from './interruptions.mjs'
 import {controls,testWindow} from './scenario.mjs'
 import {serve} from '../site/serve.mjs'
+import {checkRadioResume} from './resume.mjs'
 
 const json=file=>JSON.parse(readFileSync(file))
 const rate=json('data/flight/easy.json').tick_hz
 const recordSound=process.env.RECORD_ACT==='1'
+const resume=process.env.CHECK_RESUME==='1'
+  ?json('data/strings.json')[json('data/flags.json').defaults.swan_route?'m02.tail':'m02.pair']
+  :null
 const choice=process.argv[2]
 const installed=choice&&!choice.startsWith('http')
 const title='Capy Aerial Commandos'
@@ -63,7 +67,7 @@ function observeMixer() {
 
 // Run next to the display callbacks, so input never waits for a round trip
 // to the test process. Never set a score, pilot position or checkpoint.
-async function flyChapter({mission,rate,ticks}) {
+async function flyChapter({mission,rate,ticks,checkpoint}) {
   // Follow the same on-screen instructions that a pilot sees, using
   // the factory bindings and the reaction time in data/flight/act-one.json.
   function controlFor(s) {
@@ -148,6 +152,10 @@ async function flyChapter({mission,rate,ticks}) {
       if(s.mode==='replay'&&s.sceneSeconds>1.6&&!has('pass'))capture('pass',s)
       continue
     }
+    if(checkpoint&&s.caption?.includes(checkpoint)) {
+      set([])
+      return {point:s}
+    }
     first??=s
     if(s.beat!==lastBeat) {
       capture('beat-'+s.beat,s)
@@ -176,7 +184,8 @@ async function flyChapter({mission,rate,ticks}) {
 
 async function play(page,url) {
   const {errors,skipMovie}=campaignEvents(page,movieSize(),url)
-  const {ready,state,key,select,shot,frames}=controls(page,folder)
+  const input=controls(page,folder)
+  const {ready,state,key,select,shot,frames}=input
   const requests=[]
   page.on('request',req=>{
     const file=new URL(req.url()).pathname.split('/').at(-1)
@@ -248,11 +257,19 @@ async function play(page,url) {
       console.log('Starting',mission,new Date().toISOString())
       const id='m0'+mission
       if(recordSound)await page.evaluate(()=>window.takeSound())
-      const {photos,...report}=await page.evaluate(flyChapter,{mission,rate,ticks})
+      const {photos,...report}=await page.evaluate(flyChapter,{
+        mission,rate,ticks,checkpoint:mission===2?resume?.caption:null
+      })
       if(recordSound) {
         const webm=Buffer.from(await page.evaluate(()=>window.endSound()),'base64')
         assert.ok(webm.length>0)
         writeFileSync(join(folder,id+'-mix.webm'),webm)
+      }
+      if(resume&&mission===2) {
+        assert.ok(report.point,'Pilot missed the first regional checkpoint')
+        await checkRadioResume(page,input,report.point,resume,installed,rate)
+        assert.deepEqual(errors,[])
+        return
       }
       for(const {name,png} of photos)writeFileSync(join(folder,id+'-'+name+'.png'),Buffer.from(png,'base64'))
       toDisk(id,report)

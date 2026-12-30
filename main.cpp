@@ -301,7 +301,7 @@ class Commandos final : public host::Game {
     }
     void tick(const input::State& k,const input::State& nav) {
 #ifdef _WIN32
-        if(!host::quiet&&nav.pressed(ui::Key::fullscreen))fullscreen.toggle(config.window,content.parent_path());
+        if(!host::quiet&&!reading&&nav.pressed(ui::Key::fullscreen))fullscreen.toggle(config.window,content.parent_path());
 #endif
         auto& f=session.fight;
         if(intro.active()||brief.active()||replay.active())return;

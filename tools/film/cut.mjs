@@ -107,7 +107,8 @@ export function sets({cameras,movers},{shots,end}) {
     'inline constexpr Mover movers[]{'+routes.join(',')+'};','}'].join('\n')
 }
 
-export function captions(source) {
+export function captions(source,keys=false) {
+  const duration=keys?json('data/audio/keys.json').seconds:screen.seconds
   const [header,...cues]=source.trim().replaceAll('\r','').split(/\n\n+/)
   assert.equal(header,'WEBVTT')
   const seconds=str=>str.split(':').reduce((total,n)=>total*60+Number(n),0)
@@ -115,11 +116,11 @@ export function captions(source) {
   const rows=cues.map(cue=>{
     const [times,...lines]=cue.split('\n')
     const [from,to]=times.split(' --> ').map(seconds)
-    assert.ok(from>=last&&to>from&&to<=screen.seconds)
+    assert.ok(from>=last&&to>from&&to<=duration)
     last=to
     return '{'+real(from)+','+real(to)+','+JSON.stringify(lines.join(' '))+'}'
   })
-  return ['namespace film {','struct Caption { float from,to; std::string_view text; };',
+  return [keys?'namespace film::keysMovie {':'namespace film {','struct Caption { float from,to; std::string_view text; };',
     'inline constexpr Caption captions[]{'+rows.join(',\n')+'};',
     'inline std::string_view subtitle(double time) {for(const auto& line:captions)if(time>=line.from&&time<line.to)return line.text;return {};}','}'].join('\n')
 }
@@ -147,6 +148,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const text=['#pragma once','#include <engine/render/camera-shots.hpp>','#include <string_view>','#include <span>',
     'namespace briefing { inline constexpr std::string_view preparing='+JSON.stringify(preparing)+'; }',
     tracks('briefing',brief),tracks('opening',timeline),sets(previs,timeline),
-    speech(json('data/audio/briefing.json')),captions(read('film/out/bath-times-over.en.vtt')),''].join('\n')
+    speech(json('data/audio/briefing.json')),captions(read('film/out/bath-times-over.en.vtt')),
+    captions(read('film/out/meanwhile-in-the-keys.en.vtt'),true),''].join('\n')
   if(!existsSync(output)||readFileSync(output,'utf8')!==text)writeFileSync(output,text)
 }

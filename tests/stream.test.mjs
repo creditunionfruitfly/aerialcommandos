@@ -72,6 +72,21 @@ test('The film starts at a keyframe and ends only after the final append',async(
   assert.equal(p.source.duration,index.duration)
 })
 
+test('The Keys edit has independent ranges and cannot reuse the opening index',async()=>{
+  const p=player()
+  const read=async(url,options)=>{
+    if(url==='./meanwhile-in-the-keys.mse.json')return Response.json({...index,sha256:'keys-cut'})
+    assert.equal(url,'./meanwhile-in-the-keys.mp4')
+    return p.get('./bath-times-over.mp4',options)
+  }
+  const other={...plan,keys:true,sha256:'keys-cut'}
+  await assert.rejects(loadMovie(p.movie,p.source,other,p.abort.signal,()=>Response.json(index)),/different cut/)
+  assert.deepEqual(p.calls,[])
+  await loadMovie(p.movie,p.source,other,p.abort.signal,read)
+  assert.deepEqual(p.ranges,['bytes=42-47','bytes=48-53'])
+  assert.equal(p.calls.at(-1),'end')
+})
+
 test('A stale index, missing range, wrong length or wrong offset cannot reach playback',async()=>{
   for(const response of [new Response(body),new Response(null,{status:416}),
     new Response(body,{status:206,headers:{'Content-Range':'bytes 41-46/54'}}),

@@ -33,6 +33,38 @@ function assetDigest(filename) {
   return createHash('sha256').update(payload).digest('hex')
 }
 
+test('The second feature requires its own complete camera ledger, caption track and stream index',()=>{
+  const receipt=json('data/film-release.json').keys
+  if(!receipt)return // This approval is independent of opening_film.
+  const plan=json('data/art/keys.json')
+  const sound=json('data/audio/keys.json')
+  const master=json('film/keys-manifest.json')
+  const stem='film/out/meanwhile-in-the-keys'
+  assert.equal(receipt.manifest_sha256,assetDigest('film/keys-manifest.json'))
+  assert.equal(receipt.reviewed_frames,plan.end)
+  assert.equal(plan.fps*sound.seconds,plan.end)
+  assert.equal(master.end,plan.end)
+  for(const field of ['master','delivery','black','fps'])assert.deepEqual(master[field],plan[field])
+  assert.deepEqual(master.camera,plan.markers)
+  assert.equal(master.samples,json('data/art/keys-print.json').production.samples)
+  assert.deepEqual(master.columns,['frame','negative','grade','master','delivery'])
+  assert.equal(master.frames.length,plan.end)
+  master.frames.forEach(([frame,...digests],index)=>{
+    assert.equal(frame,index+1)
+    assert.equal(digests.length,4)
+    for(const hash of digests)assert.match(hash,/^[a-f0-9]{64}$/)
+  })
+  assert.equal(receipt.sha256,assetDigest(stem+'.mp4'))
+  assert.equal(receipt.captions_sha256,assetDigest(stem+'.en.vtt'))
+  assert.equal(receipt.index_sha256,assetDigest(stem+'.mse.json'))
+  const index=json(stem+'.mse.json')
+  assert.equal(index.sha256,receipt.sha256)
+  assert.equal(index.duration,sound.seconds)
+  assert.ok(index.size<json('data/delivery.json').maximum_bytes)
+  assert.ok(receipt.peak_cycles<=3 && receipt.red_cycles<=3)
+  assert.match(receipt.mix_sha256,/^[a-f0-9]{64}$/)
+})
+
 test('Only the reviewed cut can ship in a production build',()=>{
   const release=json('data/film-release.json')
   if(!json('data/flags.json').defaults.opening_film) {
@@ -164,6 +196,40 @@ test('Act 1 pairs every authored line with the right actor, subtitle and take',(
   for(const [cue,score] of Object.entries(act.score))assert.equal(mix[cue+'_bpm'],score.tempo_bpm)
 })
 
+test('The Keys news bulletin, foley and fan tail have the approved words and timing',()=>{
+  const plan=json('data/art/keys.json')
+  const audio=json('data/audio/keys.json')
+  const words=json('data/strings.json')
+  const source=read('film/out/meanwhile-in-the-keys.en.vtt').replaceAll('\r','')
+  assert.match(captions(source,true),/namespace film::keysMovie/)
+  assert.throws(()=>captions(source.replace('00:00:43.950','00:00:44.100'),true))
+  const [header,...blocks]=source.trim().split(/\n\n+/)
+  assert.equal(header,'WEBVTT')
+  assert.equal(audio.fps,plan.fps)
+  assert.equal(audio.seconds*plan.fps,plan.end)
+  assert.equal(audio.black_at*plan.fps+1,plan.black)
+  assert.equal(blocks.length,audio.captions.length)
+  const spoken=new Map()
+  const time=stamp=>stamp.split(':').reduce((n,t)=>n*60+Number(t),0)
+  let end=0
+  audio.captions.forEach(([a,b,id,start,stop],i)=>{
+    const [timing,...text]=blocks[i].split('\n')
+    const [from,to]=timing.split(' --> ').map(time)
+    assert.ok(end<=a&&a<b&&b<=audio.seconds)
+    assert.ok(Math.abs(from-a)<.001&&Math.abs(to-b)<.001)
+    end=b
+    const entry=words[id]
+    const line=text.join(' ')
+    if(!entry)return assert.equal(line,id)
+    const excerpt=entry.caption.split(/\s+/).slice(start,stop)
+    assert.equal(line,entry.speaker+': '+excerpt.join(' '))
+    spoken.set(id,[...(spoken.get(id)??[]),...excerpt])
+  })
+  for(const [,id] of audio.voices)assert.equal(spoken.get(id)?.join(' '),words[id].caption)
+  assert.match(spoken.get('film.keys.anchor').join(' '),/\bCitrus Command\b/)
+  assert.ok(end>audio.black_at)
+})
+
 test('Every timed line and effect in the mix has a matching WebVTT cue',()=>{
   const source=read('film/out/bath-times-over.en.vtt').replaceAll('\r','')
   assert.ok(captions(source))
@@ -210,6 +276,50 @@ class Document extends EventTarget {
     return this.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key,repeat}))
   }
 }
+
+test('Only a staged second feature can select its own title, soundtrack and captions',()=>{
+  const dom=new Document()
+  const opening=new FilmScreen(dom,labels,{sha256:'opener'})
+  assert.throws(()=>opening.play(.5,true,true),/not staged/)
+  assert.equal(dom.body.children.length,0)
+  const player=new FilmScreen(dom,labels,{sha256:'opener'},{sha256:'second'})
+  assert.equal(dom.body.children.length,0)
+  player.play(.5,true,true)
+  const second=player.movie
+  assert.equal(second.src,'./meanwhile-in-the-keys.mp4')
+  assert.equal(second.volume,.5)
+  assert.equal(second['aria-label'],labels['keys.title'])
+  assert.equal(second.children[0].src,'./meanwhile-in-the-keys.en.vtt')
+  assert.equal(second.children[0].track.mode,'showing')
+  player.play(.8,false)
+  assert.ok(second.removed)
+  assert.equal(player.movie.src,'./bath-times-over.mp4')
+  assert.equal(player.movie.children[0].track.mode,'disabled')
+  player.stop()
+})
+
+test('A missing Keys range index keeps the same title and track for direct playback',async t=>{
+  const dom=new Document()
+  let source
+  dom.defaultView={
+    location:{protocol:'https:'},ManagedMediaSource:class {},
+    MediaSource:class extends EventTarget{constructor(){super();source=this}},
+    URL:{createObjectURL:()=>'blob:local',revokeObjectURL:()=>{}}
+  }
+  const got=[]
+  t.mock.method(globalThis,'fetch',async url=>{got.push(url);return new Response(null,{status:404})})
+  t.mock.method(console,'warn',()=>{})
+  const player=new FilmScreen(dom,labels,{sha256:'first'},{sha256:'second'})
+  player.play(.65,true,true)
+  source.dispatchEvent(new Event('sourceopen'))
+  await new Promise(done=>setImmediate(done))
+  assert.deepEqual(got,['./meanwhile-in-the-keys.mse.json'])
+  assert.equal(player.movie.src,'./meanwhile-in-the-keys.mp4')
+  assert.equal(player.movie.children[0].src,'./meanwhile-in-the-keys.en.vtt')
+  assert.equal(player.movie['aria-label'],labels['keys.title'])
+  assert.equal(player.movie.volume,.65)
+  player.stop()
+})
 
 test('Unsupported streaming falls back before playback and never replays a line on a late error',async t=>{
   const dom=new Document()

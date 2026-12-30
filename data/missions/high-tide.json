@@ -1,5 +1,5 @@
 {
-  "_source": "README The campaign and docs/sound-bible.md set the moving barges, noon and the first call. Game course measured over water on the shipped channel and lower-bay map grids. Coordinates are design offsets in metres east, up and south of tampa from data/pois.json. Dimensions use the barge in data/ai.json. Dialogue, blast envelope and tuning are design values.",
+  "_source": "README The campaign and docs/sound-bible.md set the moving barges, noon and the first call. Game course measured over water on the shipped channel and lower-bay map grids. Coordinates are design offsets in metres east, up and south of tampa from data/pois.json. Dimensions use the barge in data/ai.json. Dialogue, blast envelope and tuning are design values. Optional duck inside the channel bend before the first inner delivery, placed from the approach sweeps in tests/replay.",
   "id": "high-tide",
   "theater": "tampa-bay",
   "anchor": "tampa",
@@ -7,7 +7,7 @@
     "limit_s": 1080,
     "extent_m": 29000,
     "edge_warning_m": 3500,
-    "secret": [216,342,15100],
+    "secret": [-212,364,20080],
     "juice_box": [-1604,288,15725],
     "burst_m": 57,
     "lead_s": 0.42,

@@ -33,10 +33,11 @@ struct Pilot {
 
     void steer(const Sortie& run, Input& stick, int age) const {
         const auto& jet = run.jet;
-        // A gentle S-turn. Move across by a little less on the bombing
-        // run and beside Juice Box, then rejoin the original heading.
+        // A gentle S-turn. Give the skyline pass more room, then rejoin
+        // the original heading before lining up the next shot.
         const bool narrow = run.f.mission == route::barges || run.f.mission == route::submarine;
-        const float aim = age >= 0 && age < play::ticks(15) ? side * (narrow ? 55.f : 90.f) : 0.f;
+        const float offset = narrow ? 55.f : run.f.mission == route::swans ? 135.f : 90.f;
+        const float aim = age >= 0 && age < play::ticks(15) ? side * offset : 0.f;
         const float cross = glm::dot(jet.position + run.origin - start, right);
         const float drift = glm::dot(jet.velocity,right);
         const float limit = run.f.mission == route::precision ? needle_data::bank_limit_deg-4 : 39;

@@ -1,5 +1,5 @@
 {
-  "_source": "README The campaign and Florida set the submarine off Green Banana Hole. The announcement is from docs/sound-bible.md and the five-second whole-bottle gag from docs/canon.md. All points in metres east, up and south of green-banana-hole from data/pois.json. Submarine dimensions, defense timing, sonar gate, responses and dialogue are design values.",
+  "_source": "README The campaign and Florida set the submarine off Green Banana Hole. The announcement is from docs/sound-bible.md and the five-second whole-bottle gag from docs/canon.md. All points in metres east, up and south of green-banana-hole from data/pois.json. Submarine dimensions, defense timing, sonar gate, responses and dialogue are design values. Optional duck to port over the second escort wake before Juice Box, placed from the approach sweeps in tests/replay.",
   "id": "going-bananas",
   "theater": "green-banana",
   "anchor": "green-banana-hole",
@@ -7,7 +7,7 @@
     "limit_s": 1080,
     "extent_m": 21000,
     "edge_warning_m": 3100,
-    "secret": [197,337,5620],
+    "secret": [-216,360,7580],
     "juice_box": [120,336,5000],
     "reveal_s": 5,
     "rise_m": 90,

@@ -1,5 +1,5 @@
 {
-  "_source": "README The campaign and docs/sound-bible.md set Lake Eola at dusk, swans and the opening radio call. Locations are design offsets in metres east, up and south of orlando-lake-eola from data/pois.json. Swan heights relative to data/world/eola.json water. Flight geometry, duration, dialogue and tuning are design values.",
+  "_source": "README The campaign and docs/sound-bible.md set Lake Eola at dusk, swans and the opening radio call. Locations are design offsets in metres east, up and south of orlando-lake-eola from data/pois.json. Swan heights relative to data/world/eola.json water. Flight geometry, duration, dialogue and tuning are design values. Optional duck off the northeast approach with the Eola skyline ahead, placed from the approach sweeps in tests/replay.",
   "id": "swan-song",
   "theater": "orlando",
   "anchor": "orlando-lake-eola",
@@ -7,7 +7,7 @@
     "limit_s": 1080,
     "extent_m": 15500,
     "edge_warning_m": 2600,
-    "secret": [1930,352,-1590],
+    "secret": [3300,335,-3685],
     "juice_box": [-2350,350,-2630],
     "bob_m": 0.36,
     "bob_period_s": 4.6,

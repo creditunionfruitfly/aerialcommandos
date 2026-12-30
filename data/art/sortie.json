@@ -1,5 +1,5 @@
 {
-  "_source": "Design values in metres, radians, linear RGB and seconds. Hull scales and hit radii use data/weapons.json, boat and drone dimensions use data/ai.json. The target and rescue meshes are authored in Blender at 1:1. Fleet dimensions are simplified from tools/art/pageant.py in metres, in game axes. The flight model cap is 2 MiB per pack.",
+  "_source": "Design values in metres, radians, linear RGB and seconds. Hull scales and hit radii use data/weapons.json, boat and drone dimensions use data/ai.json. The target and rescue meshes are authored in Blender at 1:1. Fleet dimensions are simplified from tools/art/pageant.py in metres, in game axes. The flight model cap is 2 MiB per pack. Course markings are design values in half-gate coordinates, metres, seconds and linear RGB. The inner gate corners follow data/missions/thread-the-needle.json and data/missions/going-bananas.json.",
   "hulls": {
     "fold_thickness": 0.045, "fold_roll": 1.4, "sag": 0.26, "collapse_drop": 0.9,
     "pleat": 0.14, "pleat_hz": 2.3, "rotation_hz": 3.6,
@@ -23,6 +23,19 @@
     "sub_tower": [21.5, 18, 27.7], "sub_tower_at": [0, 41, 1],
     "sub_eye": [21.75, 7, -43.75], "sub_lid": [10, 9.35, 7.8], "sub_dot": [5.25, 6.1, 3],
     "sub_fore": [0, 0, -5], "scope": [10, 101, 18], "scope_r": 4.3, "scope_arm": [0, 0, -17]
+  },
+  "course": {
+    "ink": [0.009, 0.027, 0.061], "white": [0.93, 0.99, 0.94],
+    "amber": [1, 0.57, 0.018], "aqua": [0.014, 0.87, 0.95], "sonar": [0.23, 1, 0.17],
+    "alpha": 0.94, "edge": 0.23,
+    "corner_x": 0.68, "corner_y": 0.29, "chamfer_x": 0.047, "chamfer_y": 0.171,
+    "thickness_x": 0.041, "thickness_y": 0.153, "tick": 0.065, "space": 0.047,
+    "sonar_sections": 32, "sonar_tick": 0.53, "sonar_pips": 3,
+    "sonar_x": 0.962, "sonar_y": 0.89, "sonar_edge": 0.037,
+    "chevron_tip_m": 10, "chevron_height_m": 6.2, "chevron_width_m": 13.4, "chevron_stroke_m": 5.2,
+    "streamer_start": [5.25, 0.11, 2.43], "streamer_end": [13.2, 1.92, 191],
+    "streamer_thin_m": 0.13, "streamer_thick_m": 1.41, "curl_m": 0.44, "trail_alpha": 0.47,
+    "streamer_steps": 13, "streamer_sides": 6
   },
   "fruit": {
     "leaf": [0.12, 0.59, 0.11], "pith": [1.0, 0.89, 0.53], "carrot": [1.0, 0.17, 0.012],

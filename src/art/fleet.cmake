@@ -1,6 +1,7 @@
 # Only flight theater rigs use Stage::load(bytes). Import a whole self-contained
 # pack for each one and leave it outside the starter's boot list and game.data.
 capy_settings(fleet_art "${CMAKE_CURRENT_SOURCE_DIR}/data/art/sortie.json" fleet)
+capy_settings(course_art "${CMAKE_CURRENT_SOURCE_DIR}/data/art/sortie.json" course)
 block()
     set(roster "${CMAKE_CURRENT_SOURCE_DIR}/data/art/vessels.json")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${roster}")

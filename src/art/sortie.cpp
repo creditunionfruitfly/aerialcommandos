@@ -1,5 +1,6 @@
 #include "sortie.hpp"
 #include "ballistics.hpp"
+#include "course.hpp"
 #include "formation.hpp"
 #include "fleet.hpp"
 #include "fleet_art.hpp"
@@ -111,6 +112,7 @@ struct Actor : Prop {
 struct Sortie::Scene {
     Stage& stage;
     Fleet fleet;
+    Course course;
     Model barge,peelboat;
     std::array<Actor,4> ducks;
     std::array<Actor,3> swans;
@@ -153,6 +155,7 @@ struct Sortie::Scene {
     }
     void reset() {
         fruit.reset(stage);
+        course.hide(stage);
         for(auto* actor:active)if(actor)actor->hide(stage);
         active.fill(nullptr);
         for(auto& s:rings)s.hide(stage);
@@ -192,6 +195,8 @@ struct Sortie::Scene {
         placeTanker(tanker,!original);
         const bool flight=view==TankerView::flight;
         fleet.prepare(stage,fight.mission);
+        if(flight)course.place(stage,fight,lag);
+        else course.hide(stage);
         for(std::size_t i=0;i<active.size();++i) {
             auto* actor=flight?select(fight,i):nullptr;
             if(active[i]&&actor!=active[i])active[i]->hide(stage);
@@ -227,7 +232,10 @@ void Sortie::load(host::World& world,const std::filesystem::path& content) {
     scene=std::make_unique<Scene>(world.stage,content);
     scene->setup(world);
 }
-void Sortie::prepare(int mission) { scene->fleet.prepare(scene->stage,mission); }
+void Sortie::prepare(int mission) {
+    scene->course.prepare(scene->stage,mission);
+    scene->fleet.prepare(scene->stage,mission);
+}
 unsigned Sortie::loaded() const { return scene->fleet.loaded(); }
 unsigned Sortie::failed() const { return scene->fleet.failed(); }
 void Sortie::reset() { scene->reset(); }

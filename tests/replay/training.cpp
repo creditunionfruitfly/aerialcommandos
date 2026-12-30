@@ -27,7 +27,7 @@ bool aiming(Beat beat,float distance,float angle) {
 
 // Follow only what the training HUD asks. No access to the scoring,
 // the replay's key times or the positions of the ducks and runway.
-bool fly(Jet type,Beat from,int reaction,int nudge=0) {
+bool fly(Jet type,Beat from,int reaction,int nudge=0,bool readFirst=false) {
     Sortie run(1,Mode::easy,type,from);
     std::deque<L> queued(std::size_t(reaction),L::level);
     auto previous=L::level;
@@ -38,18 +38,29 @@ bool fly(Jet type,Beat from,int reaction,int nudge=0) {
     auto seen=L::power;
     for(int i=0;i<limit&&run.f.result==Result::flying;++i) {
         const auto advice=game::lesson(run.jet,run.f,run.origin);
-        if(nudge&&advice!=seen&&run.f.beat!=Beat::approach) {
+        if(nudge&&!readFirst&&advice!=seen&&run.f.beat!=Beat::approach) {
             // No one-frame prompts or conflicting banks during recovery.
             if(i-since<play::ticks(guidance_data::target_time_s))return false;
             if(advice==L::aimRight||advice==L::aimLeft) {
                 if(seen!=L::level||(!corrected&&((advice==L::aimLeft)!=(nudge>0))))return false;
                 corrected=true;
             }
-            since=i;
-            seen=advice;
         }
+        if(readFirst&&run.f.returning&&advice!=seen&&(advice==L::right||advice==L::left)) {
+            // On each side the southbound cue must stay readable until
+            // the turn toward the runway. No last-second counter-bank.
+            if(seen!=L::south||i-since<reaction||advice!=(nudge>0?L::right:L::left)) {
+                std::fprintf(stderr,"Circuit %d at tick %d gave cue %d after %d ticks of %d\n",
+                             nudge,i,int(advice),i-since,int(seen));
+                return false;
+            }
+            corrected=true;
+        }
+        if(advice!=seen){since=i;seen=advice;}
         queued.push_back(advice);
-        const auto cue=queued.front();
+        // A pilot who needs time to read ignores a prompt that vanished
+        // before the reaction window ended, keeping the previous input.
+        const auto cue=readFirst&&i-since<reaction?previous:queued.front();
         queued.pop_front();
         Input in;
         in.throttle=cue==L::power||cue==L::rotate?1.f:0.f;
@@ -78,6 +89,7 @@ int main() {
     bool ok=aiming(Beat::range,1400,10)&&aiming(Beat::parade,2500,21);
     for(int delay:{play::ticks(guidance_data::target_time_s),play::ticks(.6f)})
         for(int side:{-1,1})ok&=fly(Jet::tangent,Beat::departure,delay,side);
+    for(int side:{-1,1})ok&=fly(Jet::tangent,Beat::departure,play::ticks(.9f),side,true);
     for(auto type:{Jet::tangent,Jet::pulpWagon,Jet::zephyrPeel})
         for(auto start:{Beat::departure,Beat::range,Beat::parade,Beat::approach})
             for(int delay:{0,play::ticks(guidance_data::target_time_s),play::ticks(.6f),play::ticks(1.f)})

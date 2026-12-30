@@ -120,13 +120,20 @@ inline Lesson lesson(const sim::State& jet,const sim::Encounter& f,glm::vec3 ori
     // runway. Adjust the bearing gradually, then give a single roll-out cue.
     const auto dir=heading*side;
     const auto angle=dir<-90?360+dir:dir;
+    const auto remaining=t::turn_start_m-p.z;
+    const auto offset=std::abs(p.x)-2*t::turn_radius_m;
     float bearing=180;
-    if(std::abs(angle-180)<t::intercept_deg) {
-        const auto offset=std::abs(p.x)-2*t::turn_radius_m;
-        bearing+=glm::degrees(std::atan2(offset,std::max(t::aim_m,t::turn_start_m-p.z)));
-    }
+    if(std::abs(angle-180)<t::intercept_deg)
+        bearing+=glm::degrees(std::atan2(offset,std::max(t::aim_m,remaining)));
     const float error=bearing-angle;
     const bool turning=jet.body.stick.y*side*error>0;
+    // Before asking for a bank away from the circuit, project the
+    // current southbound track to the turn. Keep the wings level if
+    // that track already crosses inside the straight-ahead tolerance.
+    if(!turning&&error<0&&std::abs(angle-180)<t::straight_deg) {
+        const auto atTurn=offset-remaining*std::tan(glm::radians(angle-180));
+        if(std::abs(atTurn)<t::aim_m*std::tan(glm::radians(t::straight_deg)))return L::south;
+    }
     const bool settled=std::abs(bank)<t::wings_level_deg||bank*side*error>0;
     if((turning&&std::abs(error)>t::roll_out_deg)||(settled&&std::abs(error)>t::straight_deg))
         return turn(error>0);

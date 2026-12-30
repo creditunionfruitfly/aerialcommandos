@@ -110,6 +110,10 @@ test('wave inputs are checked before emitting either physics or shader tables', 
   reject((l, g, s) => { s.surface.broad = [0, 0, 16] }, /wrap/)
   reject((l, g, s) => { s.surface.footprint_scale[0] = NaN }, /footprint_scale/)
   reject((l, g, s) => { s.surface.patch_fade = 1 }, /filter transition/)
+  reject((l, g, s) => { s.shore.shore_span_m.reverse() }, /shore_span_m/)
+  reject((l, g, s) => { s.shore.shore_grade_m = [1, 1 + Number.EPSILON] }, /shore_grade_m/)
+  reject((l, g, s) => { s.shore.shore_silt.pop() }, /shore_silt/)
+  reject((l, g, s) => { s.shore.shore_roughness = 0 }, /shore_roughness/)
   reject((l, g, s) => { s.field.bend_m[2] *= 100 }, /Folded/)
   reject((l, g, s) => { s.mesh.max_displacement_m *= .75 }, /bounds/)
   reject((l, g) => { for (const wave of g.waves) wave.height_m *= .5 }, /RMS/)
@@ -136,7 +140,7 @@ test('wind bands move across the pass while finer glints drift independently', (
   assert.notEqual(s.wind_shear, 1)
 })
 
-test('coastal regions cover each pin and approach without adding launch requests', () => {
+test('regional extensions and pin approaches fit their surveys without adding launch requests', () => {
   const root = resolve(import.meta.dirname, '../..')
   const json = name => JSON.parse(readFileSync(join(root, name), 'utf8'))
   const { tiles, grids } = json('theaters/florida/manifest.json')
@@ -146,15 +150,26 @@ test('coastal regions cover each pin and approach without adding launch requests
   const home = theaters.find(site => site.id === 'fort-loofah').center
   assert.deepEqual(tiles.filter(t => t.ring === 'base').map(t => t.id), [base])
   const seen = new Set()
-  for (const row of regions.coasts.tiles) {
+  const extra = regions.extensions.flatMap(group => {
+    const cells = (members, original) => members.map(([x, y]) => ({
+      id: `region-${x}-${y}`, west: x * regions.edge_m, north: (y + 1) * regions.edge_m,
+      grid: original ? 'regions-' + Math.floor(x / 4) * 4 * regions.edge_m : group.id, pins: []
+    }))
+    return [...cells(group.reuse, true), ...cells(group.tiles, false)]
+  })
+  const requested = [...regions.coasts.tiles, ...extra]
+  assert.equal(new Set(requested.map(row => row.id)).size, requested.length)
+  assert.equal(tiles.filter(t => t.ring === 'region').length, requested.length + regions.tiles.length)
+  for (const row of requested) {
     const t = tiles.find(tile => tile.id === row.id)
     assert.equal(t.ring, 'region')
-    assert.equal(t.grid, row.id)
+    assert.equal(t.grid, row.grid ?? row.id)
     assert.deepEqual([t.west, t.north, t.step_m], [row.west, row.north, regions.step_m])
     assert.equal((t.cols - 1) * t.step_m, regions.edge_m)
     assert.equal(t.rows, t.cols)
-    assert.ok(t.waterSamples > 0 && t.waterSamples < t.rows * t.cols)
-    assert.ok(grids[t.grid].inputs.includes('nlcd/' + row.id + '.tif'))
+    assert.ok(t.waterSamples > 0 && t.waterSamples <= t.rows * t.cols)
+    if (row.pins.length) assert.ok(t.waterSamples < t.rows * t.cols)
+    assert.ok(grids[t.grid].inputs.includes('nlcd/' + t.grid + '.tif'))
     assert.ok(grids[t.grid].inputs.some(source => source.startsWith('3dep/')))
     const east = t.west + regions.edge_m, south = t.north - regions.edge_m
     const dx = Math.max(0, t.west - home.east_m, home.east_m - east)

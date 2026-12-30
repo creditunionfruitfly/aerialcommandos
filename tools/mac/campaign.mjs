@@ -12,6 +12,7 @@ const title='Capy Aerial Commandos'
 const drill=JSON.parse(readFileSync('tests/flights/wakes.json')).steps
 const bow=drill.find(step=>step.wait).frames
 const dive=drill.find(step=>step.hold?.includes('w')).frames
+const tickHz=JSON.parse(readFileSync('data/flight/easy.json')).tick_hz
 const wakeSide=JSON.parse(readFileSync('data/sea/geography.json')).map.wake_pixels
 const contents=resolve('builds',milestone,title+'.app/Contents')
 const executablePath=join(contents,'MacOS',title)
@@ -19,9 +20,12 @@ const movie=join(contents,'Resources/app/web/bath-times-over.mp4')
 const film=existsSync(movie)
 const folder=process.env.EVIDENCE_DIR??resolve('builds',milestone,'campaign')
 const profile=mkdtempSync(join(tmpdir(),'capy-campaign-'))
-const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio'],timeout:90000})
+const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile],timeout:90000})
 try {
   const page=await testWindow(app)
+  // Keep the decoder's audio clock running. Process-wide muting stalled
+  // the MP4 at frame zero in a hidden window on the M5.
+  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].webContents.setAudioMuted(true))
   const {errors,interrupt,skipMovie,expectRetry}=campaignEvents(page,film?statSync(movie).size:0)
   page.on('console',msg=>{if(msg.text().includes('so it was skipped'))errors.push(msg.text())})
   // The test profile supplies both answers to the native confirmation. Never
@@ -109,12 +113,16 @@ try {
   }
   console.log('Briefing voices',briefing.heard)
   assert.equal(briefing.heard.filter(name=>name.includes('m01_brief_')).length,4)
+  assert.ok(briefing.heard.includes('loops/loop_tangent_idle'),'Missing ramp idle')
   const takeoff=await airborne()
   assert.ok(takeoff.campaign)
   assert.equal(takeoff.sound.failed,0)
   assert.equal(takeoff.sound.skipped,0)
   await wait('takeoff radio',s=>heard(s,'vo/vo_honeybell_m01_takeoff_01'))
   assert.ok((await shot('runway')).grounded)
+  const settled=await wait('flight idle',s=>heard(s,'loops/loop_tangent_idle')&&s.ticks>=tickHz)
+  assert.equal(settled.sound.voices.filter(v=>v.sound==='loops/loop_tangent_idle').length,1,
+    'The ramp idle must stop when the flight engine takes over')
   await home()
   await wait('campaign save',s=>s.savedCampaign)
   await frames(24)

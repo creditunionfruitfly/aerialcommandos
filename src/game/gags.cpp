@@ -67,6 +67,13 @@ void pour(Gesture& pose,float t,const sim::Bottle& action,bool preflight,float a
     pose.bottle=glm::mix(b::bottle,held,pose.strength);
     pose.twist=glm::angleAxis(glm::radians(g::label_degrees*pose.strength*(1-tip)),y)*
                glm::angleAxis(glm::radians(g::angle_deg*tip),z);
+    if(preflight) {
+        // Roll in the paw about the neck. This keeps the label facing
+        // the briefing lens without moving the spout or the pellets.
+        const auto curve=g::briefing_roll_deg;
+        const float roll=curve.x+tip*(curve.y+curve.z*tip*tip);
+        pose.twist*=glm::angleAxis(glm::radians(roll*pose.strength),y);
+    }
     pose.head=glm::angleAxis(glm::radians(g::lift_head_deg*tip),x)*
               glm::angleAxis(glm::radians(g::look_bottle_deg*pose.strength),y);
     pose.cap=beat(t,g::lift,g::inspect,g::lower,g::straighten);

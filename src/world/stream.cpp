@@ -42,7 +42,9 @@ Request select(Projected eye, std::span<const Clock::time_point> retry, Clock::t
     Request best;
     float priority = std::numeric_limits<float>::max();
     const auto items = storage::catalog();
-    for (const auto ring : {Ring::region, Ring::theater}) {
+    // On an exact tie a chart arrival should request its 10 m streets
+    // before the 40 m approach directly under the same aircraft.
+    for (const auto ring : {Ring::theater, Ring::region}) {
         const auto budget = unsigned(ring == Ring::region ? lod::resident_regions : lod::resident_theaters);
         const auto lead = ring == Ring::region ? lod::region_lead_m : lod::theater_lead_m;
         float nearest = lead, farthest = -1.f;

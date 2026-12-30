@@ -8,6 +8,25 @@ const campaign = data('data/campaign.json')
 const gags = data('data/gags.json')
 const world = data('data/pois.json')
 
+test('The wrist pose is calibrated to the exported briefing camera', () => {
+  const { briefing_eye } = data('data/art/gesture.json')
+  const { shots } = data('data/art/previs.json').briefing
+  const { keys } = shots.find(shot => shot.name === 'B02_Call')
+  assert.ok(keys.length)
+  for (const key of keys) assert.deepEqual(key.slice(1, 4), briefing_eye)
+})
+
+test('Formation and sonar markers fit the renderer’s vertex color range', () => {
+  const { course } = data('data/art/sortie.json')
+  for (const name of ['ink', 'white', 'amber', 'aqua', 'sonar', 'echo_tip', 'echo_edge']) {
+    assert.equal(course[name].length, 3, 'course.' + name)
+    for (const channel of course[name])
+      assert.ok(Number.isFinite(channel) && channel >= 0 && channel <= 1, 'course.' + name + ' outside linear RGB')
+  }
+  for (const opacity of [course.alpha, course.trail_alpha])
+    assert.ok(Number.isFinite(opacity) && opacity >= 0 && opacity <= 1, 'Invalid marker opacity')
+})
+
 function index(rows) {
   const byId = new Map(rows.map(row => [row.id, row]))
   assert.equal(byId.size, rows.length, 'Duplicate IDs')
@@ -75,6 +94,24 @@ test('interludes and every named gag mission reference the campaign', () => {
     }
   }
   checkGags(gags)
+})
+
+test('Approach radio IDs point to recorded, captioned calls in the correct theater',()=>{
+  const edit=data('data/audio/act.json')
+  const text=data('data/strings.json')
+  const registered=new Set()
+  for(const name of edit.missions) {
+    const m=data('data/missions/'+name+'.json')
+    for(const id of Object.values(m.outbound?.radio??{})) {
+      assert.ok(!registered.has(id),'Duplicate approach call '+id)
+      registered.add(id)
+      const line=text[id]
+      assert.ok(line?.caption?.trim()&&line.file&&line.duration_s>0&&line.duration_s<3,id)
+      assert.equal(line.speaker.toLowerCase(),edit.voice[id][0].split('_')[0],id)
+      assert.equal(line.theater,edit.departure_radio.includes(id)?undefined:m.theater,id)
+    }
+  }
+  for(const id of edit.departure_radio)assert.ok(registered.has(id),id)
 })
 
 test('the Loofah shot script flies for exactly twenty seconds', () => {

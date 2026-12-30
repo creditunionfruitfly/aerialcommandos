@@ -6,12 +6,15 @@
 #include "ground_palette.hpp"
 #include "play_data.hpp"
 #include "orlando_grade.hpp"
+#include "tile_lod.hpp"
+#include "world_review.hpp"
 
 #include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
 #include <iomanip>
+#include <initializer_list>
 #include <string_view>
 #include <thread>
 #include <glm/common.hpp>
@@ -202,6 +205,40 @@ void bay(Stream& stream) {
     std::cout << steps+1 << " sample positions from Skyway to downtown stayed in the photographed grids\n";
 }
 
+// Fly the inland and coastal approaches, including crossings between independent
+// source grids. A jump should fetch the flight surface before this returns.
+void approach(Stream& stream, glm::vec3 origin, std::initializer_list<glm::vec3> stations,
+              bool offshore = false) {
+    if (stations.size() < 2) throw std::runtime_error("Empty test approach");
+    auto previous = *stations.begin();
+    for (auto next = stations.begin()+1; next != stations.end(); ++next) {
+        for (int i = 0; i <= int(world_review::sweep_samples); ++i) {
+            const auto at = origin+glm::mix(previous,*next,float(i)/world_review::sweep_samples);
+            const auto& survey = arrive(stream,at);
+            const auto surface = height(at.x,at.z);
+            if (survey.ring == Ring::base || !(surface < at.y))
+                throw std::runtime_error("Missing or obstructed regional approach");
+            if (offshore && surface != 0)
+                throw std::runtime_error("Offshore approach crossed dry terrain over " + std::string(survey.id));
+            if (atlas().size() > 1 + std::size_t(tile_lod::resident_regions + tile_lod::resident_theaters))
+                throw std::runtime_error("Exceeded the streaming budget on approach");
+        }
+        previous = *next;
+    }
+}
+
+void routes(Stream& stream) {
+    using namespace world_review;
+    const auto lakeOrigin = site("orlando-lake-eola");
+    approach(stream,lakeOrigin,{chain_start_m,trail_lake_m,trail_reeds_m,chain_fork_m,
+                                lake_pools_m,lake_turn_m,city_bank_m,lake_run_m});
+    approach(stream,lakeOrigin,{chain_fork_m,marsh_banks_m,marsh_bend_m,city_bank_m,lake_run_m});
+    const auto coastOrigin = site("tampa");
+    approach(stream,coastOrigin,{gulf_start_m,gulf_shore_m,gulf_sound_m,gulf_wake_m,
+                                 gulf_outer_m,gulf_tanker_m,gulf_wide_m,gulf_line_m,gulf_inlet_m},true);
+    approach(stream,coastOrigin,{gulf_tanker_m,gulf_tight_m,gulf_line_m},true);
+}
+
 void inspect(Stream& stream, Place place, Coverage& coverage) {
     const bool fortStart = place.id == "fort-loofah";
     const auto from = fortStart ? glm::vec3(0,easy::start_height_m,0) :
@@ -253,6 +290,7 @@ int main() {
         if (place.id == "orlando-lake-eola" && permanent != streetHeights())
             throw std::runtime_error("District moved during Orlando survey admission");
     }
+    routes(stream);
     if (!coverage.mixed || glm::any(glm::lessThan(coverage.maximum,glm::vec4(.5f))))
         throw std::runtime_error("Missing surface family or no mixed samples");
     std::cout << "All four terrain families and blended boundaries verified\n";

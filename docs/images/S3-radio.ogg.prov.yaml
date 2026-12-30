@@ -1,0 +1,5 @@
+source: "Swan Song at 5f1f9de. 29 to 42 seconds into the original WebGPU chapter recording at reference gain. Score, voices and effects from data/audio/act.json and data/audio/cuts.json."
+tool: "tools/qa/act.mjs, Web Audio and FFmpeg. Trim, 150 and 250 ms fades at the ends, Vorbis encoding."
+date: "2026-12-30"
+license: original
+role: sound

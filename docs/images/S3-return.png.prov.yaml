@@ -1,0 +1,5 @@
+source: "Cold Continue over the Swan Song trail at 4b8767a after a delayed order and a pause. The save marker sits below the throttle."
+tool: "RaySynapse WebGPU, tools/qa/act.mjs with CHECK_RESUME=1 and Playwright Chromium"
+date: "2026-12-30"
+license: original
+role: master

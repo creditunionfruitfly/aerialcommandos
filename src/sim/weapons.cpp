@@ -8,6 +8,7 @@
 #include "guns_data.hpp"
 #include "juice_data.hpp"
 #include "missile_data.hpp"
+#include "skyway.hpp"
 #include "orange_data.hpp"
 #include "orange_stock.hpp"
 #include "sortie_data.hpp"
@@ -21,6 +22,13 @@ Stock loadout(Jet jet) {
     const float oranges = jet == Jet::pulpWagon ? orange_stock::pulp_wagon :
                           jet == Jet::zephyrPeel ? orange_stock::zephyr_peel : orange_stock::tangent;
     return {int(missile_data::carried), int(oranges), int(flares_data::carried)};
+}
+
+// Fly left of Juice Box. The jet's heading keeps this point on the same
+// side after passing abeam, when the bearing to the blimp swings aft.
+glm::vec3 serviceLane(glm::vec3 tanker, float heading) {
+    const glm::vec3 right{std::cos(heading), 0, std::sin(heading)};
+    return tanker - right * juice_data::rearm_lane_m;
 }
 } // namespace sim
 
@@ -76,7 +84,7 @@ void lock(Encounter& f, const State& player, bool cycle, const Environment& worl
         const auto to = hud.aim - player.position;
         hud.distance = glm::length(to);
         hud.lead = fruit::lead(player, hud.aim, v.velocity);
-        hud.hasLead = f.mission != campaign::swans && f.mission != campaign::barges &&
+        hud.hasLead = (f.mission != campaign::swans || outbound::patrol(f)) && f.mission != campaign::barges &&
                       glm::length(hud.lead - player.position) <= gun::muzzle_mps * gun::lifetime_s;
         inside = hud.distance > 0 && hud.distance <= msl::range_m &&
                  glm::dot(forward(player.heading, player.pitch), to) >= std::cos(msl::cone_deg * rad) * hud.distance;
@@ -99,7 +107,8 @@ void trigger(Encounter& f, const State& player, const CombatInput& in) {
         return spawn(f, kind, player.position, velocity, target);
     };
     if (stock.gunWait > 0) --stock.gunWait;
-    if (!in.guns || stock.overheated || f.mission == campaign::swans || f.mission == campaign::barges) {
+    if (!in.guns || stock.overheated || (f.mission == campaign::swans && !outbound::patrol(f)) ||
+        f.mission == campaign::barges) {
         const float delay = stock.overheated ? gun::steam_s : gun::cool_s;
         stock.heatUnits = std::max(0.f, stock.heatUnits - gun::burst_rounds * tick / delay);
         stock.heat = stock.heatUnits / gun::burst_rounds;
@@ -222,6 +231,13 @@ void advance(Encounter& f, Projectile& shot, State& player, const Environment& w
     }
     // A round fired on the very last metre of the range cannot spill out.
     const auto origin = runway::center - world.runwayCenter;
+    if (f.mission == campaign::barges) {
+        const auto delta = shot.position + origin - campaign::plan(campaign::precision).anchor;
+        if (std::hypot(delta.x,delta.z) <= skyway::quiet_radius_m) {
+            shot.active = false;
+            return;
+        }
+    }
     if ((f.sparring || f.campaign) && campaign::margin(f,shot.position + origin) < 0) {
         shot.active = false;
         return;
@@ -284,7 +300,8 @@ int spawn(Encounter& f, Shot kind, glm::vec3 position, glm::vec3 velocity, int t
         if (shot.active) continue;
         shot = {.active = true, .enemy = enemy, .kind = kind, .position = position,
                 .velocity = velocity, .target = target};
-        if (f.sparring && !enemy && kind != Shot::peel) f.provoked = ticks(ai_pilot::active_duration_s);
+        if ((f.sparring || outbound::patrol(f)) && !enemy && kind != Shot::peel)
+            f.provoked = ticks(ai_pilot::active_duration_s);
         return i;
     }
     return -1;

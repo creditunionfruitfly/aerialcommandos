@@ -4,6 +4,7 @@
 #include "missile_data.hpp"
 #include "sim/campaign.hpp"
 #include "sortie_data.hpp"
+#include "swan_data.hpp"
 #include "tide_data.hpp"
 #include <algorithm>
 #include <cmath>
@@ -27,7 +28,9 @@ struct Guidance {
 enum class DuckHint { quiet, left, right, ahead, behind, found };
 inline DuckHint duckHint(const sim::State& jet,const sim::Encounter& f) {
     using D=DuckHint;
-    if(!f.campaign)return D::quiet;
+    // High Tide keeps its drop panel after the approach. Once in the
+    // channel the optional duck and its recovery badge are available.
+    if(!f.campaign||sim::outbound::active(f))return D::quiet;
     if(f.secret)return D::found;
     const auto& toy=f.vessels[std::size_t(sortie_data::duck_slot)];
     if(!toy.active||!toy.hidden||toy.flat)return D::quiet;
@@ -81,18 +84,25 @@ inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
     }
     const bool inFlight=incoming>=needed&&h.target>=0;
     const bool sub=f.mission==route::submarine;
+    const auto bearing=[&](glm::vec3 mark) {
+        const auto d=mark-jet.position;
+        return std::remainder(glm::degrees(std::atan2(d.x,-d.z)-jet.heading),360.f);
+    };
     const auto tanker=f.juiceBox-jet.position;
     const bool closeEnough=glm::length(tanker)<sortie_data::tank_hint_m;
     const bool onWay=glm::dot(tanker,jet.velocity)>0;
     const bool toRing=transit&&sub&&f.stock.missiles<int(missile_data::carried)&&
                       (onWay||(f.stock.rearm>0&&f.stock.rearm<1));
-    const bool guns=sub&&h.hasLead&&f.stock.missiles==0;
+    // A lead point can stay in gun range long after it has gone behind
+    // the wing. At that point the useful course is back to Juice Box.
+    const bool guns=sub&&h.hasLead&&f.stock.missiles==0&&
+                    std::abs(bearing(h.lead))<=guidance_data::turn_cue_deg;
     guide.supply=f.tanker&&!inFlight&&
         (toRing||(!transit&&!guns&&(delivery?f.stock.oranges==0:f.stock.missiles==0))||
          (closeEnough&&jet.juice>0&&onWay));
-    if(guide.supply)guide.mark=f.juiceBox;
+    if(guide.supply)guide.mark=sim::serviceLane(f.juiceBox,jet.heading);
     const auto d=guide.mark-jet.position;
-    guide.angle=std::remainder(glm::degrees(std::atan2(d.x,-d.z)-jet.heading),360.f);
+    guide.angle=bearing(guide.mark);
     guide.range=glm::length(d);
     guide.altitude=guide.mark.y;
     guide.offCourse=std::abs(guide.angle)>guidance_data::turn_cue_deg;
@@ -112,7 +122,20 @@ inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
         guide.current=std::min(guide.total,f.popped+1);
     }
 
-    if(guide.supply)guide.cue=f.stock.rearm>0?C::stay:C::service;
+    // The general arrow threshold is wider than the lock cone. Give
+    // missile and refill approaches the outer course's finer turn cue.
+    const bool correction=(guide.supply||sub||f.mission==route::swans)&&std::abs(guide.angle)>swan_data::turn_hold_deg;
+    if(guide.supply) {
+        if(f.stock.rearm>0) {
+            guide.cue=C::stay;
+            guide.offCourse=false;
+        } else if(guide.offCourse||correction)guide.cue=C::turn;
+        else {
+            guide.cue=C::service;
+            if(std::abs(d.y)>juice_data::rearm_height_m*guidance_data::gate_tolerance)
+                guide.height=heightCue(jet,{guide.mark,0,juice_data::rearm_height_m},guide.altitude);
+        }
+    }
     else if(inFlight) {
         guide.cue=C::travel;
         if(f.mission==route::swans&&f.beat==sim::Beat::range) {
@@ -123,7 +146,7 @@ inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
             }))guide.cue=C::pair;
         }
     }
-    else if(guide.offCourse)guide.cue=C::turn;
+    else if(guide.offCourse||(correction&&!h.obstructed&&!guns&&f.stock.lock<1))guide.cue=C::turn;
     else if(transit)guide.cue=!sub&&std::abs(glm::degrees(jet.bank))>guidance_data::bank_level_deg?
                                       C::level:sub?C::escort:C::gate;
     else if(delivery) {
@@ -135,7 +158,9 @@ inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
     else if(guns)guide.cue=C::gun;
     else if(f.stock.lock>=1)guide.cue=C::launch;
     else if(guide.range<=missile_data::range_m)guide.cue=C::align;
-    if(guide.cue==C::gate)guide.height=heightCue(jet,route::gate(f),guide.altitude);
+    if(guide.cue==C::gate||(guide.cue==C::escort&&
+       std::abs(d.y)>route::gate(f).halfHeight*guidance_data::gate_tolerance))
+        guide.height=heightCue(jet,route::gate(f),guide.altitude);
     return guide;
 }
 } // namespace game

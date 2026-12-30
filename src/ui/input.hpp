@@ -2,11 +2,54 @@
 #include "actions.hpp"
 #include "controls_data.hpp"
 #include "host/game.hpp"
+#include "ui/flight_keys.hpp"
 #include <array>
 #include <algorithm>
 #include <cmath>
+#include <string>
+#include <vector>
 
 namespace ui {
+#ifdef _WIN32
+inline constexpr bool fullscreenKey=true;
+#else
+inline constexpr bool fullscreenKey=false;
+#endif
+
+inline void loadFlightBindings(engine::input::Actions& pilot,std::string_view saved) {
+    using namespace engine::input;
+    const auto problems=pilot.load(saved);
+    const auto defaults=::actions();
+    auto loaded=std::vector(pilot.list().begin(),pilot.list().end());
+    std::vector<FlightKey> savedKeys;
+    std::vector<Control*> parts;
+    const auto remember=[&](Control& part,Control original) {
+        if(part.kind!=Kind::key)return;
+        savedKeys.push_back({name(part),original.kind==Kind::key?name(original):""});
+        parts.push_back(&part);
+    };
+    for(auto& action:loaded) {
+        const auto& first=defaults[action.id.value].bindings;
+        for(std::size_t i=0;i<action.bindings.size();++i) {
+            auto& now=action.bindings[i];
+            const auto before=i<first.size()?first[i]:Binding{};
+            for(unsigned j=0;j<now.size();++j)remember(now.parts[j],before.parts[j]);
+            for(unsigned j=0;j<now.held();++j)remember(now.with[j],before.with[j]);
+        }
+    }
+    if(!repairFlightKeys(savedKeys,fullscreenKey))return;
+    for(std::size_t i=0;i<parts.size();++i)
+        if(const auto key=controlFromName(savedKeys[i].code))*parts[i]=*key;
+    for(auto& action:loaded)if(action.bindings!=pilot.list()[action.id.value].bindings)
+        pilot.bind(action.id,std::move(action.bindings));
+    if(problems.empty())host::settings().set("controls",pilot.save());
+}
+
+// Nose up is positive in both the flight controls and the input history.
+inline float pitchInput(const engine::input::State& state,bool inverted) {
+    return (inverted?1.f:-1.f)*state.stick(Do::pitch).y;
+}
+
 enum class Key { up, down, left, right, accept, back, quick, pick, tap, scrollUp, scrollDown,
                  look, chart, photo, photoLight, photoFilter, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR,
                  near, far, open, shut, faster, slower, fullscreen, reel, testView,
@@ -67,6 +110,11 @@ struct ControlSlot {
     const char* name;
     unsigned part=0;
     unsigned slot=0;
+    constexpr const char* label(bool inverted) const {
+        // The stored binding stays on its physical stick direction.
+        if(id==Do::pitch&&inverted)return part==0?"Nose up":"Nose down";
+        return name;
+    }
 };
 inline constexpr std::array controlSlots{
     ControlSlot{Do::pitch,"Nose down",0}, ControlSlot{Do::pitch,"Nose up",2},
@@ -117,18 +165,26 @@ struct BindingMenu {
         }
         return "Unbound";
     }
-    void begin(int n,engine::input::Actions& actions) {
+    void begin(int n,engine::input::Actions& actions,bool inverted) {
         pending=n;
         const auto slot=controlSlots[std::size_t(n)];
         actions.listen(slot.id,source,slot.slot,slot.part);
-        note="Select a new control or press Esc to cancel.";
+        note=std::string("Rebind ")+slot.label(inverted)+". Press Esc to cancel.";
     }
-    bool listening(engine::input::Actions& actions) {
+    bool listening(engine::input::Actions& actions,bool inverted) {
         if(pending<0) return false;
         if(const auto change=actions.heard()) {
+            const auto shortcut=flightShortcut(engine::input::name(change->to),fullscreenKey);
+            if(!shortcut.empty()) {
+                note=actions.text(engine::input::Binding(change->to))+" is reserved for "+
+                     std::string(shortcut)+". Binding unchanged.";
+                pending=-1;
+                return true;
+            }
             const bool bound=actions.bind(*change);
             if(bound) host::settings().set("controls",actions.save());
-            note=bound?"Binding saved":"That control cannot be combined with this action.";
+            note=std::string(controlSlots[std::size_t(pending)].label(inverted))+
+                 (bound?" binding saved.":" cannot use that control.");
             pending=-1;
         } else if(actions.listening()==0) {
             pending=-1; note.clear();

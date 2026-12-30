@@ -20,6 +20,7 @@
 #include "sound/mix.hpp"
 #include "ui/flight.hpp"
 #include "ui/guidance.hpp"
+#include "ui/outbound.hpp"
 #include "ui/inset.hpp"
 #include "views.hpp"
 #include "world/florida.hpp"
@@ -216,8 +217,7 @@ class Commandos final : public host::Game {
     }
     void briefing() {
         warmingGround=false;
-        deck.silence();
-        deck.prepare(session.fight.mission);
+        deck.brief(session.fight.mission);
         views.reset();
         rig->jet=session.shown;
         brief.begin(world,session.shown,session.fight.mission);
@@ -226,11 +226,14 @@ class Commandos final : public host::Game {
 #endif
         page(Page::none);
     }
-    void launch(Command what,bool showBriefing=false,int chapter=1) {
+    void launch(Command what,bool showBriefing=false,int chapter=1,bool fullApproach=false) {
+        if((what==Command::continueGame||what==Command::advanceMission)&&
+           !::game::chapters.resume(saves.pilot))return;
+        if(what==Command::startMission&&!::game::chapters.includes(chapter))return;
         replay.reset();
         menu.hasPass=false;
         const auto old=session.origin;
-        session.start(what,menu,saves,flying,chapter);
+        session.start(what,menu,saves,flying,chapter,fullApproach);
         sortie.prepare(session.fight.mission);
         const bool scene=session.fight.campaign&&(showBriefing||(!host::quiet&&session.needsBriefing));
         if(scene)session.board();
@@ -246,7 +249,7 @@ class Commandos final : public host::Game {
 #ifdef __EMSCRIPTEN__
         if(!host::quiet&&EM_ASM_INT({return navigator.platform.startsWith('Win')?1:0;})&&
            !host::settings().get("tips.shift",false)) {
-            hud.message("Hold Shift for power. Five taps may open Sticky Keys.");
+            hud.message("Hold "+ui::pairKey(player,Do::throttle,true)+" for power. Five Shift taps may open Sticky Keys.");
             host::settings().set("tips.shift",true);
         }
 #endif
@@ -298,7 +301,7 @@ class Commandos final : public host::Game {
     }
     void tick(const input::State& k,const input::State& nav) {
 #ifdef _WIN32
-        if(!host::quiet&&nav.pressed(ui::Key::fullscreen))fullscreen.toggle(config.window,content.parent_path());
+        if(!host::quiet&&!reading&&nav.pressed(ui::Key::fullscreen))fullscreen.toggle(config.window,content.parent_path());
 #endif
         auto& f=session.fight;
         if(intro.active()||brief.active()||replay.active())return;
@@ -322,7 +325,7 @@ class Commandos final : public host::Game {
             menuInput(nav);
             return;
         }
-        hud.sample(k,player);
+        hud.sample(k,player,menu.options.invert);
         if(views.photo) {
             if(k.pressed(Do::pause)||nav.pressed(ui::Key::back)||nav.pressed(ui::Key::photo)) {
                 views.photo=views.snap=false;
@@ -349,7 +352,7 @@ class Commandos final : public host::Game {
             if(features::act_one) {
                 constexpr std::array keys{ui::Key::reel2,ui::Key::reel3,ui::Key::reel4,ui::Key::reel5};
                 for(std::size_t i=0;i<keys.size();++i)if(nav.down(keys[i])) {
-                    launch(Command::startMission,nav.down(ui::Key::up),int(i)+2);
+                    launch(Command::startMission,nav.down(ui::Key::up),int(i)+2,nav.down(ui::Key::down));
                     return;
                 }
             }
@@ -408,7 +411,7 @@ class Commandos final : public host::Game {
         :config(device),content(root),world(root),canvas(root),deck(root) {
         if(!host::quiet) {
             const auto keys=host::settings().get("controls","");
-            if(!keys.empty())(void)player.load(keys);
+            if(!keys.empty())ui::loadFlightBindings(player,keys);
         }
         deck.gains(menu.options);
         if(host::quiet){flying=true;page(Page::none);}else title();
@@ -665,6 +668,7 @@ class Commandos final : public host::Game {
                  reveal.active()?"boss":replay.active()?"replay":menu.active()?"paused":jet.mode==sim::Mode::sim?"sim":"easy");
         out.flag("hasPass",menu.hasPass);
         out.text("page",menu.currentPage());out.text("selected",menu.selectedLabel());
+        if(menu.page==Page::campaign)out.text("menuHint",menu.description());
         out.text("camera",views.cameras.why());out.integer("guesses",views.guesses);
         out.flag("upscalePrepared",raster::sampling.upscalePrepared);
         out.flag("compactFocus",raster::sampling.focus==raster::Focus::compact);
@@ -676,16 +680,31 @@ class Commandos final : public host::Game {
         out.vec3("origin",session.origin);out.integer("shifts",session.shifts);
         out.number("speed_mps",jet.speed); out.number("heading_rad",jet.heading);
         out.number("climb_rad",jet.climb);
-        if(playing()&&!replay.active()&&f.mission>=sim::campaign::swans&&f.result==sim::Result::flying) {
+        out.integer("outbound",int(f.route.phase));
+        out.integer("station",f.route.station);
+        out.number("rearm",f.stock.rearm);
+        out.flag("highRoute",f.route.high);
+        const bool inMission=playing()&&!replay.active()&&f.mission>=sim::campaign::swans&&f.result==sim::Result::flying;
+        const bool routeGuide=inMission&&sim::outbound::guided(f);
+        out.flag("routeGuide",routeGuide);
+        if(routeGuide) {
+            const auto guide=::game::outboundGuide(jet,f);
+            out.text("guidePrompt",ui::outboundCommand(guide));
+            if(menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)
+                out.text("advice",ui::outboundAdvice(guide,jet,f,menu.options,player));
+            out.flag("routeChoice",guide.task==::game::RouteGuide::Task::choose);
+            out.number("waypointHeight_m",guide.altitude);
+        } else if(inMission) {
             const auto guide=::game::guidance(jet,f);
             out.text("guidePrompt",ui::guidePrompt(guide,f,menu.options.metric,player));
+            out.number("targetBearingOffset_deg",guide.angle);
             if(menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)
                 out.text("advice",ui::direction(guide,jet,f,menu.options.invert,player));
             out.number("waypointHeight_m",guide.altitude);
         } else if(playing()&&!replay.active()&&f.result==sim::Result::flying&&
                   (menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)) {
-            out.text("advice",f.campaign?ui::trainingAdvice(jet,f,session.origin,menu.options.invert,player):
-                                          ui::flightAdvice(jet,f,menu.options.invert,player));
+            out.text("advice",f.campaign?ui::trainingAdvice(jet,f,session.origin,menu.options.metric,menu.options.invert,player):
+                                          ui::flightAdvice(jet,f,menu.options.metric,menu.options.invert,player));
         }
         out.number("bank_rad",jet.bank); out.number("throttle",jet.throttle);
         out.number("gear",jet.gear);out.number("gearTarget",jet.body.gearTarget);
@@ -725,9 +744,11 @@ class Commandos final : public host::Game {
         out.integer("pops",f.popped);out.integer("score",f.score);
         out.number("bottleSeconds",f.bottle.seconds);out.flag("bottle",f.bottle.visible);out.integer("gulps",f.bottle.mouthfuls);
         out.integer("result",int(f.result));out.integer("medals",f.medals);
+        out.text("saveWarning",saves.warning());
         out.flag("logbook",saves.ready);out.flag("bookmark",saves.pilot.freeFlight);
         out.flag("savedCampaign",saves.pilot.campaign);
         out.integer("savedMission",saves.pilot.mission);out.integer("savedBeat",saves.pilot.beat);
+        out.integer("savedSection",saves.pilot.section);out.integer("savedStation",saves.pilot.station);
         out.flag("briefPending",saves.pilot.briefPending);
         out.flag("actComplete",saves.pilot.actComplete);
         out.flag("replayMission",session.replayMission());

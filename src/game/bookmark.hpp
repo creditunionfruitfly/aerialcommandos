@@ -1,9 +1,11 @@
 #pragma once
 #include "play_data.hpp"
 #include "sim/campaign.hpp"
+#include "missile_data.hpp"
 #include "gag_data.hpp"
 #include "sortie_data.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -13,27 +15,43 @@ inline constexpr int missions=int(play_data::mission_count);
 static_assert(missions == std::size(sim::campaign::book));
 enum class LogEntry { locked, start, resume, replay };
 
-// Only progress between beats is persistent. Restarts use the authored safe
-// approach for that beat so an awkward turn cannot poison the next launch.
+// Save the last safe approach, never an awkward bank or a failing timer.
 struct Progress {
     int beat{}, points{}, pops{}, hits{}, mouthfuls{};
+    int section{},station{},stores{};
     bool found{};
+    bool savesMissiles(int chapter) const {
+        return section==int(sim::outbound::Phase::tank)||(section&&chapter==sim::campaign::submarine);
+    }
     void record(const sim::Encounter& f) {
         beat=int(f.beat);
+        section=beat?0:int(f.route.phase);
+        station=section?f.route.station:0;
+        stores=section&&f.mission==sim::campaign::barges?f.stock.oranges:
+               savesMissiles(f.mission)?f.stock.missiles:0;
         points=f.score; pops=f.popped; hits=f.hits; mouthfuls=f.bottle.mouthfuls;
         found=f.secret;
     }
     void apply(sim::Encounter& f) const {
-        if(!beat)return;
+        if(!beat&&!section)return;
+        if(section&&f.mission==sim::campaign::barges)f.stock.oranges=stores;
+        if(savesMissiles(f.mission))f.stock.missiles=stores;
         f.score=points; f.popped=pops; f.hits=hits;
         f.bottle.count=f.bottle.mouthfuls=mouthfuls;
         f.secret=found;
         if(found)for(auto& v:f.vessels)if(v.kind==sim::Kind::duck&&v.hidden)v.active=false;
     }
-    sim::Encounter launch(sim::State& jet,int number,sim::Difficulty level) const {
-        auto f=sim::campaign::launch(jet,number,sim::Beat(beat));
+    sim::Encounter launch(sim::State& jet,int number,sim::Difficulty level,bool flyRoute=false) const {
+        using Phase=sim::outbound::Phase;
+        const bool route=flyRoute&&number>=sim::campaign::swans&&number<=sim::campaign::last&&!beat;
+        auto f=route?sim::outbound::launch(jet,number,Phase(section),station):
+                     sim::campaign::launch(jet,number,sim::Beat(beat));
+        if(flyRoute&&number>=sim::campaign::barges&&beat) {
+            f.route.phase=Phase::arrived;
+            f.secondsLeft=sim::outbound::duration(number);
+        }
         f.difficulty=level;
-        apply(f);
+        if(!section||route)apply(f);
         return f;
     }
 };
@@ -57,6 +75,10 @@ struct Logbook : Progress {
         if (!known(campaignJet) || !known(freeJet)) return false;
         if (!sim::campaign::valid(mission,beat) || difficulty<0 || difficulty>2 ||
             mode<0 || mode>1 || freeMode<0 || freeMode>1 || medals.size()!=missions) return false;
+        const auto capacity=section&&mission==sim::campaign::barges?sim::loadout(campaignJet).oranges:
+                            savesMissiles(mission)?int(missile_data::carried):0;
+        if(!sim::outbound::valid(mission,section,station) ||
+           (section&&(!campaign||beat||briefPending)) || stores<0||stores>capacity)return false;
         if (points<0 || pops<0 || hits<0 || mouthfuls<0 || points>int(sortie_data::score_ceiling) ||
             pops>int(sortie_data::score_ceiling) || hits>int(sortie_data::score_ceiling) ||
             mouthfuls>int(gag_data::dogfight_most_per_mission) || (briefPending&&beat))return false;
@@ -146,6 +168,26 @@ struct Logbook : Progress {
         const auto control = static_cast<sim::Mode>(freeMode);
         if (grounded) return sim::onRunway(control,freeJet);
         return sim::airStart(control,position,heading,speed,freeJet);
+    }
+};
+
+// Preserve saved chapters even in a build with fewer routes. A pilot can
+// still choose New Campaign, but a hidden route must never restart at takeoff.
+struct CampaignAccess {
+    int last;
+    std::array<bool,sim::campaign::last> approaches;
+
+    constexpr bool includes(int chapter) const {return chapter>0&&chapter<=last;}
+    constexpr bool extended(int chapter) const {
+        return includes(chapter)&&approaches[std::size_t(chapter-1)];
+    }
+    bool resume(const Logbook& book) const {
+        return book.continuing()&&includes(book.mission)&&(!book.section||extended(book.mission));
+    }
+    LogEntry entry(const Logbook& book,int chapter) const {
+        if(!includes(chapter))return LogEntry::locked;
+        const auto row=book.entry(chapter);
+        return row==LogEntry::resume&&!resume(book)?LogEntry::locked:row;
     }
 };
 } // namespace game

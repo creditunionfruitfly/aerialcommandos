@@ -1,0 +1,18 @@
+author_role: sound
+continues: audio/takes/act1_satsuma.wav
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Continue with the same steady, precise pilot in this dry recording booth, listening for an
+  enormous inflatable submarine in a sea of bubbles. Quiet focus. A little surprise by the end. Match the earlier microphone, timbre
+  and pace in each of the three readings. Clear silence between calls.","language":"en"},"seconds":37.2,"transcript":[{"start":0.44,"end":2.57,"text":"Sweep
+  the water. Find the pulse."},{"start":3.5,"end":5.74,"text":"Two contacts. Pick a bearing."},{"start":6.57,"end":8.52,"text":"Low
+  contact. Close in."},{"start":9.46,"end":11.94,"text":"[a little surprised] Deep contact. Follow that wake."},{"start":12.84,"end":14.97,"text":"Sweep
+  the water. Find the pulse."},{"start":15.9,"end":18.14,"text":"Two contacts. Pick a bearing."},{"start":18.97,"end":20.92,"text":"Low
+  contact. Close in."},{"start":21.86,"end":24.34,"text":"[a little surprised] Deep contact. Follow that wake."},{"start":25.24,"end":27.37,"text":"Sweep
+  the water. Find the pulse."},{"start":28.3,"end":30.54,"text":"Two contacts. Pick a bearing."},{"start":31.37,"end":33.32,"text":"Low
+  contact. Close in."},{"start":34.26,"end":36.74,"text":"[a little surprised] Deep contact. Follow that wake."}]}'
+role: sound
+sha256: e26c91344e34ed4b31757b36999152066dc25f829a2002fc100c0795277877b8
+source: chatgpt-sound-generator
+take: act1_satsuma_gulf
+tool: Sound by OpenAI

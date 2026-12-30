@@ -16,7 +16,7 @@ def theater(name):
     return Path('theaters') / name / 'sounds'
 
 
-def dialogue():
+def dialogue(only=None):
     catalog = data / 'strings.json'
     lines = json.loads(catalog.read_text())
     lines['_source'] = lines['_source'].replace('data/missions/wet-feet.json', 'data/missions')
@@ -24,6 +24,14 @@ def dialogue():
     places = {}
     for name in sheet['missions']:
         mission = json.loads((data / 'missions' / (name + '.json')).read_text())
+        # Short mission calls are written once in the caption catalogue.
+        # The theater loads while the briefing plays. Keep the first
+        # instruction at Fort Loofah for an immediate checkpoint launch.
+        for key in mission.get('outbound', {}).get('radio', {}).values():
+            assert key not in script
+            script[key] = lines[key]
+            if key not in sheet['departure_radio']:
+                places[key] = mission['theater']
         for row in [*mission['briefing'], *mission['beats'], mission['finish']]:
             script[row['id']] = row
             # Briefings and the launch call are performed at Fort Loofah.
@@ -38,9 +46,11 @@ def dialogue():
     assert script.keys() == sheet['voice'].keys()
     tick = fade(scaled(cut('pilot', 26.37, 26.49), -32))
     for key, (name, *points) in sheet['voice'].items():
+        if only is not None and key not in only:
+            continue
         line = script[key]
         radio = '.brief.' not in key and key != 'm05.peel.01'
-        assert name.removesuffix('_radio').removesuffix('_pickup') == line['speaker'].lower()
+        assert name.split('_')[0] == line['speaker'].lower()
         take = 'act1_' + name
         assert len(points) % 2 == 0 and sorted(points) == points
         assert frame(points[-1]) <= len(source(take))

@@ -1,5 +1,7 @@
 #include "ui/flight.hpp"
+#include "ui/flight_notice.hpp"
 #include "ui/guidance.hpp"
+#include "ui/outbound.hpp"
 #include "wet_flight.hpp"
 #include <numbers>
 
@@ -14,6 +16,13 @@ void strip(Canvas& c,float y,std::string_view text,Color color=white) {
     const float w=std::min(c.w-96,std::max(250.f,float(text.size())*9.3f+45.f));
     c.rect((c.w-w)*.5f,y-6,w,35,fade(ink,.85f),5);
     c.centerText(text,c.w*.5f,y,16,color);
+}
+void saved(Canvas& c,std::string_view text) {
+    c.rect(savedRow.x,savedRow.y,savedRow.z,display::saved_height,fade(ink,display::panel_alpha),5);
+    const V2 check(savedRow.x+18,savedRow.y+display::saved_height*.5f);
+    c.line(check+V2(-6,0),check+V2(-2,4),2,aqua);
+    c.line(check+V2(-2,4),check+V2(7,-5),2,aqua);
+    c.label(text,savedRow.x+34,check.y-10,15,aqua);
 }
 void duckSign(Canvas& c,::game::DuckHint clue) {
     using D=::game::DuckHint;
@@ -109,11 +118,12 @@ void FlightHud::instruments(Canvas& c,const sim::State& jet,bool metric) const {
     };
     block(24,"AIRSPEED",metric?jet.speed:jet.speed*display::seconds_per_hour/display::metres_per_nm,metric?"m/s":"KT");
     block(c.w-189,"ALTITUDE",metric?jet.position.y:jet.position.y/display::metres_per_ft,metric?"m":"FT");
-    c.rect(24,109,165,35,fade(ink,.79f),5);
-    c.label("THR",37,117,13,white,Canvas::Align::left,.8f);
-    c.rect(74,124,60,6,ash,2);
-    c.rect(74,124,60*std::clamp(jet.throttle,0.f,1.f),6,jet.throttle>display::throttle_warning?amber:aqua,2);
-    c.right(integer(100*jet.throttle)+"%",179,116,14,white);
+    const auto row=display::throttle_row;
+    c.rect(row.x,row.y,row.z,display::throttle_height,fade(ink,.79f),5);
+    c.label("THR",row.x+13,row.y+8,13,white,Canvas::Align::left,.8f);
+    c.rect(row.x+50,row.y+15,60,6,ash,2);
+    c.rect(row.x+50,row.y+15,60*std::clamp(jet.throttle,0.f,1.f),6,jet.throttle>display::throttle_warning?amber:aqua,2);
+    c.right(integer(100*jet.throttle)+"%",row.x+row.z-10,row.y+7,14,white);
     c.rect(c.w-189,109,165,35,fade(ink,.79f),5);
     c.label(jet.mode==sim::Mode::easy?"EASY":"SIM",c.w-174,116,14,amber,Canvas::Align::left,1.5f);
     c.right(decimal(jet.load)+" G",c.w-37,116,15);
@@ -225,7 +235,8 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     if(views.photo){photo(c,views,menu);return;}
     const bool armed=sim::campaign::armed(f);
     const bool mission=f.mission>=sim::campaign::swans;
-    const auto guide=mission?::game::guidance(jet,f) : ::game::Guidance{};
+    const bool outbound=sim::outbound::guided(f);
+    const auto guide=mission&&!outbound?::game::guidance(jet,f) : ::game::Guidance{};
     if(armed&&jet.canopy>0&&!menu.options.steady) {
         // Keep the horizon, gun sight, captions and instruments readable.
         const float alpha=display::splatter_opacity*jet.canopy;
@@ -239,15 +250,25 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
             c.disc(at-V2(r*.27f,r*.44f),r*.19f,{display::splatter_highlight,alpha});
         }
     }
-    const bool marker=mission?guide.supply:f.campaign?f.beat!=sim::Beat::departure&&f.hud.target<0:waypoint;
+    // During service the marker passes behind us. Keep the progress panel
+    // and radar, without an off-screen turn arrow contradicting "Fly straight".
+    const bool marker=mission?guide.supply&&guide.cue!=::game::Guidance::Cue::stay:
+                      f.campaign?f.beat!=sim::Beat::departure&&f.hud.target<0:waypoint;
     const auto& place=::world::places()[std::size_t(menu.destination)];
-    const auto beacon=mission?guide.mark:f.campaign?f.hud.waypoint:place.position-origin;
-    if(!views.cameras.live(flight_camera::View::portrait))sights(c,camera,jet,f,beacon,marker);
+    const auto beacon=outbound?::game::outboundGuide(jet,f).mark:
+                      mission?guide.mark:f.campaign?f.hud.waypoint:place.position-origin;
+    const auto warn=mission?sim::campaign::plan(f.mission).warning:wet_flight::edge_warning_m;
+    const bool boundary=(armed||mission)&&sim::campaign::margin(f,jet.position+origin)<warn;
+    const auto status=flightNotice(boundary,noticeLeft>0,saves.notice>0,saves.confirmed());
+    // Keep even an off-axis target and its range above the confirmation.
+    if(status==FlightNotice::saved)saved(c,saves.note);
+    if(!views.cameras.live(flight_camera::View::portrait))sights(c,camera,jet,f,beacon,!outbound&&marker);
     instruments(c,jet,menu.options.metric);
     if(armed||mission||waypoint)radar(c,jet,f,beacon);
-    if(mission)routePanel(c,guide,jet,f,menu.options.metric,controls);
+    if(!outbound&&mission)routePanel(c,guide,jet,f,menu.options.metric,controls);
     if(menu.options.hints&&f.campaign)duckSign(c,::game::duckHint(jet,f));
-    if(f.mission==sim::campaign::swans||f.mission==sim::campaign::barges) {
+    if(outbound)outboundPanel(c,camera,jet,f,menu.options,controls);
+    else if(f.mission==sim::campaign::swans||f.mission==sim::campaign::barges) {
         const bool missiles=f.mission==sim::campaign::swans;
         const int available=missiles?f.stock.missiles:f.stock.oranges;
         c.rect(24,c.h-177,178,119,fade(ink,.82f),6);
@@ -271,20 +292,20 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
         if(!mission)c.centerText("SCORE   "+std::to_string(f.score),c.w*.5f,74,14,white,1.2f,true);
     } else if(waypoint)c.centerText(place.name,c.w*.5f,78,16,amber,1,true);
     const bool tipOn=menu.options.hints||jet.stall||jet.bailed||f.hud.incoming;
-    if(tipOn) {
+    if(tipOn&&!outbound) {
         const bool inverted=menu.options.invert;
         const auto advice=mission?ui::direction(guide,jet,f,inverted,controls):
-                          f.campaign?trainingAdvice(jet,f,origin,inverted,controls):flightAdvice(jet,f,inverted,controls);
+                          f.campaign?trainingAdvice(jet,f,origin,menu.options.metric,inverted,controls):
+                                     flightAdvice(jet,f,menu.options.metric,inverted,controls);
         messageLine(c,c.h-44,advice,f.hud.incoming?amber:white);
     }
     if(menu.options.captions)messageLine(c,c.h-100,caption,aqua);
     const float noticeY=mission?131.f:116.f;
-    const auto warn=mission?sim::campaign::plan(f.mission).warning:wet_flight::edge_warning_m;
-    if((armed||mission)&&sim::campaign::margin(f,jet.position+origin)<warn)
+    if(status==FlightNotice::boundary)
         strip(c,noticeY,mission?"Course boundary    /    Turn back toward the marker":
                                "Training boundary    /    Turn back toward Fort Loofah",amber);
-    else if(noticeLeft>0)strip(c,noticeY,notice,amber);
-    else if(saves.notice>0)strip(c,noticeY,saves.note,aqua);
+    else if(status==FlightNotice::control)strip(c,noticeY,notice,amber);
+    else if(status==FlightNotice::error)strip(c,noticeY,saves.note,aqua);
     c.rect(0,c.h-36,c.w,36,fade(ink,.75f));
     c.label(f.campaign?sim::campaign::name(f.mission).label:f.sparring?"PRACTICE RANGE":"FREE FLIGHT",
             24,c.h-28,13,amber,Canvas::Align::left,1.2f);

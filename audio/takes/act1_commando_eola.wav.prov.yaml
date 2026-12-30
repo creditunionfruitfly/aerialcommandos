@@ -1,0 +1,15 @@
+author_role: sound
+continues: audio/takes/act1_commando.wav
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Continue this young pilot''s close dry studio answers in his sleepy, soft matter-of-fact voice.
+  He''s spotted his own feet reflected in a lake, then an enormous salad beneath his plane. Let the observations land on their
+  own. Three readings of this pair, plain spoken with clear endings. Silence between each.","language":"en"},"seconds":19.2,"transcript":[{"start":0.46,"end":2.88,"text":"[mild
+  surprise] I can see my feet from here."},{"start":3.75,"end":5.91,"text":"[quietly impressed] That''s a lot of salad."},{"start":6.86,"end":9.28,"text":"[mild
+  surprise] I can see my feet from here."},{"start":10.15,"end":12.31,"text":"[quietly impressed] That''s a lot of salad."},{"start":13.26,"end":15.68,"text":"[mild
+  surprise] I can see my feet from here."},{"start":16.55,"end":18.71,"text":"[quietly impressed] That''s a lot of salad."}]}'
+role: sound
+sha256: 3c8c4227c8e341d221f901c5550cf169bcb70e0aa89624516bf2309b1c503cdb
+source: chatgpt-sound-generator
+take: act1_commando_eola
+tool: Sound by OpenAI

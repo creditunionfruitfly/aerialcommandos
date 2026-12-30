@@ -1,5 +1,6 @@
 #include "menu.hpp"
 #include "ui/deck.hpp"
+#include "ui/route_label.hpp"
 #include <algorithm>
 #include <array>
 #include <utility>
@@ -16,6 +17,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
     rows.clear();
     header.clear(); hint.clear();
     const auto& p=saves.pilot;
+    const bool canResume=::game::chapters.resume(p);
     const auto& o=options;
     const auto mode=[&] {adjust(Action::mode,"Flight model",o.controlName());};
     const auto aircraft=[&] {adjust(Action::aircraft,"Aircraft",Options::plane(o.aircraft));};
@@ -23,7 +25,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
     switch(page) {
         case Page::none: return;
         case Page::title:
-            if(features::campaign) next(Page::campaign,"Campaign",p.continuing()?"Continue":"");
+            if(features::campaign) next(Page::campaign,"Campaign",canResume?"Continue":"");
             else add(Action::locked,"Campaign","In preparation");
             next(Page::free,"Free Flight");
             if(features::range) next(Page::range,"Practice Range");
@@ -46,15 +48,20 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             hint="01   /   WET FEET     •     FORT LOOFAH";
             if(!saves.ready) add(Action::locked,"Reading logbook");
             else {
-                if(p.actComplete) {
+                if(p.campaign&&!canResume&&!(features::act_one&&p.actComplete)) {
+                    hint="Your saved flight is unavailable in this build.";
+                    add(Action::locked,"Checkpoint saved",std::string(sim::campaign::name(p.mission).row));
+                    next(Page::confirm,"New Campaign");
+                } else if(p.actComplete) {
                     hint="Act One complete. Replay a flight to collect missing medals.";
                     next(Page::missions,"Mission logbook","Act One complete");
                     next(Page::confirm,"New Campaign");
                 } else if(p.campaign) {
                     const auto& now=sim::campaign::name(p.mission);
                     add(Action::continueGame,"Continue",std::string(now.row));
-                    hint=std::string(Options::plane(p.campaignJet))+"  /  "+(p.mode?"Sim":"Easy")+
-                         (p.beat?"  /  Checkpoint "+std::to_string(p.beat):p.briefPending?"  /  Briefing":"  /  Departure");
+                    const auto where=p.beat?"Checkpoint "+std::to_string(p.beat):
+                        p.briefPending?"Briefing":routeLabel(p.mission,sim::outbound::Phase(p.section),p.station);
+                    hint=std::string(Options::plane(p.campaignJet))+"  /  "+(p.mode?"Sim":"Easy")+"  /  "+where;
                     next(Page::confirm,"New Campaign");
                 } else add(Action::newGame,"New Campaign");
                 aircraft(); mode();
@@ -68,10 +75,11 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             break;
         case Page::missions:
             header="MISSION LOGBOOK";
-            hint="Replay for medals. Your campaign checkpoint stays saved.";
+            hint=saves.warning().empty()?"Replay for medals. Your campaign checkpoint stays saved.":
+                "Replay for medals. Keep your place in this session.";
             for(int n=1;n<=::game::available;++n) {
                 const auto title=std::string(sim::campaign::name(n).row);
-                switch(p.entry(n)) {
+                switch(::game::chapters.entry(p,n)) {
                     using Entry=::game::LogEntry;
                     case Entry::locked:add(Action::locked,title,"Locked");break;
                     case Entry::start:add(Action::newGame,title,"Fly");break;
@@ -133,7 +141,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             add(Action::close,"Resume flight");
             if(!mission&&!sparring) {
                 next(Page::chart,"Florida chart","M");
-                add(saves.ready && !saves.readOnly ? Action::savePosition:Action::locked,"Save position");
+                add(saves.ready && !saves.readOnly() ? Action::savePosition:Action::locked,"Save position");
             }
             if(features::photo) add(Action::photo,"Photo mode","P");
             add(Action::checkpoint,mission?"Retry checkpoint":"Restart flight");
@@ -195,7 +203,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             adjust(Action::source,"Device",bindings.source==BindingMenu::Source::keyboard?"Keyboard":bindings.source==BindingMenu::Source::pad?"Gamepad":"Flight stick");
             for(std::size_t i=0;i<controlSlots.size();++i) {
                 if(bindings.source!=BindingMenu::Source::keyboard && controlSlots[i].slot>0) continue;
-                add(Action::rebind,controlSlots[i].name,bindings.value(int(i),pilot),int(i));
+                add(Action::rebind,controlSlots[i].label(o.invert),bindings.value(int(i),pilot),int(i));
             }
             backRow();
             hint=bindings.note.empty()?"Select a control to change it. Press Esc to go back.":bindings.note;
@@ -216,7 +224,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             header=victory?(replayMission?"REPLAY COMPLETE":number==sim::campaign::last?"ACT ONE COMPLETE":
                     number==1?"CLEAR TO TAXI":"MISSION COMPLETE"):"TRY AGAIN";
             hint=outcome;
-            const bool goHome=victory&&(replayMission?!p.continuing():number==::game::available);
+            const bool goHome=victory&&(replayMission?!canResume:number==::game::available);
             if(!victory)add(Action::checkpoint,"Retry checkpoint");
             else if(goHome)add(Action::backToTitle,"Return to title");
             else if(replayMission)
@@ -269,7 +277,7 @@ void Menu::change(const Row& r,int by,Command& request,engine::input::Actions& p
             o.upscale=cycle(o.upscale,by,int(Options::scaling.size()));
             if(o.upscale)o.msaa=false;
             request.graphics=true;break;
-        case Action::rebind: bindings.begin(r.arg,pilot);return;
+        case Action::rebind: bindings.begin(r.arg,pilot,o.invert);return;
         case Action::source:
             bindings.source=bindings.source==BindingMenu::Source::keyboard?BindingMenu::Source::pad:
                 bindings.source==BindingMenu::Source::pad?BindingMenu::Source::joystick:BindingMenu::Source::keyboard;

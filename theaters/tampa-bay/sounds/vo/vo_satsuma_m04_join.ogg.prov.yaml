@@ -1,0 +1,56 @@
+author_role: sound
+caption_id: m04.join
+character: Satsuma
+date: '2026-12-30'
+edits: Mono cuts at [15.61, 17.91] s, bandpass, soft saturation and level match, radio contacts
+license: generated-sound
+prompt: '{"caption":{"description":"Continue this same pilot’s close, dry studio recording. The flight lead is giving a
+  friend pointers on formation flying over the coast in an air show. Gentle authority, calm natural rhythm, clear endings.
+  Maintain the same voice and distance in all three readings. Leave clean quiet air between calls.","language":"en"},"seconds":64.8,"transcript":[{"start":0.4,"end":2.65,"text":"Take
+  my wing. Match my height."},{"start":3.44,"end":5.65,"text":"Ease into the bank. Hold it."},{"start":6.45,"end":8.92,"text":"[encouraging]
+  High sweep or low pass. Your call."},{"start":9.62,"end":11.91,"text":"Climb with me. Watch the coast."},{"start":12.67,"end":15,"text":"Follow
+  the curves. Keep it smooth."},{"start":15.71,"end":17.98,"text":"Back in formation. Level off."},{"start":18.71,"end":21.04,"text":"[gently]
+  Ease down. Small corrections."},{"start":22,"end":24.25,"text":"Take my wing. Match my height."},{"start":25.04,"end":27.25,"text":"Ease
+  into the bank. Hold it."},{"start":28.05,"end":30.52,"text":"[encouraging] High sweep or low pass. Your call."},{"start":31.22,"end":33.51,"text":"Climb
+  with me. Watch the coast."},{"start":34.27,"end":36.6,"text":"Follow the curves. Keep it smooth."},{"start":37.31,"end":39.58,"text":"Back
+  in formation. Level off."},{"start":40.31,"end":42.64,"text":"[gently] Ease down. Small corrections."},{"start":43.6,"end":45.85,"text":"Take
+  my wing. Match my height."},{"start":46.64,"end":48.85,"text":"Ease into the bank. Hold it."},{"start":49.65,"end":52.12,"text":"[encouraging]
+  High sweep or low pass. Your call."},{"start":52.82,"end":55.11,"text":"Climb with me. Watch the coast."},{"start":55.87,"end":58.2,"text":"Follow
+  the curves. Keep it smooth."},{"start":58.91,"end":61.18,"text":"Back in formation. Level off."},{"start":61.91,"end":64.24,"text":"[gently]
+  Ease down. Small corrections."}]}
+
+  {"caption":{"description":"A clean, unscored professional stereo sound effects reel for an original comedy adventure.
+  Each source is isolated and alone with no other sounds. Three clearly separated variations per cue, reset the perspective
+  with each change in the timed list. No voice, no music, no clapper."},"seconds":41,"sections":[{"start":0,"end":2,"label":"half
+  1","description":"Hard round pellets shaken three times in a small half empty plastic bottle, short short long. Loose
+  and countable."},{"start":2,"end":4,"label":"half 2","description":"Hard round pellets shaken three times in a small half
+  empty plastic bottle, short short long. Loose and countable."},{"start":4,"end":6,"label":"half 3","description":"Hard
+  round pellets shaken three times in a small half empty plastic bottle, short short long. Loose and countable."},{"start":6,"end":7.45,"label":"cap
+  1","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":7.45,"end":8.9,"label":"cap
+  2","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":8.9,"end":10.35,"label":"cap
+  3","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":10.35,"end":12.35,"label":"rush
+  1","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":12.35,"end":14.35,"label":"rush
+  2","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":14.35,"end":16.35,"label":"rush
+  3","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":16.35,"end":18.05,"label":"cheeks
+  1","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":18.05,"end":19.75,"label":"cheeks
+  2","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":19.75,"end":21.45,"label":"cheeks
+  3","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":21.45,"end":23.05,"label":"fabric
+  1","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":23.05,"end":24.65,"label":"fabric
+  2","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":24.65,"end":26.25,"label":"fabric
+  3","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":26.25,"end":27.55,"label":"card
+  1","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":27.55,"end":28.85,"label":"card
+  2","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":28.85,"end":30.15,"label":"card
+  3","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":30.15,"end":31.75,"label":"confirm
+  1","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":31.75,"end":33.35,"label":"confirm
+  2","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":33.35,"end":34.95,"label":"confirm
+  3","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":34.95,"end":36.95,"label":"pencil
+  1","description":"Sharp pencil quickly writing one word on paper, then tapping the page."},{"start":36.95,"end":38.95,"label":"pencil
+  2","description":"Sharp pencil quickly writing one word on paper, then tapping the page."},{"start":38.95,"end":40.95,"label":"pencil
+  3","description":"Sharp pencil quickly writing one word on paper, then tapping the page."}]}'
+role: sound
+sha256: fcb8a8b9803626e5527bf996e022e55920c60243927dc06c66ba8da447801eb5
+source: chatgpt-sound-generator
+take:
+- act1_satsuma_span
+- pilot
+tool: Sound by OpenAI

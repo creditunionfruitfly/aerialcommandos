@@ -98,6 +98,20 @@ struct Advisory {
     bool dropSolution{}, inBasket{}, obstructed{};
 };
 
+struct Route {
+    // Serialized by ordinal. Append new approaches after existing ones.
+    enum class Phase { none, trail, tail, flock, tank, fork, lakes, marsh, city, arrived,
+                       sweep, outer, breakAway, rack, lines, wide, tight, inlet, bay,
+                       form, bank, display, highPass, lowPass, join, trim,
+                       search, echoFork, north, south, raceNorth, raceSouth,
+                       refillNorth, refillSouth, wakeNorth, wakeSouth, deep };
+    Phase phase{};
+    int station{}, signalTicks{};
+    bool high{true}, tracking{}, heard{};
+    float signal{};
+    glm::vec3 alternate{0.f};
+};
+
 struct Encounter {
     bool campaign{}, sparring{};
     int mission{}; // One-based campaign number, zero in Free Flight and the Practice Range.
@@ -108,6 +122,7 @@ struct Encounter {
     Difficulty difficulty{Difficulty::regular};
     Stock stock{};
     Advisory hud{};
+    Route route{};
     Bottle bottle{};
     std::array<Vessel, int(pool_sizes::vessels)> vessels{};
     std::array<Pilot, int(pool_sizes::pilots)> pilots{};
@@ -138,6 +153,7 @@ struct Terrain {
 float rangeMargin(glm::vec3 absolute);
 Encounter wetFeet(State& player, Beat from = Beat::departure);
 Stock loadout(Jet jet);
+glm::vec3 serviceLane(glm::vec3 tanker, float heading);
 Encounter practice(Jet jet = Jet::tangent, bool sparring = false);
 void combat(Encounter& fight, State& player, const CombatInput& input,
             const Environment& world = {}, const Terrain& terrain = {});

@@ -1,0 +1,27 @@
+{
+  "fps": 60,
+  "size": [1280, 720],
+  "steps": [
+    {"press": ["enter","digit4","down"]},
+    {"wait": true,"frames": 18},
+    {"hold": ["s"],"frames": 66},
+    {"wait": true,"frames": 96},
+    {"shot": "sonar"},
+    {"wait": true,"frames": 910},
+    {"shot": "deep"},
+    {"wait": true,"frames": 186},
+    {"shot": "dip"},
+    {"wait": true,"frames": 110},
+    {"shot": "rise"},
+    {"wait": true,"frames": 37},
+    {"shot": "crest"},
+    {"wait": true,"frames": 61},
+    {"shot": "ebb"},
+    {"wait": true,"frames": 106},
+    {"shot": "echo"},
+    {"wait": true,"frames": 70},
+    {"shot": "scan"},
+    {"wait": true,"frames": 135},
+    {"shot": "track"}
+  ]
+}

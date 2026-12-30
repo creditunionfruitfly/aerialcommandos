@@ -2,7 +2,7 @@
 // Each flight uses a real WebGPU player with a fresh, isolated logbook.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {existsSync,writeFileSync} from 'node:fs'
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {chromium} from 'playwright'
 import {serve} from '../site/serve.mjs'
@@ -91,7 +91,42 @@ async function play({inputs,ticksPerSample,hz}) {
 
 const takeoff=(power,up)=>power+' for power. Raise the nose with '+up+' at 156 kt / 80 m/s.'
 
-async function keyboardTips({state,key,select,shot}) {
+// Skip while the gulp is live. The next order and a single engine idle
+// should be audible on the runway after the briefing fades have finished.
+async function interruptGulp(page,{state,shot}) {
+  const {gulp_s:gulp,pencil_s:pencil}=JSON.parse(readFileSync('data/cinema.json')).briefing
+  const {skip_hold_s:hold}=JSON.parse(readFileSync('data/play.json')).simulation
+  const {fade_s:fade}=JSON.parse(readFileSync('data/mix.json')).flight
+  const end=Date.now()+60000
+  const observe=()=>{
+    assert.ok(Date.now()<end,'Briefing or audio clock did not advance')
+    return state()
+  }
+  let s=await observe()
+  while(s.mode==='briefing'&&s.sceneSeconds<(gulp+pencil)/2-hold)s=await observe()
+  assert.equal(s.mode,'briefing')
+  let last=0,started=false
+  await page.keyboard.down('q')
+  try {
+    while(s.mode==='briefing') {
+      last=s.sceneSeconds
+      started||=s.sound.voices.some(v=>v.sound==='fx/fx_vitamins_gulp_01')
+      s=await observe()
+    }
+  } finally {await page.keyboard.up('q')}
+  assert.ok(started&&last>=gulp&&last<pencil,'Missed the gulp window at '+last)
+  const settled=s.sound.time+2*fade
+  while(s.sound.time<settled)s=await observe()
+  const takeoff=await shot('interrupted')
+  assert.equal(takeoff.mode,'sim')
+  const voices=takeoff.sound.voices.map(v=>v.sound)
+  assert.ok(!voices.some(n=>/vitamins_|pencil|m01_brief/.test(n)),'Briefing cue carried onto runway')
+  assert.equal(voices.filter(n=>n.endsWith('loop_tangent_idle')).length,1)
+  assert.ok(voices.some(n=>n.includes('m01_takeoff')))
+  console.log('Interrupted at',last,'s, runway mix at',takeoff.sound.time,'s')
+}
+
+async function keyboardTips({state,key,hold,select,shot}) {
   const end=Date.now()+120000
   let s=await state()
   while(s.mode==='briefing'||!s.viewReady) {
@@ -100,6 +135,17 @@ async function keyboardTips({state,key,select,shot}) {
   }
   assert.ok(s.mode==='sim'&&s.grounded&&s.campaign)
   assert.equal(s.advice,takeoff('Left Shift','S'))
+  const pitchHistory=async(down,up)=>{
+    // Read the rendered action history. Exercise both signs on each
+    // setting so a previous entry cannot satisfy the next assertion.
+    for(const [button,sign] of [[down,'-'],[up,'+']]) {
+      await hold(button,12)
+      const footer=(await state()).actions
+      assert.ok(footer.split(/\s{2,}/).includes('pitch '+sign),
+        button+' should show pitch '+sign+', saw '+footer)
+    }
+  }
+  await pitchHistory('w','s')
   const edit=async()=>{
     await key('Escape')
     await select('Options')
@@ -114,12 +160,17 @@ async function keyboardTips({state,key,select,shot}) {
   await select('Invert pitch')
   await resume()
   assert.equal((await state()).advice,takeoff('Left Shift','W'))
+  await pitchHistory('s','w')
 
   await edit()
   await select('Edit bindings')
-  // Inverted pitch uses the forward part of the physical stick for nose up.
-  await select('Nose down')
+  // Rebind by the effect the menu promises with pitch inverted.
+  await select('Nose up')
+  assert.equal((await shot('inverted-waiting')).selected,'Nose up')
   await key('j')
+  await select('Nose down')
+  await key('u')
+  assert.equal((await shot('inverted-bindings')).selected,'Nose down')
   await select('Power up')
   await key('k')
   await key('Escape') // Controls
@@ -128,6 +179,19 @@ async function keyboardTips({state,key,select,shot}) {
   const tip=await shot('remapped')
   assert.ok(tip.grounded&&tip.throttle>s.throttle,'Rebound power key did not move the throttle')
   assert.equal(tip.advice,takeoff('K','J'))
+  await pitchHistory('u','j')
+
+  // Reversing the axis again must exchange the two remapped directions.
+  await edit()
+  await select('Invert pitch')
+  await resume()
+  assert.equal((await state()).advice,takeoff('K','U'))
+  await pitchHistory('j','u')
+  await edit()
+  await select('Restore bindings')
+  await resume()
+  assert.equal((await state()).advice,takeoff('Left Shift','S'))
+  await pitchHistory('w','s')
 }
 
 function checkPrompts(trace,win) {
@@ -181,6 +245,48 @@ async function freeFlightTips({state,key,select,shot}) {
   }
 }
 
+// Refuse only this disposable profile's pilot storage. Settings, assets,
+// the campaign and the input stream use their ordinary paths.
+const noticeMs=1000*JSON.parse(readFileSync('data/play.json','utf8')).simulation.notice_s
+function disabledStorage() {
+  const open=IDBFactory.prototype.open
+  IDBFactory.prototype.open=function(name,...args) {
+    if(String(name).startsWith('raysynapse/'))throw new DOMException('Storage unavailable','SecurityError')
+    return open.call(this,name,...args)
+  }
+}
+
+async function checkWriteRecovery(page,{key,select,state,shot,ready}) {
+  // Make an explicit save fail, then allow the next save on the same slot.
+  await page.evaluate(()=>{
+    const normal=IDBDatabase.prototype.transaction
+    IDBDatabase.prototype.transaction=function(stores,mode,...args) {
+      if(this.name.startsWith('raysynapse/')&&mode==='readwrite')
+        throw new DOMException('Insufficient space','QuotaExceededError')
+      return normal.call(this,stores,mode,...args)
+    }
+    window.restoreQuota=()=>{IDBDatabase.prototype.transaction=normal}
+  })
+  const save=async failed=>{
+    await select('Save position')
+    const end=Date.now()+10000
+    while(Boolean((await state()).saveWarning)!==failed)assert.ok(Date.now()<end,'Save status did not change')
+    await key('Escape')
+  }
+  await key('Escape')
+  await save(true)
+  await page.waitForTimeout(noticeMs+500)
+  assert.equal((await shot('full-disk')).saveWarning,'Save failed. Progress at risk')
+  await page.evaluate(()=>restoreQuota())
+  await save(false)
+  assert.equal((await shot('retry-save')).saveWarning,'')
+  await page.reload()
+  await ready()
+  const end=Date.now()+20000
+  while(!(await state()).logbook)assert.ok(Date.now()<end,'Retry did not reopen')
+  assert.equal((await state()).bookmark,true)
+}
+
 async function rehearse(browser,url,which) {
   const folder=resolve(process.env.EVIDENCE_DIR??'builds/qa/sim',which)
   const tape=which==='win'||which==='loss'?JSON.parse(execFileSync(pilot,[which],{encoding:'utf8'})):null
@@ -193,17 +299,31 @@ async function rehearse(browser,url,which) {
       writeFileSync(join(folder,'pad.json'),JSON.stringify(tape))
       await page.addInitScript(attachController)
     }
+    if(which==='loss')await page.addInitScript(disabledStorage)
     await page.goto(url)
     await ready()
     const end=Date.now()+120000
     while(!(await state()).logbook)assert.ok(Date.now()<end,'Logbook did not open')
     assert.equal((await state()).savedCampaign,false)
+    const warning=which==='loss'?'Progress lasts until exit':''
+    if(warning) {
+      await page.waitForTimeout(noticeMs+500)
+      assert.equal((await shot('session-only')).saveWarning,warning)
+    }
     if(which==='free') {
       await freeFlightTips(ui)
+      await checkWriteRecovery(page,ui)
       assert.deepEqual(errors,[])
       return
     }
+    if(which==='keyboard') {
+      await select('Flight Manual')
+      const manual=await shot('keyboard-defaults')
+      assert.deepEqual([manual.page,manual.selected],['help','View or edit bindings'])
+      await ui.key('Escape')
+    }
     await select('Campaign')
+    assert.equal((await shot('campaign')).saveWarning,warning)
     await select('Flight model')
     await select('New Campaign')
     if((await state()).mode==='opening')await skipMovie('Sim '+which+' skip',async()=>{
@@ -213,16 +333,26 @@ async function rehearse(browser,url,which) {
       } finally {await page.keyboard.up('q')}
     })
     if(!tape) {
+      if(process.env.SKIP_DURING_GULP==='1')await interruptGulp(page,ui)
       await keyboardTips(ui)
       assert.deepEqual(errors,[])
       return
     }
     const {flight:s,trace}=await page.evaluate(play,tape)
     writeFileSync(join(folder,'flight.json'),JSON.stringify(trace))
+    // On a win the debrief page exists behind the best-pass replay.
+    // Wait for the visible choices, including a released stick.
+    const deadline=Date.now()+60000
+    for(;;) {
+      const current=await state()
+      if(current.mode==='paused'&&current.page==='debrief'&&current.selected)break
+      assert.ok(Date.now()<deadline,'Debrief did not appear after the flight')
+    }
     const endState=await shot('finish')
     console.log(which,s.ticks,'ticks',s.hits,'hits',s.pops,'pops',s.medals,'medal mask',s.commit)
     assert.deepEqual(errors,[])
     assert.equal(endState.page,'debrief')
+    assert.equal(endState.saveWarning,warning)
     assert.equal(s.result,which==='win'?1:2)
     assert.equal(s.medals,which==='win'?3:0)
     checkPrompts(trace,which==='win')
@@ -239,7 +369,8 @@ const remote=process.argv[2]
 const local=remote?null:await serve()
 const url=new URL(remote??local.url)
 url.search=new URLSearchParams({quality:'low',locale:'en-US'})
-const browser=await chromium.launch({headless:true,channel:'chromium'})
+const args=process.env.NO_AUDIO_DEVICE==='1'?['--disable-audio-output']:[]
+const browser=await chromium.launch({headless:true,channel:'chromium',args})
 try {
   for(const which of ['loss','win','keyboard','free'])await rehearse(browser,url.href,which)
 } finally {

@@ -123,6 +123,14 @@ Run `pnpm map` to verify files or Git LFS pointer identities. To rebake from the
 
 The stored grids are little-endian signed decimetres. Each file starts with a 32-byte `FLA1` header, followed by length-prefixed independent [zlib streams](https://www.rfc-editor.org/rfc/rfc1950.html) using [DEFLATE](https://www.rfc-editor.org/rfc/rfc1951.html). Strips reset the height predictor at each row. This permits a bounded amount of decompression per frame.
 
+### Western approach from Clearwater
+
+The noon flight first looks southeast toward the barrier islands. Fly parallel to the long pale shore before turning into the Gulf. On the return use the changing outline of open shelf, keys, urban peninsula and protected bay as orientation. The land crossing is quiet. The orange drops belong to fictional barges on open water.
+
+The [regional surveys](../../data/world/stream.json) add three 32 km squares in a strip west of the original corridor and one over the coast north of it. The western strip is entirely wet. All four share the existing 40 m format and the six-region flight cache. Their combined transfer is 879,690 bytes on demand. The skyway and city keep their 10 m surveys.
+
+Under `clearwater-west` the [manifest](../../theaters/florida/manifest.json) records the Annual NLCD 2024 request, two USGS 3DEP inputs and nine NOAA CUDEM overviews with NAVD88 confirmed in their headers. Two independent requests for the new land-cover window on 30 December gave identical checksums. The [CPU flight](../../tests/world/destinations.cpp) follows both the wide and tight offshore turns. It checks flight coverage and a wet surface under both sweeps. Run `pnpm map` to verify the western joins and `ctest --preset cpu -R 'destinations|tiles'` with the payloads present.
+
 ### Direct flight up the Bay
 
 The five 16 km grids line up on a common 10 m lattice in EPSG 3086. Each cell below gives the key and the northing and easting of the upper left corner. The empty corner in the northwest uses the coarser regional coverage.

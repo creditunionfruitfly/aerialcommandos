@@ -54,6 +54,7 @@ std::string trimLine(std::string s,std::size_t limit) {
     return s;
 }
 void manual(Canvas& c,float x,float y,float breadth) {
+    c.right("KEYBOARD DEFAULTS",x+breadth,y,14,fog,1);
     constexpr std::array labels{"FLIGHT", "CAMERA", "CARRIAGE", "RECOVERY"};
     constexpr std::array copy{
         "Shift adds power. X slows down. Pull S at 156 kt for take-off. W lowers the nose. A and D bank. Q and E steer.",
@@ -81,7 +82,7 @@ void titleScreen(Canvas& c,int selected,const ::game::Saves& saves,bool captions
             area.h=display::deck_locked*layout.scale;
             area.y+=(display::deck_ribbon-display::deck_locked)*.5f*layout.scale;
         }
-        draw(area,layout.print(row,row==selected,features::campaign,saves.pilot.continuing()));
+        draw(area,layout.print(row,row==selected,features::campaign,::game::chapters.resume(saves.pilot)));
     }
     draw(layout.place(Deck::offline),Deck::uv(Deck::offline));
 
@@ -96,11 +97,12 @@ void titleScreen(Canvas& c,int selected,const ::game::Saves& saves,bool captions
     hint(left,"SPACE","Quick flight");
     hint(left+183,"ENTER","Select");
     const auto build=std::string(GAME_COMMIT).substr(0,8);
-    const auto message=saves.notice>0?saves.note:"FORT LOOFAH     /     "+build;
+    const auto warning=saves.warning();
+    const auto message=warning.empty()?(saves.notice>0?saves.note:"FORT LOOFAH     /     "+build):std::string(warning);
     // The orange throttle catches the light directly behind the build number.
     constexpr auto plate=display::deck_build;
-    if(saves.notice<=0)c.rect(c.w-left-plate.x+10,c.h-52,plate.x,plate.y,fade(ink,plate.z),4);
-    c.right(message,c.w-left,c.h-48,13,fog,1,true);
+    if(saves.notice<=0||!warning.empty())c.rect(c.w-left-plate.x+10,c.h-52,plate.x,plate.y,fade(ink,plate.z),4);
+    c.right(message,c.w-left,c.h-48,13,warning.empty()?fog:amber,warning.empty()?1.f:0.f,true);
 }
 }
 
@@ -120,7 +122,8 @@ void Menu::arrange(const Layout& view) {
         width=mapX-x-30;
         y=317;
     }
-    const int room=std::max(2,int((view.h-y-100.f)/line));
+    const auto clearance=display::menu_hint_bottom+display::menu_hint_gap;
+    const int room=std::max(2,int((view.h-y-clearance)/line));
     visible=std::min(room,int(rows.size()));
     first=std::clamp(first,std::max(0,selected-visible+1),selected);
     first=std::min(first,int(rows.size())-visible);
@@ -281,11 +284,13 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
         c.rect(x+width+8,y+ratio*float(first)*line,3,ratio*float(visible)*line-4,amber);
     }
     const auto& description=note.empty()?hint:note;
-    c.label(description,x,std::min(sh-109,y+float(visible)*line+9),16,note.empty()?fog:amber,Canvas::Align::left,0,false,width+8);
+    c.label(description,x,std::min(sh-display::menu_hint_bottom,y+float(visible)*line+display::menu_hint_gap),16,note.empty()?fog:amber,Canvas::Align::left,0,false,width+8);
     c.rect(0,sh-51,sw,51,fade(ink,.91f));
     c.rect(0,sh-51,sw,1,fade(fog,.27f));
     c.label("ESC    Back      /      ENTER    Select      /      Arrows    Navigate",x,sh-36,15,white);
     const std::string build=std::string(GAME_COMMIT).substr(0,8);
-    c.right(saves.notice>0?saves.note:"FORT LOOFAH     /     "+build,sw-x,sh-35,13,fog,1);
+    if(const auto warning=saves.warning();!warning.empty())
+        c.right(warning,sw-x,sh-35,15,amber);
+    else c.right(saves.notice>0?saves.note:"FORT LOOFAH     /     "+build,sw-x,sh-35,13,fog,1);
 }
 } // namespace ui

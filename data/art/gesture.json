@@ -1,5 +1,6 @@
 {
-  "_source": "Flight rig in data/art/fit.json. docs/canon.md and data/gags.json set the beat lengths, bottle height and pellet diameter. All paths, flex angles, hand contacts, normalized timing, lens crop and animation curves below are original animation design values in metres, seconds and degrees.",
+  "_source": "Flight rig in data/art/fit.json. docs/canon.md and data/gags.json set the beat lengths, bottle height and pellet diameter. All paths, flex angles, hand contacts, normalized timing, lens crop and animation curves below are original animation design values in metres, seconds and degrees. The briefing eye is the fixed B02_Call lens in data/art/previs.json. The wrist turn fits the lens angle in the bottle frame at eleven evenly spaced tilt weights using constant, linear and cubic terms. The label centre comes from data/art/design.json.",
+  "briefing_eye": [0.246,1.163,-3.175], "briefing_roll_deg": [-8.946,-13.241,32.569],
   "jaw_open_deg": 23, "lift_head_deg": 21, "look_bottle_deg": 6, "ear_fold_deg": 39,
   "throttle_grip": [-0.025,0.019,0.066], "elbow_pole": [-0.85,-0.65,0.12],
   "hold": [-0.273,0.988,-2.542], "pour": [-0.153,1.238,-2.574],

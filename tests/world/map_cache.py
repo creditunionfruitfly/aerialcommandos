@@ -35,6 +35,34 @@ class CachedOnly(unittest.TestCase):
                 sources.read(url, path.name, 3)
 
 
+class InlandWater(unittest.TestCase):
+    def test_bounded_adjustment_only_inside_unmeasured_water(self):
+        margin = next(row["margin"] for row in tiles.STREAM["regions"]["extensions"] if "margin" in row)
+        scale = tiles.ENC["height_scale"]
+        original = np.full((9, 7), -round(tiles.ENC["min_depth_m"]*scale), dtype=np.int16)
+        cover = np.full_like(original, 11, dtype=np.uint8)
+        measured = np.zeros_like(original, dtype=bool)
+        # Dry bank, measured depth, offshore class, full-depth fallback.
+        original[0, 0] = round(tiles.ENC["min_height_m"]*scale)
+        measured[1, 0] = True
+        cover[2, 0] = 250
+        original[3, 0] = -round(tiles.ENC["inland_depth_m"]*scale)
+        cut = dict(height=original.copy(), cover=cover, measured=measured)
+        padding = tiles.STREAM["regions"]["guard"]
+        guarded = np.pad(cover, padding, constant_values=11)
+        bed = tiles.inland_bed(cut, guarded, margin)
+        np.testing.assert_array_equal(bed[:4, 0], original[:4, 0])
+        np.testing.assert_array_equal(bed < 0, original < 0)
+        np.testing.assert_array_equal(cut["height"], original)
+        self.assertEqual((original-bed).min(), 0)
+        self.assertEqual((original-bed).max(), round(margin["bound_m"]*scale))
+        self.assertEqual(bed.min(), original.min())
+        with self.assertRaisesRegex(ValueError, "adjacent cells"):
+            tiles.inland_bed(cut, cover, margin)
+        with self.assertRaisesRegex(ValueError, "adjacent cells"):
+            tiles.inland_bed(cut, guarded[:, :-1], margin)
+
+
 class CoastalSand(unittest.TestCase):
     def test_only_two_verified_negative_grades_submerge_sand(self):
         # Sand, an exposed beach, a missing survey, an exact threshold,

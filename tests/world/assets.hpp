@@ -12,7 +12,8 @@
 
 namespace world::test {
 inline std::filesystem::path directory() {
-    return std::filesystem::path(__FILE__).parent_path().parent_path().parent_path() / "theaters/florida";
+    return std::filesystem::path(__FILE__).lexically_normal().parent_path().parent_path().parent_path() /
+           "theaters/florida";
 }
 inline bool ci() {
 #ifdef _MSC_VER

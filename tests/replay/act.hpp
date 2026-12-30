@@ -8,6 +8,7 @@
 #include "peel_data.hpp"
 #include "play_data.hpp"
 #include "sim/campaign.hpp"
+#include "sim/coast.hpp"
 #include "sim/encounter.hpp"
 #include "world/geo.hpp"
 #include "world/sea.hpp"
@@ -37,9 +38,9 @@ struct Sortie {
     int cinematic{};
     explicit Sortie(int number, Mode mode, Jet type, Beat from = Beat::departure) :
         jet(onRunway(mode,type)), f(route::launch(jet, number, from)) { recording.reset();shiftIfNeeded(); }
-    explicit Sortie(const game::Logbook& save) :
+    explicit Sortie(const game::Logbook& save,bool extended=false) :
         jet(onRunway(Mode(save.mode),save.campaignJet)),
-        f(save.launch(jet,save.mission,Difficulty(save.difficulty))) { recording.reset();shiftIfNeeded(); }
+        f(save.launch(jet,save.mission,Difficulty(save.difficulty),extended)) { recording.reset();shiftIfNeeded(); }
 
     void shiftIfNeeded() {
         auto delta = glm::vec3(jet.position.x,0,jet.position.z);
@@ -57,8 +58,9 @@ struct Sortie {
         const auto at = jet.position + origin;
         const Environment env{.ground = world::height(at.x,at.z), .runwayCenter = runway::center - origin,
                               .obstacle = world::obstacle,
-                              .noBail = f.mission == route::precision || world::protectedFlight(at.x,at.z)};
-        step(jet, axes, env);
+                              .noBail = f.mission == route::precision || outbound::coastal(f) ||
+                                        world::protectedFlight(at.x,at.z)};
+        step(jet, coast::controls(jet,f,axes), env);
         combat(f, jet, buttons, env, {world::height, world::blocked, world::sea::height});
         recording.record(jet,f,origin);
         if (f.beat != before) {

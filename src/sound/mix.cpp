@@ -4,12 +4,19 @@
 #include "gesture.hpp"
 #include "boss_data.hpp"
 #include "sim/campaign.hpp"
+#include "sim/outbound.hpp"
 #include <cmath>
 
 namespace audio {
 namespace m=mix_levels;
 namespace g=s::groups;
 namespace act=sim::campaign;
+
+namespace {
+std::string_view missionCall(const sim::Encounter& f) {
+    return sim::outbound::active(f)?sim::outbound::line(f):act::scene(f).cue;
+}
+} // namespace
 
 Deck::Deck(const std::filesystem::path& root):sounds(root/"sounds",{.volume=host::quiet?0.f:1.f}) {
     engines=sounds.group("engines");
@@ -21,6 +28,7 @@ Deck::Deck(const std::filesystem::path& root):sounds(root/"sounds",{.volume=host
     (void)sounds.duck(g::music,g::speech);
     const s::Duck rule{.volume=m::radio_dip,.attack=m::dip_attack_s,.from=m::dip_hz};
     (void)sounds.duck(engines,g::speech,rule);
+    (void)sounds.duck(surroundings,g::speech,{.volume=m::radio_ambience,.attack=m::fade_s});
     (void)sounds.duck(engines,vitamins,rule);
     (void)sounds.hold(weapons,m::weapons_peak);
     (void)sounds.save("Canopy",{{engines,m::cockpit_gain,m::cockpit_hz}});
@@ -55,6 +63,7 @@ void Deck::silence() {
     currentCall=followUp={};
     pendingVoice=nullptr;
     voice={};
+    ignition={};
     shore={};
     sounds.stop(g::effects,m::fade_s); sounds.stop(g::speech,m::fade_s);
     sounds.stopMusic({.when=s::When::now,.fade=title_mix::fade_s});
@@ -96,8 +105,21 @@ void Deck::prepare(int mission) {
     if(mission<act::swans)return;
     const auto prefix="m0"+std::to_string(mission)+".brief.";
     for(const auto& line:radio::lines)
-        if(line.id.starts_with(prefix)||line.id==act::plan(mission).beats.front().cue)
+        if(line.id.starts_with(prefix)||line.id==act::plan(mission).beats.front().cue||
+           (mission==act::swans&&line.id==act::swanRadio::trail)||
+           (mission==act::precision&&line.id==act::needleRadio::form)||
+           (mission==act::submarine&&line.id==act::peelRadio::sonar))
             (void)sounds.load(line.file);
+}
+void Deck::brief(int mission) {
+    silence();
+    prepare(mission);
+    if(host::quiet)return;
+    // The ramp belongs to Fort Loofah even before an air start elsewhere.
+    // The engines bus ducks for the bottle and speech. Launch and skip
+    // fade it with the other effects before the flight loops take over.
+    (void)sounds.play("loops/loop_tangent_idle",{.volume=m::brief_idle,.pitch=m::idle_pitch_min,
+                                                .loop=true,.fade=m::fade_s,.group=engines});
 }
 void Deck::music(int index) {
     if(musicCue==index)return;
@@ -107,14 +129,19 @@ void Deck::music(int index) {
     const bool sub=chapter==act::submarine, travel=chapter>=act::swans;
     const auto name=(sub?gulf:travel?coastScore:fort)[std::size_t(index)];
     if(!bank.ready(sounds,name))return;
-    const s::Music score{.layers={{name,m::music_volume}},.tempo=sub?m::banana_bpm:travel?m::act1_bpm:m::tempo};
+    // Lift the quieter coastal approaches. Keep the unarmed span pass
+    // and every finale at the existing level.
+    const bool coastal=chapter>=act::swans&&chapter<=act::precision;
+    const auto layerGain=coastal&&index==0?m::coast_calm:
+                         coastal&&chapter!=act::precision&&index==1?m::coast_fight:m::music_volume;
+    const s::Music score{.layers={{name,layerGain}},.tempo=sub?m::banana_bpm:travel?m::act1_bpm:m::tempo};
     sounds.music(score,{.when=musicCue<0?s::When::now:s::When::bar,.fade=m::music_fade_s,.along=musicCue>=0});
     musicCue=index;
 }
 void Deck::launch(const sim::Encounter& f) {
     silence();
     prepare(f.mission);
-    if(f.mission>=act::swans)say(act::scene(f).cue,true);
+    if(f.mission>=act::swans)say(missionCall(f),true);
     if(host::quiet)return;
     airborne=true;
     coast=chapter==act::swans?"eola":chapter==act::submarine?"swell":chapter>=act::swans?"harbor":"shore";
@@ -210,9 +237,12 @@ void Deck::briefingGulp() {
     swallow=sounds.play("fx/fx_vitamins_gulp_01",{.volume=m::brief_gulp_gain,.fade=m::brief_foley_fade_s,
                         .from=m::brief_gulp_from_s,.group=vitamins});
 }
-void Deck::pencil() {
-    // The long second sound in the flight take would cover the new call sign.
+void Deck::finishGulp(bool pencil) {
+    // The second sound in the full flight take would cover Marmalade's
+    // last word in each briefing. Only the first one gets a pencil stroke.
     if(swallow)(void)sounds.stop(swallow,m::attack_s);
+    swallow={};
+    if(!pencil)return;
     (void)sounds.play("fx/fx_pencil_01",{.volume=m::brief_pencil_gain,.fade=m::brief_foley_fade_s,
                       .from=m::brief_pencil_from_s,.group=g::effects});
 }
@@ -227,7 +257,9 @@ void Deck::step(const sim::State& jet,const sim::State& previous,const sim::Inpu
         if(command.gear||jet.body.gearTarget!=previous.body.gearTarget)effect("gear_down");
         if(command.flaps||jet.body.flapTarget!=previous.body.flapTarget)effect("flaps");
         if(jet.grounded&&!previous.grounded)effect("touchdown");
-        if(lastPower<m::burner_at&&jet.throttle>=m::burner_at)effect("tangent_burner",engines);
+        // A correction across the detent can arrive before the first roar ends.
+        if(lastPower<m::burner_at&&jet.throttle>=m::burner_at&&(!ignition||!sounds.playing(ignition)))
+            ignition=sounds.play("fx/fx_tangent_burner_01",{.volume=m::burner_ignition,.group=engines});
         lastPower=jet.throttle;
     }
     if(!host::quiet&&f.bottle.visible) {
@@ -255,7 +287,7 @@ void Deck::step(const sim::State& jet,const sim::State& previous,const sim::Inpu
             say(event.subject==1?"call.vitamins.01":"call.vitamins.02");
         } else if(event.cue==C::line) {
             static constexpr std::array beats{"m01.departure","m01.range","m01.parade","m01.approach"};
-            if(f.mission>=act::swans)say(act::scene(f).cue,true);
+            if(f.mission>=act::swans)say(missionCall(f),true);
             else say(beats[std::size_t(f.beat)],true);
         } else if(event.cue==C::victory)say(f.mission>=act::swans?act::plan(f.mission).finishCue:"m01.finish",true);
         else if(event.cue==C::firedMissile&&captionLeft==0)say("call.missile");
@@ -331,7 +363,10 @@ void Deck::render(const sim::State& jet,const sim::Encounter& f,bool cockpit,boo
     volume(warning,f.hud.incoming?m::warning:0);
     volume(lock,f.stock.lock>=1&&f.stock.missiles>0?m::lock:0);
     volume(seek,f.stock.lock>0&&f.stock.lock<1&&f.stock.missiles>0?m::seek:0);
-    const bool action=f.beat==sim::Beat::range||f.beat==sim::Beat::parade||f.provoked>0;
+    // The new approaches stay on the departure beat even during a battle.
+    // Switch at the next bar for patrols, drop runs and racing scouts.
+    const bool action=f.beat==sim::Beat::range||f.beat==sim::Beat::parade||f.provoked>0||
+                      (sim::outbound::active(f)&&act::armed(f));
     const bool finale=f.beat==sim::Beat::approach||(chapter>=act::swans&&f.beat==act::final);
     music(finale?2:action?1:0);
 }

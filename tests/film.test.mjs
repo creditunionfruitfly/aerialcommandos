@@ -148,7 +148,9 @@ test('The briefing tape stays blank through the reply, then the salute plays',()
   assert.equal(cues.bottle_s-cues.rattle_s,gag.rattle.lead_before_picture_s)
   assert.ok(cues.call_sign_s>=cues.bottle_s+gag.beats.preflight.seconds*g.lower)
   assert.ok(cues.reply_s<cues.gulp_s&&cues.gulp_s<cues.pencil_s)
-  assert.ok(cues.pencil_s<cues.name_s&&cues.name_s>=first)
+  const mix=json('data/mix.json').flight
+  assert.ok(cues.pencil_s+mix.attack_s<cues.name_s,'The gulp tail covers the final order')
+  assert.ok(cues.name_s>=first)
   assert.ok(cues.salute_s>=cues.name_s)
   const act=json('data/audio/act.json')
   const ids=Object.keys(voices.lines).sort()
@@ -194,6 +196,10 @@ test('Act 1 pairs every authored line with the right actor, subtitle and take',(
   }
   const mix=json('data/mix.json').flight
   for(const [cue,score] of Object.entries(act.score))assert.equal(mix[cue+'_bpm'],score.tempo_bpm)
+  const review=json('data/measurement.json').radio
+  for(const cue of review.lines)assert.ok(lines[cue]?.file?.startsWith('vo/'),cue)
+  assert.ok(mix.burner_ignition>0&&mix.burner_ignition<mix.burner)
+  assert.ok(mix.radio_ambience>0&&mix.radio_ambience<1)
 })
 
 test('The Keys news bulletin, foley and fan tail have the approved words and timing',()=>{

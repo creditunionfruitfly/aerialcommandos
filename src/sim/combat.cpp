@@ -210,6 +210,10 @@ void combat(Encounter& f, State& player, const CombatInput& input, const Environ
     if (f.result != Result::flying) return;
     ++f.ticks;
     if (f.sinceHit < play::ticks(gag_limits::since_hit_s)) ++f.sinceHit;
+    if (outbound::active(f)) {
+        outbound::advance(f, player, input, world, terrain);
+        return;
+    }
     if (f.mission >= campaign::swans) {
         // A precision chase is entirely quiet, including outside the bridge
         // protection radius. The gate checks still run inside it.
@@ -278,5 +282,6 @@ void shift(Encounter& f, glm::vec3 delta) {
     f.hud.lead -= delta;
     f.hud.impact -= delta;
     f.hud.waypoint -= delta;
+    if (outbound::active(f)) f.route.alternate -= delta;
 }
 } // namespace sim

@@ -222,8 +222,8 @@ struct Sortie::Scene {
         // while hidden and slots change only at an intentional camera cut.
         const bool original=view==TankerView::boarding||(!jet.bailed&&jet.jet==sim::Jet::tangent);
         tanker.shape->time=time;
-        const auto placeTanker=[&](Prop& object,bool active) {
-            if(active&&fight.tanker&&view!=TankerView::hidden)object.pose(stage,glm::translate(mat4(1),fight.juiceBox));
+        const auto placeTanker=[&](Prop& object,bool selected) {
+            if(selected&&fight.tanker&&view!=TankerView::hidden)object.pose(stage,glm::translate(mat4(1),fight.juiceBox));
             else object.hide(stage);
         };
         placeTanker(originalTanker,original);
@@ -233,7 +233,7 @@ struct Sortie::Scene {
         else fleet.prepare(stage,fight.mission);
         if(flight) {
             plumage(fight);
-            course.place(stage,fight,lag);
+            course.place(stage,fight,lag,jet.position);
             breach.place(stage,fight,origin,lag);
         } else {
             course.hide(stage);

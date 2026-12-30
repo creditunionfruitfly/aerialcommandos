@@ -6,7 +6,7 @@ On 30 December 2026 an isolated WebGPU profile on an Apple M5 played the 90-seco
 
 | Flight | Simulated ticks | What was checked |
 | --- | ---: | --- |
-| Wet Feet | 10,463 | Takeoff, gunfire, paired locks, [turn home](../images/S3-south.png) and runway stop |
+| Wet Feet | 10,463 | Takeoff, gunfire, paired locks, turn home and runway stop |
 | Swan Song | 2,877 | Swap between two crossing swans and finish on the gold one |
 | High Tide | 6,274 | Four orange drops on moving decks |
 | Thread the Needle | 4,693 | Six gates and the [unarmed span crossing](../images/S3-span.png) |
@@ -16,11 +16,17 @@ Selecting Campaign after the final debrief opened the logbook without relaunchin
 
 ## Close-up and sound
 
-The [surface](../images/S3-emerge.png) and [pour](../images/S3-command.png) at `45712c31` show the revised cameras, bottle contact, whiskers and near eye. These are 960 × 540 WebGPU Low captures from [the focused boss flight](../../tests/replay/mission-05.json). The sonar ring disappears before the crew comes up. The cheeks and throat move in separate beats.
+The [surface](../images/S3-emerge.png) at `45712c31` and [pour](../images/S3-command.png) at `a07d5dfe` show the revised cameras, bottle contact, whiskers and near eye. The bottle turns in the paw so that the lens sees the full label. The boss replay checks the projected edges from the pour to the cheek bulge. These are 960 × 540 WebGPU Low captures from [the focused boss flight](../../tests/replay/mission-05.json). The sonar ring disappears before the crew comes up. The cheeks and throat move in separate beats.
 
 [Listen to 30 seconds in play](../images/S3-reveal.ogg) from the first test. The recording starts before Rind speaks and includes the rattle, clicks, pour, brief silence, gulp and return to play. It comes from the game mixer before the test browser’s muted output. The browser recorded two channels at 48 kHz. There is no microphone input. The five chapter recordings measured −23.8, −24.2, −24.8, −24.0 and −23.0 LUFS at the default in-game settings. The engine reported −23.91 LUFS at the end.
 
 The recording caught Satsuma interrupting Commando after a third of a second on the first puncture. The next build queues that order, leaves subsequent lock confirmations to the lock tone and adds a full-level meter run. The [speech edit](../../data/audio/act.json) and [mix levels](../../data/mix.json) record the choices.
+
+## Checkpoint radio
+
+On the short route at `a07d5dfe`, the [landing card](../images/S3-south.png) explains the southbound leg while Marmalade gives the final landing direction. The pilot finished Wet Feet in 10,467 ticks with the two standard medals and all four briefing lines.
+
+At the second Swan Song order, the pilot returned to the title, reloaded the page and chose Continue. The test delayed Satsuma’s audio until Pause. The [caption](../images/S3-continue.png) stayed visible for 141 flight ticks from the first audible sample after resume, covering the full 2.21 seconds. On the second reload, delivery came after the order expired. Neither the line nor its caption restarted. The HTTP test uses the same switch on the longer approach with the earlier tailing instruction.
 
 ## Reproduction
 

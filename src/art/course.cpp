@@ -2,6 +2,7 @@
 #include "formation.hpp"
 #include "course_art.hpp"
 #include "world/detail.hpp"
+#include <algorithm>
 #include <array>
 #include <cmath>
 
@@ -66,6 +67,48 @@ Scene gateLight(bool sonar) {
     return light(b,c::alpha);
 }
 
+// A broken perimeter makes the return readable without relying on green.
+// The unlit mesh is below the troughs, so the normal refraction, absorption
+// and Fresnel response of the water apply on every preset.
+Scene echoLight() {
+    Batch b;
+    const auto point=[](float angle,float radius) {
+        return radius*vec3(std::cos(angle),0,std::sin(angle));
+    };
+    const auto arc=[&](float a,float d,float inner,float outer,vec3 rim,vec3 tip) {
+        const auto start=b.next();
+        b.quad(point(a,inner),point(d,inner),point(d,outer),point(a,outer),rim);
+        b.mesh.vertices[start+2].color={tip,1};
+        b.mesh.vertices[start+3].color={tip,1};
+    };
+    const auto count=int(c::sonar_sections);
+    for(int i=0;i<count;++i) {
+        const auto a=turn*float(i)/c::sonar_sections;
+        const auto step=turn/c::sonar_sections;
+        const float peak=1-c::echo_band;
+        const auto crest=i%int(c::sonar_pips)==0?c::echo_tip:c::sonar;
+        arc(a,a+step,peak-c::echo_band,peak,c::echo_edge,crest);
+        arc(a,a+step,peak,1,crest,c::echo_edge);
+        arc(a,a+step*c::sonar_tick,1+c::echo_band,1+2*c::echo_band,c::echo_tip,c::echo_edge);
+    }
+    return light(b,c::alpha);
+}
+
+void ping(Stage& stage,Prop& pulse,const sim::Encounter& f,float lag,vec3 eye,float& sweep,bool changed) {
+    const auto at=f.hud.waypoint;
+    const auto range=glm::length(vec3(at.x,0,at.z)-eye);
+    if(range>=c::echo_far_m){pulse.hide(stage);return;}
+    const auto t=glm::fract(std::max(0.f,float(f.ticks)*sim::tick-lag)/c::echo_period_s);
+    const auto radius=std::lerp(c::echo_start_m,c::echo_end_m,t);
+    // Ease the return up from depth and sink it again before the reset.
+    const auto fade=std::max({1-glm::smoothstep(0.f,c::echo_rise,t),glm::smoothstep(c::echo_fall,1.f,t),
+                             glm::smoothstep(c::echo_near_m,c::echo_far_m,range)});
+    const auto y=-c::echo_depth_m-fade*fade*c::echo_sink_m;
+    const auto marker=glm::translate(mat4(1),vec3(at.x,y,at.z));
+    pulse.pose(stage,glm::scale(marker,vec3(radius,1,radius)),changed||t<sweep);
+    sweep=t;
+}
+
 Scene guideLight() {
     Batch b;
     outline(b,c::amber,[](float t) {
@@ -114,16 +157,33 @@ void Course::prepare(Stage& stage,int mission) {
         ensure(stage,streamers,"Wing vapour",vapour);
     } else if(mission==path::submarine) {
         ensure(stage,sonar,"Sonar gate",[]{return gateLight(true);});
+        ensure(stage,pulse,"Hydrophone return",echoLight);
     }
 }
 void Course::hide(Stage& stage) {
     channel.hide(stage);
     sonar.hide(stage);
+    pulse.hide(stage);
     chevron.hide(stage);
     streamers.hide(stage);
     checkpoint=gate=-1;
 }
-void Course::place(Stage& stage,const sim::Encounter& f,float lag) {
+void Course::place(Stage& stage,const sim::Encounter& f,float lag,vec3 eye) {
+    if(f.result==sim::Result::flying&&sim::outbound::sonar(f)) {
+        channel.hide(stage);
+        chevron.hide(stage);
+        streamers.hide(stage);
+        sonar.hide(stage);
+        if(!stage.alive(pulse.id))prepare(stage,f.mission);
+        const auto phase=int(f.route.phase);
+        const bool changed=phase!=checkpoint||gate!=f.route.station||high!=f.route.high;
+        ping(stage,pulse,f,lag,eye,sweep,changed);
+        checkpoint=phase;
+        gate=f.route.station;
+        high=f.route.high;
+        return;
+    }
+    pulse.hide(stage);
     if(!path::survey(f)||f.result!=sim::Result::flying) {
         hide(stage);
         return;
@@ -133,7 +193,10 @@ void Course::place(Stage& stage,const sim::Encounter& f,float lag) {
     (undersea?channel:sonar).hide(stage);
     if(!stage.alive(marker.id))prepare(stage,f.mission);
     const bool next=checkpoint!=int(f.beat)||gate!=f.hud.gate;
-    marker.pose(stage,formation::gate(f),next);
+    // The approach follows Satsuma along the coast. The fixed gate
+    // belongs to the final channel axis, after the formation turns in.
+    if(!undersea&&sim::outbound::active(f))marker.hide(stage);
+    else marker.pose(stage,formation::gate(f),next);
     checkpoint=int(f.beat);
     gate=f.hud.gate;
     const auto& lead=f.vessels.front();

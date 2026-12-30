@@ -118,7 +118,7 @@ struct Mesh {
             if (i<wood) sides(stem,i);
         }
         const auto swatch=Finish(unsigned(Finish::oak)+unsigned(sun*3));
-        const auto tint=glm::mix(paint::leaf,paint::pine,sun)*(1+parcel.variation);
+        const auto tint=glm::mix(paint::leaf,paint::pine,sun)*(1+parcel.variation)*site.tint;
         // Stagger three rings to keep the profile round on a bank.
         // Top and bottom project into the leaf map around the crown.
         const auto first=next(), low=first+3*canopy, high=low+1;

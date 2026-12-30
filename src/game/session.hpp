@@ -2,6 +2,7 @@
 #include "game/saves.hpp"
 #include "world/sea.hpp"
 #include "sim/combat.hpp"
+#include "sim/coast.hpp"
 #include "ui/menu.hpp"
 #include <cmath>
 
@@ -30,7 +31,8 @@ class Session : public Snapshot {
         // expired, awkward bank or empty rack cannot poison a checkpoint.
         checkpoint.current=current;
         checkpoint.origin=glm::vec3(0.f);
-        checkpoint.fight=progress.launch(checkpoint.current,fight.mission,fight.difficulty);
+        const bool extended=fight.route.phase!=sim::outbound::Phase::none;
+        checkpoint.fight=progress.launch(checkpoint.current,fight.mission,fight.difficulty,extended);
         checkpoint.fight.clean=false;
         if(!detached) {
             static_cast<Progress&>(saves.pilot)=progress;
@@ -50,7 +52,8 @@ class Session : public Snapshot {
     bool rescued{},needsBriefing{},onRamp{};
     bool replayMission() const {return detached;}
 
-    void start(ui::Action action,ui::Menu& menu,Saves& saves,bool airborne,int chapter=1) {
+    void start(ui::Action action,ui::Menu& menu,Saves& saves,bool airborne,int chapter=1,
+               bool fullApproach=false) {
         using A=ui::Action;
         // Relocating on the chart preserves the active aircraft, including a
         // resumed flight whose aircraft differs from the new-flight menu.
@@ -78,7 +81,7 @@ class Session : public Snapshot {
                     pilot.start(mode,menu.options.difficulty,selected);
                 } else if(action==A::startMission) {
                     detached=true;
-                    if(chapter<1||chapter>available||(!host::quiet&&pilot.entry(chapter)!=LogEntry::replay))
+                    if(!chapters.includes(chapter)||(!host::quiet&&chapters.entry(pilot,chapter)!=LogEntry::replay))
                         chapter=1;
                 } else if(fromResult) {
                     chapter=menu.number;
@@ -94,7 +97,9 @@ class Session : public Snapshot {
                                  sim::Difficulty(pilot.difficulty);
                 const Progress restart{};
                 const auto& progress=detached?restart:static_cast<const Progress&>(pilot);
-                fight=progress.launch(current,number,level);
+                // Direct quiet exercises keep their focused final approach.
+                const bool full=chapters.extended(number)&&(!host::quiet||!detached||fullApproach);
+                fight=progress.launch(current,number,level,full);
                 menu.number=fight.mission;
                 needsBriefing=detached||pilot.briefPending;
                 if(!detached)saves.request();
@@ -139,7 +144,7 @@ class Session : public Snapshot {
         needsBriefing=false;
     }
     void remember(Saves& saves,int point) {
-        if(!saves.ready||saves.readOnly||current.bailed||fight.sparring)return;
+        if(!saves.ready||saves.readOnly()||current.bailed||fight.sparring)return;
         if(!fight.campaign)saves.pilot.mark(current,origin,point);
         saves.request();
         autoSave=0;
@@ -151,7 +156,7 @@ class Session : public Snapshot {
         return true;
     }
     sim::Input read(const engine::input::State& k,bool inverted) {
-        return {(inverted?1.f:-1.f)*k.stick(Do::pitch).y,k.stick(Do::roll).x,k.axis(Do::yaw),
+        return {ui::pitchInput(k,inverted),k.stick(Do::roll).x,k.axis(Do::yaw),
                 k.axis(Do::throttle),k.down(Do::brakes),k.pressed(Do::gear),edge(k.axis(Do::flaps),flaps),
                 edge(k.axis(Do::trim),trim),k.pressed(Do::reset)};
     }
@@ -162,10 +167,13 @@ class Session : public Snapshot {
         const auto p=current.position+origin;
         const sim::Environment env{.ground=::world::height(p.x,p.z),.runwayCenter=::runway::center-origin,
                                    .obstacle=::world::obstacle,
-                                   .noBail=fight.mission==sim::campaign::precision||::world::protectedFlight(p.x,p.z)};
+                                   .noBail=fight.mission==sim::campaign::precision||sim::outbound::coastal(fight)||
+                                           ::world::protectedFlight(p.x,p.z)};
         previous=current;
-        sim::step(current,in,env);
+        sim::step(current,sim::coast::controls(current,fight,in),env);
         const auto beat=fight.beat;
+        const auto phase=fight.route.phase;
+        const auto station=fight.route.station;
         if(fight.campaign||fight.sparring) {
             sim::combat(fight,current,buttons,env,{.height=::world::height,.blocked=::world::blocked,.wave=::world::sea::height});
         } else {
@@ -173,7 +181,8 @@ class Session : public Snapshot {
             fight.stock={};
             sim::combat(fight,current,{},env);
         }
-        if(fight.campaign&&beat!=fight.beat)saveBeat(saves);
+        if(fight.campaign&&(beat!=fight.beat||phase!=fight.route.phase||station!=fight.route.station))
+            saveBeat(saves);
         if(previous.bailed&&!current.bailed) {
             previous=shown=current;
             shownTime=double(current.ticks)*sim::tick;

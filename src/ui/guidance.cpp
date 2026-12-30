@@ -1,6 +1,7 @@
 #include "ui/guidance.hpp"
 #include "flares_data.hpp"
 #include "game/training.hpp"
+#include "ui/landing.hpp"
 #include "wet_copy.hpp"
 
 namespace ui {
@@ -20,7 +21,9 @@ std::string pitch(const Controls& controls,bool up,bool inverted) {
         return controls.text(engine::input::Binding(prompt.binding.parts[forward?0:2]));
     return forward?"stick forward":"stick back";
 }
-std::string part(const Controls& controls,Do action,bool positive) {
+} // namespace
+
+std::string pairKey(const Controls& controls,Do action,bool positive) {
     const auto binding=controls.prompt(action).binding;
     if(binding.size()!=2)return key(controls,action);
     using namespace engine::input;
@@ -40,6 +43,8 @@ std::string part(const Controls& controls,Do action,bool positive) {
     }
     return controls.text(Binding(control));
 }
+
+namespace {
 std::string bankKey(const Controls& controls,bool right) {
     const auto binding=controls.prompt(Do::roll).binding;
     if(binding.size()==4)return controls.text(engine::input::Binding(binding.parts[right?3:1]));
@@ -60,8 +65,8 @@ std::string instruction(std::string_view line,bool inverted,const Controls& cont
     replace("{down}",[&]{return pitch(controls,false,inverted);});
     replace("{up}",[&]{return pitch(controls,true,inverted);});
     replace("{guns}",[&]{return key(controls,Do::guns);});
-    replace("{power}",[&]{return part(controls,Do::throttle,true);});
-    replace("{idle}",[&]{return part(controls,Do::throttle,false);});
+    replace("{power}",[&]{return pairKey(controls,Do::throttle,true);});
+    replace("{idle}",[&]{return pairKey(controls,Do::throttle,false);});
     replace("{brakes}",[&]{return key(controls,Do::brakes);});
     return message;
 }
@@ -83,7 +88,7 @@ std::string objective(const ::game::Guidance& g,const sim::Encounter& f) {
 }
 } // namespace
 
-std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool inverted,const Controls& controls) {
+std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool metric,bool inverted,const Controls& controls) {
     const auto tell=[&](std::string_view text){return instruction(text,inverted,controls);};
     if(jet.bailed)return "Rescue boat on the way.";
     if(f.hud.incoming)return tell("Incoming fruit. Drop flares with {flare}.");
@@ -105,8 +110,8 @@ std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool inve
                     using enum ::game::LandingCue;
                     case moving:return "Gear or flaps moving. Hold steady.";
                     case gear:return "Press "+key(controls,Do::gear)+" to lower the gear.";
-                    case flaps:return "Tap "+part(controls,Do::flaps,true)+" until the flaps reach 100%.";
-                    case ready:return "Gear and flaps down. Track the runway and ease the nose up to land.";
+                    case flaps:return "Tap "+pairKey(controls,Do::flaps,true)+" until the flaps reach 100%.";
+                    case ready:return simFinal(jet.speed,metric,pairKey(controls,Do::throttle,false),key(controls,Do::brakes));
                 }
         }
     }
@@ -118,17 +123,17 @@ std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool inve
 }
 
 std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::vec3 origin,
-                           bool inverted,const Controls& controls) {
+                           bool metric,bool inverted,const Controls& controls) {
     using L=::game::Lesson;
-    if(jet.mode==sim::Mode::sim)return flightAdvice(jet,f,inverted,controls);
+    if(jet.mode==sim::Mode::sim)return flightAdvice(jet,f,metric,inverted,controls);
     if(jet.stall)return "Stall. Ease the nose down and add power.";
     const auto clue=::game::lesson(jet,f,origin);
-    const auto turn=clue==L::right||clue==L::circleRight;
+    const auto turn=clue==L::right||clue==L::circleRight||clue==L::aimRight;
     switch(clue) {
-        case L::power:return "Hold "+part(controls,Do::throttle,true)+" for take-off power.";
+        case L::power:return "Hold "+pairKey(controls,Do::throttle,true)+" for take-off power.";
         case L::rotate:return "Keep power on. Hold "+pitch(controls,true,inverted)+" to climb.";
         case L::level:return "Release the controls. Close in on the duck.";
-        case L::holdFire:return "Hold steady while the missile locks.";
+        case L::holdFire:return "Hold steady for the next missile lock.";
         case L::fire:return "Hold "+key(controls,Do::guns)+" to fire carrots.";
         case L::missile:return "Locked. Tap "+key(controls,Do::missile)+" to launch.";
         case L::switchTarget:return "Tap "+key(controls,Do::lock)+" for the other duck.";
@@ -136,6 +141,8 @@ std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::ve
         case L::steam:return "Release the trigger to cool the guns.";
         case L::climb:return "Climb with "+pitch(controls,true,inverted)+" to get clear.";
         case L::descend:return "Descend with "+pitch(controls,false,inverted)+" toward the water.";
+        case L::aimRight: case L::aimLeft:
+            return "Hold "+bankKey(controls,turn)+" to center the marked duck.";
         case L::circleRight: case L::circleLeft:
             return "Hold "+bankKey(controls,turn)+" to turn back to the ducks.";
         case L::extend:return "Fly straight to make room for a turn.";
@@ -187,15 +194,36 @@ std::string direction(const ::game::Guidance& guide,const sim::State& jet,const 
     if(jet.stall)return "Stall    /    Ease the nose down and add power";
     if(jet.bailed)return "Rescue boat on the way";
     const auto& h=f.hud;
+    if(guide.cue==C::service||guide.cue==C::escort) {
+        if(guide.supply&&jet.speed>swan_data::tank_approach_mps)
+            return jet.mode==sim::Mode::easy?"Release boost. Approach the blimp at cruise.":
+                pairKey(controls,Do::throttle,false)+"    Reduce power for the refuel.";
+        using H=::game::Guidance::Height;
+        if(guide.height==H::release)return jet.mode==sim::Mode::easy?"Release pitch. Let the nose settle.":
+                                                                     "Level the nose. Hold this height.";
+        if(guide.height!=H::hold) {
+            const bool up=guide.height==H::climb;
+            return std::string(up?"Climb with ":"Descend with ")+pitch(controls,up,inverted)+
+                (guide.supply?" to meet Juice Box.":" to enter the sonar gate.");
+        }
+    }
     switch(guide.cue) {
         case C::blocked:return "Climb or circle east for a clear line over the lake.";
         case C::turn:
+            if(guide.supply||f.mission==route::submarine||f.mission==route::swans) {
+                const bool right=guide.angle>0;
+                const auto turn=bankKey(controls,right)+(right?"    Turn right":"    Turn left");
+                if(guide.supply)return turn+" to Juice Box for a refill.";
+                if(f.mission==route::swans)return turn+" toward the marked swan.";
+                if(route::survey(f))return turn+(jet.position.z<guide.mark.z?
+                    ". Circle south and cross heading north.":" toward the green sonar gate.");
+                return turn+(route::boss(f)?" toward Big Peel.":" toward the marked escort.");
+            }
             if(f.mission==route::barges&&h.releaseIn<0)return "Circle back. Align with the barge before the drop.";
-            if(f.mission==route::submarine&&route::survey(f))
-                return "Circle south of the green gate. Cross heading north.";
             return "Follow the arrow to line up another pass.";
-        case C::service:return "Fly beside the blimp for "+integer(juice_data::rearm_s)+" seconds to rearm.";
-        case C::stay:return "Stay alongside Juice Box. Hold your height.";
+        case C::service:return "Center the diamond. Fly beside Juice Box for "+integer(juice_data::rearm_s)+" seconds.";
+        case C::stay:return "Fly straight. Hold this height until the refill is complete.";
+        case C::escort:return "Fly through the green sonar gate heading north.";
         case C::travel:
             if(f.mission==route::barges)return "Orange away. Watch for the splash.";
             if(f.mission==route::submarine&&route::boss(f))return "Chambers marked. Watch for incoming fruit.";
@@ -207,7 +235,7 @@ std::string direction(const ::game::Guidance& guide,const sim::State& jet,const 
         case C::launch:
             if(route::boss(f))return "Send one missile per cell as each lock completes.";
             return "Full lock. Press "+key(controls,Do::missile)+" once to launch.";
-        case C::gun:return "Out of missiles. Aim at the lead dot and fire short bursts.";
+        case C::gun:return key(controls,Do::guns)+"    Aim at the lead dot. Fire short bursts.";
         case C::correct:return "Adjust your course. Keep the drop cross on the barge.";
         case C::drop:return "Press "+key(controls,Do::orange)+" now.";
         case C::gate:
@@ -238,12 +266,16 @@ void routePanel(Canvas& c,const ::game::Guidance& g,const sim::State& jet,const 
     c.label(objective(g,f),left+13,top+9,15,ready?ink:aqua,Canvas::Align::left,.8f);
     c.centerText(guidePrompt(g,f,metric,controls),center.x,top+7,17,text,.3f);
     c.right(distance(g.range),left+width-13,top+9,15,text);
-    // The moving bar communicates direction without relying on a hue change.
+    // Once attached, the tanker will pass behind the pilot. Show refill
+    // progress instead of asking for a U-turn in the middle of the hose.
     const float scale=width*.5f-12;
-    const auto cursor=center.x+scale*std::clamp(g.angle/dims::turn_cue_deg,-1.f,1.f);
     c.rect(center.x-scale,top+35,scale*2,1,fade(text,.36f));
-    c.rect(center.x-1,top+32,2,7,text);
-    c.rect(cursor-4,top+32,8,6,ready?ink:amber,1);
+    if(g.cue==C::stay)c.rect(center.x-scale,top+32,scale*2*f.stock.rearm,6,aqua,1);
+    else {
+        const auto cursor=center.x+scale*std::clamp(g.angle/dims::turn_cue_deg,-1.f,1.f);
+        c.rect(center.x-1,top+32,2,7,text);
+        c.rect(cursor-4,top+32,8,6,ready?ink:amber,1);
+    }
     if(g.offCourse||g.cue==C::turn) {
         const float angle=glm::radians(g.angle);
         const V2 dir(std::sin(angle),-std::cos(angle)),wing(dir.y,-dir.x);

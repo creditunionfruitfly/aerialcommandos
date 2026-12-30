@@ -3,8 +3,10 @@
 #include "cover_style.hpp"
 #include "ground_palette.hpp"
 #include "ground_detail.hpp"
+#include "floodplain.hpp"
 #include "river_grid.hpp"
 #include "terrain.hpp"
+#include "tile_encoding.hpp"
 
 namespace world::cover {
 using glm::vec2, glm::vec3, glm::vec4;
@@ -14,6 +16,7 @@ namespace style = cover_style;
 struct Class {
     vec3 tint;
     vec4 layers;
+    float woody = 0;
 };
 
 // USGS Annual NLCD classes. Forest and field keep different colors while
@@ -31,13 +34,21 @@ inline Class classify(std::uint8_t kind, float depth) {
         case 71: return {ink::grass,grass};
         case 81: return {ink::pasture,grass};
         case 82: return {ink::fields,grass};
-        case 90: return {ink::wetland,wetland};
+        case 90: return {ink::wetland,wetland,1};
         case 95: return {ink::marsh,wetland};
         case 11: case 250:
             return {glm::mix(kind == 11 ? ink::silt : ink::shelf,ink::channel,
                              glm::smoothstep(0.f,ink::deep_m,depth)),sand};
         default: return {ink::channel,sand};
     }
+}
+
+inline Ground node(storage::Sample value, int spacing) {
+    namespace code = tile_encoding;
+    const float elevation = float(value.height) / code::height_scale;
+    const auto material = classify(value.land,-elevation);
+    const auto shore = (float(value.coast)-code::coast_bias)*float(spacing)/code::coast_scale;
+    return {elevation,shore,material.tint,material.layers,material.woody};
 }
 
 struct Surface {
@@ -65,20 +76,44 @@ inline vec2 coordinates(vec2 at) {
 // Share the projected surface between all four families. This costs
 // no extra stream, per-tile map or draw call.
 // Work in projected metres so the same site always has the same finish.
+inline float patchGrain(vec2 at,vec3 scale) {
+    return detail::bank::field((at+scale.z*vec2(at.y,-at.x))/vec2(scale));
+}
+
+struct Marsh {
+    vec3 tint{0};
+    float crowns=0;
+};
+
+// At cruise the dark groups and straw-colored gaps must still read after
+// the last individual crown has faded. Both use this projected footprint,
+// including the irregular edge cut into the woods by the reeds.
+inline Marsh marsh(const Ground& land,vec2 at,float reeds) {
+    namespace m=floodplain;
+    if (land.layers.z<=0 || land.shore>=0 || land.elevation<=0) return {};
+    const auto margin=std::min({at.x-m::west_m,m::east_m-at.x,at.y-m::south_m,m::north_m-at.y});
+    if (margin<=0) return {};
+    const float fade=glm::smoothstep(0.f,m::fade_m,margin)*glm::smoothstep(0.f,m::dry_edge_m,-land.shore);
+    const float broad=patchGrain(at,m::basin), grove=patchGrain(at,m::grove);
+    const float open=glm::smoothstep(m::open_range.x,m::open_range.y,broad+m::open_range.z*grove+m::reed_blend*reeds);
+    const float trees=glm::smoothstep(m::crown_range.x,m::crown_range.y,grove-m::crown_range.z*broad-reeds*m::reed_blend);
+    const auto sedge=glm::mix(m::mud,m::sedge,open);
+    const auto woods=glm::mix(m::sunlit,m::shade,trees);
+    return {(sedge*(land.layers.z-land.woody)+woods*land.woody)*fade,trees*land.woody*fade};
+}
+
 inline Surface paint(const Ground& site, vec2 at) {
     const auto w = site.layers;
-    const auto field = [at](vec3 span) {
-        return detail::bank::field((at+span.z*vec2(at.y,-at.x))/vec2(span));
-    };
-    const float sand = w.x > 0 ? w.x*field(style::sand) : 0;
-    const float grass = w.y > 0 ? w.y*field(style::grass) : 0;
-    const float wetland = w.z > 0 ? w.z*field(style::wetland) : 0;
+    const float sand = w.x > 0 ? w.x*patchGrain(at,style::sand) : 0;
+    const float grass = w.y > 0 ? w.y*patchGrain(at,style::grass) : 0;
+    const float reeds = w.z > 0 ? patchGrain(at,style::wetland) : 0;
     float built = 0;
     if (w.w > 0) {
         const auto block = glm::floor((at+style::block.z*vec2(at.y,-at.x))/vec2(style::block));
         built = w.w*detail::noise(int(block.x),int(block.y));
     }
-    const auto value = sand*style::shell + grass*style::shoots + wetland*style::reed + built*style::roof;
+    const auto value = sand*style::shell + grass*style::shoots + w.z*reeds*style::reed +
+                       built*style::roof + marsh(site,at,reeds).tint;
     const float speck = detail::noise(int(at.x),int(at.y))*ink::land_variation;
     namespace d = ground_detail;
     const auto uv=coordinates(at);

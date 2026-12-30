@@ -25,12 +25,12 @@ class FlightHud {
     bool board{}, waypoint{};
     void message(std::string text) {notice=std::move(text); noticeLeft=play_data::notice_s;}
 
-    void sample(const engine::input::State& state, const engine::input::Actions& player) {
+    void sample(const engine::input::State& state, const engine::input::Actions& player, bool inverted) {
         for (const auto& action : player.list()) {
             const Do id = Do(action.id.value);
             float value;
             if (id == Do::pitch)
-                value = -state.stick(id).y;
+                value = pitchInput(state,inverted);
             else if (id == Do::roll)
                 value = state.stick(id).x;
             else if (action.type == engine::input::Type::axis)

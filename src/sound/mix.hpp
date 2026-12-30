@@ -13,7 +13,7 @@ namespace s=engine::sound;
 class Deck {
     Bank bank;
     s::Group engines,vitamins,weapons,surroundings;
-    s::Voice title,voice,swallow,idle,flight,burner,inside,wind,buffet,shore,gun,warning,lock,seek;
+    s::Voice title,voice,swallow,ignition,idle,flight,burner,inside,wind,buffet,shore,gun,warning,lock,seek;
     std::string spoken;
     float captionLeft{},gunTail{},lastPower{};
     int musicCue=-1,chapter{};
@@ -23,6 +23,7 @@ class Deck {
     std::string_view coast{"shore"};
     bool primed{},airborne{},inSeat{},paused{},underwater{},important{};
     unsigned variant{};
+    void prepare(int mission);
     void music(int index);
     void startVoice();
     s::Voice loop(std::string_view cue,s::Group group);
@@ -32,7 +33,7 @@ class Deck {
     explicit Deck(const std::filesystem::path& root);
     void gains(const ui::Options& options);
     void playTitle();
-    void prepare(int mission);
+    void brief(int mission);
     void reveal();
     void boss(float from,float to);
     void endBoss();
@@ -47,7 +48,7 @@ class Deck {
     void splash(glm::vec3 point);
     void camera() {effect("camera");}
     void briefingGulp();
-    void pencil();
+    void finishGulp(bool pencil);
     bool order() const {return important&&captionLeft>0;}
     std::string_view caption() const {return captionLeft>0?std::string_view(spoken):std::string_view{};}
     void time(float dt);

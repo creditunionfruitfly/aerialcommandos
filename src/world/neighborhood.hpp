@@ -83,10 +83,18 @@ inline Site locate(const Parcel& entry,vec2 tile) {
     const auto point=unproject(address);
     const Projected place{point.x,point.y};
     const auto land=atlas().sample(place);
-    if (land.layers.w<cfg::built_fraction || land.elevation<cfg::dry_m || land.shore>=0) return {};
-    const auto at=detail::xz(vec3(local(place,fort())));
+    if (land.elevation<cfg::dry_m || land.shore>=0) return {};
     const bool plant=entry.kind==Kind::crown;
-    const auto r=entry.radius*d::metres_per_pixel;
+    const bool wild=land.layers.w<cfg::built_fraction;
+    if (wild) {
+        // Reuse only existing crown slots on dry woody ground. No parcel
+        // walls, streets or extra geometry are admitted into a marsh.
+        if (!plant || land.woody<floodplain::root_cover) return {};
+        const auto reeds=cover::patchGrain(point,cover_style::wetland);
+        if (cover::marsh(land,point,reeds).crowns<floodplain::root_cover) return {};
+    }
+    const auto at=detail::xz(vec3(local(place,fort())));
+    const auto r=entry.radius*d::metres_per_pixel*(wild ? floodplain::tree_scale : 1.f);
     const auto foot=[&](vec2 axis) {
         const auto v=unproject(address+axis)-unproject(address-axis);
         return vec2(v.x,-v.y)*.5f;
@@ -105,7 +113,8 @@ inline Site locate(const Parcel& entry,vec2 tile) {
         }
     }
     const auto tone=parcel_shape::tone;
-    const auto tint=std::min(tone.z,tone.x+land.tint.g*tone.y);
+    const auto tint=plant ? (wild ? floodplain::tree_tint : 1.f)
+                          : std::min(tone.z,tone.x+land.tint.g*tone.y);
     return {detail::horizontal(at,y),u,v,1,tint};
 }
 

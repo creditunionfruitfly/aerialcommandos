@@ -18,6 +18,11 @@
     "front_wide": [0.0032, -0.0047, 0.017],
     "bend_m": [13.5, 10, 31], "envelope": [0.82, 0.21, 0.19]
   },
+  "shore": {
+    "_source": "Design thresholds in metres from 8 by 8 coverage samples of 309 shoreline pixels in both Satsuma banks at 960 by 540. The wet silt tint in linear RGB and roughness are design values between the ground and water finishes. At the grazing angle of the low Satsuma turn (N dot V near 0.026), the pinned GGX environment model puts the midpoint of the two reflected responses near 0.28.",
+    "shore_span_m": [850, 2500], "shore_grade_m": [0.5, 4.5],
+    "shore_silt": [0.096, 0.173, 0.125], "shore_roughness": 0.28
+  },
   "surface": {
     "index": 1.333, "refraction_m": 13.5, "roughness": 0.097, "foam_roughness": 0.71,
     "foam": [0.605, 0.677, 0.624], "foam_m": 0.063, "spray_m": 0.71, "foam_gain": 0.51,

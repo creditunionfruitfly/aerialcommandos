@@ -6,6 +6,41 @@
   "briefing_probe_ms": 150,
   "runway_sample_ms": 6000,
   "coastal_frames": 360,
+  "satsuma_bank": {
+    "_source": "S3 display-low.json choice at tick 5080 on the low route. The visible dots follow the 640 m and 1280 m grid join at EPSG 3086 northing 389120 m. Fitting the projected dry and wet cells to the dots gave a 0.009 rad offset from the instantaneous chase roll. At 960 by 540 the line runs from (422,181.08) to (745,241.41). The two half-open column spans avoid the jet and markers. The wider bank and foreground control use half-open row offsets below the right span. The sample windows, display luma weights and isolated peak threshold are review design values. For the double-size PNG, rendering.upscale reports 1280 by 720 on Low and native size on Medium.",
+    "sd": [960,540], "low_hd_render": [1280,720],
+    "tick": 5080, "half_frames": 12, "north_m": 389120, "roll_offset_rad": 0.009,
+    "columns": [[422,478],[663,746]], "end_rows": [181.08,241.41], "radius_px": 2,
+    "luma": [0.3,0.6,0.1], "dot_levels": 12,
+    "water_rows": [3,6], "edge_rows": [6,17], "land_rows": [17,24], "near_rows": [14,65]
+  },
+  "early_bank": {
+    "_source": "Reproduce the two 45-tick takeoff nudges from tests/replay/training.cpp. The WebGPU pilot presses A or D after the initial climb and then returns to the on-screen instructions. The player sends the key on the first visible frame at or after the start tick.",
+    "tick": 1040, "seconds": 0.75
+  },
+  "missed_tanker": {
+    "_source": "Northern Going Bananas arrival on the 5f1f9de WebGPU run, tick 45093. Brief left input then wings level places the Tangent outside refueling range. The CPU replay with 16 to 22 ticks of reaction delay reached no closer than 563 m on that pass.",
+    "left_s": 1, "level_s": 20
+  },
+  "radio": {
+    "_source": "Listening notes from the 5f1f9de WebGPU flight. These are review settings for finding overlaps with the burner and the second gulp. Use the original voice as the reference, omit its pauses and compare the same speech band in both recordings. Include the ramp and reveal when searching from the sim tick. A 6 dB lead is the mixer's design target for these orders, not a measure of intelligibility.",
+    "lines": ["m01.takeoff.01", "m02.brief.04", "m03.brief.04", "m04.brief.04", "m04.line", "m04.climb", "m05.brief.04"],
+    "rate_hz": 24000, "band_hz": [250, 5000], "filter_order": 3,
+    "search_s": 24, "frame_s": 0.05, "active_range_db": 21, "minimum_db": -48,
+    "listen_below_db": 6
+  },
+  "scenery": {
+    "_source": "World Artist design review for docs/canon.md Addendum C and docs/references/approaches.md. Start at the Free Flight chart pins in data/pois.json. Turn left briefly to pass west of Tampa’s tall roofs. W starts each descent, then S carries the aircraft through the pullout. Heights use the game datum in metres. The near view must stay inside the stated altitude band and east and south bounds relative to the pin. A local 60 Hz Easy sweep on the settled surveys used 1 to 12 ticks of input lag, a 1 to 3 tick key change and a swept 30 m clearance. The pullouts stayed 57 to 94 m above Eola’s surface, 67 to 107 m above the Tampa waterfront and 34 to 59 m above Fort Loofah. Times and angles are review settings. On the second pass each display sample runs without snapshots or screen copies. Use 36 callbacks in the cities and 24 on the shorter Fort Loofah descent to leave time to pull up on slower displays.",
+    "window_frames": 36, "near_angle_rad": -0.13, "level_angle_rad": 0.11,
+    "routes": [
+      {"id":"orlando-lake-eola","tile":"lake-eola","entry_ticks":448,"high_m":758,"pull_m":390,
+       "low_m":[68,148],"east_m":[-20,20],"south_m":[-145,125],"exit_m":230},
+      {"id":"tampa","tile":"tampa","left_at":30,"left_ticks":73,"entry_ticks":294,"high_m":736,"pull_m":375,
+       "low_m":[55,135],"east_m":[-390,-195],"south_m":[300,610],"exit_m":230},
+      {"id":"fort-loofah","tile":"region-22-10","window_frames":24,"entry_ticks":20,"high_m":305,"pull_m":182,
+       "low_m":[26,92],"east_m":[-20,20],"south_m":[-1150,-810],"exit_m":155}
+    ]
+  },
   "water_turn": {
     "start": "green-banana-hole", "pull_m": 380, "recovery_ticks": 183, "ceiling_m": 180,
     "timeout_ms": 90000, "headings": [0, 15, 30, 45, 60, 65, 70, 75, 80, 85, 90, 100, 110]

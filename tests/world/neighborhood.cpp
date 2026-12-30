@@ -19,6 +19,8 @@ void require(bool ok,const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
+enum class View { clear, developed, marsh };
+
 struct Flight {
     Stream stream;
     n::Grid grid;
@@ -35,11 +37,11 @@ struct Flight {
         return changed;
     }
 
-    void visit(glm::vec3 eye,bool developed) {
+    unsigned visit(glm::vec3 eye,View expected) {
         test::settle(stream,projected(eye,fort()));
         for (unsigned i=0;i<n::count;++i) advance(eye);
         require(!advance(eye),"Rebuilding stationary parcels");
-        unsigned roofs=0,trees=0;
+        unsigned roofs=0,trees=0,wild=0;
         for (const auto& sector : grid.sectors) {
             require(sector.ready && !sector.pattern.empty(),"Missing parcel sector");
             bool visible=false;
@@ -59,23 +61,56 @@ struct Flight {
                 require(site.along.x*site.across.y>site.along.y*site.across.x,"Inverted footprint");
                 const auto center=world::projected(at,fort());
                 require(!eola::inlandWater(center),"Building or tree standing in a lake");
-                require(atlas().sample(center).layers.w>=n::cfg::built_fraction,"Undeveloped ground");
-                if (p.kind==n::Kind::crown) ++trees;
+                const auto land=atlas().sample(center);
+                if (land.layers.w<n::cfg::built_fraction) {
+                    require(p.kind==n::Kind::crown && site.tint==floodplain::tree_tint,"House in the marsh");
+                    require(land.woody>=floodplain::root_cover && land.shore<0,"Tree off a dry woody patch");
+                    ++wild;
+                } else if (p.kind==n::Kind::crown) ++trees;
                 else ++roofs;
             }
             require(visible==sector.visible,"Empty parcel sector visible");
         }
-        if (developed) require(roofs>0 && trees>0,"Approach lost its roofs or trees");
-        else require(!roofs && !trees,"Residential scenery displaced authored shoreline");
+        if (expected==View::developed) require(roofs>0 && trees>0,"Approach lost its roofs or trees");
+        else if (expected==View::marsh) require(!roofs && wild,"Missing wetland canopy or displaced buildings");
+        else require(!roofs && !trees && !wild,"Residential scenery displaced authored shoreline");
+        return wild;
     }
 };
+
+void wetland(Flight& flight) {
+    const auto start=eola::reference+view::trail_lake_m;
+    const auto end=eola::reference+view::trail_reeds_m;
+    flight.visit(start,View::clear);
+    const auto frames=unsigned(glm::ceil(glm::distance(start,end)*easy::tick_hz/easy::boost_mps));
+    bool entered=false;
+    for (unsigned i=1;i<=frames;++i) {
+        const auto eye=glm::mix(start,end,float(i)/float(frames));
+        if (!flight.advance(eye) || entered) continue;
+        for (const auto& sector:flight.grid.sectors) {
+            for (const auto& site:sector.sites) {
+                if (!site.occupied() || site.tint!=floodplain::tree_tint) continue;
+                require(site.size<1,"First treeline appeared without a fade");
+                entered=true;
+            }
+        }
+    }
+    require(entered && flight.visit(end,View::developed)>0,"Low flight missed the woody patches");
+    auto high=eola::reference+view::marsh_banks_m;
+    flight.visit(high,View::marsh);
+    high.y=view::high_m;
+    require(!flight.advance(high) && !flight.grid.active,"Wetland drew geometry above cruise");
+    const auto grass=cover::classify(95,0);
+    const auto wood=cover::classify(90,0);
+    require(grass.woody==0 && wood.woody==1,"Emergent vegetation acquired woody cover");
+}
 
 void approach(Flight& flight) {
     const auto start=eola::reference+view::lake_run_m;
     auto eye=start;
     eye.y=view::high_m;
     require(!flight.advance(eye) && !flight.grid.active,"Raised parcels above cruise cut");
-    flight.visit(start,true);
+    flight.visit(start,View::developed);
     const auto flat=glm::vec3(view::lake_run_m.x,0,view::lake_run_m.z);
     const auto step=glm::normalize(flat)*(easy::boost_mps/easy::tick_hz);
     const auto frames=unsigned(glm::length(flat)/glm::length(step));
@@ -92,7 +127,7 @@ void approach(Flight& flight) {
         }
     }
     eye.y=view::pass_m;
-    flight.visit(eye,true);
+    flight.visit(eye,View::developed);
 }
 } // namespace
 
@@ -104,8 +139,9 @@ int main() {
     Flight flight;
     flight.grid.reset(plan);
     flight.stream.load(test::directory());
-    flight.visit(glm::vec3(0),false);
+    flight.visit(glm::vec3(0),View::clear);
     approach(flight);
-    flight.visit(tampa::city()+view::tampa_run_m,true);
-    flight.visit(tampa::bridge(),false);
+    flight.visit(tampa::city()+view::tampa_run_m,View::developed);
+    flight.visit(tampa::bridge(),View::clear);
+    wetland(flight);
 }

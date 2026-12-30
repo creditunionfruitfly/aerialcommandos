@@ -3,6 +3,25 @@
   "base": "florida",
   "regions": {
     "step_m": 40, "edge_m": 32000, "guard": 10, "dem_resolution": 1, "dem_factor": 1, "depth_factor": 8,
+    "extensions": [
+      {
+        "_source": "World Artist design coverage in EPSG 3086 for the dusk flight from the Kissimmee lakes to Orlando. Each pair gives the west and south indices in 32 km cells. The southern row reuses the original corridor's Annual NLCD 2024 block. The six northern regions share a new block. All retain the existing USGS 3DEP datum, sample spacing, decoder, flight cache and blend.",
+        "id": "kissimmee-north", "date": "2026-12-30",
+        "margin": {
+          "_source": "Design adaptation to the illustrative inland bed, tested against the signed shore field as recorded in docs/references/orlando.md. The Gaussian width and its truncation are in cells and standard deviations respectively. A smooth transition between the water fractions lets broad coves approach the fallback depth sooner. All mapped dry elevations and measured soundings retain their original values.",
+          "sigma_cells": 0.95, "truncate": 3, "fraction_min": 0.06, "fraction_max": 0.55,
+          "blend": 0.73, "bound_m": 2.7
+        },
+        "reuse": [[20, 13], [21, 13]],
+        "tiles": [[20, 14], [20, 15], [20, 16], [21, 14], [21, 15], [21, 16]]
+      },
+      {
+        "_source": "World Artist design coverage in EPSG 3086 for the Gulf approaches west of Clearwater and Tampa Bay. West and south indices are in 32 km cells. Clip the shared 96 km WCS window to the western two columns before sampling 3DEP and the NOAA soundings with verified NAVD88 references. The ship channel and the bridge keep their higher resolution theater.",
+        "id": "clearwater-west", "date": "2026-12-30",
+        "reuse": [],
+        "tiles": [[15, 12], [15, 13], [15, 14], [16, 14]]
+      }
+    ],
     "coasts": {
       "_source": "Original 32 km design footprints in EPSG 3086 around data/pois.json pins and their southern approaches outside the Fort-to-Bay corridor. Same samples, encoding, guards and blend as the 40 m corridor. Retain sand above the modeled waterline unless valid 3DEP and CUDEM samples are both below the minimum depth in encoding. This reconciles offshore sand with neighboring soundings on the Naples approach. Tile metadata and accepted source records live in theaters/florida/manifest.json.",
       "tiles": [
@@ -36,6 +55,8 @@
     "height_scale": 10, "aerial_pixels": 1640, "strip_samples": 16384, "format_version": 1
   },
   "lod": {
+    "_source": "Design budgets for the resident grids and fixed terrain mesh. At a 160 m mesh interval the Low opening views put 18 to 24 pixels across a cell. Shore fitting ranks same-side 40 m samples by distance from an illustrative bank, in horizontal metres per vertical metre. The two slopes and changeover are design values selected from the coast and lake comparisons in docs/references/approaches.md. They never supply an elevation.",
+    "shore_step_m": 160, "bank_height_m": 3.5, "bank_run": 35, "bluff_run": 6.25,
     "region_blend_m": 1200, "theater_blend_m": 850, "region_lead_m": 19000, "theater_lead_m": 23500,
     "region_fade_m": 2700, "theater_fade_m": 2300, "resident_regions": 6, "resident_theaters": 4,
     "decode_budget_us": 720, "pool_mib": 154, "verify_samples": 16384, "uploads_per_frame": 3, "retry_s": 20, "cache_margin_m": 1800,

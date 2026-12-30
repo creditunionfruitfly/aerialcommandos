@@ -1,6 +1,4 @@
-#include "act.hpp"
-#include "lesson.hpp"
-#include "needle_data.hpp"
+#include "outbound.hpp"
 
 namespace {
 using namespace act_rehearsal;
@@ -8,6 +6,26 @@ using wet_rehearsal::clip;
 using wet_rehearsal::rad;
 using Cue = game::Guidance::Cue;
 using Height = game::Guidance::Height;
+
+void turn(const State& jet, Input& stick, float bank, bool holdLift) {
+    if (jet.mode == Mode::easy) {
+        stick.roll = bank / (easy::bank_limit_deg * rad);
+        return;
+    }
+    stick.roll = clip(3*(bank-jet.bank)/float(aero::airframe(jet.jet).rollRate));
+    if (!holdLift) return;
+    const float lift = 1 + stick.pitch * (stick.pitch > 0 ? 6 : 3);
+    const float load = lift / std::max(.7f,std::cos(jet.bank));
+    stick.pitch = clip((load-1)/(load >= 1 ? 6.f : 3.f));
+}
+
+void sidestep(const Sortie& r, Input& stick, glm::vec3 start, glm::vec3 right, float aim) {
+    const float cross = glm::dot(r.jet.position + r.origin - start, right);
+    const float drift = glm::dot(r.jet.velocity,right);
+    const float limit = r.f.mission == route::precision ? needle_data::bank_limit_deg-4 : 39;
+    const float bank = clip(std::atan((.25f*(aim-cross)-.81f*drift)/air_data::gravity_mps2),limit*rad);
+    turn(r.jet,stick,bank,true);
+}
 
 // Rehearse with normal stick and trigger inputs, on the same streamed
 // terrain as the player. No placement at the collectible or scripted pop.
@@ -32,23 +50,12 @@ struct Pilot {
     }
 
     void steer(const Sortie& run, Input& stick, int age) const {
-        const auto& jet = run.jet;
-        // A gentle S-turn. Move across by a little less on the bombing
-        // run and beside Juice Box, then rejoin the original heading.
+        // A gentle S-turn. Give the skyline pass more room, then rejoin
+        // the original heading before lining up the next shot.
         const bool narrow = run.f.mission == route::barges || run.f.mission == route::submarine;
-        const float aim = age >= 0 && age < play::ticks(15) ? side * (narrow ? 55.f : 90.f) : 0.f;
-        const float cross = glm::dot(jet.position + run.origin - start, right);
-        const float drift = glm::dot(jet.velocity,right);
-        const float limit = run.f.mission == route::precision ? needle_data::bank_limit_deg-4 : 39;
-        const float bank = clip(std::atan((.25f*(aim-cross)-.81f*drift)/air_data::gravity_mps2),limit*rad);
-        if (jet.mode == Mode::easy) {
-            stick.roll = bank / (easy::bank_limit_deg * rad);
-            return;
-        }
-        stick.roll = clip(3*(bank-jet.bank)/float(aero::airframe(jet.jet).rollRate));
-        const float lift = 1 + stick.pitch * (stick.pitch > 0 ? 6 : 3);
-        const float load = lift / std::max(.7f,std::cos(jet.bank));
-        stick.pitch = clip((load-1)/(load >= 1 ? 6.f : 3.f));
+        const float offset = narrow ? 55.f : run.f.mission == route::swans ? 135.f : 90.f;
+        const float aim = age >= 0 && age < play::ticks(15) ? side * offset : 0.f;
+        sidestep(run,stick,start,right,aim);
     }
 
     void fly(Sortie& run, int frame, int reaction) {
@@ -134,6 +141,82 @@ bool fly(game::Logbook& saved, int number, int reaction) {
            (number != route::submarine || run.log.rearmed == 1) &&
            saved.award(f,false,route::last) == 7 && saved.entry(number) == game::LogEntry::replay;
 }
+
+// Wait for the in-game clue, then steer toward the visible toy. On the
+// display flight make a shallow excursion and rejoin the leader before
+// the channel. Preserve the ordinary pilot's pitch, weapons and timing.
+void detour(const Sortie& r, Input& stick, int age) {
+    if (age < 0) return;
+    if (r.f.mission == route::precision) {
+        const auto right = route::courseVector(route::precision,{1,0,0});
+        const auto aim = age < play::ticks(15) ? 95.f : 0.f;
+        sidestep(r,stick,route::plan(route::precision).anchor,right,aim);
+    } else if (!r.f.secret) {
+        const auto& duck = play::slot(r.f.vessels,int(sortie_data::duck_slot));
+        const auto d = duck.position - r.jet.position;
+        const auto yaw = std::remainder(std::atan2(d.x,-d.z)-r.jet.heading,360*rad);
+        turn(r.jet,stick,clip(6*yaw,57*rad),false);
+    }
+}
+
+bool collect(game::Logbook& saved, int number, int reaction, world::Stream* tiles) {
+    using namespace route_rehearsal;
+    if (saved.mission != number || !saved.briefPending || saved.entry(number) != game::LogEntry::resume)
+        return false;
+    saved.briefPending = false;
+    Sortie r(saved,true);
+    RoutePilot pilot(r,r.jet.mode==Mode::sim,reaction);
+    const auto& f = r.f;
+    if (!outbound::active(f)) return false;
+    int seen = -1, found = -1;
+    for (int i=0; i<play::ticks(outbound::duration(number)) && f.result==Result::flying; ++i) {
+        if (r.cinematic) {
+            r.advance({},{});
+            continue;
+        }
+        if (tiles && i%(10*hz)==0) world::test::settle(*tiles,world::projected(r.jet.position+r.origin,world::fort()));
+        auto hands = pilot.inputs(r);
+        if (seen < 0 && game::duckHint(r.jet,f) != game::DuckHint::quiet) {
+            if (outbound::active(f)) return false;
+            if (number==route::barges&&!outbound::guided(f)) return false;
+            seen = i;
+        }
+        if (seen >= 0) detour(r,hands.axis,i-seen-reaction);
+        const auto before = Fix(f);
+        r.advance(hands.axis,hands.press);
+        if (f.secret && found < 0) {
+            const auto& duck = play::slot(f.vessels,int(sortie_data::duck_slot));
+            if (seen < 0 || i-seen < reaction || duck.active || duck.flat ||
+                glm::distance(duck.position,r.jet.position) >= sortie_data::discovery_m) return false;
+            if (game::duckHint(r.jet,f)!=game::DuckHint::found) return false;
+            found = i;
+        }
+        if (number == route::precision && (route::armed(f) || r.jet.bailed || f.hits || f.popped)) return false;
+        if (before != Fix(f)) {
+            saved.record(f);
+            if (!saved.valid(int(world::places().size())) || Fix(saved) != Fix(f) || saved.found != f.secret)
+                return false;
+        }
+    }
+    std::printf("Full M%02d mode %d, found at %.2f s, end %.2f s, medal mask %d, result %d\n",
+                number,saved.mode,double(found)/easy::tick_hz,double(f.ticks)/easy::tick_hz,f.medals,int(f.result));
+    return found >= 0 && r.log.discoveries == 1 && f.result == Result::won && f.medals == 7 &&
+           r.recording.ready() && saved.award(f,false,route::last) == 7;
+}
+
+bool fullCampaign(Mode mode, world::Stream* tiles) {
+    game::Logbook saved;
+    saved.start(mode,int(Difficulty::regular),Jet::tangent);
+    if (tiles) world::test::settle(*tiles,world::projected(runway::center,world::fort()));
+    const int reaction = play::ticks(.6f);
+    if (!fly(saved,1,reaction)) return false;
+    for (int n=route::swans; n<=route::last; ++n)
+        if (!collect(saved,n,reaction,tiles)) return false;
+    for (int n=1; n<=route::last; ++n)
+        if (saved.medals[std::size_t(n-1)] != 7 || saved.entry(n) != game::LogEntry::replay) return false;
+    return saved.actComplete && saved.mission == route::last && !saved.continuing() && !saved.briefPending &&
+           saved.valid(int(world::places().size()));
+}
 } // namespace
 
 int main() {
@@ -146,5 +229,10 @@ int main() {
             passed &= saved.actComplete && !saved.continuing() && !saved.briefPending &&
                       saved.mission == route::last && saved.valid(int(world::places().size()));
         }
+    world::Stream stream;
+    const auto mapped = world::test::available();
+    if (mapped) stream.load(world::test::directory());
+    for (const auto mode : {Mode::easy, Mode::sim})
+        passed &= fullCampaign(mode,mapped ? &stream : nullptr);
     return passed ? 0 : 1;
 }

@@ -69,8 +69,8 @@ std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::ve
             return "Hold "+stick(turn)+" to turn back to the ducks.";
         case L::extend:return "Fly straight to make room for a turn.";
         case L::right: case L::left:
-            return "Hold "+stick(turn)+(f.returning?" to turn north to the runway.":" to turn south.");
-        case L::south:return "Release the bank. Fly south past the field.";
+            return "Hold "+stick(turn)+(f.returning?" to turn north to the runway.":" to turn south first. Land heading north.");
+        case L::south:return "Level the wings. Fly south past the runway first.";
         case L::release:return "Release all controls for landing assist.";
         case L::final:return "Landing assist on. Keep the controls free.";
         case L::brakes:return "Wheels down. Let the jet roll to a stop.";

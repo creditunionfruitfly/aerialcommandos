@@ -1,34 +1,48 @@
 #pragma once
-#include "morning_settings.hpp"
-#include "world/geo.hpp"
+#include "render/daylight.hpp"
+#include <engine/device/pipeline.hpp>
 #include <engine/render/open-sky.hpp>
 
 namespace daylight_sky {
-// Clear morning over the turquoise coast, with a few sunlit puffs above the haze.
-// The sky follows the aircraft, including across shifts in the local scene.
-// Pausing a flight or orbiting the camera in Photo holds the light still.
+// One atmospheric light drives the aircraft, scenery, sky and reflections.
+// Free Flight, briefings and practice share the Wet Feet morning.
 inline engine::render::OpenSky morning(glm::vec3 jet, glm::vec3 origin, double seconds,
-                                       engine::render::SkyTier tier) {
-    namespace cfg = morning_settings;
+                                       engine::render::SkyTier tier, int mission = 0) {
     using namespace engine::render;
-    const auto point = world::projected(glm::dvec3(jet) + glm::dvec3(origin), world::fort());
-    const auto site = world::geographic(point);
+    const auto [air, cloud, site, hour, driftX, driftZ] = at(jet, origin, seconds, mission, tier == SkyTier::low);
     OpenSky sky;
     sky.tier = tier;
     placeSky(sky, {.latitude = site.latitude, .longitude = site.longitude},
-             {.year = int(cfg::year), .month = int(cfg::month), .day = int(cfg::day),
-              .hour = cfg::hour_utc + seconds / 3600.});
-    sky.air.visibility = cfg::visibility_m;
-    sky.air.hazeSize = cfg::haze_microns;
-    sky.highClouds.cirrus = cfg::cirrus;
-    sky.clouds.cover = cfg::cover;
-    sky.clouds.height = cfg::base_m;
-    sky.clouds.thickness = cfg::depth_m;
-    sky.clouds.wind = {cfg::wind_east_mps, cfg::wind_south_mps};
-    sky.clouds.seed = unsigned(cfg::seed);
+             {.year = air.year, .month = air.month, .day = air.day, .hour = hour});
+    sky.air.visibility = air.visibility_m;
+    sky.air.hazeSize = air.haze_microns;
+    sky.air.hazeHeight = air.haze_height_m;
+    sky.air.hazeSlope = air.haze_slope;
+    sky.highClouds.cirrus = air.cirrus;
+    sky.clouds.cover = cloud.cover;
+    sky.clouds.height = cloud.base_m;
+    sky.clouds.thickness = cloud.depth_m;
+    sky.clouds.groups = cloud.groups;
+    sky.clouds.size = cloud.size;
+    sky.clouds.ragged = cloud.ragged;
+    sky.clouds.shear = cloud.shear;
+    sky.clouds.wind = {cloud.wind_east_mps, cloud.wind_south_mps};
+    sky.clouds.seed = cloud.seed;
+    sky.look.silver = air.silver;
+    sky.look.dusk = air.dusk;
+    sky.look.horizonGlow = air.horizon_glow;
     sky.time = seconds;
-    sky.driftX = seconds * sky.clouds.wind.x - origin.x;
-    sky.driftZ = seconds * sky.clouds.wind.y - origin.z;
+    sky.driftX = driftX;
+    sky.driftZ = driftZ;
     return sky;
+}
+
+// Apply before the photo meter freezes the current gain.
+inline void expose(engine::gpu::Effects& effects, engine::gpu::Lighting& light, int mission) {
+    const auto& air = departure(mission);
+    if (effects.exposure.mode == engine::gpu::ExposureMode::automatic)
+        effects.exposure.compensation += air.auto_ev;
+    else
+        light.exposure *= air.manual_gain;
 }
 } // namespace daylight_sky

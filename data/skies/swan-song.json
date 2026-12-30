@@ -1,0 +1,11 @@
+{
+  "_source": "Dusk from README The campaign and docs/references/orlando.md. Art direction values on the Wet Feet date, in RaySynapse open-sky units. Local 20:03 EDT is on the following UTC date. A narrow warm horizon catches the western towers, with a cooler sky and thinning mist over the palms. Exposure offsets keep shaded water legible.",
+  "year": 2026, "month": 6, "day": 21, "hour_utc": 24.05,
+  "visibility_m": 42000, "haze_microns": 0.72,
+  "haze_height_m": 680, "haze_slope": 1.12,
+  "cirrus": 0.25, "cover": 0.16, "base_m": 1270, "depth_m": 790,
+  "groups": 0.79, "size": 0.47, "ragged": 0.72, "shear": 0.32,
+  "wind_east_mps": -3.5, "wind_south_mps": -1.75, "seed": 7,
+  "silver": 1.12, "dusk": 1.1, "horizon_glow": 1.02,
+  "manual_gain": 2.6, "auto_ev": -0.15
+}

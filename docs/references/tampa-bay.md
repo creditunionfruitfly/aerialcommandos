@@ -26,7 +26,7 @@ The gateway from the Gulf has bends at each end and a long, fine raised section 
 
 ## Light and weather
 
-Mission 3 uses high midday light. Mission 4 uses golden-hour light from the west. A comparison with the pinned renderer's `placeSky` on 21 June 2026 gives 68.9° elevation at 97.1° bearing over Tampa at 16:00 UTC, and 11.2° at 290.8° over the main span at 23:30 UTC. These are art-direction tests. The mission sky table chooses final dates. Keep a light humid veil toward the coast without losing the cable shapes against the sky.
+Mission 3 uses high midday light. Mission 4 uses golden-hour light from the west. A comparison with the pinned renderer's `placeSky` on 21 June 2026 gives 68.9° elevation at 97.1° bearing over Tampa at 16:00 UTC, and 11.2° at 290.8° over the main span at 23:30 UTC. These are art-direction tests. The [campaign departures](coastal-light.md#campaign-departures) put the sun higher over the channel and closer to the horizon at the main span. Keep a light humid veil toward the coast without losing the cable shapes against the sky.
 
 ## Sound
 

@@ -225,3 +225,23 @@ foreach(name IN ITEMS spans east west shade roads groves)
     string(REPLACE "]" "}" trace "${trace}")
     file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/river_${name}.inc" CONTENT "${trace}")
 endforeach()
+
+# One set of authored departures shared by the CPU checks and both players.
+set(departures "// Generated from data/skies in campaign order.\n")
+foreach(flight IN ITEMS wet-feet swan-song high-tide thread-the-needle going-bananas)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "data/skies/${flight}.json")
+    file(READ "data/skies/${flight}.json" sky)
+    string(APPEND departures "{\n")
+    foreach(key IN ITEMS year month day hour_utc seed
+                         visibility_m haze_microns haze_height_m haze_slope cirrus
+                         cover base_m depth_m groups size ragged shear wind_east_mps wind_south_mps
+                         silver dusk horizon_glow manual_gain auto_ev)
+        string(JSON value GET "${sky}" ${key})
+        if(NOT key MATCHES "^(year|month|day|hour_utc|seed)$")
+            set(value "float(${value})")
+        endif()
+        string(APPEND departures "    .${key} = ${value},\n")
+    endforeach()
+    string(APPEND departures "},\n")
+endforeach()
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/departures.inc" CONTENT "${departures}")

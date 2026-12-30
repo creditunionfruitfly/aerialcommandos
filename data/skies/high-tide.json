@@ -1,0 +1,11 @@
+{
+  "_source": "Noon in README The campaign and docs/references/tampa-bay.md. Art direction values on the Wet Feet date, in RaySynapse open-sky units. Near local solar noon the shallow shadows leave the channel bright, with a humid low band below grouped cumulus. Exposure offsets preserve highlights.",
+  "year": 2026, "month": 6, "day": 21, "hour_utc": 17.5,
+  "visibility_m": 57500, "haze_microns": 1.16,
+  "haze_height_m": 805, "haze_slope": 0.43,
+  "cirrus": 0.1, "cover": 0.18, "base_m": 1360, "depth_m": 1090,
+  "groups": 0.82, "size": 0.48, "ragged": 0.64, "shear": 0.28,
+  "wind_east_mps": 4, "wind_south_mps": -2, "seed": 7,
+  "silver": 1.18, "dusk": 1, "horizon_glow": 0.98,
+  "manual_gain": 0.9, "auto_ev": -0.08
+}

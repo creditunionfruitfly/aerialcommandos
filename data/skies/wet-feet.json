@@ -1,7 +1,11 @@
 {
-  "_source": "Wet Feet morning in README, The campaign and Water, sky and effects. The date and UTC departure carry forward the Fort Loofah design from the M2 version of data/loofah.json. Visibility, moisture, fair-weather cloud shape and wind are art direction values, using the units in RaySynapse docs/open-sky.md. The same departure is used in Free Flight and practice.",
+  "_source": "Wet Feet morning in README, The campaign and Water, sky and effects. The date and UTC departure carry forward the Fort Loofah design from the M2 version of data/loofah.json. Visibility, moisture, fair-weather cloud shape and wind are art direction values, using the units in RaySynapse docs/open-sky.md. The same departure is used in Free Flight and practice. Haze scale, cloud shape and look carry forward the RaySynapse defaults. Manual gain and auto compensation are neutral.",
   "year": 2026, "month": 6, "day": 21, "hour_utc": 13.5,
   "visibility_m": 58000, "haze_microns": 1.25,
+  "haze_height_m": 1200, "haze_slope": 1.3,
   "cirrus": 0.16, "cover": 0.125, "base_m": 1450, "depth_m": 400,
-  "wind_east_mps": -4.0, "wind_south_mps": -1.5, "seed": 7
+  "groups": 0.7, "size": 0.5, "ragged": 0.5, "shear": 0.25,
+  "wind_east_mps": -4.0, "wind_south_mps": -1.5, "seed": 7,
+  "silver": 1, "dusk": 1, "horizon_glow": 1,
+  "manual_gain": 1, "auto_ev": 0
 }

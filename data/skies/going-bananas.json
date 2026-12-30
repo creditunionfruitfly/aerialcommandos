@@ -1,0 +1,11 @@
+{
+  "_source": "Gulf afternoon from README The campaign and docs/references/green-banana.md. Art direction values on the Wet Feet date, in RaySynapse open-sky units. Tall cloud groups leave dark blue gaps above the salt haze and silver spray to the west.",
+  "year": 2026, "month": 6, "day": 21, "hour_utc": 20.1,
+  "visibility_m": 65000, "haze_microns": 1.52,
+  "haze_height_m": 875, "haze_slope": 0.22,
+  "cirrus": 0.12, "cover": 0.225, "base_m": 1160, "depth_m": 1680,
+  "groups": 0.84, "size": 0.62, "ragged": 0.74, "shear": 0.41,
+  "wind_east_mps": 6.25, "wind_south_mps": -2.5, "seed": 7,
+  "silver": 1.23, "dusk": 1, "horizon_glow": 0.96,
+  "manual_gain": 0.96, "auto_ev": -0.05
+}

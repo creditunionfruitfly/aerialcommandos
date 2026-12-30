@@ -158,8 +158,11 @@ SeaFacet seaFacet(float2 rest, float4 params, float footprint, float radius) {
     slope += (scale.x * sea_front_east.xy + wide) * slope.x
            + (scale.y * sea_front_south.xy - wide) * slope.y;
     float2 drift = sea_wind.xy * (t * sea_wind.z);
-    float3 broad = seaPatch(p, sea_broad, footprint);
-    float3 gust = seaPatch(p + sea_bend_m.y * broad.yz - drift, sea_gust, footprint);
+    // Carry the broad reflection and the gusts together. Smaller glints
+    // slip through them at their own pace as the camera approaches.
+    float2 band = p - drift;
+    float3 broad = seaPatch(band, sea_broad, footprint);
+    float3 gust = seaPatch(band + sea_bend_m.y * broad.yz, sea_gust, footprint);
     float3 flecks = seaPatch(p + gust.yz * sea_breakup - slope - drift * sea_wind_shear, sea_fleck, footprint);
     float2 turbulence = float2(broad.x + gust.x, flecks.x);
     float turnPerMetre = 6.28318530718 / sea_period_m;

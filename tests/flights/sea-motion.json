@@ -1,0 +1,17 @@
+{
+  "fps": 60,
+  "size": [960, 540],
+  "quality": "medium",
+  "steps": [
+    { "wait": true, "frames": 360 },
+    { "shot": "cruise" },
+    { "hold": "w", "frames": 206 },
+    { "shot": "descent" },
+    { "wait": true, "frames": 194 },
+    { "shot": "skim" },
+    { "hold": "d", "frames": 380 },
+    { "shot": "turn" },
+    { "hold": "d", "frames": 60 },
+    { "shot": "glint" }
+  ]
+}

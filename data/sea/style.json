@@ -1,9 +1,9 @@
 {
-  "_source": "Original art direction for a clear morning. The three moving sets use design wave vectors (east and south radians per metre) and angular speed (radians per second). Bend is excursion in metres. Envelope controls mean, broad strength and crosswind variation. Metres, seconds and linear color. Deep-water hues and shelf contrast from docs/references/fort-loofah.md and docs/references/tampa-bay.md. Gravity follows the standard value in data/flight. Gerstner dispersion follows README Water, sky and effects. Refractive index is a design approximation consistent with RaySynapse docs/recipes/clear-water.md. Angular filtering and distant planar-refraction ranges are design values for the high-DPI flight camera. Broad, gust, fleck, choplets and grain contain two integer axis components and the patch count per 4096 m displacement period. Their strengths set optical normals and do not displace floating bodies.",
+  "_source": "Original art direction for a clear morning. The three moving sets use design wave vectors (east and south radians per metre) and angular speed (radians per second). Bend is excursion in metres. Envelope controls mean, broad strength and crosswind variation. Metres, seconds and linear color. Deep-water hues and shelf contrast from docs/references/fort-loofah.md and docs/references/tampa-bay.md. Gravity follows the standard value in data/flight. Gerstner dispersion follows README Water, sky and effects. Refractive index is a design approximation consistent with RaySynapse docs/recipes/clear-water.md. Angular filtering and distant planar-refraction ranges are design values for the high-DPI flight camera. Broad, gust, fleck, choplets and grain contain two integer axis components and the patch count per 4096 m displacement period. Their strengths set optical normals and do not displace floating bodies. Wind, chop and ripple settings are design values for moving glints during the low bank in tests/flights/sea-motion.json. Wind gives east and south direction and drift in m/s. The same last component drives the cross ripple in rad/s. Wind shear and the first two micro drift factors scale drift, the third bends the fine pattern in metres. Ripple speed is in rad/s.",
   "review": {
-    "_source": "Design checks for a clear morning. Nominal RMS vertical offsets in metres use half the sum of squared carrier amplitudes times mean-square envelope strength, then the square root. A 10 percent allowance covers spatial sampling and group interference. The full-precision phase comparison allows one centimetre of error across Florida. Source headings and lengths must register to one millionth of a cycle on each periodic axis.",
+    "_source": "Design checks for a clear morning. Nominal RMS vertical offsets in metres use half the sum of squared carrier amplitudes times mean-square envelope strength, then the square root. A 10 percent allowance covers spatial sampling and group interference. The full-precision phase comparison allows one centimetre of error across Florida. Source headings and lengths must register to one millionth of a cycle on each periodic axis. For a stationary eye, allow one direct grid cell or ripple cycle per second before bends and local warps. The gust should travel at least one cell during the sea-motion flight.",
     "lake_rms_m": 0.06266, "gulf_rms_m": 0.19131, "rms_fraction": 0.10,
-    "rebase_error_m": 0.01, "axis_error_cycles": 0.000001
+    "rebase_error_m": 0.01, "axis_error_cycles": 0.000001, "max_pattern_hz": 1
   },
   "mesh": {
     "segments": 192, "rings": 176, "inner_rings": 72, "near_m": 0.65,
@@ -21,17 +21,17 @@
   "surface": {
     "index": 1.333, "refraction_m": 13.5, "roughness": 0.097, "foam_roughness": 0.71,
     "foam": [0.605, 0.677, 0.624], "foam_m": 0.063, "spray_m": 0.71, "foam_gain": 0.51,
-    "ripple_speed": 1.31, "ripple_frequency": 4.82, "ripple_strength": 0.084,
+    "ripple_speed": 2.65, "ripple_frequency": 4.82, "ripple_strength": 0.089,
     "detail_cutoff": 0.124, "shore_color_m": 2.7, "facet_gain": 1.74, "shelf_grain": 0.21,
-    "broad": [1,1,13], "gust": [2,-1,43], "fleck": [1,2,211], "chop": [0.028,0.068,0.099],
-    "gust_gain": 0.42, "mosaic": 0.24, "wind_shear": 1.23, "distant_facets": 0.82,
+    "broad": [1,1,13], "gust": [2,-1,43], "fleck": [1,6,79], "chop": [0.024,0.081,0.106],
+    "gust_gain": 0.42, "mosaic": 0.24, "wind_shear": 0.65, "distant_facets": 0.97,
     "trace_taper": 0.79, "strand_froth": 0.36,
     "choplets": [3,1,821], "grain": [-2,5,969], "fine_gain": [1.12,0.78,0.35],
-    "micro_drift": [1.51,0.57,1.14], "ripple_cross": [0.867,1.491,0.747], "sun_glint": 0.37,
+    "micro_drift": [0.38,0.14,0.92], "ripple_cross": [0.867,1.491,0.747], "sun_glint": 0.37,
     "breakup": 3.12, "reflection_gain": 0.78,
     "trace_start_m": 360, "trace_end_m": 850, "trace_wide_m": 0.7, "trace_fade_m": 2.3,
     "footprint_scale": [0.0048, 0.0039, 0.0032], "patch_fade": 0.63,
-    "wind": [0.821, -0.571, 0.332], "glancing": 0.63, "mottle": 0.22,
+    "wind": [0.821, -0.571, 2.4], "glancing": 0.63, "mottle": 0.22,
     "crest": 0.071, "crest_width": 0.069, "crest_gain": 0.48
   }
 }

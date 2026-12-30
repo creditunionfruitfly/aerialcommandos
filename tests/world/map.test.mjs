@@ -115,6 +115,27 @@ test('wave inputs are checked before emitting either physics or shader tables', 
   reject((l, g) => { for (const wave of g.waves) wave.height_m *= .5 }, /RMS/)
 })
 
+test('wind bands move across the pass while finer glints drift independently', () => {
+  const json = name => JSON.parse(readFileSync(join(import.meta.dirname, '../..', name)))
+  const { field, review, surface: s } = json('data/sea/style.json')
+  const { fps, steps } = json('tests/flights/sea-motion.json')
+  const seconds = steps.reduce((frames, step) => frames + (step.frames ?? 0), 0) / fps
+  const [x, y, speed] = s.wind
+  const cellsPerSecond = ([a, b, count], scale) =>
+    Math.hypot(x, y) * speed * scale * Math.hypot(a, b) * count / field.period_m
+  // Direct translation at a fixed point, before bending, phase modulation or camera travel.
+  const gust = cellsPerSecond(s.gust, 1)
+  assert.ok(gust * seconds >= 1, 'Gust should cross its own width during the flight')
+  for (const rate of [gust, cellsPerSecond(s.broad, 1), cellsPerSecond(s.fleck, s.wind_shear),
+                      cellsPerSecond(s.choplets, s.micro_drift[0]), cellsPerSecond(s.grain, s.micro_drift[1]),
+                      s.ripple_speed / (2 * Math.PI), speed / (2 * Math.PI)])
+    assert.ok(rate > 0 && rate <= review.max_pattern_hz, 'Check wind speed against patch size')
+  // A quarter turn on a square lattice also aligns the two sets of glints.
+  const [a, b] = s.gust, [c, d] = s.fleck
+  assert.ok(a * d !== b * c && a * c !== -b * d, 'Flecks should cross gust rows')
+  assert.notEqual(s.wind_shear, 1)
+})
+
 test('coastal regions cover each pin and approach without adding launch requests', () => {
   const root = resolve(import.meta.dirname, '../..')
   const json = name => JSON.parse(readFileSync(join(root, name), 'utf8'))

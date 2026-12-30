@@ -252,7 +252,7 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     if(views.photo){photo(c,views,menu);return;}
     const bool armed=sim::campaign::armed(f);
     const bool mission=f.mission>=sim::campaign::swans;
-    const bool outbound=sim::outbound::active(f);
+    const bool outbound=sim::outbound::guided(f);
     const auto guide=mission&&!outbound?::game::guidance(jet,f) : ::game::Guidance{};
     if(armed&&jet.canopy>0&&!menu.options.steady) {
         // Keep the horizon, gun sight, captions and instruments readable.

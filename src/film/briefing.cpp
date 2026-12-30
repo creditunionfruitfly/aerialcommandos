@@ -110,7 +110,7 @@ bool Briefing::update(FirstPose::Step step,host::World& world,art::Controls& pil
     if(cut.passed(b::rattle_s))deck.vitamin("vitamins_rattle_full");
     if(cut.passed(b::bottle_s+gag_data::preflight_seconds*gesture::fly_from))deck.vitamin("vitamins_pour");
     if(cut.passed(b::gulp_s))deck.briefingGulp();
-    if(base==0&&cut.passed(b::pencil_s))deck.pencil();
+    if(cut.passed(b::pencil_s))deck.finishGulp(base==0);
     if(cut.passed(b::salute_s))(void)world.stage.play(actor,"salute",false);
     const float pouring=t-b::bottle_s;
     sim::Bottle bottle;

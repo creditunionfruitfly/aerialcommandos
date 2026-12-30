@@ -28,6 +28,7 @@ Deck::Deck(const std::filesystem::path& root):sounds(root/"sounds",{.volume=host
     (void)sounds.duck(g::music,g::speech);
     const s::Duck rule{.volume=m::radio_dip,.attack=m::dip_attack_s,.from=m::dip_hz};
     (void)sounds.duck(engines,g::speech,rule);
+    (void)sounds.duck(surroundings,g::speech,{.volume=m::radio_ambience,.attack=m::fade_s});
     (void)sounds.duck(engines,vitamins,rule);
     (void)sounds.hold(weapons,m::weapons_peak);
     (void)sounds.save("Canopy",{{engines,m::cockpit_gain,m::cockpit_hz}});
@@ -62,6 +63,7 @@ void Deck::silence() {
     currentCall=followUp={};
     pendingVoice=nullptr;
     voice={};
+    ignition={};
     shore={};
     sounds.stop(g::effects,m::fade_s); sounds.stop(g::speech,m::fade_s);
     sounds.stopMusic({.when=s::When::now,.fade=title_mix::fade_s});
@@ -230,9 +232,12 @@ void Deck::briefingGulp() {
     swallow=sounds.play("fx/fx_vitamins_gulp_01",{.volume=m::brief_gulp_gain,.fade=m::brief_foley_fade_s,
                         .from=m::brief_gulp_from_s,.group=vitamins});
 }
-void Deck::pencil() {
-    // The long second sound in the flight take would cover the new call sign.
+void Deck::finishGulp(bool pencil) {
+    // The second sound in the full flight take would cover Marmalade's
+    // last word in each briefing. Only the first one gets a pencil stroke.
     if(swallow)(void)sounds.stop(swallow,m::attack_s);
+    swallow={};
+    if(!pencil)return;
     (void)sounds.play("fx/fx_pencil_01",{.volume=m::brief_pencil_gain,.fade=m::brief_foley_fade_s,
                       .from=m::brief_pencil_from_s,.group=g::effects});
 }
@@ -247,7 +252,9 @@ void Deck::step(const sim::State& jet,const sim::State& previous,const sim::Inpu
         if(command.gear||jet.body.gearTarget!=previous.body.gearTarget)effect("gear_down");
         if(command.flaps||jet.body.flapTarget!=previous.body.flapTarget)effect("flaps");
         if(jet.grounded&&!previous.grounded)effect("touchdown");
-        if(lastPower<m::burner_at&&jet.throttle>=m::burner_at)effect("tangent_burner",engines);
+        // A correction across the detent can arrive before the first roar ends.
+        if(lastPower<m::burner_at&&jet.throttle>=m::burner_at&&(!ignition||!sounds.playing(ignition)))
+            ignition=sounds.play("fx/fx_tangent_burner_01",{.volume=m::burner_ignition,.group=engines});
         lastPower=jet.throttle;
     }
     if(!host::quiet&&f.bottle.visible) {

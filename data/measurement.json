@@ -6,6 +6,13 @@
   "briefing_probe_ms": 150,
   "runway_sample_ms": 6000,
   "coastal_frames": 360,
+  "radio": {
+    "_source": "Listening notes from the 5f1f9de WebGPU flight. These are review settings for finding overlaps with the burner and the second gulp. Use the original voice as the reference, omit its pauses and compare the same speech band in both recordings. Include the ramp and reveal when searching from the sim tick. A 6 dB lead is the mixer's design target for these orders, not a measure of intelligibility.",
+    "lines": ["m01.takeoff.01", "m02.brief.04", "m03.brief.04", "m04.brief.04", "m04.line", "m04.climb", "m05.brief.04"],
+    "rate_hz": 24000, "band_hz": [250, 5000], "filter_order": 3,
+    "search_s": 24, "frame_s": 0.05, "active_range_db": 21, "minimum_db": -48,
+    "listen_below_db": 6
+  },
   "scenery": {
     "_source": "World Artist design review for docs/canon.md Addendum C and docs/references/approaches.md. Start at the Free Flight chart pins in data/pois.json. Turn left briefly to pass west of Tampa’s tall roofs. W starts each descent, then S carries the aircraft through the pullout. Heights use the game datum in metres. The near view must stay inside the stated altitude band and east and south bounds relative to the pin. A local 60 Hz Easy sweep on the settled surveys used 1 to 12 ticks of input lag, a 1 to 3 tick key change and a swept 30 m clearance. The pullouts stayed 57 to 94 m above Eola’s surface, 67 to 107 m above the Tampa waterfront and 34 to 59 m above Fort Loofah. Times and angles are review settings. On the second pass each display sample runs without snapshots or screen copies. Use 36 callbacks in the cities and 24 on the shorter Fort Loofah descent to leave time to pull up on slower displays.",
     "window_frames": 36, "near_angle_rad": -0.13, "level_angle_rad": 0.11,

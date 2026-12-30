@@ -1,5 +1,6 @@
 #include "ui/flight.hpp"
 #include "ui/guidance.hpp"
+#include "ui/outbound.hpp"
 #include "wet_flight.hpp"
 #include <numbers>
 
@@ -251,7 +252,8 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     if(views.photo){photo(c,views,menu);return;}
     const bool armed=sim::campaign::armed(f);
     const bool mission=f.mission>=sim::campaign::swans;
-    const auto guide=mission?::game::guidance(jet,f) : ::game::Guidance{};
+    const bool outbound=sim::outbound::active(f);
+    const auto guide=mission&&!outbound?::game::guidance(jet,f) : ::game::Guidance{};
     if(armed&&jet.canopy>0&&!menu.options.steady) {
         // Keep the horizon, gun sight, captions and instruments readable.
         const float alpha=display::splatter_opacity*jet.canopy;
@@ -267,13 +269,15 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     }
     const bool marker=mission?guide.supply:f.campaign?f.beat!=sim::Beat::departure&&f.hud.target<0:waypoint;
     const auto& place=::world::places()[std::size_t(menu.destination)];
-    const auto beacon=mission?guide.mark:f.campaign?f.hud.waypoint:place.position-origin;
-    if(!views.cameras.live(flight_camera::View::portrait))sights(c,camera,jet,f,beacon,marker);
+    const auto beacon=outbound?::game::outboundGuide(jet,f).mark:
+                      mission?guide.mark:f.campaign?f.hud.waypoint:place.position-origin;
+    if(!views.cameras.live(flight_camera::View::portrait))sights(c,camera,jet,f,beacon,!outbound&&marker);
     instruments(c,jet,menu.options.metric);
     if(armed||mission||waypoint)radar(c,jet,f,beacon);
-    if(mission)routePanel(c,guide,jet,f,menu.options.metric,controls);
-    if(menu.options.hints&&f.campaign)duckSign(c,::game::duckHint(jet,f));
-    if(f.mission==sim::campaign::swans||f.mission==sim::campaign::barges) {
+    if(!outbound&&mission)routePanel(c,guide,jet,f,menu.options.metric,controls);
+    if(!outbound&&menu.options.hints&&f.campaign)duckSign(c,::game::duckHint(jet,f));
+    if(outbound)outboundPanel(c,camera,jet,f,menu.options,controls);
+    else if(f.mission==sim::campaign::swans||f.mission==sim::campaign::barges) {
         const bool missiles=f.mission==sim::campaign::swans;
         const int available=missiles?f.stock.missiles:f.stock.oranges;
         c.rect(24,c.h-177,178,119,fade(ink,.82f),6);
@@ -298,7 +302,7 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     } else if(waypoint)c.centerText(place.name,c.w*.5f,78,16,amber,1,true);
     const bool tipOn=menu.options.hints||jet.stall||jet.bailed||f.hud.incoming;
     if(mission) {
-        if(tipOn)messageLine(c,c.h-44,ui::direction(guide,jet,f,menu.options.invert,controls),f.hud.incoming?amber:white);
+        if(!outbound&&tipOn)messageLine(c,c.h-44,ui::direction(guide,jet,f,menu.options.invert,controls),f.hud.incoming?amber:white);
         if(menu.options.captions)messageLine(c,c.h-100,caption,aqua);
     } else if(f.campaign&&jet.mode==sim::Mode::easy) {
         if(tipOn)messageLine(c,c.h-44,trainingAdvice(jet,f,origin,menu.options.invert,controls),white);

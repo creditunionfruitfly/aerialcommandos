@@ -208,6 +208,12 @@ void card(Canvas& c,const Guide& g,const sim::State& jet,const sim::Encounter& f
 }
 } // namespace
 
+std::string outboundCommand(const Guide& g) {return command(g);}
+std::string outboundAdvice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
+                            const Options& o,const Controls& controls) {
+    return advice(g,jet,f,o,controls);
+}
+
 void outboundPanel(Canvas& c,const engine::render::Perspective& camera,const sim::State& jet,
                    const sim::Encounter& f,const Options& o,const Controls& controls) {
     const auto g=::game::outboundGuide(jet,f);

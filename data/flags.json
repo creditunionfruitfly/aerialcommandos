@@ -3,7 +3,7 @@
   "defaults": {
     "campaign": true,
     "act_one": true,
-    "swan_route": false,
+    "swan_route": true,
     "opening_film": true,
     "rooms": false,
     "range": true,

@@ -20,6 +20,7 @@
 #include "sound/mix.hpp"
 #include "ui/flight.hpp"
 #include "ui/guidance.hpp"
+#include "ui/outbound.hpp"
 #include "ui/inset.hpp"
 #include "views.hpp"
 #include "world/florida.hpp"
@@ -226,11 +227,11 @@ class Commandos final : public host::Game {
 #endif
         page(Page::none);
     }
-    void launch(Command what,bool showBriefing=false,int chapter=1) {
+    void launch(Command what,bool showBriefing=false,int chapter=1,bool fullApproach=false) {
         replay.reset();
         menu.hasPass=false;
         const auto old=session.origin;
-        session.start(what,menu,saves,flying,chapter);
+        session.start(what,menu,saves,flying,chapter,fullApproach);
         sortie.prepare(session.fight.mission);
         const bool scene=session.fight.campaign&&(showBriefing||(!host::quiet&&session.needsBriefing));
         if(scene)session.board();
@@ -349,7 +350,7 @@ class Commandos final : public host::Game {
             if(features::act_one) {
                 constexpr std::array keys{ui::Key::reel2,ui::Key::reel3,ui::Key::reel4,ui::Key::reel5};
                 for(std::size_t i=0;i<keys.size();++i)if(nav.down(keys[i])) {
-                    launch(Command::startMission,nav.down(ui::Key::up),int(i)+2);
+                    launch(Command::startMission,nav.down(ui::Key::up),int(i)+2,nav.down(ui::Key::down));
                     return;
                 }
             }
@@ -676,9 +677,23 @@ class Commandos final : public host::Game {
         out.vec3("origin",session.origin);out.integer("shifts",session.shifts);
         out.number("speed_mps",jet.speed); out.number("heading_rad",jet.heading);
         out.number("climb_rad",jet.climb);
-        if(playing()&&!replay.active()&&f.mission>=sim::campaign::swans&&f.result==sim::Result::flying) {
+        out.integer("outbound",int(f.route.phase));
+        out.integer("station",f.route.station);
+        out.flag("highRoute",f.route.high);
+        const bool inMission=playing()&&!replay.active()&&f.mission>=sim::campaign::swans&&f.result==sim::Result::flying;
+        const bool routeGuide=inMission&&sim::outbound::active(f);
+        out.flag("routeGuide",routeGuide);
+        if(routeGuide) {
+            const auto guide=::game::outboundGuide(jet,f);
+            out.text("guidePrompt",ui::outboundCommand(guide));
+            if(menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)
+                out.text("advice",ui::outboundAdvice(guide,jet,f,menu.options,player));
+            out.flag("routeChoice",guide.task==::game::RouteGuide::Task::choose);
+            out.number("waypointHeight_m",guide.altitude);
+        } else if(inMission) {
             const auto guide=::game::guidance(jet,f);
             out.text("guidePrompt",ui::guidePrompt(guide,f,menu.options.metric,player));
+            out.number("targetBearingOffset_deg",guide.angle);
             if(menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)
                 out.text("advice",ui::direction(guide,jet,f,menu.options.invert,player));
             out.number("waypointHeight_m",guide.altitude);

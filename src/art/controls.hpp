@@ -98,7 +98,12 @@ class Controls final : public engine::animation::Finish {
             bone("forearm_L").rotation=action.elbow;
             bone("hand_L").rotation=action.wrist;
             auto& head=bone("head");
-            head.rotation=glm::normalize(head.rotation*action.head);
+            if(action.boss) {
+                // The idle scan and breathing shift the mouth off the jar and spoil the silent hold.
+                auto& spine=bone("spine");
+                spine.translation=rig.bones[std::size_t(rig.bone("spine"))].rest.translation;
+                head.rotation=action.head;
+            } else head.rotation=glm::normalize(head.rotation*action.head);
             change("jaw",x,-action.jaw);
             change("ear_L",z,glm::radians(gesture::ear_fold_deg)*action.fold+action.ear);
             change("ear_R",z,-glm::radians(gesture::ear_fold_deg)*action.fold);

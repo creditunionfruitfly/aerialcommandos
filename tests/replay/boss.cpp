@@ -18,6 +18,16 @@ int main() {
        hold.cheeks!=1||hold.eyes!=0||hold.jaw>0||hold.fill!=0)return 1;
     if((tip.twist*gesture::bottle_spout).y>-.95f*gesture::bottle_spout.y||
        (tip.head*gesture::lip).y<=0)return 2;
+    // The far side of the muzzle frames the stream. Sample the lower lip
+    // in the moving jaw's frame and the upper lip in the skull's frame.
+    const auto hinge=b::jaw-b::head;
+    const auto lower=hinge+glm::angleAxis(-tip.jaw,glm::vec3(1,0,0))*(a::lower_lip-hinge);
+    const auto mouth=b::head+tip.head*glm::mix(lower,a::raised_lip,.5f);
+    const auto spout=tip.bottle+tip.twist*gesture::bottle_spout;
+    const auto clearance=glm::distance(mouth,spout)-a::rim_m;
+    constexpr glm::vec3 forward{0,0,-1};
+    if(clearance<0||clearance>gesture::pellet_diameter||
+       spout.y<=(mouth+tip.head*a::past_lip).y||(tip.head*forward).x>=0||(end.head*forward).x<=0)return 8;
     float gap=0,travel=0,ear=0;
     auto previous=start;
     decltype(start.loose) loose{};
@@ -35,6 +45,7 @@ int main() {
         for(std::size_t n=0;n<pose.loose.size();++n) {
             if(!pose.loose[n])continue;
             loose[n]=true;
+            if(previous.loose[n]&&pose.pellets[n].y>=previous.pellets[n].y)return 9;
             if(t<a::pour_s||t>a::cheeks_s||!std::isfinite(glm::length(pose.pellets[n])))return 4;
         }
         for(std::size_t n=0;n<pose.throat.size();++n)if(pose.throat[n]>peaks[n]) {
@@ -48,8 +59,9 @@ int main() {
         }
         previous=pose;
     }
-    std::printf("Boss gesture. Paw gap %.6f m, maximum movement %.5f m, ear %.4f rad, swallow %d %d %d %d\n",
-                gap,travel,ear,at[0],at[1],at[2],at[3]);
+    std::printf("Boss gesture. Paw gap %.6f m, lip gap %.5f m, maximum movement %.5f m, "
+                "ear %.4f rad, swallow %d %d %d %d\n",
+                gap,clearance,travel,ear,at[0],at[1],at[2],at[3]);
     if(gap>gesture::sip_slack_m||travel>glm::length(gesture::bottle_spout)||!ear)return 6;
     if(!std::ranges::all_of(loose,[](bool shown){return shown;})||
        !std::ranges::is_sorted(at)||*std::ranges::min_element(peaks)<.9f)return 7;

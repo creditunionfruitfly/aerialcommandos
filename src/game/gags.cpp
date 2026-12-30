@@ -122,13 +122,33 @@ Gesture bossGesture(float seconds) {
     const float rattle=std::sin(tau*g::rattle_hz*t)*g::rattle_m*
                        beat(t,a::shake_start_s,a::unscrew_s,a::lift_s,a::shake_stop_s);
     pose.strength=beat(t,a::reach_s,a::lift_s,a::eyes_s,a::stow_s);
-    const auto held=glm::mix(g::hold+y*rattle,a::pour,tip);
+    // Work from the open lips back to the spout, then solve the arm.
+    // The elbow carries the jar around the cheek on the way up and down.
+    const auto mouth=[](float jaw) {
+        const auto hinge=b::jaw-b::head;
+        const auto lower=hinge+glm::angleAxis(-jaw,x)*(a::lower_lip-hinge);
+        return glm::mix(a::raised_lip,lower,.5f);
+    };
+    const auto turn=[](float yaw,float pitch) {
+        return glm::angleAxis(glm::radians(yaw),y)*glm::angleAxis(glm::radians(pitch),x);
+    };
+    const auto invert=[](float spin,float roll) {
+        return glm::angleAxis(glm::radians(spin),y)*glm::angleAxis(glm::radians(roll),z);
+    };
+    const auto open=mouth(glm::radians(g::jaw_open_deg));
+    const auto neck=b::head+turn(a::face_bottle_deg,a::tilt_deg)*(open+a::neck_from_lips);
+    const auto upended=neck-invert(a::roll_label_deg,a::pour_deg)*g::bottle_spout;
+    const auto held=glm::mix(g::hold+y*rattle,upended,tip)+a::arc_m*(4*tip*(1-tip));
     pose.bottle=glm::mix(b::bottle,held,pose.strength);
     const auto label=glm::angleAxis(glm::radians(g::label_degrees),y);
-    pose.twist=glm::slerp(identity,label,pose.strength*(1-tip))*
-               glm::angleAxis(glm::radians(a::pour_deg)*tip,z);
-    pose.head=glm::angleAxis(glm::radians(a::tilt_deg*tip+a::nod_deg*look),x)*
-              glm::angleAxis(glm::radians(a::look_deg*look+g::look_bottle_deg*tip),y);
+    pose.twist=invert(std::lerp(g::label_degrees,a::roll_label_deg,tip)*pose.strength,a::pour_deg*tip);
+
+    // Turn into the pour. Settle in profile, lift the chin to swallow, then meet the camera.
+    const float pause=beat(t,a::cheeks_s,a::lower_s,a::gulp_s,a::joy_s);
+    const float swallow=beat(t,a::gulp_s,a::gulp_s+a::gulp_peak_s,a::relax_s,a::eyes_s);
+    const float alert=rise(t,a::relax_s,a::eyes_s);
+    pose.head=turn(a::look_deg*look+a::face_bottle_deg*tip+a::pause_yaw_deg*pause+a::eye_yaw_deg*alert,
+                   a::nod_deg*look+a::tilt_deg*tip+a::pause_pitch_deg*pause+a::gulp_nod_deg*swallow+a::eye_pitch_deg*alert);
     pose.jaw=glm::radians(g::jaw_open_deg)*beat(t,a::jaw_s,a::pour_s,a::cheeks_s,a::mouth_close_s);
     pose.fill=std::lerp(gag_data::boss_fill_0,gag_data::boss_fill_1,
                         rise(t,a::pour_s,a::cheeks_s-a::flow_s));
@@ -148,7 +168,7 @@ Gesture bossGesture(float seconds) {
         pose.lidScale=std::lerp(1.f,g::min_scale,rise(u,a::cap_drop_s,a::cap_hide_s));
     }
     const auto spout=pose.bottle+pose.twist*g::bottle_spout;
-    const auto lip=b::head+pose.head*g::lip;
+    const auto lip=b::head+pose.head*(mouth(pose.jaw)+a::past_lip);
     for(std::size_t i=0;i<pose.pellets.size();++i) {
         const float phase=float(i)/float(pose.pellets.size()-1);
         const auto start=std::lerp(a::pour_s,a::cheeks_s-a::flow_s,phase);

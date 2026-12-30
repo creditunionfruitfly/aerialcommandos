@@ -68,12 +68,20 @@ std::string section(const sim::Encounter& f,const Guide& g) {
     case Phase::lowPass:return here("LOW");
     case Phase::join:return here("ARC");
     case Phase::trim:return here("DESCENT");
+    case Phase::search:return here("SONAR");
+    case Phase::echoFork:return "CONTACTS";
+    case Phase::north:return "NORTH";
+    case Phase::south:return "SOUTH";
+    case Phase::raceNorth:case Phase::raceSouth:return here("SCOUTS");
+    case Phase::wakeNorth:case Phase::wakeSouth:return here("WAKE");
+    case Phase::deep:return here("DEEP");
     default:return {};
     }
 }
 
 std::string command(const Guide& g) {
     if(g.task==Task::launch)return "LAUNCH";
+    if(g.task==Task::flare)return "FLARES";
     if(g.task==Task::drop)return "DROP";
     if(g.task==Task::fall)return "AWAY";
     if(g.task==Task::extend)return "FLY CLEAR";
@@ -97,6 +105,7 @@ std::string command(const Guide& g) {
     case Task::sweep:return "FIND WAKES";
     case Task::formation:return g.centered?"ON WING":"FORM UP";
     case Task::trim:return "HOLD LINE";
+    case Task::ping:return g.centered?"SCANNING":"FOLLOW PING";
     default:return "HOLD "+heading(g.bearing);
     }
 }
@@ -132,12 +141,16 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
     case Task::regain:return axis(controls,Do::throttle,true)+"    Close the gap. The caller will circle.";
     case Task::track:return "Point at the caller until the signal fills.";
     case Task::follow:return "Stay on the caller's tail and follow its turns.";
-    case Task::lock:return "Center the aircraft for lock. "+key(controls,Do::lock)+" changes target.";
+    case Task::lock:
+        return std::string(leg::boats(f)?"Center the Peelboat. ":"Center the aircraft for lock. ")+
+            key(controls,Do::lock)+" changes target.";
     case Task::wait:return "Missile away. Wait for the pop.";
     case Task::gun:return key(controls,Do::guns)+"    Aim at the lead dot. Fire short bursts.";
     case Task::rearm:return "Fly beside the blimp for "+integer(juice_data::rearm_s)+" seconds to rearm.";
     case Task::stay:return "Stay alongside Juice Box. Hold this height.";
     case Task::choose:
+        if(f.mission==sim::campaign::submarine)
+            return "Choose either echo. "+key(controls,Do::lock)+" switches the compass.";
         if(f.mission==sim::campaign::barges)
             return "Fly either line. "+key(controls,Do::lock)+" switches the compass.";
         return "Fly either route. "+key(controls,Do::lock)+" switches the compass.";
@@ -163,6 +176,12 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
         return "Finish the turn with wings level. Follow Satsuma.";
     case Task::trim:
         return "Make small corrections. Keep the lead centered.";
+    case Task::ping:
+        if(g.centered)return "Keep the wings steady until the pulse fills.";
+        if(f.route.phase==Phase::deep)return "Deep return. Swing north with the trail.";
+        if(f.route.phase==Phase::wakeNorth||f.route.phase==Phase::wakeSouth)
+            return "The wake is moving. Cross the ring with wings level.";
+        return "Fly over each green return. Hold the marked height.";
     default:
         if(g.preview)return "Keep the ring ahead. Turn after the signal fills.";
         if(f.route.phase==Phase::city)return "Follow the signal around the skyline to Lake Eola.";
@@ -174,7 +193,7 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
 void compass(Canvas& c,const Guide& g,const sim::Encounter& f,bool metric) {
     const auto x=c.w*.5f;
     const float w=std::min(c.w-2*dims::margin,dims::panel_width),top=dims::panel_top;
-    const bool ready=g.task==Task::launch||g.task==Task::drop;
+    const bool ready=g.task==Task::launch||g.task==Task::drop||g.task==Task::flare;
     const auto text=ready?ink:white;
     c.rect(x-w/2,top,w,dims::panel_height,ready?amber:fade(ink,display::panel_alpha),dims::corner);
     c.label(section(f,g),x-w/2+13,top+9,14,ready?ink:aqua,Canvas::Align::left,.6f);
@@ -229,7 +248,32 @@ void card(Canvas& c,const Guide& g,const sim::State& jet,const sim::Encounter& f
         c.rect(left,y+top,right-left,4,ash,2);
         c.rect(left,y+top,(right-left)*value,4,color,2);
     };
-    if(g.task==Task::choose&&f.mission==sim::campaign::precision) {
+    if(g.task==Task::choose&&f.mission==sim::campaign::submarine) {
+        line(7,f.route.high?"> NORTH":"NORTH","HIGH",f.route.high?amber:fog);
+        c.label("Slower scouts",left,y+25,14,white);
+        line(49,!f.route.high?"> SOUTH":"SOUTH","LOW",!f.route.high?amber:fog);
+        c.label("Fast boats   +"+integer(peel_data::south_bonus),left,y+67,14,white);
+        if(o.hints)c.centerText(key(controls,Do::lock)+"    SWITCH",x+w/2,y+91,14,aqua);
+    } else if(g.task==Task::ping) {
+        const auto reach=sim::gulf::reach(f);
+        if(g.distance>reach)line(9,"SCAN IN",range(g.distance-reach,o.metric),aqua);
+        else line(9,"PULSE",integer(100*g.progress)+"%",aqua);
+        bar(29,g.progress);
+        line(41,"AIM",height(g.altitude,o.metric));
+        if(g.preview&&f.route.phase==Phase::search&&f.route.station+1==leg::stations(f))
+            line(66,"NEXT","CHOICE",amber);
+        else if(g.preview)line(66,"NEXT",std::abs(g.nextAngle)<v::route_preview_deg?"AHEAD":
+                                 g.nextAngle<0?"LEFT":"RIGHT",amber);
+        else line(66,"COURSE",heading(g.bearing));
+        line(89,"WINGS",g.centered?"STEADY":"LEVEL",g.centered?aqua:white);
+    } else if(leg::boats(f)&&!g.supply) {
+        line(8,"SCOUTS",std::to_string(f.popped)+" / "+std::to_string(sim::gulf::scoutCount()),aqua);
+        line(30,"MSL  "+std::to_string(f.stock.missiles),"FLARES  "+std::to_string(f.stock.flares));
+        line(53,"JUICE",integer(100*jet.juice)+"%");
+        bar(73,jet.juice,amber);
+        line(84,"LOCK",integer(100*g.progress)+"%");
+        bar(104,g.progress);
+    } else if(g.task==Task::choose&&f.mission==sim::campaign::precision) {
         line(7,f.route.high?"> HIGH":"HIGH","PANORAMA",f.route.high?amber:fog);
         c.label("Wide turns inland",left,y+25,14,white);
         line(49,!f.route.high?"> LOW":"LOW","WEAVE",!f.route.high?amber:fog);
@@ -342,8 +386,9 @@ void outboundPanel(Canvas& c,const engine::render::Perspective& camera,const sim
     if(g.task==Task::choose) {
         const bool shipping=f.mission==sim::campaign::barges;
         const bool display=f.mission==sim::campaign::precision;
-        const auto high=display?"HIGH / INLAND":shipping?"WIDE / HIGH":"HIGH MARSH";
-        const auto low=display?"LOW / WEAVE":shipping?"TIGHT / LOW":"LOW LAKES";
+        const bool sonar=leg::sonar(f);
+        const auto high=sonar?"NORTH / HIGH":display?"HIGH / INLAND":shipping?"WIDE / HIGH":"HIGH MARSH";
+        const auto low=sonar?"SOUTH / LOW":display?"LOW / WEAVE":shipping?"TIGHT / LOW":"LOW LAKES";
         marker(c,camera,g,jet,f.route.alternate,false,f.route.high?low:high);
         marker(c,camera,g,jet,g.mark,true,f.route.high?high:low);
     } else if(!sim::campaign::armed(f)||g.supply||std::abs(g.angle)>dims::turn_cue_deg)

@@ -1,10 +1,13 @@
 #pragma once
 #include "game/guidance.hpp"
-#include "sim/outbound.hpp"
 #include "sim/coast.hpp"
-#include "needle_data.hpp"
+#include "sim/gulf.hpp"
+#include "sim/outbound.hpp"
 #include "sim/tide.hpp"
 #include "air_data.hpp"
+#include "flares_data.hpp"
+#include "needle_data.hpp"
+#include "peel_data.hpp"
 #include "swan_data.hpp"
 #include <numbers>
 
@@ -14,7 +17,7 @@ namespace game {
 struct RouteGuide {
     enum class Turn { hold, left, right, level, bank };
     enum class Task { follow, regain, track, lock, launch, gun, wait, rearm, stay, choose, listen, align,
-                      sweep,coast,lineUp,drop,fall,extend,formation,bank,trim };
+                      sweep,coast,lineUp,drop,fall,extend,formation,bank,trim,ping,flare };
     Turn turn{};
     Task task{};
     Guidance::Height height{};
@@ -55,6 +58,41 @@ inline void shippingGuide(RouteGuide& cue,const sim::State& jet,const sim::Encou
     }
 }
 
+inline bool flareWindow(const sim::State& jet,const sim::Encounter& f) {
+    if(!f.hud.incoming||!f.stock.flares)return false;
+    constexpr auto reach=flares_data::draw_radius_m+missile_data::incoming_speed_mps*flares_data::life_s;
+    return std::ranges::any_of(f.shots,[&](const auto& shot){
+        return shot.active&&shot.enemy&&shot.kind==sim::Shot::missile&&shot.decoy<0&&
+               glm::distance(shot.position,jet.position)<=reach;
+    });
+}
+
+inline void gulfGuide(RouteGuide& cue,const sim::State& jet,const sim::Encounter& f) {
+    using namespace sim;
+    using Task=RouteGuide::Task;
+    const auto& h=f.hud;
+    if(f.route.phase==outbound::Phase::echoFork)cue.task=Task::choose;
+    else if(outbound::sonar(f))cue.task=Task::ping;
+    else if(outbound::refill(f))cue.supply=true;
+    else {
+        cue.task=h.target<0&&!f.vessels.front().flat?Task::lock:Task::wait;
+        cue.progress=f.stock.lock;
+        cue.mark.y=f.route.high?peel_data::north_attack_m:peel_data::south_attack_m;
+        const bool away=std::ranges::any_of(f.shots,[&](const auto& shot){
+            return shot.active&&!shot.enemy&&shot.kind==Shot::missile&&shot.target==h.target;
+        });
+        if(h.target>=0&&!away&&f.vessels[std::size_t(h.target)].hull.front().leak<=0) {
+            if(f.stock.missiles>0)cue.task=f.stock.lock>=1?Task::launch:Task::lock;
+            else if(h.hasLead&&h.distance<swan_data::pilot_fire_m)cue.task=Task::gun;
+            else cue.supply=true;
+        }
+        if(flareWindow(jet,f)) {
+            cue.task=Task::flare;
+            cue.supply=false;
+        }
+    }
+}
+
 inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
     using namespace sim;
     using Turn=RouteGuide::Turn;
@@ -72,7 +110,8 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
     const bool descending=phase==Phase::trim;
     cue.mark=h.waypoint;
     cue.progress=f.route.signal;
-    if(precision)cue.task=phase==Phase::display?Task::choose:descending?Task::trim:
+    if(f.mission==campaign::submarine)gulfGuide(cue,jet,f);
+    else if(precision)cue.task=phase==Phase::display?Task::choose:descending?Task::trim:
                           coast::bankBonus(f)?Task::bank:Task::formation;
     else if(shipping)shippingGuide(cue,jet,f);
     else if(outbound::patrol(f)) {
@@ -107,13 +146,15 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
     cue.power=jet.mode==Mode::sim&&jet.speed<v::pilot_power_mps;
     cue.slow=cue.supply&&jet.speed>v::tank_approach_mps;
     if(phase==Phase::marsh||phase==Phase::lakes||phase==Phase::city||
-       cue.task==Task::sweep||cue.task==Task::coast||(precision&&cue.task!=Task::choose)) {
-        cue.centered=precision?f.route.tracking:!shipping&&outbound::centered(jet,f);
+       cue.task==Task::sweep||cue.task==Task::coast||cue.task==Task::ping||
+       (precision&&cue.task!=Task::choose)) {
+        cue.centered=(precision||cue.task==Task::ping)?f.route.tracking:!shipping&&outbound::centered(jet,f);
         cue.preview=cue.distance<v::route_preview_m;
         const auto next=outbound::nextLeg(f);
         cue.nextAngle=std::remainder(std::atan2(next.x,-next.z)*deg-cue.bearing,360.f);
     }
-    const bool combat=outbound::patrol(f)&&!cue.supply;
+    const bool racing=outbound::boats(f)&&!cue.supply;
+    const bool combat=(outbound::patrol(f)||racing)&&!cue.supply;
     const bool pass=shipping&&campaign::armed(f)&&!cue.supply;
     // After a miss, give the aircraft room for another real pass. A
     // tight turn directly at a deck below us can trap it inside the bank.
@@ -122,7 +163,10 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
         cue.task=Task::extend;
     if(precision&&!descending&&cue.task!=Task::choose&&cue.distance<tide_data::approach_reset_m&&
        std::abs(cue.angle)>tide_data::approach_reset_deg)cue.task=Task::extend;
-    const bool straight=cue.task==Task::extend||(pass&&cue.task!=Task::lineUp);
+    if((cue.task==Task::ping||(racing&&cue.task==Task::lock))&&cue.distance<tide_data::approach_reset_m&&
+       std::abs(cue.angle)>tide_data::approach_reset_deg)cue.task=Task::extend;
+    const bool straight=cue.task==Task::extend||(pass&&cue.task!=Task::lineUp)||
+                        (racing&&(cue.task==Task::wait||cue.task==Task::launch||cue.task==Task::flare));
     if(straight)cue.angle=0;
     if(descending&&f.route.station+1==outbound::stations(f)&&
        std::abs(approach.crossing)<needle_data::approach_center_m&&
@@ -143,7 +187,7 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
     // A switch between drop lines can reverse the requested bank in a
     // single tick. Keep calling the new direction through that reversal.
     const bool easing=!pressing&&jet.mode==Mode::easy&&
-        ((!shipping&&!precision)||std::abs(cue.angle)<=v::turn_pitch_deg);
+        (f.mission==campaign::swans||std::abs(cue.angle)<=v::turn_pitch_deg);
     if(tilting&&(easing||std::abs(cue.angle)<=dead+lead||
                  (jet.mode==Mode::sim&&jet.bank*cue.angle<0)))cue.turn=Turn::level;
     else if(jet.mode==Mode::sim&&bank>v::pilot_bank_deg)cue.turn=Turn::bank;
@@ -155,7 +199,8 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
     if((tilting||std::abs(cue.angle)>v::turn_pitch_deg)&&jet.position.y>v::pilot_floor_m)cue.height=Height::hold;
     if(descending&&!tilting&&std::abs(cue.angle)<needle_data::approach_pitch_deg&&
        cue.height!=Height::hold&&jet.mode==Mode::easy)cue.turn=Turn::hold;
-    if(straight||(pass&&cue.distance<tide_data::approach_level_m))cue.height=Height::hold;
+    if(straight||(pass&&cue.distance<tide_data::approach_level_m)||
+       (racing&&cue.distance<peel_data::steady_range_m))cue.height=Height::hold;
     return cue;
 }
 } // namespace game

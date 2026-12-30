@@ -35,7 +35,8 @@ jobs:
           cd dist/web
           zip -q ../CapyAerialCommandos-web.zip version.json
       - if: matrix.player == 'windows'
-        run: ./dev.cmd package --windows --pinned
+        # Keep the same cold-build allowance as Windows CI.
+        run: ./dev.cmd package --windows --pinned --timeout 3600
       - name: Name the release archive
         shell: bash
         env:

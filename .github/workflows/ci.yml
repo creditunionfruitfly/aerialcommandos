@@ -71,7 +71,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           player: windows
-      - run: ./dev.cmd package --windows --pinned
+      # Run 52647195941 reached 608 of 1249 steps in the default 1200 s.
+      - run: ./dev.cmd package --windows --pinned --timeout 3600
       - name: Run the pinned renderer's CPU regression tests
         shell: pwsh
         run: |

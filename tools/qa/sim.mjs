@@ -91,6 +91,41 @@ async function play({inputs,ticksPerSample,hz}) {
 
 const takeoff=(power,up)=>power+' for power. Raise the nose with '+up+' at 156 kt / 80 m/s.'
 
+// Skip while the gulp is live. The next order and a single engine idle
+// should be audible on the runway after the briefing fades have finished.
+async function interruptGulp(page,{state,shot}) {
+  const {gulp_s:gulp,pencil_s:pencil}=JSON.parse(readFileSync('data/cinema.json')).briefing
+  const {skip_hold_s:hold}=JSON.parse(readFileSync('data/play.json')).simulation
+  const {fade_s:fade}=JSON.parse(readFileSync('data/mix.json')).flight
+  const end=Date.now()+60000
+  const observe=()=>{
+    assert.ok(Date.now()<end,'Briefing or audio clock did not advance')
+    return state()
+  }
+  let s=await observe()
+  while(s.mode==='briefing'&&s.sceneSeconds<(gulp+pencil)/2-hold)s=await observe()
+  assert.equal(s.mode,'briefing')
+  let last=0,started=false
+  await page.keyboard.down('q')
+  try {
+    while(s.mode==='briefing') {
+      last=s.sceneSeconds
+      started||=s.sound.voices.some(v=>v.sound==='fx/fx_vitamins_gulp_01')
+      s=await observe()
+    }
+  } finally {await page.keyboard.up('q')}
+  assert.ok(started&&last>=gulp&&last<pencil,'Missed the gulp window at '+last)
+  const settled=s.sound.time+2*fade
+  while(s.sound.time<settled)s=await observe()
+  const takeoff=await shot('interrupted')
+  assert.equal(takeoff.mode,'sim')
+  const voices=takeoff.sound.voices.map(v=>v.sound)
+  assert.ok(!voices.some(n=>/vitamins_|pencil|m01_brief/.test(n)),'Briefing cue carried onto runway')
+  assert.equal(voices.filter(n=>n.endsWith('loop_tangent_idle')).length,1)
+  assert.ok(voices.some(n=>n.includes('m01_takeoff')))
+  console.log('Interrupted at',last,'s, runway mix at',takeoff.sound.time,'s')
+}
+
 async function keyboardTips({state,key,hold,select,shot}) {
   const end=Date.now()+120000
   let s=await state()
@@ -298,12 +333,21 @@ async function rehearse(browser,url,which) {
       } finally {await page.keyboard.up('q')}
     })
     if(!tape) {
+      if(process.env.SKIP_DURING_GULP==='1')await interruptGulp(page,ui)
       await keyboardTips(ui)
       assert.deepEqual(errors,[])
       return
     }
     const {flight:s,trace}=await page.evaluate(play,tape)
     writeFileSync(join(folder,'flight.json'),JSON.stringify(trace))
+    // On a win the debrief page exists behind the best-pass replay.
+    // Wait for the visible choices, including a released stick.
+    const deadline=Date.now()+60000
+    for(;;) {
+      const current=await state()
+      if(current.mode==='paused'&&current.page==='debrief'&&current.selected)break
+      assert.ok(Date.now()<deadline,'Debrief did not appear after the flight')
+    }
     const endState=await shot('finish')
     console.log(which,s.ticks,'ticks',s.hits,'hits',s.pops,'pops',s.medals,'medal mask',s.commit)
     assert.deepEqual(errors,[])
@@ -325,7 +369,8 @@ const remote=process.argv[2]
 const local=remote?null:await serve()
 const url=new URL(remote??local.url)
 url.search=new URLSearchParams({quality:'low',locale:'en-US'})
-const browser=await chromium.launch({headless:true,channel:'chromium'})
+const args=process.env.NO_AUDIO_DEVICE==='1'?['--disable-audio-output']:[]
+const browser=await chromium.launch({headless:true,channel:'chromium',args})
 try {
   for(const which of ['loss','win','keyboard','free'])await rehearse(browser,url.href,which)
 } finally {

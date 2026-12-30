@@ -144,6 +144,7 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,maxSeconds,mi
   let release=0,command='',pressed=false
   const cues=[]
   let limited=0,mixPeak=0
+  const fills=new Map()
   const has=name=>photos.some(p=>p.name===name)
   for(;;) {
     if(game.state==='failed')throw Error(game.error)
@@ -195,8 +196,17 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,maxSeconds,mi
       nextReport=s.ticks+rate*30
     }
     if(s.routeGuide&&s.rearm>0&&s.rearm<1) {
-      if(s.guidePrompt!=='REARMING')throw Error('Unexpected '+s.guidePrompt+' during refill at '+s.ticks)
-      if(s.rearm>=.8&&!has('refill'))capture('refill',s)
+      // The optional tanker at the inlet can be in range while the
+      // pilot is still following a marker. Check turns only on a leg
+      // with an actual rearming order, including its first few frames.
+      const fill=fills.get(leg)??{}
+      if(/^(BANK |HOLD BANK)/.test(s.guidePrompt))fill.bank??=s.ticks
+      if(s.guidePrompt==='REARMING') {
+        fill.ordered=true
+        if(s.rearm>=.8&&!has('refill'))capture('refill',s)
+      }
+      if(fill.ordered&&fill.bank)throw Error('Bank order during refill at '+fill.bank)
+      fills.set(leg,fill)
     }
     if(mission===2&&!s.routeGuide&&s.guidePrompt?.endsWith('SWITCH')&&!has('pair'))capture('pair',s)
     if(s.routeGuide&&!has('approach-'+s.outbound))capture('approach-'+s.outbound,s)

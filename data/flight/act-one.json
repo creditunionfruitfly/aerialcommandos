@@ -1,5 +1,5 @@
 {
-  "_source": "README The campaign sets the mission order, medals and checkpoints. Numeric assists, optional duck flyby distance, action camera moves and durations are original flight test design values. Easy pitch advice uses the Tangent release and reaction sweep through all six gates in tests/replay/act.cpp. Boss bottle beats come from docs/canon.md. All lengths in metres, angles in degrees and times in seconds.",
+  "_source": "README The campaign sets the mission order, medals and checkpoints. Numeric assists, optional duck flyby distance, action camera moves and durations are original flight test design values. Easy pitch advice uses the Tangent release and reaction sweep through all six gates in tests/replay/act.cpp. Big Peel’s dolly clears the 266 m by 165 m rig and its periscope, measured in the M05 reveal frames. Boss bottle beats come from docs/canon.md. All lengths in metres, angles in degrees and times in seconds.",
   "flight": {
     "discovery_m": 180, "duck_scale": 0.34, "duck_slot": 3,
     "patrol_turn": 0.25, "minimum_track_mps": 8,
@@ -47,8 +47,8 @@
   },
   "reveal": {
     "rise_start_s": 0.25, "rise_end_s": 3.81,
-    "camera_in": [177,48,159], "camera_out": [231,34,-52],
-    "aim_y_m": 24, "fov_deg": 44, "portrait_fov_deg": 54,
+    "camera_in": [219,45,-14], "camera_out": [211,91,221],
+    "aim_y_m": 42, "fov_deg": 42, "portrait_fov_deg": 54,
     "portrait_eye": [0.197,1.17,-3.175], "portrait_aim": [-0.04,1.124,-2.336],
     "spray_s": 2.2, "spray_mps": 110
   }

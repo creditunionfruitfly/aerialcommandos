@@ -1,8 +1,17 @@
 #pragma once
 #include "sim/campaign.hpp"
 #include <string>
+#include <string_view>
 
 namespace ui {
+inline std::string_view coastAdvice(const sim::Encounter& f) {
+    using Phase=sim::outbound::Phase;
+    if(f.route.phase==Phase::wide)return "Round the outer marker to line up both decks.";
+    if(f.route.phase==Phase::inlet)return "Racks safe. Follow the coast markers into the bay.";
+    if(f.route.station+1==sim::outbound::stations(f))return "After this marker, turn north into the channel.";
+    return "Follow the bay markers around the shoals.";
+}
+
 // The instrument and Continue must name the same route and station.
 inline std::string routeLabel(int mission,sim::outbound::Phase phase,int station) {
     using Phase=sim::outbound::Phase;

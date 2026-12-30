@@ -67,6 +67,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool retrie
             if(outbound::line(f).empty()||route::armed(f)!=outbound::patrol(f))return false;
             const auto cue=game::outboundGuide(r.jet,f);
             if(cue.preview)++previews;
+            if(outbound::patrol(f)&&f.popped+1==int(f.pilots.size())&&cue.canSwitch)return false;
             if(outbound::patrol(f)&&f.hud.target>=0&&play::slot(f.vessels,f.hud.target).hull.front().leak>0) {
                 if(cue.task!=Task::wait) {
                     std::fprintf(stderr,"Asked for another shot at a punctured aircraft on tick %d\n",i);

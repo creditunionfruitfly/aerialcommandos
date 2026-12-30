@@ -101,9 +101,11 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
     case Task::regain:return pairKey(controls,Do::throttle,true)+"    Close the gap. The caller will circle.";
     case Task::track:return "Point at the caller until the signal fills.";
     case Task::follow:return "Stay on the caller's tail and follow its turns.";
-    case Task::lock:
-        return std::string(leg::boats(f)?"Center the Peelboat. ":"Center the aircraft for lock. ")+
-            key(controls,Do::lock)+" changes target.";
+    case Task::lock: {
+        std::string line=leg::boats(f)?"Center the Peelboat.":"Center the aircraft for lock.";
+        if(g.canSwitch)line+=" "+key(controls,Do::lock)+" changes target.";
+        return line;
+    }
     case Task::wait:return "Missile away. Wait for the pop.";
     case Task::gun:return key(controls,Do::guns)+"    Aim at the lead dot. Fire short bursts.";
     case Task::rearm:return "Fly beside the blimp for "+integer(juice_data::rearm_s)+" seconds to rearm.";
@@ -116,15 +118,13 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
         return "Fly either route. "+key(controls,Do::lock)+" switches the compass.";
     case Task::sweep:
         if(f.route.station+1==leg::stations(f))return "Two wakes on the scope. Fly to the last marker.";
-        return "Climb above "+height(cargo::sweep_floor_m,o.metric)+" and cross each sweep marker.";
-    case Task::coast:
-        if(f.route.phase==Phase::wide)return "Round the outer marker to line up both decks.";
-        if(f.route.phase==Phase::inlet)return "Racks safe. Follow the coast markers into the bay.";
-        return "Swing north to line up with the channel.";
+        return "Stay above "+height(cargo::sweep_floor_m,o.metric)+" and cross each sweep marker.";
+    case Task::coast:return std::string(coastAdvice(f));
     case Task::lineUp:
         if(f.hud.dropSolution&&f.hud.releaseIn<=cargo::drop_warning_s)
             return "Keep the cross on the deck. Press "+key(controls,Do::orange)+" at DROP.";
         if(f.route.phase==Phase::breakAway)return "One slipped south. Lead the moving deck.";
+        if(!g.canSwitch)return "Lead the moving deck. Press "+key(controls,Do::orange)+" at DROP.";
         if(f.route.phase==Phase::tight)return "Low and level. Turn for the next deck after the pop.";
         return "Lead the moving deck. "+key(controls,Do::lock)+" changes target.";
     case Task::listen:return "Hold steady. Let the signal fill.";

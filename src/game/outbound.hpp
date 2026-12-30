@@ -23,7 +23,7 @@ struct RouteGuide {
     Guidance::Height height{};
     glm::vec3 mark{};
     float bearing{},angle{},distance{},altitude{},progress{},nextAngle{};
-    bool supply{},preview{},centered{},power{},slow{},fine{};
+    bool supply{},preview{},centered{},power{},slow{},fine{},canSwitch{};
 };
 
 inline void shippingGuide(RouteGuide& cue,const sim::State& jet,const sim::Encounter& f) {
@@ -204,6 +204,11 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
        cue.height!=Height::hold&&jet.mode==Mode::easy)cue.turn=Turn::hold;
     if(straight||(pass&&cue.distance<tide_data::approach_level_m)||
        (racing&&cue.distance<peel_data::steady_range_m))cue.height=Height::hold;
+    // A folding contact or the bonus duck is never another delivery.
+    if(h.target>=0&&(cue.task==Task::lock||cue.task==Task::lineUp))
+        cue.canSwitch=std::ranges::count_if(f.vessels,[](const Vessel& v) {
+            return v.active&&!v.flat&&!v.hidden&&v.hull.front().leak<=0;
+        })>1;
     return cue;
 }
 } // namespace game

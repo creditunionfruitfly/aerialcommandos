@@ -1,4 +1,5 @@
 #include "outbound.hpp"
+#include "ui/route_label.hpp"
 
 namespace {
 using namespace route_rehearsal;
@@ -44,7 +45,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool miss=f
     const auto& f=r.f;
     if(f.route.phase!=Phase::sweep)return false;
     RoutePilot pilot(r,low,delay,miss);
-    bool wide=false,tight=false,turnedBack=false;
+    bool wide=false,tight=false,turnedBack=false,offeredSwitch=false;
     int calls=0,looks=0;
     std::vector<Profile> saved;
     for(int i=0;i<play::ticks(tide_data::route_limit_s)&&f.result==Result::flying;++i) {
@@ -63,6 +64,16 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool miss=f
         const auto before=Fix(f);
         const auto clock=f.secondsLeft;
         const auto cue=game::outboundGuide(r.jet,f);
+        if(phase==Phase::bay&&cue.task==Task::coast) {
+            const bool north=ui::coastAdvice(f).find("north")!=std::string_view::npos;
+            if(north!=(f.route.station+1==outbound::stations(f)))return false;
+        }
+        if(phase==Phase::arrived&&cue.task==Task::lineUp&&f.hud.target>=0) {
+            // The channel has one deck, a pair, then a lone flagship.
+            // A nearby hidden duck must not turn a single into a pair.
+            if(cue.canSwitch!=(f.beat==Beat::range&&f.popped==1))return false;
+            offeredSwitch|=cue.canSwitch;
+        }
         wide|=phase==Phase::wide;
         tight|=phase==Phase::tight;
         turnedBack|=cue.task==Task::extend;
@@ -88,7 +99,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool miss=f
     if(f.result!=Result::won||f.popped!=4||f.hits!=9||pilot.drops<9||!r.log.rearmed||r.log.shifts<2||
        !r.recording.ready()||wide==low||tight!=low||calls!=(low?3:4)||looks<hz)return false;
     if(miss?!turnedBack:seconds<12*60||seconds>18*60)return false;
-    if(f.medals!=3||r.log.discoveries)return false;
+    if(f.medals!=3||r.log.discoveries||!offeredSwitch)return false;
     if(!p.award(f,false,route::last)||p.mission!=route::precision||p.stores||!p.briefPending)return false;
     // A completed pilot flying a fresh campaign may also replay a
     // chapter. Preserve the original approach, including its cargo.

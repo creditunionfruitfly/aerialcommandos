@@ -2,6 +2,7 @@
 #include "sim/combat.hpp"
 #include <engine/stage/stage.hpp>
 namespace host {struct World;}
+#include <filesystem>
 #include <memory>
 
 namespace art {
@@ -13,7 +14,10 @@ class Sortie {
     enum class TankerView { flight, boarding, hidden };
     Sortie();
     ~Sortie();
-    void load(host::World& world);
+    void load(host::World& world,const std::filesystem::path& content={});
+    void prepare(int mission);
+    unsigned loaded() const;
+    unsigned failed() const;
     void reset();
     void event(const sim::Event& cue, const sim::Encounter& fight, glm::vec3 origin);
     void place(const sim::Encounter& fight, const sim::State& jet, glm::vec3 origin, float lag, float dt, TankerView view);

@@ -682,6 +682,7 @@ class Commandos final : public host::Game {
         out.number("climb_rad",jet.climb);
         out.integer("outbound",int(f.route.phase));
         out.integer("station",f.route.station);
+        out.number("rearm",f.stock.rearm);
         out.flag("highRoute",f.route.high);
         const bool inMission=playing()&&!replay.active()&&f.mission>=sim::campaign::swans&&f.result==sim::Result::flying;
         const bool routeGuide=inMission&&sim::outbound::guided(f);

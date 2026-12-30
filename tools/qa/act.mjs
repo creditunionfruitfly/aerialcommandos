@@ -70,7 +70,7 @@ function observeMixer() {
 
 // Run next to the display callbacks, so input never waits for a round trip
 // to the test process. Never set a score, pilot position or checkpoint.
-async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,maxSeconds,missTanker}) {
+async function flyChapter({mission,rate,ticks,checkpoint,alternate,maxSeconds,missTanker}) {
   // Follow the same on-screen instructions that a pilot sees, using
   // the factory bindings and the reaction time in data/flight/act-one.json.
   function controlFor(s) {
@@ -101,16 +101,13 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,max
       if(cue==='DESCEND')return 'w'
       if(cue==='USE GUNS')return 'space'
       if(cue==='FLARES')return 'f'
-    } else if(s.mission===5) {
-      // Follow the displayed turn through the tanker approach. At REARM,
-      // leave the wings level even when Juice Box passes behind the pilot.
+    } else if(s.mission===2||s.mission===5) {
+      // The small corrections in a chase must also be visible orders.
+      // Only the audit trail below records numerical target bearings.
       if(cue==='TURN RIGHT')return 'd'
       if(cue==='TURN LEFT')return 'a'
       if(cue.endsWith('LAUNCH'))return 'v'
       if(cue.endsWith('GUNS'))return 'space'
-    } else if(s.mission===2&&/^(CLOSE IN|TURN|LOCK|NO LOCK)/.test(cue)) {
-      const offset=s.targetBearingOffset_deg
-      if(Math.abs(offset)>turnLimit)return offset>0?'d':'a'
     }
     if(advice.startsWith('Descend with'))return 'w'
     if(advice.startsWith('Climb with'))return 's'
@@ -197,6 +194,11 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,max
       lastLeg=leg
       nextReport=s.ticks+rate*30
     }
+    if(s.routeGuide&&s.rearm>0&&s.rearm<1) {
+      if(s.guidePrompt!=='REARMING')throw Error('Unexpected '+s.guidePrompt+' during refill at '+s.ticks)
+      if(s.rearm>=.8&&!has('refill'))capture('refill',s)
+    }
+    if(mission===2&&!s.routeGuide&&s.guidePrompt?.endsWith('SWITCH')&&!has('pair'))capture('pair',s)
     if(s.routeGuide&&!has('approach-'+s.outbound))capture('approach-'+s.outbound,s)
     if(mission===5&&s.routeGuide&&s.sound.music==='music/mus_banana_fight'&&!has('scouts'))capture('scouts',s)
     if(mission===5&&!s.routeGuide&&s.guidePrompt?.startsWith('REARM')&&!has('hose'))capture('hose',s)
@@ -311,7 +313,7 @@ async function play(page,url) {
       if(recordSound)await page.evaluate(()=>window.takeSound())
       const {photos,...report}=await page.evaluate(flyChapter,{
         mission,rate,ticks,checkpoint:mission===2?resume?.caption:null,
-        alternate,turnLimit:swan.turn_hold_deg,maxSeconds:2*swan.route_limit_s
+        alternate,maxSeconds:2*swan.route_limit_s
       })
       if(recordSound) {
         const webm=Buffer.from(await page.evaluate(()=>window.endSound()),'base64')
@@ -339,6 +341,7 @@ async function play(page,url) {
         if(mission===5)assert.ok(photos.some(p=>p.name==='scouts'),'Missing scout battle score')
         if(mission===3)assert.ok(photos.some(p=>p.name==='duck'),'Missing channel duck signal')
         assert.ok(photos.some(p=>p.name==='fork-'+!alternate),id+' missed the requested route')
+        if(mission!==4)assert.ok(photos.some(p=>p.name==='refill'),id+' missed the first refill')
       }
       assert.equal(stop.medals&3,3,id+' clean medal')
       assert.equal(stop['medals0'+mission]&3,3)
@@ -370,7 +373,7 @@ async function play(page,url) {
       await select('Replay Going Bananas')
       await wait(s=>s.mode==='briefing'&&s.mission===5,'Missing logbook replay')
       const {photos,...again}=await page.evaluate(flyChapter,{
-        mission:5,rate,ticks,alternate:false,turnLimit:swan.turn_hold_deg,
+        mission:5,rate,ticks,alternate:false,
         missTanker:json('data/measurement.json').missed_tanker,maxSeconds:2*swan.route_limit_s
       })
       toDisk('recovery',again)

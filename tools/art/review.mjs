@@ -1,6 +1,7 @@
 // Read the very same bytes that will be copied to models/. No Blender install needed.
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
+import { reviewLivery } from './markings.mjs'
 import { decode, inspectFlight, inspectInstruments } from './geometry.mjs'
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -413,6 +414,7 @@ function publish(name) {
     assert.equal(bytes.length, Number(pointer[2]), destination+' size')
     assert.equal(createHash('sha256').update(bytes).digest('hex'), pointer[1], destination+' differs from '+source)
   }
+  if (Object.hasOwn(planes, name)) reviewLivery(bytes, name)
   const result = Object.hasOwn(planes, name) ? review(bytes, name) :
     name === 'marmalade' ? reviewOfficer(bytes) :
     fleet.hulls[name] ? reviewVessel(bytes, name) : reviewStatic(bytes, name)

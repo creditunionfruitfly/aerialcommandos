@@ -1,0 +1,55 @@
+{
+  "_source": "The three medals per mission and their cosmetic-only rewards follow README The campaign and docs/canon.md The pilot. Original artwork and sRGB palettes for all five missions. Coordinates measured against the Blender hulls and UV maps in tools/art/tangent.py and airframes.py. The Pulp Wagon secondary material also draws the hull numbers and uses solid ink. The first three numbers of a hull marking are forward center in metres, width in metres and width in wrapped UVs. The last is the angular offset. Wing markings are starboard center, forward center and width in metres. Clearances sit above the trim. Detail, coating and texture settings are design values.",
+  "title": "COMMANDO",
+  "size": 512,
+  "date": "2026-12-30",
+  "coating": {
+    "decal_roughness": 0.39, "coat": 0.32, "cutoff": 0.48,
+    "secondary": [0.39, 0.46, 0.49], "white": [1, 1, 1]
+  },
+  "fit": {
+    "side_relief_m": 0.015, "wing_relief_m": 0.006, "uv_tolerance": 0.00005,
+    "plate": [3.893, 0.918, 0.24, -0.012]
+  },
+  "jets": {
+    "tangent": {
+      "nose": [4.972, 1.2, 0.465, 0], "wing": [3.959, -2.12, 1.365],
+      "paints": ["Porcelain", "Pine", "", ""]
+    },
+    "pulp_wagon": {
+      "nose": [5.097, 1.412, 0.522, 0], "wing": [4.977, -0.319, 1.884],
+      "paints": ["Saffron", "Chicory", "Cayenne", "Pomelo"], "number_in_secondary": true
+    },
+    "zephyr_peel": {
+      "nose": [5.231, 1.624, 0.576, 0], "wing": [4.184, -1.73, 1.572],
+      "paints": ["Damson", "Mint", "Limon", ""]
+    }
+  },
+  "rewards": [
+    {
+      "id": "wet-feet", "ink": "082239", "motif": "Cresting bath duck",
+      "camo": ["5cbbba","23778a","133f58","95d2c6","e3ebce"],
+      "field": "13697a", "shade": "103047", "trim": "f87828", "light": "ffcd45"
+    },
+    {
+      "id": "swan-song", "ink": "2a2047", "motif": "Crowned swan at dusk",
+      "camo": ["c7cbdc","788bb1","474075","dedbe8","a69ec5"],
+      "field": "7c4d99", "shade": "302743", "trim": "ee6382", "light": "ffc657"
+    },
+    {
+      "id": "high-tide", "ink": "23132a", "motif": "Rolling citrus wave",
+      "camo": ["d75839","8b382f","442c3c","ec8141","ffbc65"],
+      "field": "b43f34", "shade": "311f35", "trim": "ffc452", "light": "81ddda"
+    },
+    {
+      "id": "thread-the-needle", "ink": "eac986", "motif": "Wing through a loop",
+      "camo": ["2a4a70","152d50","11213f","547b9e","76a6c5"],
+      "field": "144a85", "shade": "102745", "trim": "f6b734", "light": "59e5ef"
+    },
+    {
+      "id": "going-bananas", "ink": "f1e3b5", "motif": "Banana periscope",
+      "camo": ["1e755b","145342","133532","4b9272","8fba76"],
+      "field": "09624b", "shade": "11383d", "trim": "ffd441", "light": "a5ed75"
+    }
+  ]
+}

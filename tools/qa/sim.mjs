@@ -1,5 +1,5 @@
 // After the cpu and web builds, run node tools/qa/sim.mjs [local playtest URL].
-// Each campaign uses a real WebGPU player with a fresh, isolated logbook.
+// Each flight uses a real WebGPU player with a fresh, isolated logbook.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {existsSync,writeFileSync} from 'node:fs'
@@ -151,9 +151,39 @@ function checkPrompts(trace,win) {
     'No gamepad braking prompt after touchdown')
 }
 
+async function freeFlightTips({state,key,select,shot}) {
+  await select('Free Flight')
+  await select('Flight model') // Sim keeps the new lever position after keyup.
+  await select('Air start')
+  for(const [idle,binding] of [['X'],['J','Alternate power down'],['I','Power down']]) {
+    if(binding) {
+      await key('Escape')
+      await select('Options')
+      await select('Controls')
+      await select('Edit bindings')
+      await select(binding)
+      await key(idle.toLowerCase())
+      for(let i=0;i<3;i++)await key('Escape')
+      // Restart from the same power setting with a fresh flight tip.
+      await select('Restart flight')
+    }
+    const end=Date.now()+120000
+    let s=await state()
+    while(!s.viewReady) {
+      assert.ok(Date.now()<end,'Free Flight did not start')
+      s=await state()
+    }
+    assert.ok(s.mode==='sim'&&!s.campaign&&!s.grounded&&s.gear===0)
+    assert.equal(s.advice?.trim().replace(/\s+/g,' '),'S Climb Left Shift Power '+idle+' Slow down Z Camera')
+    await key(idle.toLowerCase())
+    const after=await shot('slow-'+idle)
+    assert.ok(after.throttle<s.throttle,idle+' did not reduce power')
+  }
+}
+
 async function rehearse(browser,url,which) {
   const folder=resolve(process.env.EVIDENCE_DIR??'builds/qa/sim',which)
-  const tape=which==='keyboard'?null:JSON.parse(execFileSync(pilot,[which],{encoding:'utf8'}))
+  const tape=which==='win'||which==='loss'?JSON.parse(execFileSync(pilot,[which],{encoding:'utf8'})):null
   const page=await browser.newPage({viewport:{width:640,height:360}})
   const {errors,skipMovie}=campaignEvents(page,movieSize(),url)
   try {
@@ -168,6 +198,11 @@ async function rehearse(browser,url,which) {
     const end=Date.now()+120000
     while(!(await state()).logbook)assert.ok(Date.now()<end,'Logbook did not open')
     assert.equal((await state()).savedCampaign,false)
+    if(which==='free') {
+      await freeFlightTips(ui)
+      assert.deepEqual(errors,[])
+      return
+    }
     await select('Campaign')
     await select('Flight model')
     await select('New Campaign')
@@ -206,7 +241,7 @@ const url=new URL(remote??local.url)
 url.search=new URLSearchParams({quality:'low',locale:'en-US'})
 const browser=await chromium.launch({headless:true,channel:'chromium'})
 try {
-  for(const which of ['loss','win','keyboard'])await rehearse(browser,url.href,which)
+  for(const which of ['loss','win','keyboard','free'])await rehearse(browser,url.href,which)
 } finally {
   await browser.close()
   local?.server.close()

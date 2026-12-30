@@ -74,7 +74,7 @@ void Briefing::begin(host::World& world,const sim::State& jet,int mission) {
     };
     place(actor,officer::position,officer::yawDeg);
     place(stairs,stairs_data::position,stairs_data::yawDeg);
-    place(cover,vec3(0.f),0);
+    if(mission==1)place(cover,vec3(0.f),0);
     if(!stage.play(actor,"idle",true,0))throw std::runtime_error("Missing officer's idle");
     skip.reset(); speaker=-1;
     cut.play();
@@ -110,7 +110,7 @@ bool Briefing::update(FirstPose::Step step,host::World& world,art::Controls& pil
     if(cut.passed(b::rattle_s))deck.vitamin("vitamins_rattle_full");
     if(cut.passed(b::bottle_s+gag_data::preflight_seconds*gesture::fly_from))deck.vitamin("vitamins_pour");
     if(cut.passed(b::gulp_s))deck.briefingGulp();
-    if(cut.passed(b::pencil_s))deck.pencil();
+    if(base==0&&cut.passed(b::pencil_s))deck.pencil();
     if(cut.passed(b::salute_s))(void)world.stage.play(actor,"salute",false);
     const float pouring=t-b::bottle_s;
     sim::Bottle bottle;

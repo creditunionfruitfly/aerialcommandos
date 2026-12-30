@@ -22,7 +22,7 @@ class Florida {
     std::span<const Splash> splashes() const { return water_.splashes(); }
     void paintWater(engine::gpu::Pipeline& pipeline) { water_.paint(pipeline); }
     unsigned peakWakeRows() const { return water_.peakRows(); }
-    void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin = {},
+    void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin = glm::vec3(0.f),
                double matchSeconds = 0, unsigned quality = 1);
 
   private:
@@ -37,7 +37,7 @@ class Florida {
     bool parkVisible_ = false, groveVisible_ = false;
     bool quartersVisible_ = false, rooflineVisible_ = false;
     bool bathVisible_ = false, gardenVisible_ = false;
-    glm::vec3 origin_{};
+    glm::vec3 origin_{0.f};
     bool spanVisible_ = false, fittingsVisible_ = false, shadeVisible_ = false;
     bool harborVisible_ = false, boulevardVisible_ = false;
     bool towersVisible_ = false, roofsVisible_ = false;

@@ -14,7 +14,7 @@ struct TerrainSurface {
     Publication publication;
     std::vector<engine::render::Vertex> scratch;
     std::uint64_t displayedRevision = 0;
-    glm::vec3 shift{};
+    glm::vec3 shift{0.f};
     void load(engine::stage::Stage& stage, const std::filesystem::path& content);
     void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin);
     bool warm(engine::stage::Stage& stage, glm::vec3 position);

@@ -11,7 +11,7 @@ class Steam {
   private:
     struct Plume { engine::stage::Object object; float phase = 0; };
     std::vector<Plume> plumes_;
-    glm::vec3 origin_{};
+    glm::vec3 origin_{0.f};
     bool visible_ = false;
 };
 } // namespace world

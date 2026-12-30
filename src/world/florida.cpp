@@ -44,7 +44,7 @@ void Florida::load(engine::stage::Stage& stage, const std::filesystem::path& con
     parkVisible_ = groveVisible_ = quartersVisible_ = rooflineVisible_ = false;
     spanVisible_ = fittingsVisible_ = shadeVisible_ = false;
     harborVisible_ = boulevardVisible_ = towersVisible_ = roofsVisible_ = false;
-    origin_ = {};
+    origin_ = glm::vec3(0.f);
     baseVisible_ = nearVisible_ = true;
 }
 

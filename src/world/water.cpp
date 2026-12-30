@@ -25,7 +25,7 @@ engine::render::Scene ocean() {
     const auto vertex = [&](glm::vec2 xz) {
         surface.mesh.vertices.push_back({detail::horizontal(xz), detail::up, xz, {1, 0, 0, -1}, {1, 1, 1, 1}});
     };
-    vertex({});
+    vertex(glm::vec2(0.f));
     for (unsigned j = 1; j <= rings; ++j) {
         const float q = std::max(0.f, (float(j)-w::inner_rings) / (w::rings - w::inner_rings));
         const float t = q * q * q;
@@ -86,7 +86,7 @@ void WaterSurface::load(engine::stage::Stage& stage) {
     model_ = stage.load(ocean(), "Florida water");
     object_ = stage.spawn(model_);
     pipeline_ = nullptr;
-    anchor_ = {};
+    anchor_ = glm::vec3(0.f);
     spray_.clear();
     const auto model = stage.load(detail::spray(), "Splash crown");
     for (unsigned i = 0; i < unsigned(spray_settings::capacity); ++i) {

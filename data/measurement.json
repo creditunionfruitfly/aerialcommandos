@@ -6,6 +6,18 @@
   "briefing_probe_ms": 150,
   "runway_sample_ms": 6000,
   "coastal_frames": 360,
+  "scenery": {
+    "_source": "World Artist design review for docs/canon.md Addendum C and docs/references/approaches.md. Start at the Free Flight chart pins in data/pois.json. Turn left briefly to pass west of Tampa’s tall roofs. W starts each descent, then S carries the aircraft through the pullout. Heights use the game datum in metres. The near view must stay inside the stated altitude band and east and south bounds relative to the pin. A local 60 Hz Easy sweep on the settled surveys used 1 to 12 ticks of input lag, a 1 to 3 tick key change and a swept 30 m clearance. The pullouts stayed 57 to 94 m above Eola’s surface, 67 to 107 m above the Tampa waterfront and 34 to 59 m above Fort Loofah. Times and angles are review settings. On the second pass each display sample runs without snapshots or screen copies. Use 36 callbacks in the cities and 24 on the shorter Fort Loofah descent to leave time to pull up on slower displays.",
+    "window_frames": 36, "near_angle_rad": -0.13, "level_angle_rad": 0.11,
+    "routes": [
+      {"id":"orlando-lake-eola","tile":"lake-eola","entry_ticks":448,"high_m":758,"pull_m":390,
+       "low_m":[68,148],"east_m":[-20,20],"south_m":[-145,125],"exit_m":230},
+      {"id":"tampa","tile":"tampa","left_at":30,"left_ticks":73,"entry_ticks":294,"high_m":736,"pull_m":375,
+       "low_m":[55,135],"east_m":[-390,-195],"south_m":[300,610],"exit_m":230},
+      {"id":"fort-loofah","tile":"region-22-10","window_frames":24,"entry_ticks":20,"high_m":305,"pull_m":182,
+       "low_m":[26,92],"east_m":[-20,20],"south_m":[-1150,-810],"exit_m":155}
+    ]
+  },
   "water_turn": {
     "start": "green-banana-hole", "pull_m": 380, "recovery_ticks": 183, "ceiling_m": 180,
     "timeout_ms": 90000, "headings": [0, 15, 30, 45, 60, 65, 70, 75, 80, 85, 90, 100, 110]

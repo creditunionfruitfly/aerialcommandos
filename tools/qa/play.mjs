@@ -32,6 +32,7 @@ for(const target of targets) {
   if(flags.campaign)flights.push(
     'tests/flights/opening.json','tests/flights/briefing.json','tests/flights/briefing-skip.json',
     'tests/flights/vitamins.json','tests/flights/retry.json','tests/flights/wakes.json','tests/replay/wet-feet.json')
+  if(flags.act_one)for(const number of [2,3,4,5])flights.push('tests/replay/mission-0'+number+'.json')
   for(const flight of flights) {
     const id=basename(flight,'.json')
     const run=dev(target+'-'+id,'shot','--'+target,'--input',flight,'--out',join(folder,target+'-'+id),'--timeout','2400')
@@ -120,6 +121,30 @@ for(const target of targets) {
       assert.equal(moments.debrief.pops,3)
       assert.equal(moments.debrief.medals,3)
       assert.ok(moments.carrots.fruit>0 && moments.twins.hulls===3)
+    }
+    if(/^mission-0[2-5]$/.test(id)) {
+      const chapter=Number(id.at(-1))
+      const end=moments.debrief
+      assert.equal(end.mission,chapter,id)
+      assert.equal(end.result,1,id+' did not complete')
+      assert.equal(end.page,'debrief',id+' did not return from replay')
+      assert.equal(end.medals,3,id+' lost the clean run')
+      assert.equal(end.hits,chapter===4?0:chapter===5?5:4,id)
+      for(const {game} of list)assert.equal(game.regionalSoundFailures,0)
+      if(chapter===4) {
+        for(const {game} of list)assert.ok(game.safe)
+        const bridge=JSON.parse(readFileSync('data/pois.json')).pois.find(p=>p.id==='sunshine-skyway')
+        assert.ok(moments.under.position[1]<bridge.facts.clearance_m,'Expected to fly under the main span')
+      }
+      if(chapter===5) {
+        assert.ok(moments.sonar.safe&&moments.rearm.safe)
+        assert.ok(moments.rising.reveal<moments.rind.reveal)
+        assert.ok(moments.bottle.wholeBottle&&moments.pour.wholeBottle)
+        assert.ok(moments.pour.bottleFill<moments.bottle.bottleFill)
+        assert.ok(moments.cheeks.cheeks>0)
+        assert.ok(moments.eyes.eyes>0)
+        assert.ok(!moments.peel.wholeBottle)
+      }
     }
     if(id==='vitamins') {
       assert.ok(!moments.rattle.bottle&&moments.rattle.bottleSeconds<0)

@@ -712,6 +712,7 @@ class Commandos final : public host::Game {
         out.integer("misses",cache.misses);out.text("lastMiss",cache.lastMiss);
         out.integer("tileRevision",cache.tileRevision);out.text("acceptedTile",cache.acceptedTile);
         out.text("activeTile",cache.activeTile);out.number("groundRevision",double(scenery.revision()));
+        out.integer("regionalSoundFailures",deck.regionalFailures());
         out.json("sound",deck.sounds.json());
     }
 };

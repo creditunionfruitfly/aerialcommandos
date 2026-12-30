@@ -838,7 +838,7 @@ Actions are pinned to full commit hashes. Emscripten is pinned at 7.0.5 the way 
 
 Work moves in daily sprints; a milestone closes when its exit check passes on both builds, not on a date. The Master writes `docs/sprints/S<n>.md` each morning and records the review each evening.
 
-**Current playtest order.** The owner brought M5’s visual work into M1–M3, including the cast, cockpits, water, presets, photography and opening film. Stop after the preliminary M3 build reaches Pages for the first official playtest. The next approved single-player goal is M6, the five missions of Act 1. Keep Squadron Ops and Versus disabled until the owner approves network play after protocol and readiness tests. The milestone numbers and exit checks below stay available for release tracking.
+**Current playtest order.** The owner brought M5’s visual work into M1–M3, including the cast, cockpits, water, presets, photography and opening film. Stop for the first official playtest when M3 reaches Pages. After owner feedback, M6 covers all five single-player missions of Act 1. Revisit the multiplayer code and infrastructure after M6. Keep Squadron Ops and Versus disabled until the owner approves network play after protocol and readiness tests. The milestone numbers and exit checks below stay available for release tracking.
 
 | # | Milestone | What exists at the end | Exit check |
 | --- | --- | --- | --- |

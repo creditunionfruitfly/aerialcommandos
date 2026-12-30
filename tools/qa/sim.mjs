@@ -6,7 +6,8 @@ import {existsSync,writeFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {chromium} from 'playwright'
 import {serve} from '../site/serve.mjs'
-import {controls,events} from './scenario.mjs'
+import {controls} from './scenario.mjs'
+import {campaignEvents,movieSize} from './interruptions.mjs'
 
 const build=resolve('out/sim-pad')
 execFileSync('cmake',['--build','--preset','cpu','--target','capy_cpu','--parallel','1'],{stdio:'inherit'})
@@ -90,7 +91,7 @@ async function rehearse(browser,url,which) {
   const folder=resolve(process.env.EVIDENCE_DIR??'builds/qa/sim',which)
   const tape=JSON.parse(execFileSync(pilot,[which],{encoding:'utf8'}))
   const page=await browser.newPage({viewport:{width:640,height:360}})
-  const errors=events(page)
+  const {errors,skipMovie}=campaignEvents(page,movieSize(),url)
   try {
     const {ready,state,select,shot}=controls(page,folder)
     writeFileSync(join(folder,'pad.json'),JSON.stringify(tape))
@@ -103,12 +104,12 @@ async function rehearse(browser,url,which) {
     await select('Campaign')
     await select('Flight model')
     await select('New Campaign')
-    if((await state()).mode==='opening') {
+    if((await state()).mode==='opening')await skipMovie('Sim '+which+' skip',async()=>{
       await page.keyboard.down('q')
       try {
         while((await state()).mode==='opening')assert.ok(Date.now()<end,'Opening skip did not finish')
       } finally {await page.keyboard.up('q')}
-    }
+    })
     const {flight:s,trace}=await page.evaluate(play,tape)
     writeFileSync(join(folder,'flight.json'),JSON.stringify(trace))
     const endState=await shot('finish')

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {media,interval} from '../tools/mac/range.cjs'
 import {EventEmitter} from 'node:events'
 import {events,sampleDisplay} from '../tools/qa/scenario.mjs'
-import {campaignEvents} from '../tools/mac/interruptions.mjs'
+import {campaignEvents,movieSize} from '../tools/qa/interruptions.mjs'
 import {report} from '../tools/qa/briefing.mjs'
 
 test('Briefing report retains preparation cost and time from the initial command',()=>{
@@ -71,6 +71,7 @@ test('Only the exact Mac movie read interrupted by the current skip or decoder e
   function read({url=movie,status=206,range='bytes=5-',type='media',error=aborted}={}) {
     const request={url:()=>url,method:()=>'GET',resourceType:()=>type,headers:()=>({range}),
       failure:()=>({errorText:error})}
+    page.emit('request',request)
     page.emit('response',{request:()=>request,url:()=>url,status:()=>status,
       headers:()=>({'content-range':'bytes 5-99/100'})})
     return ()=>page.emit('requestfailed',request)
@@ -96,4 +97,33 @@ test('Only the exact Mac movie read interrupted by the current skip or decoder e
     const failure=[options.url??movie,options.error??aborted]
     assert.deepEqual(errors.slice(before),options.status===416?[[416,movie],failure]:[failure])
   }
+})
+
+test('Web campaign skips keep the request that predates the hold, even while awaiting headers',async()=>{
+  const page=new EventEmitter()
+  const root='https://example.invalid/aerialcommandos/?quality=low'
+  const movie='https://example.invalid/aerialcommandos/bath-times-over.mp4'
+  const bytes=movieSize()
+  assert.ok(bytes>0)
+  const {errors,skipMovie}=campaignEvents(page,bytes,root)
+  let badge='Skip   97%'
+  page.locator=selector=>{
+    assert.equal(selector,'#film-skip')
+    return {elementHandle:async()=>({evaluate:f=>f({textContent:badge}),dispose:()=>{}})}
+  }
+  const request={url:()=>movie,method:()=>'GET',resourceType:()=>'media',
+    headers:()=>({range:'bytes=0-'}),failure:()=>({errorText:'net::ERR_ABORTED'})}
+  const response={request:()=>request,status:()=>206,
+    headers:()=>({'content-range':'bytes 0-'+(bytes-1)+'/'+bytes})}
+  page.emit('request',request)
+  await skipMovie('aircraft skip',()=>{
+    page.emit('response',response)
+    page.emit('requestfailed',request)
+  })
+  assert.deepEqual(errors,[])
+  page.emit('request',request)
+  await skipMovie('Sim skip',()=>page.emit('requestfailed',request))
+  assert.deepEqual(errors,[[movie,'net::ERR_ABORTED']]) // No verified range.
+  badge='Skip   6%'
+  await assert.rejects(skipMovie('partial skip',()=>{}),/partial hold/)
 })

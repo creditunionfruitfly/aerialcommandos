@@ -1,0 +1,62 @@
+import {statSync,readFileSync} from 'node:fs'
+import {events} from './scenario.mjs'
+import {checkMovieHold} from './briefing.mjs'
+import {interval} from '../mac/range.cjs'
+
+// A developer testing a Pages build may have only the LFS pointer locally.
+// The Git LFS v1 pointer specification limits pointers to under 1024 bytes.
+export function movieSize(path='film/out/bath-times-over.mp4') {
+  const size=statSync(path,{throwIfNoEntry:false})?.size??0
+  if(!size||size>=1024)return size
+  const pointer=readFileSync(path,'utf8').match(/^version https:\/\/git-lfs\.github\.com\/spec\/v1\r?\noid sha256:[0-9a-f]{64}\r?\nsize (\d+)\s*$/)
+  return pointer?Number(pointer[1]):size
+}
+
+// FilmScreen.stop removes src and calls load(). Chromium can then cancel
+// the current read. A buffered showing may already have finished the read.
+export function campaignEvents(page,bytes,base='capy://game/aerialcommandos/') {
+  const movie=new URL('bath-times-over.mp4',base).href
+  let playing,stopping
+  // A quick skip can begin before headers arrive. The request itself
+  // must predate input and the complete interval must match before abort.
+  page.on('request',request=>{
+    if(request.url()===movie&&request.method()==='GET'&&request.resourceType()==='media')
+      playing={request}
+  })
+  page.on('response',response=>{
+    if(response.request()!==playing?.request)return
+    const range=playing.request.headers().range
+    const part=interval(range,bytes)
+    const content=response.headers()['content-range']
+    if(part&&response.status()===206&&content==='bytes '+part.start+'-'+part.end+'/'+bytes)
+      playing.range=range
+    else console.log('Unexpected movie response',response.status(),range,content)
+  })
+  page.on('requestfinished',request=>{if(playing?.request===request)playing=undefined})
+  const errors=events(page,request=>{
+    if(request!==playing?.request)return false
+    playing=undefined
+    if(request!==stopping?.request||!stopping.range||request.failure()?.errorText!=='net::ERR_ABORTED')return false
+    stopping.cancelled=true
+    return true
+  })
+  async function interrupt(reason,action) {
+    // Snapshot the request identity before input. No exception for a new
+    // request, a second failure or an abort outside this one teardown.
+    stopping=playing
+    try {
+      await action()
+      if(stopping?.cancelled)console.log('Cancelled movie read:',reason,stopping.range)
+    }finally{stopping=undefined}
+  }
+  async function skipMovie(reason,action) {
+    // Keep the detached badge to distinguish a completed hold from early
+    // decoder recovery or a natural end.
+    const badge=await page.locator('#film-skip').elementHandle()
+    try {
+      await interrupt(reason,action)
+      checkMovieHold(await badge.evaluate(el=>Number(el.textContent.match(/(\d+)%$/)?.[1]??0)))
+    }finally{await badge.dispose()}
+  }
+  return {errors,interrupt,skipMovie}
+}

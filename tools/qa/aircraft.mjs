@@ -5,7 +5,8 @@ import {tmpdir} from 'node:os'
 import {resolve,join} from 'node:path'
 import {chromium,_electron} from 'playwright'
 import {serve} from '../site/serve.mjs'
-import {aircraft,controls,events,testWindow} from './scenario.mjs'
+import {aircraft,controls,testWindow} from './scenario.mjs'
+import {campaignEvents,movieSize} from './interruptions.mjs'
 
 const target=process.argv[2]
 const mac=target&&!target.startsWith('http')
@@ -16,11 +17,13 @@ const local=target?null:await serve()
 const profile=mkdtempSync(join(tmpdir(),'capy-planes-'))
 let client
 try {
-  const executablePath=mac?resolve('builds',target,title+'.app/Contents/MacOS',title):undefined
+  const contents=mac?resolve('builds',target,title+'.app/Contents'):undefined
+  const executablePath=mac?join(contents,'MacOS',title):undefined
   client=mac?await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio']}):
     await chromium.launch({channel:'chromium'})
   const page=mac?await testWindow(client):await client.newPage({viewport:{width:1280,height:720}})
-  const errors=events(page)
+  const bytes=mac?movieSize(join(contents,'Resources/app/web/bath-times-over.mp4')):movieSize()
+  const {errors,skipMovie}=campaignEvents(page,bytes,mac?undefined:target??local.url)
   const {ready,frames,select,chooseAircraft,key,state,shot}=controls(page,folder)
   if(!mac)await page.goto(target??local.url)
   const wait=async (what,ok)=>{
@@ -96,7 +99,7 @@ try {
   await select('Campaign')
   await chooseAircraft('Pulp Wagon')
   await select('New Campaign')
-  if((await state()).mode==='opening')await skip('opening')
+  if((await state()).mode==='opening')await skipMovie('aircraft campaign skip',()=>skip('opening'))
   await wait('boarding',s=>s.mode==='briefing')
   await skip('briefing')
   assert.ok((await active('Pulp Wagon')).campaign)

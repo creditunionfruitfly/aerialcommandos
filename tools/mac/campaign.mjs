@@ -5,8 +5,7 @@ import {resolve,join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {_electron} from 'playwright'
 import {controls,testWindow} from '../qa/scenario.mjs'
-import {checkMovieHold} from '../qa/briefing.mjs'
-import {campaignEvents} from './interruptions.mjs'
+import {campaignEvents} from '../qa/interruptions.mjs'
 
 const milestone=process.argv[2]??'M2'
 const title='Capy Aerial Commandos'
@@ -23,7 +22,7 @@ const profile=mkdtempSync(join(tmpdir(),'capy-campaign-'))
 const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio'],timeout:90000})
 try {
   const page=await testWindow(app)
-  const {errors,interrupt}=campaignEvents(page,film?statSync(movie).size:0)
+  const {errors,interrupt,skipMovie}=campaignEvents(page,film?statSync(movie).size:0)
   page.on('console',msg=>{if(msg.text().includes('so it was skipped'))errors.push(msg.text())})
   // The test profile supplies both answers to the native confirmation. Never
   // leave an interactive dialog behind when a failing test closes the player.
@@ -47,17 +46,11 @@ try {
     await shot('timeout')
     assert.fail(reason)
   }
-  const skip=reason=>interrupt(reason,async()=>{
-    const badge=await page.locator('#film-skip').elementHandle()
+  const skip=reason=>skipMovie(reason,async()=>{
     await page.keyboard.down('q')
     try {await wait(reason,s=>s.mode!=='opening')}
     finally {await page.keyboard.up('q')}
     await frames(2)
-    // Keep the detached badge to distinguish a completed hold from early
-    // decoder recovery or a natural end.
-    const progress=await badge.evaluate(el=>Number(el.textContent.match(/(\d+)%$/)?.[1]??0))
-    await badge.dispose()
-    checkMovieHold(progress)
   })
   const home=async()=>{
     await key('Escape')

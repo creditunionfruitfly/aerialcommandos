@@ -111,7 +111,9 @@ class Commandos final : public host::Game {
             float(std::clamp(double(session.current.ticks)*sim::tick-session.shownTime,0.,double(sim::tick)));
         views.lag=lag;
         using Tanker=art::Sortie::TankerView;
-        const auto tanker=!brief.active()?Tanker::flight:cast.tanker?Tanker::boarding:Tanker::hidden;
+        const bool closeUp=reveal.active()&&reveal.portrait()&&!views.photo;
+        const auto tanker=closeUp?Tanker::hidden:!brief.active()?Tanker::flight:
+                          cast.tanker?Tanker::boarding:Tanker::hidden;
         sortie.place(scene,jet,session.origin,lag,elapsed,tanker);
         const auto centre=reveal.active()&&!reveal.portrait()?scene.vessels[2].position:jet.position;
         scenery.place(world.stage,centre+session.origin,session.origin,sceneTime,unsigned(host::preset));
@@ -120,7 +122,7 @@ class Commandos final : public host::Game {
     void prepare() {
         scenery.load(world.stage,content);
         for(std::size_t i=1;i<world.models.size();++i)(void)world.stage.show(world.models[i].object,false);
-        sortie.load(world);
+        sortie.load(world,content);
         pellets.load(world.stage);
         rig.reset();
         for(std::size_t i=0;i<aircraft.size();++i) {
@@ -224,6 +226,7 @@ class Commandos final : public host::Game {
         menu.hasPass=false;
         const auto old=session.origin;
         session.start(what,menu,saves,flying,chapter);
+        sortie.prepare(session.fight.mission);
         const bool scene=session.fight.campaign&&(showBriefing||(!host::quiet&&session.needsBriefing));
         if(scene)session.board();
         selectAircraft();
@@ -692,6 +695,7 @@ class Commandos final : public host::Game {
         out.number("rolling",session.current.speed);out.text("caption",intro.active()?intro.caption():deck.caption());
         out.integer("hulls",sortie.hulls());out.integer("fruit",sortie.projectiles());
         out.integer("visibleTankers",sortie.visibleTankers());
+        out.integer("fleetLoaded",sortie.loaded());out.integer("fleetFailed",sortie.failed());
         // Logical range from the latest CPU pose. A device may coalesce
         // several revisions or replay a larger range after a reset.
         const auto& poses=world.stage.scene().deform;

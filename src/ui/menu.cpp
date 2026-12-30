@@ -16,6 +16,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
     rows.clear();
     header.clear(); hint.clear();
     const auto& p=saves.pilot;
+    const bool canResume=::game::chapters.resume(p);
     const auto& o=options;
     const auto mode=[&] {adjust(Action::mode,"Flight model",o.controlName());};
     const auto aircraft=[&] {adjust(Action::aircraft,"Aircraft",Options::plane(o.aircraft));};
@@ -23,7 +24,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
     switch(page) {
         case Page::none: return;
         case Page::title:
-            if(features::campaign) next(Page::campaign,"Campaign",p.continuing()?"Continue":"");
+            if(features::campaign) next(Page::campaign,"Campaign",canResume?"Continue":"");
             else add(Action::locked,"Campaign","In preparation");
             next(Page::free,"Free Flight");
             if(features::range) next(Page::range,"Practice Range");
@@ -46,7 +47,11 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             hint="01   /   WET FEET     •     FORT LOOFAH";
             if(!saves.ready) add(Action::locked,"Reading logbook");
             else {
-                if(p.actComplete) {
+                if(p.campaign&&!canResume&&!(features::act_one&&p.actComplete)) {
+                    hint="Your saved flight is unavailable in this build.";
+                    add(Action::locked,"Checkpoint saved",std::string(sim::campaign::name(p.mission).row));
+                    next(Page::confirm,"New Campaign");
+                } else if(p.actComplete) {
                     hint="Act One complete. Replay a flight to collect missing medals.";
                     next(Page::missions,"Mission logbook","Act One complete");
                     next(Page::confirm,"New Campaign");
@@ -71,7 +76,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             hint="Replay for medals. Your campaign checkpoint stays saved.";
             for(int n=1;n<=::game::available;++n) {
                 const auto title=std::string(sim::campaign::name(n).row);
-                switch(p.entry(n)) {
+                switch(::game::chapters.entry(p,n)) {
                     using Entry=::game::LogEntry;
                     case Entry::locked:add(Action::locked,title,"Locked");break;
                     case Entry::start:add(Action::newGame,title,"Fly");break;
@@ -216,7 +221,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             header=victory?(replayMission?"REPLAY COMPLETE":number==sim::campaign::last?"ACT ONE COMPLETE":
                     number==1?"CLEAR TO TAXI":"MISSION COMPLETE"):"TRY AGAIN";
             hint=outcome;
-            const bool goHome=victory&&(replayMission?!p.continuing():number==::game::available);
+            const bool goHome=victory&&(replayMission?!canResume:number==::game::available);
             if(!victory)add(Action::checkpoint,"Retry checkpoint");
             else if(goHome)add(Action::backToTitle,"Return to title");
             else if(replayMission)

@@ -81,7 +81,7 @@ class Session : public Snapshot {
                     pilot.start(mode,menu.options.difficulty,selected);
                 } else if(action==A::startMission) {
                     detached=true;
-                    if(chapter<1||chapter>available||(!host::quiet&&pilot.entry(chapter)!=LogEntry::replay))
+                    if(!chapters.includes(chapter)||(!host::quiet&&chapters.entry(pilot,chapter)!=LogEntry::replay))
                         chapter=1;
                 } else if(fromResult) {
                     chapter=menu.number;
@@ -98,11 +98,7 @@ class Session : public Snapshot {
                 const Progress restart{};
                 const auto& progress=detached?restart:static_cast<const Progress&>(pilot);
                 // Direct quiet exercises keep their focused final approach.
-                const bool enabled=(features::swan_route&&number==sim::campaign::swans)||
-                                   (features::tide_route&&number==sim::campaign::barges)||
-                                   (features::needle_route&&number==sim::campaign::precision)||
-                                   (features::peel_route&&number==sim::campaign::submarine);
-                const bool full=enabled&&(!host::quiet||!detached||fullApproach);
+                const bool full=chapters.extended(number)&&(!host::quiet||!detached||fullApproach);
                 fight=progress.launch(current,number,level,full);
                 menu.number=fight.mission;
                 needsBriefing=detached||pilot.briefPending;

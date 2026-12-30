@@ -5,7 +5,10 @@
 #include "world/geo.hpp"
 
 namespace game {
-inline constexpr int available=features::act_one?sim::campaign::last:1;
+inline constexpr int available=features::campaign?(features::act_one?sim::campaign::last:1):0;
+inline constexpr CampaignAccess chapters{
+    available,{false,features::swan_route,features::tide_route,features::needle_route,features::peel_route}
+};
 
 inline void fields(engine::save::Fields& f, Logbook& v) {
     f("campaign",v.campaign); f("freeFlight",v.freeFlight);

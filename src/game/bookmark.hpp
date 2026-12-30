@@ -5,6 +5,7 @@
 #include "gag_data.hpp"
 #include "sortie_data.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -167,6 +168,26 @@ struct Logbook : Progress {
         const auto control = static_cast<sim::Mode>(freeMode);
         if (grounded) return sim::onRunway(control,freeJet);
         return sim::airStart(control,position,heading,speed,freeJet);
+    }
+};
+
+// Preserve saved chapters even in a build with fewer routes. A pilot can
+// still choose New Campaign, but a hidden route must never restart at takeoff.
+struct CampaignAccess {
+    int last;
+    std::array<bool,sim::campaign::last> approaches;
+
+    constexpr bool includes(int chapter) const {return chapter>0&&chapter<=last;}
+    constexpr bool extended(int chapter) const {
+        return includes(chapter)&&approaches[std::size_t(chapter-1)];
+    }
+    bool resume(const Logbook& book) const {
+        return book.continuing()&&includes(book.mission)&&(!book.section||extended(book.mission));
+    }
+    LogEntry entry(const Logbook& book,int chapter) const {
+        if(!includes(chapter))return LogEntry::locked;
+        const auto row=book.entry(chapter);
+        return row==LogEntry::resume&&!resume(book)?LogEntry::locked:row;
     }
 };
 } // namespace game

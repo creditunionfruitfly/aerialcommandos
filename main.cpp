@@ -228,6 +228,9 @@ class Commandos final : public host::Game {
         page(Page::none);
     }
     void launch(Command what,bool showBriefing=false,int chapter=1,bool fullApproach=false) {
+        if((what==Command::continueGame||what==Command::advanceMission)&&
+           !::game::chapters.resume(saves.pilot))return;
+        if(what==Command::startMission&&!::game::chapters.includes(chapter))return;
         replay.reset();
         menu.hasPass=false;
         const auto old=session.origin;

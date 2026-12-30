@@ -81,7 +81,7 @@ void titleScreen(Canvas& c,int selected,const ::game::Saves& saves,bool captions
             area.h=display::deck_locked*layout.scale;
             area.y+=(display::deck_ribbon-display::deck_locked)*.5f*layout.scale;
         }
-        draw(area,layout.print(row,row==selected,features::campaign,saves.pilot.continuing()));
+        draw(area,layout.print(row,row==selected,features::campaign,::game::chapters.resume(saves.pilot)));
     }
     draw(layout.place(Deck::offline),Deck::uv(Deck::offline));
 

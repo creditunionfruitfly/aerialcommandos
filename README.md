@@ -450,6 +450,7 @@ Each patch lives on the fork's `aerialcommandos` branch, takes caller data and n
 | 5 | Reflection bindings | Release the bindings that refer to a reflection image when its view changes | Manual and automatic tier changes work with 1× and 4× sampling without using a destroyed texture | 3 |
 | 6 | Camera velocity | Let each shot supply the velocity of its subject to the director | Uneven frames, banks and missile rides preserve the shot while jumps still cut | 3 |
 | 7 | Moving light probes | Update overlapping cells during continuous flight and blend in fresh light as samples arrive | The pilot stays evenly lit at short and long frame intervals across a change of origin. A jump still resets the lighting | 3 |
+| 8 | Origin resets | Clear consumed shifts and volume offsets explicitly on every compiler | Only the leading view consumes a shift, and a second submission leaves the cells in place | 3 |
 
 Patch 1 exists because the engine's [physics guide](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/physics.md) asks for a cut on every shift, and cuts reset the picture's history. Physics is exact to a millimeter within 8 km of the origin, so the world shifts by whole meters whenever the jet passes 4,096 m, about every 16 seconds at 250 m/s.
 

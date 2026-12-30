@@ -8,6 +8,14 @@ const campaign = data('data/campaign.json')
 const gags = data('data/gags.json')
 const world = data('data/pois.json')
 
+test('The wrist pose is calibrated to the exported briefing camera', () => {
+  const { briefing_eye } = data('data/art/gesture.json')
+  const { shots } = data('data/art/previs.json').briefing
+  const { keys } = shots.find(shot => shot.name === 'B02_Call')
+  assert.ok(keys.length)
+  for (const key of keys) assert.deepEqual(key.slice(1, 4), briefing_eye)
+})
+
 test('Formation and sonar markers fit the renderer’s vertex color range', () => {
   const { course } = data('data/art/sortie.json')
   for (const name of ['ink', 'white', 'amber', 'aqua', 'sonar', 'echo_tip', 'echo_edge']) {

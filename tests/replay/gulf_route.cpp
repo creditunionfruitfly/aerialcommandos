@@ -151,7 +151,7 @@ bool tanker(Mode mode,bool miss) {
     const auto initial=game::guidance(r.jet,f);
     if(!initial.supply||initial.cue!=Cue::turn||initial.angle<=0)return false;
     bool emptyTurn=false,attached=false,clearBeforeReveal=false;
-    for(int tick=0;tick<play::ticks(230)&&f.result==Result::flying;++tick) {
+    for(int stepIndex=0;stepIndex<play::ticks(230)&&f.result==Result::flying;++stepIndex) {
         if(r.cinematic) {
             r.advance({},{});
             continue;

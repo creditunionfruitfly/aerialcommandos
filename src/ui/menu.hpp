@@ -4,6 +4,7 @@
 #include "ui/input.hpp"
 #include "ui/options.hpp"
 #include "features.hpp"
+#include <optional>
 #include <vector>
 
 namespace ui {
@@ -30,6 +31,7 @@ class Menu {
     std::vector<Row> rows;
     BindingMenu bindings;
     V2 lastPointer{-100,-100};
+    std::optional<V2> finger,tapAt;
     float x=0,y=0,line=0,width=0;
     int first{}, visible{};
     bool flying{}, mission{}, sparring{};
@@ -87,7 +89,7 @@ class Menu {
         return rows[std::size_t(selected)].label;
     }
     std::string_view currentPage() const;
-    void sampleAxes(){bindings.sample();}
+    void sampleAxes();
     bool hearing(engine::input::Actions& pilot) {return bindings.listening(pilot);}
     Command step(const Keys& key,engine::input::Actions& pilot,const ::game::Saves& saves,const Layout& view);
     void draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& saves,

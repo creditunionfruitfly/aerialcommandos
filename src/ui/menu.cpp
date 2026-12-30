@@ -1,6 +1,8 @@
 #include "menu.hpp"
+#include "ui/deck.hpp"
 #include <algorithm>
 #include <array>
+#include <utility>
 
 namespace ui {
 std::string_view Menu::currentPage() const {
@@ -234,6 +236,22 @@ void Menu::change(const Row& r,int by,Command& request,engine::input::Actions& p
     request.changed=true;
 }
 
+void Menu::sampleAxes() {
+    bindings.sample();
+    if(!active()) {finger.reset(); tapAt.reset(); return;}
+    // Contacts disappear on release. Keep the last single contact until the
+    // engine reports a tap, even when no fixed step ran on the press frame.
+    // A tap with no recorded position must never use a stale mouse location.
+    const auto contacts=host::devices->contacts();
+    for(const auto& event:host::devices->events()) {
+        if(event.control.kind==engine::input::Kind::touch &&
+           event.control.code==unsigned(engine::input::Touch::tap) && event.value.x>0)
+            tapAt=finger;
+    }
+    if(contacts.size()==1)finger=contacts.front().at;
+    else finger.reset();
+}
+
 Command Menu::step(const Keys& key,engine::input::Actions& pilot,const ::game::Saves& saves,const Layout& view) {
     Command result;
     if(!active())return result;
@@ -245,11 +263,12 @@ Command Menu::step(const Keys& key,engine::input::Actions& pilot,const ::game::S
     if(page==Page::title && key.pressed(Key::quick)) {result.action=Action::launch;return result;}
     if(rows.empty())populate(saves,pilot);
     if(rows.empty())return result;
-    const auto pointer=host::devices->pointer();
-    const bool click=key.pressed(Key::pick);
+    const bool tap=key.pressed(Key::tap);
+    const auto pointer=tap?std::exchange(tapAt,std::nullopt):host::devices->pointer();
+    const bool click=tap || key.pressed(Key::pick);
     int changeBy=0;
     if(pointer && (*pointer!=lastPointer||click)) {
-        lastPointer=*pointer;
+        if(!tap)lastPointer=*pointer;
         const V2 p=*pointer/view.scale;
         if(chart() && p.x>=mapX && p.x<mapX+mapSize && p.y>=mapY && p.y<mapY+mapSize && click) {
             const V2 uv=(p-V2(mapX,mapY))/mapSize;
@@ -263,7 +282,7 @@ Command Menu::step(const Keys& key,engine::input::Actions& pilot,const ::game::S
             selected=1;result.select=true;
             return result;
         }
-        const int i=hit(p);
+        const int i=page==Page::title?Deck(view,features::range).hit(p):hit(p);
         if(i>=0 && rows[std::size_t(i)].enabled()) {
             result.select=selected!=i; selected=i;
             if(click) changeBy=rows[std::size_t(i)].adjustable && p.x<x+width*.69f?-1:1;
@@ -284,6 +303,12 @@ Command Menu::step(const Keys& key,engine::input::Actions& pilot,const ::game::S
                       row.action==Action::fov || row.action==Action::selectPoint;
     const auto turn=[&](Key k){return scroll?key.repeated(k):key.pressed(k);};
     const int horizontal=int(turn(Key::right))-int(turn(Key::left));
+    if(page==Page::title && horizontal && !vertical && !click) {
+        const int next=Deck(view,features::range).sideways(selected,horizontal);
+        result.select=next!=selected;
+        selected=next;
+        return result;
+    }
     if(horizontal && row.adjustable)changeBy=horizontal;
     else if(key.pressed(Key::accept)||key.pressed(Key::quick))changeBy=1;
     if(changeBy && row.enabled()) {

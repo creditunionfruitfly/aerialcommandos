@@ -1,4 +1,5 @@
 #include "menu.hpp"
+#include "ui/deck.hpp"
 #include <array>
 #include <cmath>
 
@@ -29,15 +30,47 @@ void manual(Canvas& c,float x,float y,float breadth) {
         y+=99;
     }
 }
+
+void titleScreen(Canvas& c,int selected,const ::game::Saves& saves,bool captions,bool blocked) {
+    const Deck layout(c,features::range);
+    const float logo=display::deck_width*layout.scale;
+    shade(c,0,std::max(c.w*.57f,logo*1.1f),.64f,0);
+    c.image(c.art.command,layout.left,layout.top+display::deck_origin.z*layout.scale,logo,logo*5/12);
+    const auto draw=[&](Deck::Cell area,glm::vec4 uv) {
+        c.image(c.art.deck,area.x,area.y,area.w,area.h,Color(1),uv);
+    };
+    for(int row=0;row<layout.count();++row) {
+        auto area=layout.button(row);
+        if(row==0 && !features::campaign) {
+            area.h=display::deck_locked*layout.scale;
+            area.y+=(display::deck_ribbon-display::deck_locked)*.5f*layout.scale;
+        }
+        draw(area,layout.print(row,row==selected,features::campaign,saves.pilot.campaign));
+    }
+    draw(layout.place(Deck::offline),Deck::uv(Deck::offline));
+
+    const float left=layout.left+display::deck_options.x*layout.scale;
+    if(blocked)c.label("Press a key or click to hear the title theme",left,c.h-86,15,white,Canvas::Align::left,0,true);
+    else if(captions)c.label("[Main title music]",left,c.h-85,14,fog,Canvas::Align::left,0,true);
+    const auto hint=[&](float x,std::string_view key,std::string_view action) {
+        c.rect(x,c.h-52,74,26,white,4);
+        c.centerText(key,x+37,c.h-50,15,ink,1);
+        c.label(action,x+83,c.h-50,15,white,Canvas::Align::left,0,true);
+    };
+    hint(left,"SPACE","Quick flight");
+    hint(left+183,"ENTER","Select");
+    const auto build=std::string(GAME_COMMIT).substr(0,8);
+    const auto message=saves.notice>0?saves.note:"FORT LOOFAH     /     "+build;
+    c.right(message,c.w-left,c.h-48,13,fog,1,true);
+}
 }
 
 void Menu::arrange(const Layout& view) {
-    const bool title=page==Page::title;
     const bool tall=page==Page::video || page==Page::bindings;
     x=std::clamp(view.w*.055f,34.f,110.f);
-    width=title ? std::clamp(.302f*view.w,310.f,435.f) : std::clamp(view.w*.43f,405.f,565.f);
-    y=title ? 293.f : 158.f;
-    line=title ? 40.f : tall ? 42.f : 49.f;
+    width=std::clamp(view.w*.43f,405.f,565.f);
+    y=158.f;
+    line=tall?42.f:49.f;
     if(page==Page::help)y=512;
     if(page==Page::credits)y=532;
     if(page==Page::debrief&&!sparring)y=327;
@@ -101,23 +134,21 @@ void Menu::paintChart(Canvas& c,const sim::State& jet,glm::vec3 origin) {
 
 void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& saves,const sim::State& jet,glm::vec3 origin,bool blocked) {
     populate(saves,pilot);
-    arrange(c);
     const bool title=page==Page::title;
     const float sw=c.w, sh=c.h;
     if(!flying) {
 #ifdef CAPY_TITLE_SCENE
         const float aspect=16.f/9;
         const float imageWidth=std::max(sw,sh*aspect), imageHeight=imageWidth/aspect;
-        c.image(c.art.title,(sw-imageWidth)*.90f,(sh-imageHeight)*.45f,imageWidth,imageHeight);
+        // Keep Commando's eye in the open on narrow windows.
+        constexpr auto frame=display::deck_frame;
+        const float left=title?std::min(0.f,std::max((sw-imageWidth)*frame.x,sw*frame.y-imageWidth*frame.z)):(sw-imageWidth)*.90f;
+        c.image(c.art.title,left,(sh-imageHeight)*.45f,imageWidth,imageHeight);
 #endif
     }
-    if (title) {
-        shade(c,0,std::max(sw*.56f,x+width+110),.64f,0);
-        const float logo=std::clamp(sw*.36f,376.f,498.f);
-        c.image(c.art.command,x-14,44,logo,logo*5/12);
-        c.label("F L I G H T    D E C K",x+3,y-31,13,fog,Canvas::Align::left,1.1f,true);
-        accent(c,x+161,y-19,width-162);
-    } else {
+    if(title)return titleScreen(c,selected,saves,options.captions,blocked);
+    arrange(c);
+    {
         c.rect(0,0,sw,sh,fade(ink,chart()?.91f:.59f));
         shade(c,0,std::min(sw,x+width+285.f),.90f,.04f);
         c.image(c.art.crest,x-3,20,57,42);
@@ -164,7 +195,7 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
         const auto& r=rows[std::size_t(index)];
         const float top=y+line*float(i);
         const bool focus=index==selected && r.enabled();
-        const float size=title?21.f:19.f;
+        constexpr float size=19.f;
         const Color fg=focus?ink:r.enabled()?white:ash;
         if(focus) {
             c.rect(x,top,width,line-4,amber,1);
@@ -176,7 +207,7 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
             c.rect(x,top,2,line-4,fade(fog,r.enabled()?.48f:.15f));
         }
         const float labelX=x+(focus?33:17);
-        c.label(r.label,labelX,top+(line-4-size*1.34f)/2,size,fg,Canvas::Align::left,title?.65f:.3f);
+        c.label(r.label,labelX,top+(line-4-size*1.34f)/2,size,fg,Canvas::Align::left,.3f);
         if(!r.value.empty()) {
             const Color valueColor=focus?ink:r.enabled()?aqua:fog;
             const int available=int((width-(labelX-x)-float(r.label.size())*size*.54f-36)/9);
@@ -192,16 +223,11 @@ void Menu::draw(Canvas& c,engine::input::Actions& pilot,const ::game::Saves& sav
         c.rect(x+width+8,y,3,float(visible)*line-4,ash);
         c.rect(x+width+8,y+ratio*float(first)*line,3,ratio*float(visible)*line-4,amber);
     }
-    if (title) {
-        if (blocked)c.label("Press a key or click to hear the title theme",x,sh-86,15,white,Canvas::Align::left,0,true);
-        else if(options.captions)c.label("[Main title music]",x,sh-85,14,fog,Canvas::Align::left,0,true);
-    } else {
-        const auto& description=note.empty()?hint:note;
-        c.label(description,x,std::min(sh-109,y+float(visible)*line+9),16,note.empty()?fog:amber,Canvas::Align::left,0,false,width+8);
-    }
+    const auto& description=note.empty()?hint:note;
+    c.label(description,x,std::min(sh-109,y+float(visible)*line+9),16,note.empty()?fog:amber,Canvas::Align::left,0,false,width+8);
     c.rect(0,sh-51,sw,51,fade(ink,.91f));
     c.rect(0,sh-51,sw,1,fade(fog,.27f));
-    c.label(title?"SPACE    Quick flight      /      ENTER    Select":"ESC    Back      /      ENTER    Select      /      Arrows    Navigate",x,sh-36,15,white);
+    c.label("ESC    Back      /      ENTER    Select      /      Arrows    Navigate",x,sh-36,15,white);
     const std::string build=std::string(GAME_COMMIT).substr(0,8);
     c.right(saves.notice>0?saves.note:"FORT LOOFAH     /     "+build,sw-x,sh-35,13,fog,1);
 }

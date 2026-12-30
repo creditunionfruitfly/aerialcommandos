@@ -10,6 +10,7 @@ endfunction()
 
 capy_ui_texture(command art/ui/command.png)
 capy_ui_texture(crest art/ui/crest.png)
+capy_ui_texture(deck art/ui/deck.png)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/art/review/title.png")
     capy_ui_texture(title art/review/title.png)
     target_compile_definitions(game PRIVATE CAPY_TITLE_SCENE)

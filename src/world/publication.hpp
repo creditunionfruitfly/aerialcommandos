@@ -33,9 +33,9 @@ class Publication {
         std::size_t index=0;
         for (const auto& tile : storage::catalog()) {
             auto& present=resident_[index++];
-            const bool found=atlas().contains(tile);
+            const auto found=std::uint8_t(atlas().contains(tile));
             if (present==found) continue;
-            present=std::uint8_t(found);
+            present=found;
             for (std::size_t i=0;i<next.size();++i) {
                 if (!next[i].step || !touches(next[i],tile)) continue;
                 waiting_[i]=1;

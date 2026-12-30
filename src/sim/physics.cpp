@@ -163,8 +163,8 @@ void rescue(State& s) {
     s.bailed = true;
     s.grounded = s.landing = s.stall = false;
     s.speed = s.load = s.mach = 0;
-    s.velocity = {};
-    s.body.velocity = s.body.rates = {};
+    s.velocity = glm::vec3(0.f);
+    s.body.velocity = s.body.rates = glm::dvec3(0.);
 }
 
 void rebound(State& s, float surface) {
@@ -193,7 +193,7 @@ void contact(State& s, const Environment& env) {
         s.body.remainder.y = 0;
         s.velocity.y = 0;
         s.body.velocity.y = 0;
-        s.body.rates = {};
+        s.body.rates = glm::dvec3(0.);
         s.grounded = s.landed = true;
         s.body.departing = s.landing = false;
         s.climb = 0;
@@ -351,7 +351,7 @@ void initialize(State& s) {
     body.flapTarget = s.flaps;
     if (s.grounded) {
         body.attitude = frames::attitude(s.heading, 0, 0);
-        s.velocity = {};
+        s.velocity = glm::vec3(0.f);
         return;
     }
     s.speed = std::max(s.speed, h::minimum_airflow_mps);

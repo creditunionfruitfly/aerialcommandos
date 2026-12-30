@@ -244,6 +244,11 @@ void edgeOfRange() {
     const glm::vec3 end{0,300,wet_flight::north_m};
     auto jet=airStart(Mode::easy,end-origin);
     auto range=practice(Jet::tangent,true);
+    Encounter inactive;
+    shift(inactive,origin);
+    expect(inactive.vessels.front().position==-origin && inactive.vessels.front().anchor==-origin &&
+           inactive.juiceBox==-origin && inactive.hud.aim==-origin && inactive.hud.waypoint==-origin,
+           "Dormant objects must share the same initial origin as the active aircraft");
     shift(range,origin);
     expect(rangeMargin(end)==0,"Exact edge must stay on the range");
     const auto fruit=play::spawn(range,Shot::carrot,jet.position,{0,0,-600});

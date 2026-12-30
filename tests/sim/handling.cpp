@@ -60,6 +60,10 @@ void clearance(Mode mode, Jet jet) {
 void launch(Mode mode, Jet jet) {
     auto s = onRunway(mode, jet);
     const auto start = s.position;
+    const glm::dvec3 still(0.);
+    expect(s.velocity == glm::vec3(0.f) && s.body.velocity == still && s.body.rates == still &&
+           s.body.stick == still && s.body.remainder == still && Environment{}.wind == glm::vec3(0.f),
+           "Parked start must clear all motion before the first tick");
     step(s, {.brakes = true, .gear = true}, field);
     expect(s.position == start && s.gear == 1, "Ramp brake or weight-on-wheels gear lock");
     int liftoffs = 0, airborne = 0;

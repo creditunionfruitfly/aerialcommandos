@@ -1,24 +1,8 @@
-#include "act.hpp"
-#include "lesson.hpp"
-#include "game/outbound.hpp"
-#include "../world/assets.hpp"
-#include <deque>
+#include "outbound.hpp"
 
 namespace {
-using namespace act_rehearsal;
-using namespace wet_rehearsal;
-using Phase=outbound::Phase;
-using Guide=game::RouteGuide;
-using Task=Guide::Task;
-using Height=game::Guidance::Height;
+using namespace route_rehearsal;
 using Cue=game::Guidance::Cue;
-using Profile=game::Logbook;
-constexpr int usual=play::ticks(guidance_data::target_time_s);
-
-struct Hands {
-    Input axis;
-    CombatInput press;
-};
 
 // A keyboard pilot reacts only to the current HUD commands. Sim's analog
 // pilot also watches the instruments to hold power and load in a turn.
@@ -28,17 +12,6 @@ class Pilot {
     float cruise;
     Cue previous=Cue::close;
 
-    Input analog(const State& jet,glm::vec3 mark) const {
-        const auto d=mark-jet.position;
-        const auto yaw=std::remainder(std::atan2(d.x,-d.z)-jet.heading,360*rad);
-        const auto bank=clip(yaw*3.75f,66*rad);
-        const auto path=clip(d.y*.003f,.16f);
-        const auto lift=std::cos(jet.climb)+jet.speed/air_data::gravity_mps2*.8f*(path-jet.climb);
-        const auto load=lift/std::max(.33f,std::cos(jet.bank));
-        return {.pitch=clip((load-1)/(load>=1?6.f:3.f)),
-                .roll=clip((bank-jet.bank)*3/float(aero::airframe(jet.jet).rollRate)),
-                .throttle=clip(((easy::cruise_mps-jet.speed)*.014f+cruise-jet.throttle)*3)};
-    }
   public:
     Pilot(const Sortie& s,bool lakes,int delay):queue(std::size_t(delay)),low(lakes),cruise(s.jet.throttle) {}
 
@@ -79,7 +52,7 @@ class Pilot {
         queue.push_back(input);
         const auto delayed=queue.front();
         queue.pop_front();
-        s.advance(easyPilot?delayed.axis:analog(jet,mark),delayed.press);
+        s.advance(easyPilot?delayed.axis:analog(jet,mark,cruise),delayed.press);
     }
 };
 
@@ -95,21 +68,13 @@ Profile firstFlight(Mode mode,Jet type) {
     return p;
 }
 
-struct Fix {
-    int section,station,beat;
-    explicit Fix(const Profile& p):section(p.section),station(p.station),beat(p.beat) {}
-    explicit Fix(const Encounter& f):section(f.beat==Beat::departure?int(f.route.phase):0),
-                                     station(f.route.station),beat(int(f.beat)) {}
-    bool operator==(const Fix&) const=default;
-};
-
 bool retried(const Profile& p,bool low) {
     Sortie r(p,true);
     const auto& f=r.f;
     const Fix start(p);
     if(start!=Fix(f)||f.score!=p.points||f.hits!=p.hits||f.popped!=p.pops||f.secret!=p.found||
        f.clean||r.jet.jet!=p.campaignJet||r.jet.mode!=Mode(p.mode)||f.difficulty!=Difficulty(p.difficulty))return false;
-    if(f.route.phase==Phase::tank&&f.stock.missiles!=p.tankMissiles)return false;
+    if(f.route.phase==Phase::tank&&f.stock.missiles!=p.stores)return false;
     if(outbound::patrol(f)) {
         Sortie lost(p,true);
         for(int i=0;i<play::ticks(150)&&lost.f.result==Result::flying;++i)lost.advance({},{});
@@ -210,7 +175,7 @@ bool saves() {
     auto p=firstFlight(Mode::easy,Jet::tangent);
     p.briefPending=false;
     auto jet=onRunway(Mode::easy,Jet::tangent);
-    p.record(outbound::launch(jet,Phase::marsh,3));
+    p.record(outbound::launch(jet,route::swans,Phase::marsh,3));
     if(!p.valid(15)||p.mission!=route::swans||p.section!=int(Phase::marsh)||p.station!=3)return false;
     // With the experiment off, a prior branch save still opens the
     // original Swan Song safely without borrowing its radio state.
@@ -227,7 +192,7 @@ bool saves() {
         case 5:bad.mission=1;break;
         case 6:bad.beat=1;break;
         case 7:bad.briefPending=true;break;
-        case 8:bad.tankMissiles=1;break;
+        case 8:bad.stores=1;break;
         case 9:bad.campaign=false;break;
         }
         if(bad.valid(15))return false;

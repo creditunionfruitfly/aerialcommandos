@@ -99,7 +99,9 @@ struct Advisory {
 };
 
 struct Route {
-    enum class Phase { none, trail, tail, flock, tank, fork, lakes, marsh, city, arrived };
+    // The first ten values are part of existing Swan Song saves.
+    enum class Phase { none, trail, tail, flock, tank, fork, lakes, marsh, city, arrived,
+                       sweep, outer, breakAway, rack, lines, wide, tight, inlet, bay };
     Phase phase{};
     int station{}, signalTicks{};
     bool high{true}, tracking{}, heard{};

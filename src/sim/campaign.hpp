@@ -53,7 +53,7 @@ constexpr bool survey(const Encounter& f) {
 }
 constexpr bool boss(const Encounter& f) { return f.mission == submarine && f.beat == final; }
 constexpr bool armed(const Encounter& f) {
-    if (outbound::active(f)) return outbound::patrol(f);
+    if (outbound::active(f)) return outbound::patrol(f) || outbound::delivery(f);
     return (f.campaign || f.sparring) && !survey(f);
 }
 

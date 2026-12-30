@@ -4,6 +4,7 @@
     "campaign": true,
     "act_one": true,
     "swan_route": true,
+    "tide_route": false,
     "opening_film": true,
     "rooms": false,
     "range": true,

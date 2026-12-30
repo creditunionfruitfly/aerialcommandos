@@ -5,6 +5,8 @@
 #include "ai_training.hpp"
 #include "missile_data.hpp"
 #include "swan_data.hpp"
+#include "tide.hpp"
+#include "tide_data.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -211,6 +213,14 @@ void listen(Encounter& f,const State& jet,vec3 origin) {
 }
 } // namespace
 
+bool guided(const Encounter& f) {
+    return active(f)||(f.mission==campaign::barges&&f.route.phase==Phase::arrived);
+}
+
+float duration(int mission) {
+    return mission==campaign::barges?tide_data::route_limit_s:s::route_limit_s;
+}
+
 std::string_view line(const Encounter& f) {
     namespace cue=campaign::swanRadio;
     switch(f.route.phase) {
@@ -222,10 +232,15 @@ std::string_view line(const Encounter& f) {
     case Phase::lakes: return cue::lakes;
     case Phase::marsh: return cue::marsh;
     case Phase::city: return cue::city;
+    case Phase::outer: return campaign::tideRadio::outer;
+    case Phase::rack: return campaign::tideRadio::rack;
+    case Phase::wide: return campaign::tideRadio::wide;
     default: return {};
     }
 }
-int stations(const Encounter& f) {return int(points(f.route.phase).size());}
+int stations(const Encounter& f) {
+    return f.mission==campaign::barges?tide::stations(f.route.phase):int(points(f.route.phase).size());
+}
 
 float listeningRadius(const Encounter& f) {
     return f.route.phase==Phase::city&&f.route.station+1==stations(f)?s::route_entry_m:s::route_capture_m;
@@ -238,6 +253,7 @@ bool centered(const State& jet,const Encounter& f) {
 }
 
 vec3 nextLeg(const Encounter& f) {
+    if(f.mission==campaign::barges)return tide::nextLeg(f);
     const auto path=points(f.route.phase);
     if(path.empty()||pursuit(f))return {};
     const auto next=f.route.station+1;
@@ -246,21 +262,28 @@ vec3 nextLeg(const Encounter& f) {
     return end-slot(path,f.route.station);
 }
 
-bool valid(int section,int station) {
-    if(section<int(Phase::none)||section>int(Phase::arrived))return false;
-    return station>=0&&station<std::max(1,int(points(Phase(section)).size()));
+bool valid(int mission,int section,int station) {
+    if(!section)return station==0;
+    if(section<0||station<0||section>int(Phase::bay))return false;
+    const auto phase=Phase(section);
+    if(mission==campaign::swans&&phase<=Phase::arrived)
+        return station<std::max(1,int(points(phase).size()));
+    if(mission==campaign::barges&&phase>=Phase::arrived)
+        return station<std::max(1,tide::stations(phase));
+    return false;
 }
 
-Encounter launch(State& jet,Phase phase,int stationIndex) {
-    if(!valid(int(phase),stationIndex)||phase==Phase::none||phase==Phase::arrived) {
-        auto f=campaign::launch(jet,campaign::swans);
-        if(phase==Phase::arrived) {
-            f.route.phase=phase;
-            f.secondsLeft=s::route_limit_s;
-            f.clean=false;
-        }
+Encounter launch(State& jet,int mission,Phase phase,int stationIndex) {
+    if(phase==Phase::none)phase=mission==campaign::barges?Phase::sweep:Phase::trail;
+    if(!valid(mission,int(phase),stationIndex))return campaign::launch(jet,mission);
+    if(phase==Phase::arrived) {
+        auto f=campaign::launch(jet,mission);
+        f.route.phase=phase;
+        f.secondsLeft=duration(mission);
+        f.clean=false;
         return f;
     }
+    if(mission==campaign::barges)return tide::launch(jet,phase,stationIndex);
     Encounter f;
     f.mission=campaign::swans;
     f.campaign=true;
@@ -280,14 +303,16 @@ void advance(Encounter& f,State& jet,CombatInput input,const Environment& env,co
     const auto before=f.route.phase;
     const auto origin=runway::center-env.runwayCenter;
     ++f.beatTicks;
-    f.secondsLeft=std::max(0.f,s::route_limit_s-float(f.ticks)*tick);
+    const auto limit=duration(f.mission);
+    f.secondsLeft=std::max(0.f,limit-float(f.ticks)*tick);
     if(jet.bounced||jet.body.guard>0)f.clean=false;
-    if(jet.bailed||f.ticks>=std::uint64_t(ticks(s::route_limit_s))||campaign::margin(f,jet.position+origin)<0) {
+    if(jet.bailed||f.ticks>=std::uint64_t(ticks(limit))||campaign::margin(f,jet.position+origin)<0) {
         f.result=Result::lost;
         f.reason=jet.bailed?(jet.juice>=1?Reason::juiced:Reason::splash):
                  f.secondsLeft<=0?Reason::timeout:Reason::leftCourse;
         emit(f,Cue::failed,jet.position,int(f.reason));
-    } else if(pursuit(f))chase(f,jet,origin,env);
+    } else if(f.mission==campaign::barges)tide::advance(f,jet,input,env,terrain);
+    else if(pursuit(f))chase(f,jet,origin,env);
     else if(patrol(f)) {
         if(!env.noBail)combatFlight(f,jet,input,origin,env,terrain);
         else {

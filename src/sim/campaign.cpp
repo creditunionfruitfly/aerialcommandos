@@ -13,6 +13,7 @@
 #include "sortie_data.hpp"
 #include "swan_data.hpp"
 #include "tide_data.hpp"
+#include "tide.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -188,6 +189,10 @@ float margin(const Encounter& f, vec3 absolute) {
     if (f.mission < swans) return rangeMargin(absolute);
     const auto& sheet = plan(f.mission);
     const auto delta = absolute - sheet.anchor;
+    if (f.mission == barges && outbound::active(f)) {
+        const float area = tide_data::route_extent_m - glm::length(glm::vec2(delta.x,delta.z));
+        return outbound::delivery(f) ? std::min(area,tide_data::west_limit_m-delta.x) : area;
+    }
     if (outbound::patrol(f)) {
         const auto v = delta - swan_data::wing_center;
         return swan_data::flock_radius_m - glm::length(glm::vec2(v.x,v.z));
@@ -224,9 +229,10 @@ Encounter launch(State& jet, int number, Beat from) {
 
 void patrol(Encounter& f, Vessel& v, int index) {
     if (v.kind == Kind::guide || v.pilot >= 0) return;
-    for (const auto& target : scene(f).wave) {
+    const bool offshore = f.mission == barges && outbound::active(f);
+    for (const auto& target : offshore ? tide::convoy(f) : scene(f).wave) {
         if (target.slot != index) continue;
-        const float time = float(f.beatTicks + 1) * tick;
+        const float time = float(f.beatTicks + int(!offshore)) * tick;
         const float phase = time * turn / target.period;
         const auto previous = v.position;
         v.position = v.anchor + target.drift * std::sin(phase);
@@ -271,7 +277,7 @@ void progress(Encounter& f, const State& player, const Environment& world) {
     const auto absolute = player.position + origin;
     const auto& sheet = plan(f.mission);
     ++f.beatTicks;
-    const float limit = f.route.phase == outbound::Phase::arrived ? swan_data::route_limit_s : sheet.limit;
+    const float limit = f.route.phase == outbound::Phase::arrived ? outbound::duration(f.mission) : sheet.limit;
     f.secondsLeft = std::max(0.f, limit - float(f.ticks) * tick);
     if (player.bounced || player.body.guard > 0) f.clean = false;
     if (player.bailed) return lose(f, player, player.juice >= 1 ? Reason::juiced : Reason::splash);

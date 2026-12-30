@@ -8,6 +8,7 @@
 #include "guns_data.hpp"
 #include "juice_data.hpp"
 #include "missile_data.hpp"
+#include "skyway.hpp"
 #include "orange_data.hpp"
 #include "orange_stock.hpp"
 #include "sortie_data.hpp"
@@ -223,6 +224,13 @@ void advance(Encounter& f, Projectile& shot, State& player, const Environment& w
     }
     // A round fired on the very last metre of the range cannot spill out.
     const auto origin = runway::center - world.runwayCenter;
+    if (f.mission == campaign::barges) {
+        const auto delta = shot.position + origin - campaign::plan(campaign::precision).anchor;
+        if (std::hypot(delta.x,delta.z) <= skyway::quiet_radius_m) {
+            shot.active = false;
+            return;
+        }
+    }
     if ((f.sparring || f.campaign) && campaign::margin(f,shot.position + origin) < 0) {
         shot.active = false;
         return;

@@ -57,7 +57,8 @@ struct Sortie {
         const auto at = jet.position + origin;
         const Environment env{.ground = world::height(at.x,at.z), .runwayCenter = runway::center - origin,
                               .obstacle = world::obstacle,
-                              .noBail = f.mission == route::precision || world::protectedFlight(at.x,at.z)};
+                              .noBail = f.mission == route::precision || outbound::coastal(f) ||
+                                        world::protectedFlight(at.x,at.z)};
         step(jet, axes, env);
         combat(f, jet, buttons, env, {world::height, world::blocked, world::sea::height});
         recording.record(jet,f,origin);

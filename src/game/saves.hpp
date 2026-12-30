@@ -13,7 +13,8 @@ inline void fields(engine::save::Fields& f, Logbook& v) {
     f("actStarted",v.actStarted); f("briefPending",v.briefPending); f("actComplete",v.actComplete);
     f("points",v.points); f("pops",v.pops); f("hits",v.hits); f("found",v.found);
     f("mouthfuls",v.mouthfuls);
-    f("route",v.section); f("station",v.station); f("tankMissiles",v.tankMissiles);
+    f("route",v.section); f("station",v.station);
+    f(v.mission==sim::campaign::barges?"cargo":"tankMissiles",v.stores);
     f("camouflage",v.livery[0]); f("noseArt",v.livery[1]); f("callsign",v.livery[2]);
     f("campaignJet",v.campaignJet,{"tangent","pulp_wagon","zephyr_peel"});
     f("freeJet",v.freeJet,{"tangent","pulp_wagon","zephyr_peel"});

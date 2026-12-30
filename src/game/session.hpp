@@ -30,7 +30,8 @@ class Session : public Snapshot {
         // expired, awkward bank or empty rack cannot poison a checkpoint.
         checkpoint.current=current;
         checkpoint.origin=glm::vec3(0.f);
-        checkpoint.fight=progress.launch(checkpoint.current,fight.mission,fight.difficulty,features::swan_route);
+        const bool extended=fight.route.phase!=sim::outbound::Phase::none;
+        checkpoint.fight=progress.launch(checkpoint.current,fight.mission,fight.difficulty,extended);
         checkpoint.fight.clean=false;
         if(!detached) {
             static_cast<Progress&>(saves.pilot)=progress;
@@ -95,8 +96,10 @@ class Session : public Snapshot {
                                  sim::Difficulty(pilot.difficulty);
                 const Progress restart{};
                 const auto& progress=detached?restart:static_cast<const Progress&>(pilot);
-                // Direct quiet exercises keep their focused Eola approach.
-                const bool full=features::swan_route&&(!host::quiet||!detached||fullApproach);
+                // Direct quiet exercises keep their focused final approach.
+                const bool enabled=(features::swan_route&&number==sim::campaign::swans)||
+                                   (features::tide_route&&number==sim::campaign::barges);
+                const bool full=enabled&&(!host::quiet||!detached||fullApproach);
                 fight=progress.launch(current,number,level,full);
                 menu.number=fight.mission;
                 needsBriefing=detached||pilot.briefPending;
@@ -165,7 +168,8 @@ class Session : public Snapshot {
         const auto p=current.position+origin;
         const sim::Environment env{.ground=::world::height(p.x,p.z),.runwayCenter=::runway::center-origin,
                                    .obstacle=::world::obstacle,
-                                   .noBail=fight.mission==sim::campaign::precision||::world::protectedFlight(p.x,p.z)};
+                                   .noBail=fight.mission==sim::campaign::precision||sim::outbound::coastal(fight)||
+                                           ::world::protectedFlight(p.x,p.z)};
         previous=current;
         sim::step(current,in,env);
         const auto beat=fight.beat;

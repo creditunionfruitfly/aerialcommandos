@@ -58,6 +58,11 @@ jobs:
           cmake -S tests/camera -B out/camera -DCMAKE_BUILD_TYPE=Release
           cmake --build out/camera --config Release
           ctest --test-dir out/camera -C Release -V
+      - name: Replay both piloting modes and every Act 1 winning pass
+        run: |
+          cmake -S tests/replay -B out/replay -DCMAKE_BUILD_TYPE=Release
+          cmake --build out/replay --config Release
+          ctest --test-dir out/replay -C Release --output-on-failure
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm site:test
         env:

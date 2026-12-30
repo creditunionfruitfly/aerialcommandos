@@ -73,7 +73,7 @@ ffmpeg -framerate 24 -i master/%05d.png -i mix/bath-times-over.wav \
 
 ## Screening the playtest cut
 
-The owner moved the full animated opening into the first Florida playtest. The [production guide](art/cinema.md) records the Blender sets, paired camera plates and optical passes. Grade the final daylight shot against the first live briefing in both Cinematic and Auto. Keep the locked 24 fps camera timeline and the 48 kHz stereo mix.
+The [playtest screening report](perf/M3-screening.md) links the 1080p film, ten camera stills and the three complete post-production scans. The owner moved the full animated opening into the first Florida playtest. The [production guide](art/cinema.md) records the Blender sets, paired camera plates and optical passes. Grade the final daylight shot against the first live briefing in both Cinematic and Auto. Keep the locked 24 fps camera timeline and the 48 kHz stereo mix.
 
 After approving the complete 90-second movie and updating the [release record](../data/film-release.json), run `python3 tools/film/screening.py` for a local QuickTime copy in `builds/film/`. It keeps the game's picture and sound intact and adds an English caption track. It checks the compressed streams, duration and all caption times and text before saving the file.
 
@@ -96,4 +96,4 @@ The game uses the MP4 and separate WebVTT captions below. `node tools/qa/opening
 - [ ] If decoding fails, New Campaign goes to the live briefing and a screening returns to Extras. Only developer recordings show the gray cut.
 - [ ] No frame breaks a content rule, checked by two roles other than the Cinematics Director
 - [ ] The first game frame after the film matches its last frame in color and brightness
-- [ ] A flash check of the finished file finds no more than three flashes in any second
+- [x] The [finished-file check](perf/M3-screening.md#screening) found no flashes above the area and frequency thresholds in either decode.

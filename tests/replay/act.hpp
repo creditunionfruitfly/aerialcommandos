@@ -2,6 +2,7 @@
 #include "act_scripts.hpp"
 #include "air_data.hpp"
 #include "gag_data.hpp"
+#include "game/bookmark.hpp"
 #include "game/guidance.hpp"
 #include "game/recorder.hpp"
 #include "peel_data.hpp"
@@ -36,6 +37,9 @@ struct Sortie {
     int cinematic{};
     explicit Sortie(int number, Mode mode, Jet type, Beat from = Beat::departure) :
         jet(onRunway(mode,type)), f(route::launch(jet, number, from)) { recording.reset();shiftIfNeeded(); }
+    explicit Sortie(const game::Logbook& save) :
+        jet(onRunway(Mode(save.mode),save.campaignJet)),
+        f(save.launch(jet,save.mission,Difficulty(save.difficulty))) { recording.reset();shiftIfNeeded(); }
 
     void shiftIfNeeded() {
         auto delta = glm::vec3(jet.position.x,0,jet.position.z);

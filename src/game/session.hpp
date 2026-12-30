@@ -26,13 +26,11 @@ class Session : public Snapshot {
     void saveBeat(Saves& saves) {
         Progress progress;
         progress.record(fight);
-        checkpoint=*this;
-        if(fight.mission>=sim::campaign::swans) {
-            checkpoint.origin=glm::vec3(0.f);
-            checkpoint.fight=sim::campaign::launch(checkpoint.current,fight.mission,fight.beat);
-            checkpoint.fight.difficulty=fight.difficulty;
-            progress.apply(checkpoint.fight);
-        }
+        // Use the same safe starts for Retry and Continue. A timer almost
+        // expired, awkward bank or empty rack cannot poison a checkpoint.
+        checkpoint.current=current;
+        checkpoint.origin=glm::vec3(0.f);
+        checkpoint.fight=progress.launch(checkpoint.current,fight.mission,fight.difficulty);
         checkpoint.fight.clean=false;
         if(!detached) {
             static_cast<Progress&>(saves.pilot)=progress;
@@ -50,6 +48,7 @@ class Session : public Snapshot {
     double shownTime{},autoSave{};
     unsigned shifts{};
     bool rescued{},needsBriefing{},onRamp{};
+    bool replayMission() const {return detached;}
 
     void start(ui::Action action,ui::Menu& menu,Saves& saves,bool airborne,int chapter=1) {
         using A=ui::Action;
@@ -74,34 +73,31 @@ class Session : public Snapshot {
             const auto spawn=glm::vec3(0,easy::start_height_m,0);
             if(action==A::newGame||action==A::continueGame||action==A::finish||
                action==A::startMission||action==A::advanceMission) {
-                const bool fromResult=action==A::finish||action==A::advanceMission;
-                if(fromResult)chapter=menu.number+int(action==A::advanceMission);
+                const bool fromResult=action==A::finish;
                 if(action==A::newGame) {
                     pilot.start(mode,menu.options.difficulty,selected);
-                } else if(action!=A::continueGame) {
-                    if(chapter<1||chapter>available||(!host::quiet&&!pilot.unlocked(chapter)))chapter=1;
-                    // Repeating a completed sortie can earn missing medals without
-                    // replacing the player's current checkpoint or flight settings.
-                    detached=host::quiet || (fromResult ? wasReplay||chapter!=pilot.mission :
-                        (pilot.campaign && (pilot.mission!=chapter||pilot.beat!=0)));
-                    if(!detached) {
-                        if(!fromResult)pilot.start(mode,menu.options.difficulty,selected);
-                        pilot.select(chapter);
-                    }
+                } else if(action==A::startMission) {
+                    detached=true;
+                    if(chapter<1||chapter>available||(!host::quiet&&pilot.entry(chapter)!=LogEntry::replay))
+                        chapter=1;
+                } else if(fromResult) {
+                    chapter=menu.number;
+                    detached=wasReplay||menu.victory||!pilot.continuing()||chapter!=pilot.mission;
+                    if(!detached)pilot.select(chapter); // Explicit restart after a loss.
                 }
+                // Next mission and Continue both load the saved chapter.
+                // Only award() advances it, once, at a campaign victory.
                 const int number=detached?chapter:pilot.mission;
-                const auto beat=detached?sim::Beat::departure:sim::Beat(pilot.beat);
                 current=detached?sim::onRunway(fromResult?priorMode:mode,fromResult?priorJet:selected):
                                  sim::onRunway(sim::Mode(pilot.mode),pilot.campaignJet);
-                fight=sim::campaign::launch(current,number,beat);
+                const auto level=detached?(fromResult?priorLevel:sim::Difficulty(menu.options.difficulty)):
+                                 sim::Difficulty(pilot.difficulty);
+                const Progress restart{};
+                const auto& progress=detached?restart:static_cast<const Progress&>(pilot);
+                fight=progress.launch(current,number,level);
                 menu.number=fight.mission;
-                fight.difficulty=detached?(fromResult?priorLevel:sim::Difficulty(menu.options.difficulty)):
-                                  sim::Difficulty(pilot.difficulty);
                 needsBriefing=detached||pilot.briefPending;
-                if(!detached) {
-                    pilot.apply(fight);
-                    saves.request();
-                }
+                if(!detached)saves.request();
             } else if(action==ui::Action::runway)current=sim::onRunway(mode,selected);
             else if(action==A::approach)current=sim::approach(mode,selected);
             else if(action==A::resumeFree) {
@@ -214,6 +210,7 @@ class Session : public Snapshot {
     void debrief(ui::Menu& menu,Saves& saves) const {
         menu.show(ui::Page::debrief,true,fight.campaign,fight.sparring);
         menu.victory=fight.result==sim::Result::won;
+        menu.replayMission=detached;
         menu.medals=fight.medals; menu.points=fight.score; menu.added=0;
         if(menu.victory) {
             menu.outcome=fight.mission==1?"Wheels dry. Feet wet. You'll do.":

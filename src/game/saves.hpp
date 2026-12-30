@@ -10,7 +10,7 @@ inline constexpr int available=features::act_one?sim::campaign::last:1;
 inline void fields(engine::save::Fields& f, Logbook& v) {
     f("campaign",v.campaign); f("freeFlight",v.freeFlight);
     f("mission",v.mission); f("beat",v.beat); f("difficulty",v.difficulty); f("mode",v.mode);
-    f("actStarted",v.actStarted); f("briefPending",v.briefPending);
+    f("actStarted",v.actStarted); f("briefPending",v.briefPending); f("actComplete",v.actComplete);
     f("points",v.points); f("pops",v.pops); f("hits",v.hits); f("found",v.found);
     f("mouthfuls",v.mouthfuls);
     f("camouflage",v.livery[0]); f("noseArt",v.livery[1]); f("callsign",v.livery[2]);

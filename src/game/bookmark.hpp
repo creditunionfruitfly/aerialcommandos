@@ -11,6 +11,7 @@
 namespace game {
 inline constexpr int missions=int(play_data::mission_count);
 static_assert(missions == std::size(sim::campaign::book));
+enum class LogEntry { locked, start, resume, replay };
 
 // Only progress between beats is persistent. Restarts use the authored safe
 // approach for that beat so an awkward turn cannot poison the next launch.
@@ -29,10 +30,16 @@ struct Progress {
         f.secret=found;
         if(found)for(auto& v:f.vessels)if(v.kind==sim::Kind::duck&&v.hidden)v.active=false;
     }
+    sim::Encounter launch(sim::State& jet,int number,sim::Difficulty level) const {
+        auto f=sim::campaign::launch(jet,number,sim::Beat(beat));
+        f.difficulty=level;
+        apply(f);
+        return f;
+    }
 };
 struct Logbook : Progress {
     bool campaign{}, freeFlight{};
-    bool briefPending{}, actStarted{};
+    bool briefPending{}, actStarted{}, actComplete{};
     int mission=1, difficulty=1, mode{}, freeMode{};
     // Old saves predate aircraft selection. Missing fields keep the Tangent.
     sim::Jet campaignJet=sim::Jet::tangent, freeJet=sim::Jet::tangent;
@@ -58,6 +65,8 @@ struct Logbook : Progress {
             if(bits && (bits<0 || bits>7 || !(bits&1) || !unlocked(n)))return false;
         }
         if(!unlocked(mission))return false;
+        if(actComplete&&(!campaign||mission!=sim::campaign::last||briefPending||beat||
+                         !(medals[std::size_t(mission-1)]&1)))return false;
         for(std::size_t i=0;i<livery.size();++i)if(!owned(i,livery[i]))return false;
         using namespace play_data;
         return destination>=0 && destination<destinations && std::isfinite(heading) &&
@@ -66,6 +75,16 @@ struct Logbook : Progress {
     }
     bool unlocked(int n) const {
         return n==1 || (n>1 && n<=sim::campaign::last && (medals[std::size_t(n-2)]&1));
+    }
+    bool continuing() const {return campaign&&!actComplete;}
+    LogEntry entry(int n) const {
+        if(!unlocked(n))return LogEntry::locked;
+        // A new playthrough keeps previous medals. Even if its next mission
+        // has the same number, a logbook replay must leave Continue untouched.
+        if(medals[std::size_t(n-1)]&1)return LogEntry::replay;
+        if(!campaign&&n==1)return LogEntry::start;
+        if(continuing()&&mission==n)return LogEntry::resume;
+        return LogEntry::locked;
     }
     bool owned(std::size_t kind,int n) const {
         return kind<livery.size() && (!n || (n>0 && n<=sim::campaign::last &&
@@ -80,7 +99,7 @@ struct Logbook : Progress {
     void select(int number) {
         if(!unlocked(number))return;
         static_cast<Progress&>(*this)={};
-        mission=number; campaign=briefPending=actStarted=true;
+        mission=number; campaign=briefPending=actStarted=true; actComplete=false;
     }
     void start(sim::Mode control, int level, sim::Jet selected=sim::Jet::tangent) {
         campaignJet=selected;
@@ -94,11 +113,22 @@ struct Logbook : Progress {
         actStarted=true;
     }
     int award(const sim::Encounter& f,bool replay,int last) {
-        if(f.result!=sim::Result::won||!f.campaign||!unlocked(f.mission)||f.mission>last)return 0;
+        if(f.result!=sim::Result::won||!f.campaign||!unlocked(f.mission)||f.mission>last||
+           f.medals<1||f.medals>7||!(f.medals&1))return 0;
         auto& earned=medals[std::size_t(f.mission-1)];
+        // A replay can fill a missing medal only on a previously won
+        // flight. Only the active campaign can grant a first finish.
+        if(replay ? !(earned&1) : (!continuing()||mission!=f.mission))return 0;
         const int added=f.medals&~earned;
         earned|=f.medals;
-        if(!replay)select(std::min(last,f.mission+1));
+        if(!replay) {
+            select(std::min(last,f.mission+1));
+            if(f.mission==sim::campaign::last) {
+                // Keep mission 5 in the save, without queuing its briefing.
+                actComplete=true;
+                briefPending=false;
+            }
+        }
         return added;
     }
     void mark(const sim::State& jet, glm::vec3 origin, int point) {

@@ -23,7 +23,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
     switch(page) {
         case Page::none: return;
         case Page::title:
-            if(features::campaign) next(Page::campaign,"Campaign",p.campaign?"Continue":"");
+            if(features::campaign) next(Page::campaign,"Campaign",p.continuing()?"Continue":"");
             else add(Action::locked,"Campaign","In preparation");
             next(Page::free,"Free Flight");
             if(features::range) next(Page::range,"Practice Range");
@@ -46,7 +46,11 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             hint="01   /   WET FEET     •     FORT LOOFAH";
             if(!saves.ready) add(Action::locked,"Reading logbook");
             else {
-                if(p.campaign) {
+                if(p.actComplete) {
+                    hint="Act One complete. Replay a flight to collect missing medals.";
+                    next(Page::missions,"Mission logbook","Act One complete");
+                    next(Page::confirm,"New Campaign");
+                } else if(p.campaign) {
                     const auto& now=sim::campaign::name(p.mission);
                     add(Action::continueGame,"Continue",std::string(now.row));
                     hint=std::string(Options::plane(p.campaignJet))+"  /  "+(p.mode?"Sim":"Easy")+
@@ -56,7 +60,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
                 aircraft(); mode();
                 adjust(Action::difficulty,"Difficulty",Options::challenges[std::size_t(o.difficulty)]);
                 if(features::act_one) {
-                    next(Page::missions,"Mission logbook");
+                    if(!p.actComplete)next(Page::missions,"Mission logbook");
                     next(Page::hangar,"Hangar");
                 }
             }
@@ -66,12 +70,14 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             header="MISSION LOGBOOK";
             hint="Replay for medals. Your campaign checkpoint stays saved.";
             for(int n=1;n<=::game::available;++n) {
-                const bool active=p.campaign&&p.mission==n&&p.beat>0;
-                const int bits=p.medals[std::size_t(n-1)];
                 const auto title=std::string(sim::campaign::name(n).row);
-                if(!p.unlocked(n))add(Action::locked,title,"Locked");
-                else if(active)add(Action::continueGame,title,"Continue");
-                else add(Action::startMission,title,bits?"Replay":"Fly",n);
+                switch(p.entry(n)) {
+                    using Entry=::game::LogEntry;
+                    case Entry::locked:add(Action::locked,title,"Locked");break;
+                    case Entry::start:add(Action::newGame,title,"Fly");break;
+                    case Entry::resume:add(Action::continueGame,title,"Continue");break;
+                    case Entry::replay:add(Action::startMission,title,"Replay",n);break;
+                }
             }
             next(Page::hangar,"Hangar");
             backRow();
@@ -199,7 +205,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             next(Page::bindings,"View or edit bindings");backRow();
             break;
         case Page::credits: header="CREDITS";backRow();break;
-        case Page::debrief:
+        case Page::debrief: {
             if(sparring) {
                 header="RANGE EXIT";
                 hint="The practice area ends here. Choose Free Flight to explore Florida.";
@@ -207,16 +213,20 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
                 add(Action::backToTitle,"Return to title");
                 break;
             }
-            header=victory?(number==sim::campaign::last?"ACT ONE COMPLETE":
+            header=victory?(replayMission?"REPLAY COMPLETE":number==sim::campaign::last?"ACT ONE COMPLETE":
                     number==1?"CLEAR TO TAXI":"MISSION COMPLETE"):"TRY AGAIN";
             hint=outcome;
+            const bool goHome=victory&&(replayMission?!p.continuing():number==::game::available);
             if(!victory)add(Action::checkpoint,"Retry checkpoint");
-            else if(number<::game::available)
-                add(Action::advanceMission,"Next mission",std::string(sim::campaign::name(number+1).title));
+            else if(goHome)add(Action::backToTitle,"Return to title");
+            else if(replayMission)
+                add(Action::continueGame,"Resume campaign",std::string(sim::campaign::name(p.mission).title));
+            else add(Action::advanceMission,"Next mission",std::string(sim::campaign::name(number+1).title));
             if(victory&&hasPass)add(Action::watchPass,"Watch best pass");
-            add(Action::finish,"Replay "+std::string(sim::campaign::name(number).title));
-            add(Action::backToTitle,"Return to title");
+            add(Action::finish,(victory?"Replay ":"Restart ")+std::string(sim::campaign::name(number).title));
+            if(!goHome)add(Action::backToTitle,"Return to title");
             break;
+        }
     }
     selected=std::clamp(selected,0,std::max(0,int(rows.size())-1));
     // A feature gate or save-state change can disable the current row.

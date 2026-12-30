@@ -119,9 +119,11 @@ struct Lesson {
             in.pitch = clip((height - at.y) * .006f, .3f);
             return in;
         }
-        if (airborne >= 0 && frame - airborne < 25) return {.pitch = 1, .throttle = 1};
-        if (frame - airborne == 70) in.gear = true;
-        if (frame - airborne == 100) in.flaps = -1;
+        if (airborne >= 0) {
+            if (frame - airborne < 25) return {.pitch = 1, .throttle = 1};
+            if (frame - airborne == 70) in.gear = true;
+            if (frame - airborne == 100) in.flaps = -1;
+        }
         in.roll = clip((bank - s.bank) * 3 / static_cast<float>(aero::airframe(s.jet).rollRate));
         path += clip((height - at.y) * .006f, .24f);
         if (leg == Leg::inbound && at.y < 16) {

@@ -79,7 +79,7 @@ class Menu {
     Page page=Page::title;
     int selected{}, destination{};
     int medals{},points{},added{},number=1;
-    bool victory{},hasPass{};
+    bool victory{},hasPass{},replayMission{};
     std::string outcome;
     void filmUnavailable() {message("This device couldn’t play the film.");}
     bool active() const {return page!=Page::none;}

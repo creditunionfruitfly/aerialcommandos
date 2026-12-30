@@ -1,6 +1,7 @@
 #include "sortie.hpp"
 #include "ballistics.hpp"
 #include "course.hpp"
+#include "breach.hpp"
 #include "formation.hpp"
 #include "fleet.hpp"
 #include "fleet_art.hpp"
@@ -113,6 +114,9 @@ struct Sortie::Scene {
     Stage& stage;
     Fleet fleet;
     Course course;
+    Breach breach;
+    bool reserved{};
+    int prepared{};
     Model barge,peelboat;
     std::array<Actor,4> ducks;
     std::array<Actor,3> swans;
@@ -153,9 +157,22 @@ struct Sortie::Scene {
         for(auto& seat:chutes)seat.create(stage,chute);
         rescue.create(stage,ring);
     }
+    void prepare(int mission) {
+        if(!reserved && (mission==sim::campaign::swans||mission==sim::campaign::precision||
+                         mission==sim::campaign::submarine)) {
+            // One advance of the animated storage for the life of the fleet.
+            stage.reserve(std::uint64_t(fleet_art::spare_bytes),std::uint32_t(fleet_art::spare_draws));
+            reserved=true;
+        }
+        course.prepare(stage,mission);
+        if(mission==sim::campaign::submarine)breach.prepare(stage);
+        fleet.prepare(stage,mission);
+        prepared=mission;
+    }
     void reset() {
         fruit.reset(stage);
         course.hide(stage);
+        breach.hide(stage);
         for(auto* actor:active)if(actor)actor->hide(stage);
         active.fill(nullptr);
         for(auto& s:rings)s.hide(stage);
@@ -194,9 +211,15 @@ struct Sortie::Scene {
         placeTanker(originalTanker,original);
         placeTanker(tanker,!original);
         const bool flight=view==TankerView::flight;
-        fleet.prepare(stage,fight.mission);
-        if(flight)course.place(stage,fight,lag);
-        else course.hide(stage);
+        if(prepared!=fight.mission)prepare(fight.mission);
+        else fleet.prepare(stage,fight.mission);
+        if(flight) {
+            course.place(stage,fight,lag);
+            breach.place(stage,fight,origin,lag);
+        } else {
+            course.hide(stage);
+            breach.hide(stage);
+        }
         for(std::size_t i=0;i<active.size();++i) {
             auto* actor=flight?select(fight,i):nullptr;
             if(active[i]&&actor!=active[i])active[i]->hide(stage);
@@ -232,10 +255,7 @@ void Sortie::load(host::World& world,const std::filesystem::path& content) {
     scene=std::make_unique<Scene>(world.stage,content);
     scene->setup(world);
 }
-void Sortie::prepare(int mission) {
-    scene->course.prepare(scene->stage,mission);
-    scene->fleet.prepare(scene->stage,mission);
-}
+void Sortie::prepare(int mission) { scene->prepare(mission); }
 unsigned Sortie::loaded() const { return scene->fleet.loaded(); }
 unsigned Sortie::failed() const { return scene->fleet.failed(); }
 void Sortie::reset() { scene->reset(); }

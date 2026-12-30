@@ -1,12 +1,12 @@
 {
-  "_source": "Design values in metres, radians, linear RGB and seconds. Hull scales and hit radii use data/weapons.json, boat and drone dimensions use data/ai.json. The target and rescue meshes are authored in Blender at 1:1. Fleet dimensions are simplified from tools/art/pageant.py in metres, in game axes. The flight model cap is 2 MiB per pack. Course markings are design values in half-gate coordinates, metres, seconds and linear RGB. The inner gate corners follow data/missions/thread-the-needle.json and data/missions/going-bananas.json.",
+  "_source": "Design values in metres, radians, linear RGB and seconds. Hull scales and hit radii use data/weapons.json, boat and drone dimensions use data/ai.json. The target and rescue meshes are authored in Blender at 1:1. Fleet dimensions are simplified from tools/art/pageant.py in metres, in game axes. The flight model cap is 2 MiB per pack. Reserve 512 KiB (8192 static vertices) on first use for the cues and transfer silhouettes. The breach uses the sea shader spray mode in shaders/sea.slang. Its envelope follows the presentation copy of Big Peel in the reveal. Course markings are design values in half-gate coordinates, metres, seconds and linear RGB. The inner gate corners follow data/missions/thread-the-needle.json and data/missions/going-bananas.json.",
   "hulls": {
     "fold_thickness": 0.045, "fold_roll": 1.4, "sag": 0.26, "collapse_drop": 0.9,
     "pleat": 0.14, "pleat_hz": 2.3, "rotation_hz": 3.6,
     "swimmer_y": 0.31, "swimmer_size": 1.2, "drift_hz": 0.19, "drift_deg": 12
   },
   "fleet": {
-    "request_s": 15, "max_bytes": 2097152,
+    "request_s": 15, "max_bytes": 2097152, "spare_bytes": 524288, "spare_draws": 12,
     "gold": [1, 0.56, 0.054], "gold_glow": [0.14, 0.051, 0.003],
     "duck_glow": [0.35, 0.13, 0.007], "gold_roughness": 0.31,
     "ivory": [0.89, 0.91, 0.81], "ink": [0.011, 0.042, 0.092],
@@ -36,6 +36,20 @@
     "streamer_start": [5.25, 0.11, 2.43], "streamer_end": [13.2, 1.92, 191],
     "streamer_thin_m": 0.13, "streamer_thick_m": 1.41, "curl_m": 0.44, "trail_alpha": 0.47,
     "streamer_steps": 13, "streamer_sides": 6
+  },
+  "breach": {
+    "seed": 5831,
+    "glow": [0.016, 0.97, 0.094], "aqua": [0.016, 0.69, 0.47],
+    "deep": [0.012, 0.15, 0.094], "air": [0.45, 0.97, 0.72],
+    "halo_m": 184, "depth_m": 2.2, "halo_width_m": 17, "halo_segments": 96,
+    "dash_m": 224, "dash_width_m": 5.6, "group": 6, "gap": 2,
+    "glow_hz": 0.21, "sweep_hz": 0.012, "ambient": 0.28, "peak": 0.84,
+    "patches": 21, "drops": 8, "facets": 9, "trail_start_m": 320, "trail_end_m": 5220,
+    "trail_bend_m": 56, "patch_m": 42, "small_m": 2.8, "large_m": 11.3,
+    "spray_steps": 17, "spray_arc_rad": 0.91, "sheet_radius": 0.91, "sheet_depth_m": -1.75,
+    "outflow_mps": 17, "rise_mps": 6.4, "mist_mps": 9.7, "jet_duration_s": 2.2,
+    "spray_start": 0.39, "droplets": 2, "thin_m": 0.17, "thick_m": 0.54,
+    "salt": [0.68, 0.83, 0.87], "roll": 0.16
   },
   "fruit": {
     "leaf": [0.12, 0.59, 0.11], "pith": [1.0, 0.89, 0.53], "carrot": [1.0, 0.17, 0.012],

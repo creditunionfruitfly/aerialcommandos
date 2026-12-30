@@ -10,7 +10,14 @@ void materialSurface(MaterialInput i, inout MaterialSurface s) {
     float3 roofs = ground + (s.color - natural) * i.parameters.x;
     float3 paint = lerp(natural, roofs, built) + ground * shade;
     s.color = lerp(ground, saturate(paint), dry);
-    s.normal = lerp(i.normal, s.normal, dry * (1 - built));
+    // Turn the filtered parcel contrast into metres of relief. Its
+    // derivatives shrink with the same mip that softens a distant roof.
+    // Bound both slopes together so a dark edge cannot turn vertical.
+    float3 parcel = float3(i.position.x, shade, i.position.z);
+    float3 slope = cross(ddx(parcel), ddy(parcel));
+    float scale = sign(slope.y) * rsqrt(max(dot(slope, slope), 1e-12));
+    float3 developed = i.normal + float3(slope.x, 0, slope.z) * scale;
+    s.normal = lerp(i.normal, lerp(s.normal, developed, built), dry);
     s.alpha = 1;
 }
 

@@ -4,6 +4,7 @@ namespace ui {
 namespace {
 namespace leg=sim::outbound;
 namespace v=swan_data;
+namespace cargo=tide_data;
 namespace dims=guidance_data;
 using Guide=::game::RouteGuide;
 using Height=::game::Guidance::Height;
@@ -51,12 +52,24 @@ std::string section(const sim::Encounter& f,const Guide& g) {
     case Phase::lakes:return here("LAKES");
     case Phase::marsh:return here("MARSH");
     case Phase::city:return here("CITY");
+    case Phase::sweep:return here("SWEEP");
+    case Phase::outer:return "OUTER PAIR";
+    case Phase::breakAway:return "RUNNER";
+    case Phase::lines:return "PICK LINE";
+    case Phase::wide:return "WIDE";
+    case Phase::tight:return "TIGHT";
+    case Phase::inlet:return here("COAST");
+    case Phase::bay:return here("BAY");
+    case Phase::arrived:return "CHANNEL";
     default:return {};
     }
 }
 
 std::string command(const Guide& g) {
     if(g.task==Task::launch)return "LAUNCH";
+    if(g.task==Task::drop)return "DROP";
+    if(g.task==Task::fall)return "AWAY";
+    if(g.task==Task::extend)return "FLY CLEAR";
     if(g.power)return "ADD POWER";
     if(g.slow)return "SLOW DOWN";
     if(g.turn==Turn::left)return "BANK LEFT";
@@ -73,6 +86,8 @@ std::string command(const Guide& g) {
     case Task::regain:return "CLOSE IN";
     case Task::track:case Task::listen:return "LISTEN";
     case Task::stay:return "REARMING";
+    case Task::lineUp:return g.centered?"ON LINE":"LINE UP";
+    case Task::sweep:return "FIND WAKES";
     default:return "HOLD "+heading(g.bearing);
     }
 }
@@ -82,6 +97,9 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
     if(f.hud.incoming||jet.stall||jet.bailed)return direction({},jet,f,o.invert,controls);
     const bool easy=jet.mode==sim::Mode::easy;
     if(g.task==Task::launch)return key(controls,Do::missile)+"    Full lock. Send one missile.";
+    if(g.task==Task::drop)return key(controls,Do::orange)+"    Drop one orange now.";
+    if(g.task==Task::fall)return "Orange away. Hold steady for the splash.";
+    if(g.task==Task::extend)return "Fly clear. Wait for the turn cue to try another pass.";
     if(g.power)return axis(controls,Do::throttle,true)+"    Add power before the turn.";
     if(g.slow)return easy?"Release boost. Approach the blimp at cruise.":
                             axis(controls,Do::throttle,false)+"    Reduce power for the refuel.";
@@ -102,13 +120,29 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
     switch(g.task) {
     case Task::regain:return axis(controls,Do::throttle,true)+"    Close the gap. The caller will circle.";
     case Task::track:return "Point at the caller until the signal fills.";
-    case Task::follow:return "Stay on the caller’s tail and follow its turns.";
+    case Task::follow:return "Stay on the caller's tail and follow its turns.";
     case Task::lock:return "Center the aircraft for lock. "+key(controls,Do::lock)+" changes target.";
     case Task::wait:return "Missile away. Wait for the pop.";
     case Task::gun:return key(controls,Do::guns)+"    Aim at the lead dot. Fire short bursts.";
     case Task::rearm:return "Fly beside the blimp for "+integer(juice_data::rearm_s)+" seconds to rearm.";
     case Task::stay:return "Stay alongside Juice Box. Hold this height.";
-    case Task::choose:return "Fly either route. "+key(controls,Do::lock)+" switches the compass.";
+    case Task::choose:
+        if(f.mission==sim::campaign::barges)
+            return "Fly either line. "+key(controls,Do::lock)+" switches the compass.";
+        return "Fly either route. "+key(controls,Do::lock)+" switches the compass.";
+    case Task::sweep:
+        if(f.route.station+1==leg::stations(f))return "Two wakes on the scope. Fly to the last marker.";
+        return "Climb above "+height(cargo::sweep_floor_m,o.metric)+" and cross each sweep marker.";
+    case Task::coast:
+        if(f.route.phase==Phase::wide)return "Round the outer marker to line up both decks.";
+        if(f.route.phase==Phase::inlet)return "Racks safe. Follow the coast markers into the bay.";
+        return "Swing north to line up with the channel.";
+    case Task::lineUp:
+        if(f.hud.dropSolution&&f.hud.releaseIn<=cargo::drop_warning_s)
+            return "Keep the cross on the deck. Press "+key(controls,Do::orange)+" at DROP.";
+        if(f.route.phase==Phase::breakAway)return "One slipped south. Lead the moving deck.";
+        if(f.route.phase==Phase::tight)return "Low and level. Turn for the next deck after the pop.";
+        return "Lead the moving deck. "+key(controls,Do::lock)+" changes target.";
     case Task::listen:return "Hold steady. Let the signal fill.";
     default:
         if(g.preview)return "Keep the ring ahead. Turn after the signal fills.";
@@ -121,7 +155,7 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
 void compass(Canvas& c,const Guide& g,const sim::Encounter& f,bool metric) {
     const auto x=c.w*.5f;
     const float w=std::min(c.w-2*dims::margin,dims::panel_width),top=dims::panel_top;
-    const bool ready=g.task==Task::launch;
+    const bool ready=g.task==Task::launch||g.task==Task::drop;
     const auto text=ready?ink:white;
     c.rect(x-w/2,top,w,dims::panel_height,ready?amber:fade(ink,display::panel_alpha),dims::corner);
     c.label(section(f,g),x-w/2+13,top+9,14,ready?ink:aqua,Canvas::Align::left,.6f);
@@ -176,7 +210,41 @@ void card(Canvas& c,const Guide& g,const sim::State& jet,const sim::Encounter& f
         c.rect(left,y+top,right-left,4,ash,2);
         c.rect(left,y+top,(right-left)*value,4,color,2);
     };
-    if(g.task==Task::choose) {
+    if(g.task==Task::choose&&f.mission==sim::campaign::barges) {
+        line(7,f.route.high?"> WIDE":"WIDE","HIGH",f.route.high?amber:fog);
+        c.label("Long, straight pass",left,y+25,14,white);
+        line(49,!f.route.high?"> TIGHT":"TIGHT","LOW",!f.route.high?amber:fog);
+        c.label("Sharp turn   +"+integer(cargo::line_bonus),left,y+67,14,white);
+        if(o.hints)c.centerText(key(controls,Do::lock)+"    SWITCH",x+w/2,y+91,14,aqua);
+    } else if(g.task==Task::sweep) {
+        const auto to=f.vessels.front().position-jet.position;
+        if(f.route.station+1==leg::stations(f))line(10,"WAKES","TWO",aqua);
+        else if(f.route.station)line(10,"BEARING",heading(glm::degrees(std::atan2(to.x,-to.z))),aqua);
+        else line(10,"WAKES","SCAN",aqua);
+        line(35,"AIM",height(g.altitude,o.metric));
+        line(60,"MIN",height(cargo::sweep_floor_m,o.metric));
+        const auto radius=std::min(cargo::sweep_max_m,jet.position.y*cargo::sweep_reach);
+        line(86,"REACH",jet.position.y<cargo::sweep_floor_m?"CLIMB":range(radius,o.metric),amber);
+    } else if(g.task==Task::coast) {
+        line(10,"RACKS","SAFE",aqua);
+        line(35,"AIM",height(g.altitude,o.metric));
+        line(60,"COURSE",heading(g.bearing));
+        if(g.preview)line(86,"NEXT",std::abs(g.nextAngle)<v::route_preview_deg?"AHEAD":
+                            g.nextAngle<0?"LEFT":"RIGHT",amber);
+        else line(86,"SCORE",std::to_string(f.score));
+    } else if(f.mission==sim::campaign::barges&&!g.supply) {
+        line(10,"ORANGES",std::to_string(f.stock.oranges),aqua);
+        line(35,"AIM",height(g.altitude,o.metric));
+        if(g.task==Task::lineUp&&f.hud.dropSolution) {
+            const auto cross=f.hud.crossTrack;
+            if(g.centered)line(60,"LINE","READY",aqua);
+            else line(60,cross<0?"LEFT":"RIGHT",range(std::abs(cross),o.metric),amber);
+            line(86,"DROP IN",decimal(std::max(0.f,f.hud.releaseIn))+" s");
+        } else {
+            line(60,"POPPED",std::to_string(f.popped));
+            line(86,"SCORE",std::to_string(f.score));
+        }
+    } else if(g.task==Task::choose) {
         line(12,"MARSH",f.route.high?"> HIGH":"HIGH",f.route.high?amber:fog);
         line(38,"LAKES",!f.route.high?"> LOW":"LOW",!f.route.high?amber:fog);
         line(66,"AIM",height(g.altitude,o.metric));
@@ -206,6 +274,19 @@ void card(Canvas& c,const Guide& g,const sim::State& jet,const sim::Encounter& f
         else line(91,"SCORE",std::to_string(f.score));
     }
 }
+
+void releaseCue(Canvas& c,const Guide& g,const sim::Encounter& f,const Options& o,const Controls& controls) {
+    const bool now=g.task==Task::drop;
+    const auto& h=f.hud;
+    if(!now&&(g.task!=Task::lineUp||!h.dropSolution||h.releaseIn>cargo::drop_warning_s||h.releaseIn<0))return;
+    const float w=cargo::drop_panel.x,top=c.h-cargo::drop_panel.y,x=(c.w-w)/2;
+    const float progress=now?1.f:1-h.releaseIn/cargo::drop_warning_s;
+    const std::string action=o.hints?key(controls,Do::orange)+"    ":"";
+    const auto title=now?action+"DROP NOW":"DROP IN    "+decimal(h.releaseIn)+" s";
+    c.rect(x,top,w,cargo::drop_panel.z,fade(ink,.9f),dims::corner);
+    c.centerText(title,c.w/2,top+5,17,now?amber:white,.5f);
+    c.rect(x,top+cargo::drop_panel.z-4,w*progress,4,now?amber:aqua,2);
+}
 } // namespace
 
 std::string outboundCommand(const Guide& g) {return command(g);}
@@ -219,10 +300,14 @@ void outboundPanel(Canvas& c,const engine::render::Perspective& camera,const sim
     const auto g=::game::outboundGuide(jet,f);
     compass(c,g,f,o.metric);
     card(c,g,jet,f,o,controls);
+    if(f.mission==sim::campaign::barges)releaseCue(c,g,f,o,controls);
     if(g.task==Task::choose) {
-        marker(c,camera,g,jet,f.route.alternate,false,f.route.high?"LOW LAKES":"HIGH MARSH");
-        marker(c,camera,g,jet,g.mark,true,f.route.high?"HIGH MARSH":"LOW LAKES");
-    } else if(!leg::patrol(f)||g.supply||std::abs(g.angle)>dims::turn_cue_deg)
+        const bool shipping=f.mission==sim::campaign::barges;
+        const auto high=shipping?"WIDE / HIGH":"HIGH MARSH";
+        const auto low=shipping?"TIGHT / LOW":"LOW LAKES";
+        marker(c,camera,g,jet,f.route.alternate,false,f.route.high?low:high);
+        marker(c,camera,g,jet,g.mark,true,f.route.high?high:low);
+    } else if(!sim::campaign::armed(f)||g.supply||std::abs(g.angle)>dims::turn_cue_deg)
         marker(c,camera,g,jet,g.mark,true,g.supply?"JUICE BOX":"");
     const bool danger=f.hud.incoming||jet.stall||jet.bailed;
     if(o.hints||danger)messageLine(c,c.h-44,advice(g,jet,f,o,controls),danger?amber:white);

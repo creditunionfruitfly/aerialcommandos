@@ -1,6 +1,7 @@
 #pragma once
 #include "game/guidance.hpp"
 #include "sim/outbound.hpp"
+#include "sim/tide.hpp"
 #include "air_data.hpp"
 #include "swan_data.hpp"
 #include <numbers>
@@ -10,7 +11,8 @@ namespace game {
 // same compass, pursuit contact and release cues.
 struct RouteGuide {
     enum class Turn { hold, left, right, level, bank };
-    enum class Task { follow, regain, track, lock, launch, gun, wait, rearm, stay, choose, listen, align };
+    enum class Task { follow, regain, track, lock, launch, gun, wait, rearm, stay, choose, listen, align,
+                      sweep,coast,lineUp,drop,fall,extend };
     Turn turn{};
     Task task{};
     Guidance::Height height{};
@@ -18,6 +20,38 @@ struct RouteGuide {
     float bearing{},angle{},distance{},altitude{},progress{},nextAngle{};
     bool supply{},preview{},centered{},power{},slow{};
 };
+
+inline void shippingGuide(RouteGuide& cue,const sim::State& jet,const sim::Encounter& f) {
+    using Task=RouteGuide::Task;
+    using Phase=sim::outbound::Phase;
+    namespace d=tide_data;
+    const auto phase=f.route.phase;
+    if(phase==Phase::sweep)cue.task=Task::sweep;
+    else if(phase==Phase::lines)cue.task=Task::choose;
+    else if(phase==Phase::rack||sim::tide::topUp(f))cue.supply=true;
+    else if(!sim::campaign::armed(f))cue.task=Task::coast;
+    else {
+        const auto& h=f.hud;
+        cue.task=Task::lineUp;
+        cue.mark.y=phase==Phase::wide?d::wide_end.y:phase==Phase::tight?d::tight_gate.y:
+                   phase==Phase::arrived?d::approach_alt_m:d::outer_height_m;
+        if(h.target<0)return;
+        const auto& vessel=f.vessels[std::size_t(h.target)];
+        const bool away=std::ranges::any_of(f.shots,[](const sim::Projectile& shot){
+            return shot.active&&!shot.enemy&&shot.kind==sim::Shot::orange;
+        });
+        if(away||vessel.hull.front().leak>0)cue.task=Task::fall;
+        else if(f.stock.oranges<=0)cue.supply=true;
+        else if(h.inBasket)cue.task=Task::drop;
+        // Steer toward the deck at the expected arrival time, rather
+        // than its wake. The drop itself uses the unmodified ballistic path.
+        const float lead=h.impactSeconds+std::max(0.f,h.releaseIn);
+        cue.centered=h.dropSolution&&std::abs(h.crossTrack)<d::approach_trim_m;
+        cue.mark.x=vessel.position.x+vessel.velocity.x*lead;
+        cue.mark.z=vessel.position.z+vessel.velocity.z*lead;
+        if(cue.task==Task::fall)cue.mark.y=jet.position.y;
+    }
+}
 
 inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
     using namespace sim;
@@ -30,10 +64,12 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
     const auto phase=f.route.phase;
     const auto& h=f.hud;
     RouteGuide cue;
-    if(!outbound::active(f))return cue;
+    if(!outbound::guided(f))return cue;
+    const bool shipping=f.mission==campaign::barges;
     cue.mark=h.waypoint;
     cue.progress=f.route.signal;
-    if(outbound::patrol(f)) {
+    if(shipping)shippingGuide(cue,jet,f);
+    else if(outbound::patrol(f)) {
         const bool inbound=std::ranges::any_of(f.shots,[&](const Projectile& shot){
             return shot.active&&!shot.enemy&&shot.kind==Shot::missile&&shot.target==h.target;
         });
@@ -63,22 +99,35 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
     cue.altitude=std::max(cue.mark.y,v::pilot_floor_m);
     cue.power=jet.mode==Mode::sim&&jet.speed<v::pilot_power_mps;
     cue.slow=cue.supply&&jet.speed>v::tank_approach_mps;
-    if(phase==Phase::marsh||phase==Phase::lakes||phase==Phase::city) {
-        cue.centered=outbound::centered(jet,f);
+    if(phase==Phase::marsh||phase==Phase::lakes||phase==Phase::city||
+       cue.task==Task::sweep||cue.task==Task::coast) {
+        cue.centered=!shipping&&outbound::centered(jet,f);
         cue.preview=cue.distance<v::route_preview_m;
         const auto next=outbound::nextLeg(f);
         cue.nextAngle=std::remainder(std::atan2(next.x,-next.z)*deg-cue.bearing,360.f);
     }
     const bool combat=outbound::patrol(f)&&!cue.supply;
-    const auto dead= combat?v::turn_fight_deg:v::turn_hold_deg;
+    const bool pass=shipping&&campaign::armed(f)&&!cue.supply;
+    // After a miss, give the aircraft room for another real pass. A
+    // tight turn directly at a deck below us can trap it inside the bank.
+    if(pass&&cue.task==Task::lineUp&&cue.distance<tide_data::approach_reset_m&&
+       (std::abs(cue.angle)>tide_data::approach_reset_deg||(h.dropSolution&&h.releaseIn<0)))
+        cue.task=Task::extend;
+    const bool straight=pass&&cue.task!=Task::lineUp;
+    if(straight)cue.angle=0;
+    const auto dead=pass?tide_data::approach_turn_deg:combat?v::turn_fight_deg:v::turn_hold_deg;
     const auto bank=std::abs(jet.bank)*deg;
     const bool tilting=bank>v::turn_level_deg;
     const auto rate=air_data::gravity_mps2*std::abs(std::tan(jet.bank))*deg/std::max(jet.speed,easy::slow_mps);
     const bool pressing=std::abs(jet.body.stick.y)>guidance_data::pitch_deadband;
     // Give the aircraft room to roll level. The director's bearing uses
     // the current heading, not a destination edited by the controls.
-    const auto lead=jet.bank*cue.angle>0?rate*v::turn_rate_lead_s:0.f;
-    if(tilting&&((!pressing&&jet.mode==Mode::easy)||std::abs(cue.angle)<=dead+lead||
+    const auto ahead=pass?tide_data::approach_lead_s:v::turn_rate_lead_s;
+    const auto lead=jet.bank*cue.angle>0?rate*ahead:0.f;
+    // A switch between drop lines can reverse the requested bank in a
+    // single tick. Keep calling the new direction through that reversal.
+    const bool easing=!pressing&&jet.mode==Mode::easy&&(!shipping||std::abs(cue.angle)<=v::turn_pitch_deg);
+    if(tilting&&(easing||std::abs(cue.angle)<=dead+lead||
                  (jet.mode==Mode::sim&&jet.bank*cue.angle<0)))cue.turn=Turn::level;
     else if(jet.mode==Mode::sim&&bank>v::pilot_bank_deg)cue.turn=Turn::bank;
     else if(std::abs(cue.angle)>dead)cue.turn=cue.angle>0?Turn::right:Turn::left;
@@ -87,6 +136,7 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
     if(std::abs(cue.altitude-jet.position.y)<v::pilot_level_m&&cue.height!=Height::release)
         cue.height=Height::hold;
     if((tilting||std::abs(cue.angle)>v::turn_pitch_deg)&&jet.position.y>v::pilot_floor_m)cue.height=Height::hold;
+    if(pass&&(straight||cue.distance<tide_data::approach_level_m))cue.height=Height::hold;
     return cue;
 }
 } // namespace game

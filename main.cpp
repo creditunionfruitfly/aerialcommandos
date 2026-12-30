@@ -411,7 +411,7 @@ class Commandos final : public host::Game {
         :config(device),content(root),world(root),canvas(root),deck(root) {
         if(!host::quiet) {
             const auto keys=host::settings().get("controls","");
-            if(!keys.empty())(void)player.load(keys);
+            if(!keys.empty())ui::loadFlightBindings(player,keys);
         }
         deck.gains(menu.options);
         if(host::quiet){flying=true;page(Page::none);}else title();

@@ -6,6 +6,14 @@
   "briefing_probe_ms": 150,
   "runway_sample_ms": 6000,
   "coastal_frames": 360,
+  "satsuma_bank": {
+    "_source": "S3 display-low.json choice at tick 5080 on the low route. The visible dots follow the 640 m and 1280 m grid join at EPSG 3086 northing 389120 m. Fitting the projected dry and wet cells to the dots gave a 0.009 rad offset from the instantaneous chase roll. At 960 by 540 the line runs from (422,181.08) to (745,241.41). The two half-open column spans avoid the jet and markers. The wider bank and foreground control use half-open row offsets below the right span. The sample windows, display luma weights and isolated peak threshold are review design values. For the double-size PNG, rendering.upscale reports 1280 by 720 on Low and native size on Medium.",
+    "sd": [960,540], "low_hd_render": [1280,720],
+    "tick": 5080, "half_frames": 12, "north_m": 389120, "roll_offset_rad": 0.009,
+    "columns": [[422,478],[663,746]], "end_rows": [181.08,241.41], "radius_px": 2,
+    "luma": [0.3,0.6,0.1], "dot_levels": 12,
+    "water_rows": [3,6], "edge_rows": [6,17], "land_rows": [17,24], "near_rows": [14,65]
+  },
   "missed_tanker": {
     "_source": "Northern Going Bananas arrival on the 5f1f9de WebGPU run, tick 45093. Brief left input then wings level places the Tangent outside refueling range. The CPU replay with 16 to 22 ticks of reaction delay reached no closer than 563 m on that pass.",
     "left_s": 1, "level_s": 20

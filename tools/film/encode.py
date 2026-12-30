@@ -15,7 +15,7 @@ import tempfile
 
 
 def load(file):
-    return json.loads(Path(file).read_text())
+    return json.loads(Path(file).read_bytes())
 
 
 def require(ok, message):

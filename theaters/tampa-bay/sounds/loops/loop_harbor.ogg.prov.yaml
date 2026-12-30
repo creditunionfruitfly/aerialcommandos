@@ -1,0 +1,20 @@
+author_role: sound
+date: '2026-12-30'
+edits: Mono from 0.71 to 15.21 s, equal-power join and level match
+license: generated-sound
+loop: true
+prompt: '{"seconds":46.5,"caption":{"description":"Original cinematic field recording by a wide Florida working harbor at
+  noon. Three sustained stereo takes. Warm waves on steel and a low, gentle ship motor, gulls far away. At the tail of each
+  take one soft distant ship horn. No voices or music, no bells. The first ten seconds of each are a smooth steady loop."},"sections":[{"start":0,"end":10.5,"description":"Warm
+  water slaps the side of a steel hull. Gulls and a real harbor''s broad air, soft wake and low motor."},{"start":10.8,"end":14.9,"description":"One
+  distant gentle ship horn passes over the same harbor sounds, brief and full."},{"start":15.5,"end":26,"description":"Warm
+  water slaps the side of a steel hull. Gulls and a real harbor''s broad air, soft wake and low motor."},{"start":26.3,"end":30.4,"description":"One
+  distant gentle ship horn passes over the same harbor sounds, brief and full."},{"start":31,"end":41.5,"description":"Warm
+  water slaps the side of a steel hull. Gulls and a real harbor''s broad air, soft wake and low motor."},{"start":41.8,"end":45.9,"description":"One
+  distant gentle ship horn passes over the same harbor sounds, brief and full."}]}'
+role: sound
+sha256: 625c4056302aae25b50bbaa656d60618fefeec98ab5aa50fb8631d07338b79bb
+source: chatgpt-sound-generator
+take:
+- act1_harbor
+tool: Sound by OpenAI

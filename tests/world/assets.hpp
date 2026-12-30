@@ -1,5 +1,7 @@
 #pragma once
-#include "world/storage.hpp"
+#include "world/stream.hpp"
+#include <chrono>
+#include <thread>
 
 #include <cstdlib>
 #include <filesystem>
@@ -41,5 +43,26 @@ inline bool available() {
     if (ci() || pointers != storage::catalog().size()) throw std::runtime_error("Fetch all terrain tiles with Git LFS");
     std::cout << "SKIP terrain payloads. Fetch with git lfs pull --include='theaters/florida/*.tile'\n";
     return false;
+}
+
+// Use the real decoder, verification and cache. Never proceed on a
+// parent tile when the catalog promises finer local geography.
+inline const storage::Spec& settle(Stream& stream, Projected p) {
+    const auto deadline = std::chrono::steady_clock::now()+std::chrono::seconds(30);
+    for (int ready = 0; ready < 2;) {
+        stream.update(p);
+        if (streaming().misses) throw std::runtime_error(streaming().lastMiss);
+        if (std::chrono::steady_clock::now() > deadline) throw std::runtime_error("Chart tiles did not settle");
+        ready = streaming().pending ? 0 : ready+1;
+        std::this_thread::yield();
+    }
+    const storage::Spec* finest = nullptr;
+    for (const auto& tile : storage::catalog()) {
+        if (p.east < tile.west || p.east > tile.east() || p.north < tile.south() || p.north > tile.north) continue;
+        if (!atlas().contains(tile)) throw std::runtime_error("Missing " + tile.filename() + " under chart pin");
+        if (!finest || tile.spacing < finest->spacing) finest = &tile;
+    }
+    if (!finest) throw std::runtime_error("Chart pin is outside Florida");
+    return *finest;
 }
 } // namespace world::test

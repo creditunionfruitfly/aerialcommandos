@@ -4,14 +4,16 @@
 #include "ui/input.hpp"
 #include "ui/options.hpp"
 #include "features.hpp"
+#include <array>
 #include <optional>
 #include <vector>
 
 namespace ui {
-enum class Page { none,title,campaign,confirm,free,range,chart,pause,options,sound,video,controls,bindings,help,credits,debrief,extras };
+enum class Page { none,title,campaign,confirm,free,range,chart,pause,options,sound,video,controls,bindings,help,credits,debrief,extras,missions,hangar };
 enum class Action { no,close,submenu,back,backToTitle,locked,launch,checkpoint,resumeFree,savePosition,runway,approach,
                     newGame,continueGame,range,flyTo,waypoint,photo,mode,aircraft,difficulty,metric,hints,invert,slider,captions,
-                    quality,msaa,scale,photoLight,steady,fov,comfort,restore,source,rebind,selectPoint,finish,reel };
+                    quality,msaa,scale,photoLight,steady,fov,comfort,restore,source,rebind,selectPoint,finish,reel,
+                    startMission,advanceMission,equip,watchPass };
 struct Row {
     Action action{};
     std::string label, value;
@@ -22,6 +24,7 @@ struct Row {
 struct Command {
     Action action=Action::no;
     bool select{}, confirm{}, changed{}, graphics{};
+    int argument{}, direction{};
 };
 
 class Menu {
@@ -70,12 +73,13 @@ class Menu {
     void arrange(const Layout& view);
 
   public:
+    std::array<int,3> swatches{-1,-1,-1};
     photography::Panel photo;
     Options options;
     Page page=Page::title;
     int selected{}, destination{};
-    int medals{},points{};
-    bool victory{};
+    int medals{},points{},added{},number=1;
+    bool victory{},hasPass{},replayMission{};
     std::string outcome;
     void filmUnavailable() {message("This device couldn’t play the film.");}
     bool active() const {return page!=Page::none;}

@@ -1,0 +1,18 @@
+author_role: sound
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"A comic villain in an original animated adventure unveils his inflatable submarine to a crowd,
+  only to see it suddenly deflate. Give three readings of this pair of lines, dry solo voice at a consistent studio mic distance
+  throughout. Grand, expansive, clearly projected to the audience, very pleased with your own cleverness. Carry the boast through
+  at a brisk, sweeping pace. Say Big Peel with clear pride and relish the long word unsinkable. After a beat, dismay and wounded
+  dignity. Each line comes to a clear finish. Leave clean, silent spaces between lines and read only the dialogue.","language":"English"},"seconds":32.4,"transcript":[{"start":0.46,"end":5.06,"text":"[an
+  imperious announcement] Behold! The Big Peel! Unsinkable, because it is already underneath!"},{"start":6.57,"end":9.09,"text":"[heartsick]
+  My magnificent inflatable!"},{"start":11.26,"end":15.86,"text":"[grand and self-satisfied] Behold! The Big Peel! Unsinkable,
+  because it is already underneath!"},{"start":17.37,"end":19.89,"text":"[wounded pride] My magnificent inflatable!"},{"start":22.06,"end":26.66,"text":"[revel
+  in the grand reveal] Behold! The Big Peel! Unsinkable, because it is already underneath!"},{"start":28.17,"end":30.69,"text":"[indignant,
+  suddenly deflated] My magnificent inflatable!"}]}'
+role: sound
+sha256: fee0f7a182dbcdb7cdfb60bba4d66709265fdf952bf66ca1d0b9224910fe1300
+source: chatgpt-sound-generator
+take: act1_rind
+tool: Sound by OpenAI

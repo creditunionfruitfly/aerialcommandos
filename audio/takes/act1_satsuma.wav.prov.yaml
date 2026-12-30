@@ -1,0 +1,21 @@
+author_role: sound
+continues: audio/takes/satsuma_radio.wav
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Continue this same pilot''s mission calls with the same timbre, pitch and microphone. Steady,
+  clear and concise. Enjoy the absurd sight of a gliding inflatable swan for a moment, then direct the next pass. Keep the last
+  two instructions deliberate and calm, a pilot guiding a friend through a safe gate. Leave clean gaps between these studio lines.
+  Three readings.","language":"en"},"seconds":45,"transcript":[{"start":0.38,"end":3.63,"text":"[observing] Swans. Inflatable.
+  Hostile. Elegant, though."},{"start":4.47,"end":6.23,"text":"Two more, side by side."},{"start":7.18,"end":9.1,"text":"Gold swan.
+  Last one."},{"start":10.03,"end":12.03,"text":"[calmly] Wings level. Hold the line."},{"start":12.89,"end":14.56,"text":"Through.
+  Climb with me."},{"start":15.38,"end":18.63,"text":"[observing] Swans. Inflatable. Hostile. Elegant, though."},{"start":19.47,"end":21.23,"text":"Two
+  more, side by side."},{"start":22.18,"end":24.1,"text":"Gold swan. Last one."},{"start":25.03,"end":27.03,"text":"[calmly] Wings
+  level. Hold the line."},{"start":27.89,"end":29.56,"text":"Through. Climb with me."},{"start":30.38,"end":33.63,"text":"[observing]
+  Swans. Inflatable. Hostile. Elegant, though."},{"start":34.47,"end":36.23,"text":"Two more, side by side."},{"start":37.18,"end":39.1,"text":"Gold
+  swan. Last one."},{"start":40.03,"end":42.03,"text":"[calmly] Wings level. Hold the line."},{"start":42.89,"end":44.56,"text":"Through.
+  Climb with me."}]}'
+role: sound
+sha256: eab1b3fcb986aac2787bacc150d21b560fd7a86ec048d57f9ff9d50e77f5b0b9
+source: chatgpt-sound-generator
+take: act1_satsuma
+tool: Sound by OpenAI

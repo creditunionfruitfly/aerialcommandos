@@ -55,6 +55,26 @@ These lighting references use 21 June 2026, the [training date](../../data/loofa
 
 Across all 25 locations at those three times the largest differences were 0.201° in elevation and 0.087° in bearing. The renderer includes an atmospheric lift. The independent calculation uses the approximate geometric solar center. Grid north is treated as true north in this comparison. The map’s [meridian convergence](https://pyproj4.github.io/pyproj/stable/api/proj.html#pyproj.Proj.get_factors) is 1.49° at Fort Loofah and 0.62° at the Skyway. The afternoon and evening rows are lighting studies for the [Tampa dossier](tampa-bay.md#light-and-weather).
 
+## Campaign departures
+
+In the Florida afternoon a broken line of silver cloud tops gives way to a thin warm horizon, and a bank toward the west brings out moving patches of light on the water.
+
+The two descent references come from the owner's Git repository at `d01f85b`. In the [skydive](https://github.com/creditunionfruitfly/holdmyhand/blob/d01f85b660bb4d61c9d4a74349b7f2d14ada3545/docs/references/sky.md), watch the contrast between open blue gaps and the nearer backlit edges. In the [station drop](https://github.com/creditunionfruitfly/holdmyhand/blob/d01f85b660bb4d61c9d4a74349b7f2d14ada3545/docs/references/station.md), follow the narrow strip of light at the horizon as the descent gathers speed. Those are the cues to compare in flight. The cloud field, timing and lighting here are original.
+
+Use the same 21 June 2026 local date as the training sky. These are design times. Elevation and bearing below are from the pinned renderer at the flight pin and the start of the sortie. A plane arriving from another direction sees the sun from its own position. Orlando passes UTC midnight.
+
+| Departure | Local EDT | UTC | Elevation | Bearing | What to watch |
+| --- | --- | --- | ---: | ---: | --- |
+| [Wet Feet](../../data/skies/wet-feet.json) | 09:30 | 13:30 | 37.21° | 79.96° | Bright runway, clear horizon and lit cloud puffs |
+| [Swan Song](../../data/skies/swan-song.json) | 20:03 | 00:03 next day | 3.95° | 294.71° | Cool reflections below a thin warm strip behind the towers |
+| [High Tide](../../data/skies/high-tide.json) | 13:30 | 17:30 | 85.47° | 175.03° | Compact shadows on the channel and broken cloud edges over the city |
+| [Thread the Needle](../../data/skies/thread-the-needle.json) | 19:51 | 23:51 | 6.96° | 292.91° | Warm side light on the stays and legible clearance under the span |
+| [Going Bananas](../../data/skies/going-bananas.json) | 16:06 | 20:06 | 55.62° | 272.91° | Tall cloud groups above a salt haze and spray against darker troughs |
+
+The [flight sky](../../src/render/morning.hpp) thins the mist with height. From above the base, look for the clouds separating in depth. On descent the nearest torn edges should gain speed against the slower cirrus, then the low haze should soften distant shore detail without veiling the aircraft. Pause and orbit to check that the wind has stopped. Repeat a climbing turn through an origin shift. Watch the reflected cloud as well as the one in the sky.
+
+At the lowest sky tier, hold the Wet Feet low clouds across cuts. This avoids a second low-cloud field during the weather transition. The time, sun, mist, high clouds, edge light and exposure still follow the mission. The other tiers also change cloud shape, base and wind. Compare both the manual and automatic meters at dusk near the end of the sortie. The [CPU check](../../tests/world/daylight.cpp) covers the mission order and stationary sky at an origin shift.
+
 ## Player checks
 
 Run `pnpm map` and, after the CPU build, `ctest --preset cpu -R 'geo|swell|route'`. Compare the [approach views](free-flight.md#review-priorities) at matching time and quality. Cross each coastal transition without a cut, watch the horizon during an origin shift and compare the reflected sky with the water surface. Repeat the check in a still traced photo where supported. Record the active rendering technique, output size and frame times alongside captures.

@@ -1,3 +1,4 @@
+import { checkBroadcast } from './broadcast.mjs'
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -43,7 +44,8 @@ function wave(bytes) {
   return {sampleRate:hz,channelData}
 }
 
-const files = readdirSync('sounds',{recursive:true}).map(file=> 'sounds/'+file.replaceAll('\\','/'))
+const soundDirs=['sounds',...readdirSync('theaters').map(t=>'theaters/'+t+'/sounds').filter(path=>existsSync(path))]
+const files = soundDirs.flatMap(dir=>readdirSync(dir,{recursive:true}).map(file=> dir+'/'+file.replaceAll('\\','/')))
   .filter(file=>/\.(ogg|wav|mp3)$/i.test(file)).sort()
 const voices = new Set()
 const cues = new Map()
@@ -53,7 +55,7 @@ for (const file of files) {
     const record=parse(read(file+'.prov.yaml'))
     checkRecord(record,credits)
     if(record.sha256) assert.equal(hash(bytes),record.sha256,'content differs from sidecar')
-    assert.match(file,/^sounds\/(?:title\.ogg|film\/bath_times_over\.ogg|(?:fx\/fx_[a-z0-9_]+_\d\d\.wav|loops\/loop_[a-z0-9_]+\.ogg|vo\/vo_[a-z0-9_]+\.ogg|music\/mus_[a-z0-9_]+\.ogg))$/)
+    assert.match(file,/^(?:theaters\/[a-z0-9-]+\/)?sounds\/(?:title\.ogg|film\/bath_times_over\.ogg|(?:fx\/fx_[a-z0-9_]+_\d\d\.wav|loops\/loop_[a-z0-9_]+\.ogg|vo\/vo_[a-z0-9_]+\.ogg|music\/mus_[a-z0-9_]+\.ogg))$/)
     const {sampleRate,channelData,errors}=file.endsWith('.wav')?wave(bytes):await decoder.decodeFile(bytes)
     assert.equal(sampleRate,48000)
     assert.equal(errors?.length??0,0,'Vorbis errors')
@@ -100,6 +102,21 @@ for (const file of files) {
       const after=cue.subarray(Math.round((boarding.name_s-at)*sampleRate))
       assert.ok(after.every(sample=>Math.abs(sample)<.01),'Foley covers the call sign')
     }
+    if(file.endsWith('/fx_whole_bottle_01.wav')) {
+      const {boss:b}=JSON.parse(read('data/flight/act-one.json'))
+      const length=JSON.parse(read('data/gags.json')).vitamin_c.beats.boss.seconds
+      assert.equal(n,length*sampleRate)
+      const audible=(from,to)=>channelData[0].subarray(Math.round(from*sampleRate),Math.round(to*sampleRate))
+        .some(value=>Math.abs(value)>.01)
+      const end=[0,b.cap_s,b.pour_s,b.cheeks_s,b.hush_s,b.gulp_s,b.eyes_s,length]
+      for(let i=0;i<end.length-1;i++)assert.equal(audible(end[i],end[i+1]),end[i]!==b.hush_s)
+      const {bottle}=JSON.parse(read('data/audio/act.json'))
+      assert.equal(bottle.cap.length,4)
+      for(const i of bottle.cap.keys()) {
+        const strike=b.cap_s+i*bottle.click_gap_s
+        assert.ok(audible(strike,strike+bottle.click_gap_s))
+      }
+    }
     if(file.includes('rattle_')) {
       let at=0
       for (const [i,s] of pattern.entries()) {
@@ -113,7 +130,8 @@ for (const file of files) {
     if(file.includes('/vo/')) {
       const line=strings[record.caption_id]
       assert.ok(line?.caption&&line.speaker)
-      assert.equal(file,'sounds/'+line.file+'.ogg')
+      const base=line.theater?'theaters/'+line.theater+'/sounds/':'sounds/'
+      assert.equal(file,base+line.file+'.ogg')
       assert.ok(Math.abs(duration-line.duration_s)<.01)
       assert.ok(!voices.has(record.caption_id))
       voices.add(record.caption_id)
@@ -134,6 +152,7 @@ for (const file of files) {
     rows.push({file,duration,rms,peak,join,caption:strings[record.caption_id]?.caption})
   } catch(error) {throw Error(file+' — '+error.message,{cause:error})}
 }
+await checkBroadcast({strings,voices,rows,wave,decoder,cues})
 decoder.free()
 for (const [key,line] of Object.entries(strings)) if(line.speaker) assert.ok(voices.has(key),'Missing voice for '+key)
 assert.ok(rows.length>0)
@@ -145,7 +164,7 @@ if (process.argv.includes('--audition')) {
   const page = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fort Loofah • Sound booth</title>'+
     '<style>body{background:#091f2c;color:#f4f0de;font:16px/1.5 system-ui;max-width:1100px;margin:auto;padding:5vw}h1,b{color:#ffb144}section{display:flex;align-items:center;gap:16px;border-top:1px solid #416579;padding:12px 0;flex-wrap:wrap}section div{flex:1;min-width:240px}small{color:#9bc7d3}audio{max-width:100%}</style>'+
     '<h1>Fort Loofah &nbsp; / &nbsp; Sound booth</h1><p>Each cue plays on its own. The loop switch repeats the join. Levels are measured before the flight mix.</p>'+
-    rows.map(row=>'<section><div><b>'+escape(row.file.slice(7))+'</b><br>'+escape(row.caption??'')+'<br><small>'+row.duration.toFixed(2)+' s &nbsp; '+row.rms.toFixed(1)+' dB RMS &nbsp; '+(20*Math.log10(row.peak)).toFixed(1)+' dB peak</small></div>'+
+    rows.map(row=>'<section><div><b>'+escape(row.file.replace(/^sounds\//,''))+'</b><br>'+escape(row.caption??'')+'<br><small>'+row.duration.toFixed(2)+' s &nbsp; '+row.rms.toFixed(1)+' dB RMS &nbsp; '+(20*Math.log10(row.peak)).toFixed(1)+' dB peak</small></div>'+
       '<audio controls preload="none" src="../../'+escape(row.file)+'"></audio><label><input type="checkbox">Loop</label></section>').join('')+
     '<script>for(const row of document.querySelectorAll("section")){const a=row.querySelector("audio");a.onplay=()=>document.querySelectorAll("audio").forEach(b=>{if(b!==a)b.pause()});row.querySelector("input").onchange=e=>a.loop=e.target.checked}</script>'
   const file=resolve('builds/audio/audition.html')

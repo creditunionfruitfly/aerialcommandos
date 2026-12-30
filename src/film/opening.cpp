@@ -39,7 +39,7 @@ void Opening::begin([[maybe_unused]] void* window,[[maybe_unused]] const std::fi
 std::string_view Opening::shot() const {
     return decoded()?"Bath Time's Over":opening::names[cut.shot()];
 }
-std::string_view Opening::caption() const {return subtitle(time());}
+std::string_view Opening::caption() const {return decoded()?video.caption():subtitle(time());}
 
 engine::gpu::Lighting Opening::light() const {
     const auto front=-cut.state().forward();

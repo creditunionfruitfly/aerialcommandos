@@ -62,11 +62,11 @@ A CPU comparison sampled both axes for 80 m on each side of those 310 edits, at 
 
 ## Ground at flight altitude
 
-The state and regional grids use USGS Annual NLCD for the cover family. The [Florida manifest](../../theaters/florida/manifest.json) identifies the source dates, sample spacing and the districts with USDA aerial color. A [projected surface](../../src/world/cover.hpp) adds fine shade, growth and small developed surfaces to the mapped colors. The 2 m material samples describe texture only. Individual roof edges, plants and lanes in the texture have no surveyed locations or collision volumes.
+The state and regional grids use USGS Annual NLCD for the cover family. The [Florida manifest](../../theaters/florida/manifest.json) identifies the source dates, sample spacing and the districts with USDA aerial color. A [projected surface](../../src/world/cover.hpp) adds fine shade, growth and small developed surfaces to the mapped colors. Individual roof edges, plants and lanes in the 2 m material are fictional. Nearby developed ground now raises some of those marks into [low residential scenery](#residential-approaches).
 
-The material uses projected metres throughout. A slow variation in local scale breaks up repeated blocks without moving the survey, coast or airfield. Color, normal and roughness maps are shared across the terrain and both downtown meshes. Developed detail fades between the waterline and the lowest whole dry grade. The raster shader adds contrast on built land. Ray tracing keeps the underlying color and relief.
+The material uses projected metres throughout. A slow variation in local scale breaks up repeated blocks without moving the survey, coast or airfield. Color, normal and roughness maps are shared across the terrain and both downtown meshes. Developed detail fades between the waterline and the lowest whole dry grade. The raster shader lights the slopes of the filtered parcel map on built land. Ray tracing keeps the underlying color and relief.
 
-Check the [surface test](../../tests/world/cover.cpp) with `ctest --preset cpu -R cover -V`. It compares the surveyed color at a district edge, the phase after a rebase, and contrast on each side of a full texture wrap. In flight, cross the west edge of each downtown district from 850 m and review the Miami shore from 120 m. The 40 m regions still simplify small coves. Roofs remain flat on the unmodeled coast. The 200 m grid takes over away from the surveyed starts. Keep the ground texture continuous until mapped cover changes. Check the horizon again with distant detail reduced.
+Check the [surface test](../../tests/world/cover.cpp) with `ctest --preset cpu -R cover -V`. It compares the surveyed color at a district edge, the phase after a rebase, and contrast on each side of a full texture wrap. In flight, cross the west edge of each downtown district from 850 m and review the Miami shore from 120 m. The 40 m regions still simplify small coves. The lowest dry grades near the water retain only the painted roofs. The 200 m grid takes over away from the surveyed starts. Keep the ground texture continuous until mapped cover changes. Check the horizon again with distant detail reduced.
 
 ### Low coastal ground
 
@@ -110,6 +110,14 @@ Box-average the signed alpha channel over each 8 by 8 texel group before samplin
 
 The 262 m warp with 1,450 m drift gave the smallest worst-case peak with identical texels. On the same 16 m grid, the maximum local stretch fell from 28% to 26%. The portable test samples the two exact repeat vectors and their diagonals for both natural and developed cover. It pools the chart anchors and uses nearest samples to keep the test inexpensive.
 
+### Residential approaches
+
+The first northeast approach to Lake Eola showed a flat surface stretching right to the towers. A [bounded mesh pool](../../src/world/parcel_pool.hpp) now follows the same warped projection as the material, with hip roofs, equipment on broad flat roofs and one dominant tree per suitable lot. A [shared map](../../src/world/parcel_material.hpp) carries the clay, shingles, siding, windows, vents, bark and leaves. Organic ground keeps its existing cover. The original paint remains underneath at every height.
+
+The [placement pass](../../src/world/neighborhood.hpp) samples the live cover and grade. It keeps the residential layer clear of the surveyed tower footprints, road beds, park, quiet zone and river banks. The same checks apply to a new chart position and to a finer stream arriving there. These are decorative details, like roof vents and street trees. The surveyed collision shapes and flight code stay independent. The [design limits](../../data/world/neighborhood.json) keep these props lower than the Easy clearance less the flight radius, relative to each base.
+
+The 2,048 m repeat is divided into 64 sectors. Each can move independently at a wrap. The player refreshes at most one per frame, with terrain changes and new sectors ahead of distance changes. Once the nearest sectors are current, roofs taper toward their painted footprints and the crowns recede over a staggered band. The highest flights use just the material. The [CPU test](../../tests/world/neighborhood.cpp) checks the unchanged paint, inverts each parcel address, flies through a repeat at boost speed, verifies dry foundations and checks that a stationary view stops issuing changes.
+
 ### Commercial edges
 
 The low outer blocks use the same public point clouds as the [Hillsborough skyline](tampa-bay.md#downtown) and the [Lake Eola approach](orlando.md#downtown-approach). Transform levels 3 to 7 from EPSG 3857 into 3086, measure east and south from the chart pin, then compare with the 10 m 3DEP, Annual NLCD and USDA NAIP samples for that city. The following thresholds are art direction choices for selecting anonymous masses and groups of trees. They give no information about a building’s use or occupants.
@@ -125,7 +133,7 @@ The [Tampa](../../data/world/downtown.json) and [Orlando](../../data/world/lakef
 Use the [approach comparisons and Blender workflow](approaches.md) for paired wide and close views.
 
 1. On the Loofah to Skyway route, compare the two wetland margins, shoreline resolution and continuity of the channel against the [Tampa reference views](tampa-bay.md#reference-photos). Review the gateway from both directions. The two [fishing piers](tampa-bay.md#low-approaches) outside the main crossing mark the low approaches. Check where they meet the shore, particularly during a change in terrain detail.
-2. At downtown Tampa, check how the towers meet the water from the south. Follow the [covered walk](tampa-bay.md#hillsborough-waterfront) past the round tower. The west shore has trees and paths. The farther blocks and the offshore lots still rely on color and grade.
+2. At downtown Tampa, check how the towers meet the water from the south. Follow the [covered walk](tampa-bay.md#hillsborough-waterfront) past the round tower. The west shore has trees and paths. Inspect the flat shop roofs as the outer blocks transition to painted color and grade.
 3. Before calling another pin a finished theater, establish its dossier. Miami needs a measured skyline, and Seven Mile Bridge its characteristic two spans. None of the real facilities or crossings is a target.
 
 Run `pnpm map` and `ctest --preset cpu -R destinations -V` after the CPU build with the Florida tiles fetched. A run that reports an LFS skip provides no terrain evidence. The separate [round-trip test](../../tests/world/route.cpp) checks coverage during movement. Neither CPU test measures presentation timing.

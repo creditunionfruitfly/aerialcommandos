@@ -30,7 +30,7 @@ The 3DEP surface is a historical terrain reference for rendering. The Water Atla
 
 ## Light and sound
 
-The mission brief calls for dusk. Check the warm bank against the cooler reflected sky, with silhouettes readable on both sides. No date, local hour or cloud cover is fixed for this pass. Free Flight uses the active flight lighting. A soft urban bed, water under a landing and rustling leaves are proposals for Sound. No location recordings are included.
+The [lakeside walk](approaches.md#western-landing) uses small warm lamps beside the paving. The mission brief calls for dusk. Check the warm bank against the cooler reflected sky, with silhouettes readable on both sides. The [campaign sky](coastal-light.md#campaign-departures) places the first pass at 20:03 EDT on 21 June, with thin haze along the western skyline. Free Flight uses the active flight lighting. A soft urban bed, water under a landing and rustling leaves are proposals for Sound. No location recordings are included.
 
 ## Reference photos and map data
 

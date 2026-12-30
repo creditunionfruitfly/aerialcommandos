@@ -1,0 +1,28 @@
+author_role: sound
+bars: 16
+date: '2026-12-30'
+edits: 16 bars at 0 s, 0.03 s equal-power join, level match
+first_beat_s: 0
+license: generated-sound
+loop: true
+prompt: '{"caption":{"description":"Compose an entirely original, instrumental orchestral game score. Deep ocean suspense,
+  a low brass section and breathy bass clarinet show something huge under the waves. Slow marimba ostinato, bowed cymbal
+  washes, timpani and deliberate bass stabs. Playful defiant answer by trumpet and tremolo steel strings. Firm straight
+  4/4 pulse at precisely 92 BPM from the very first beat, F-sharp minor with flashes of A major. An original four-note figure
+  on marimba, E, C sharp, A, F sharp, long short short long. Three continuous connected arrangements of the same new theme,
+  eighteen bars per passage. Keep the same tempo, beat grid, key, harmonic cycle and studio perspective. A recurring four-bar
+  cadence back to F-sharp minor on each downbeat. Start immediately on the beat. Steady rhythm all the way through, no voice,
+  no lyrics, no effects, no fades.","genres":["orchestral","instrumental"],"keywords":["playful","cinematic","adventure"]},"seconds":140.9,"seed":41409,"sections":[{"label":"Fight","start":0,"end":46.96,"description":"A
+  crisp driving mid-air action cue, compelling rhythmic ostinato, propulsive rhythm section, played by the lead instrument.
+  Close-miked percussion."},{"label":"Calm","start":46.96,"end":93.91,"description":"Same key, pulse and descending figure,
+  leave space for flight. Pull back to a small intimate rhythm section and light solo lines. The tick of the percussion
+  stays in place."},{"label":"Finale","start":93.91,"end":140.87,"description":"Same beat grid, larger ensemble. Spirited
+  heroic full brass answer the original theme, big timpani and surf drums, waves of rapid strings. Ride on the same cadence
+  through the last downbeat."}]}'
+role: sound
+sha256: 346cb2ec12680bbce36b72260737bcc7a98cef90a207d4acf01c76eb74a97751
+source: chatgpt-sound-generator
+take:
+- act1_banana_b
+tempo_bpm: 92
+tool: Sound by OpenAI

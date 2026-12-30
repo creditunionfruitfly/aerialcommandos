@@ -6,13 +6,13 @@
 
 ## Original work
 
-The Day 1 gray jet, its cockpit canopy and the flat sea were created for this project.
+The aircraft, crew, flight suits, inflatables, scenery, decals, icon and menus are original work for Capy Aerial Commandos. The title artwork and films use the game’s Blender cast. The [art sources](art/) and [film sources](film/) include individual records for the models and sets.
 
 ## Generated sound
 
 The owner provided the main title theme under a Suno production license. The original recording and its content credentials stay in `data/`. The game loops an Ogg Vorbis conversion on the title screen.
 
-The four speaking parts in the opening and training flight, effects and original orchestral cues were made with Sound by OpenAI. Source reels live in `audio/takes/`. The [edit list](data/audio/cuts.json) and the provenance records identify the excerpts.
+Sound by OpenAI supplied the original spoken performances, sound effects, ambience and instrumental score for the films and Act 1. The [source reels](audio/takes/) and individual records preserve the studio prompts. The edit lists cover [training](data/audio/cuts.json), [Act 1](data/audio/act.json), [Bath Time’s Over](data/audio/opening.json) and [Meanwhile, in the Florida Keys…](data/audio/keys.json).
 
 ## Generated images
 
@@ -24,4 +24,4 @@ The supplied [aerodynamics table](data/flight/aero.json) credits Grauer and More
 
 ## NVIDIA SimReady
 
-No SimReady assets are used in the Day 1 build.
+This build uses no SimReady assets.

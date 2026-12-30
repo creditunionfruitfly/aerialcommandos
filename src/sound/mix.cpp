@@ -2,16 +2,22 @@
 #include "title_mix.hpp"
 #include "gag_data.hpp"
 #include "gesture.hpp"
+#include "boss_data.hpp"
+#include "sim/campaign.hpp"
 #include <cmath>
 
 namespace audio {
 namespace m=mix_levels;
 namespace g=s::groups;
+namespace act=sim::campaign;
 
 Deck::Deck(const std::filesystem::path& root):sounds(root/"sounds",{.volume=host::quiet?0.f:1.f}) {
     engines=sounds.group("engines");
     vitamins=sounds.group("vitamins");
     weapons=sounds.group("weapons");
+    surroundings=sounds.group("surroundings");
+    (void)sounds.save("Hush",{{engines,m::boss_dip},{surroundings,m::boss_dip},{weapons,m::boss_dip},
+                              {g::music,m::boss_dip}});
     (void)sounds.duck(g::music,g::speech);
     const s::Duck rule{.volume=m::radio_dip,.attack=m::dip_attack_s,.from=m::dip_hz};
     (void)sounds.duck(engines,g::speech,rule);
@@ -24,7 +30,7 @@ Deck::Deck(const std::filesystem::path& root):sounds(root/"sounds",{.volume=host
 
 void Deck::gains(const ui::Options& options) {
     const auto& sliders=options.gains;
-    sounds.volume(g::all,host::quiet?0.f:sliders[0]);
+    sounds.volume(g::all,host::quiet?0.f:sliders[0]*m::reference_gain);
     sounds.volume(g::music,sliders[1]); sounds.volume(g::effects,sliders[2]);
     sounds.volume(g::speech,sliders[3]); sounds.volume(g::menus,sliders[4]);
 }
@@ -41,18 +47,27 @@ void Deck::menu(bool confirm) {
                       {.volume=confirm?m::accept:m::click,.group=g::menus});
 }
 void Deck::silence() {
-    if(paused)sounds.resume(g::speech);
+    if(paused) {
+        sounds.resume(g::speech);
+        if(inReveal){sounds.resume(vitamins);sounds.resume(g::music);}
+    }
+    calledLock=inReveal=false;
+    currentCall=followUp={};
+    pendingVoice=nullptr;
+    voice={};
+    shore={};
     sounds.stop(g::effects,m::fade_s); sounds.stop(g::speech,m::fade_s);
     sounds.stopMusic({.when=s::When::now,.fade=title_mix::fade_s});
     if(title)(void)sounds.stop(title,title_mix::fade_s);
-    for(const auto* part:{"Map","Canopy","Under"})(void)sounds.blend(part,0,m::fade_s);
+    for(const auto* part:{"Map","Canopy","Under","Hush"})(void)sounds.blend(part,0,m::fade_s);
     musicCue=-1; title={}; swallow={}; airborne=inSeat=paused=underwater=important=false;
     gunTail=lastPower=captionLeft=0; spoken.clear();
 }
 void Deck::playTitle() {
     if(host::quiet)return;
     silence();
-    title=sounds.play("title",{.volume=title_mix::gain,.loop=title_mix::loop,.group=g::music});
+    prepare(0);
+    title=sounds.play("title",{.volume=title_mix::gain/m::reference_gain,.loop=title_mix::loop,.group=g::music});
     // Give the theme first place in the queue. Decode short cues before the
     // first spoken line and the burst of engine voices at the runway.
     if(!primed) {
@@ -68,22 +83,43 @@ void Deck::playTitle() {
         for(const auto& line:radio::lines)if(line.id.starts_with("m01.brief."))(void)sounds.load(line.file);
         for(const auto name:radio::flight_cues)if(boarding(name))(void)sounds.load(name);
         for(const auto& line:radio::lines)
-            if(!line.id.starts_with("film.")&&!line.id.starts_with("m01.brief."))(void)sounds.load(line.file);
+            if(line.id.starts_with("call.")||
+               (line.id.starts_with("m01.")&&!line.id.starts_with("m01.brief.")))
+                (void)sounds.load(line.file);
         for(const auto name:radio::flight_cues)if(!menuCue(name)&&!boarding(name))(void)sounds.load(name);
     }
 }
+void Deck::prepare(int mission) {
+    chapter=mission;
+    if(host::quiet)return;
+    bank.select(sounds,mission);
+    if(mission<act::swans)return;
+    const auto prefix="m0"+std::to_string(mission)+".brief.";
+    for(const auto& line:radio::lines)
+        if(line.id.starts_with(prefix)||line.id==act::plan(mission).beats.front().cue)
+            (void)sounds.load(line.file);
+}
 void Deck::music(int index) {
     if(musicCue==index)return;
-    static constexpr std::array cues{"music/mus_loofah_calm","music/mus_loofah_fight","music/mus_loofah_finale"};
-    const s::Music score{.layers={{cues[std::size_t(index)],m::music_volume}},.tempo=m::tempo};
+    static constexpr std::array coastScore{"music/mus_act1_calm","music/mus_act1_fight","music/mus_act1_finale"};
+    static constexpr std::array gulf{"music/mus_banana_calm","music/mus_banana_fight","music/mus_banana_finale"};
+    static constexpr std::array fort{"music/mus_loofah_calm","music/mus_loofah_fight","music/mus_loofah_finale"};
+    const bool sub=chapter==act::submarine, travel=chapter>=act::swans;
+    const auto name=(sub?gulf:travel?coastScore:fort)[std::size_t(index)];
+    if(!bank.ready(sounds,name))return;
+    const s::Music score{.layers={{name,m::music_volume}},.tempo=sub?m::banana_bpm:travel?m::act1_bpm:m::tempo};
     sounds.music(score,{.when=musicCue<0?s::When::now:s::When::bar,.fade=m::music_fade_s,.along=musicCue>=0});
     musicCue=index;
 }
 void Deck::launch(const sim::Encounter& f) {
+    silence();
+    prepare(f.mission);
+    if(f.mission>=act::swans)say(act::scene(f).cue,true);
     if(host::quiet)return;
-    silence(); airborne=true;
+    airborne=true;
+    coast=chapter==act::swans?"eola":chapter==act::submarine?"swell":chapter>=act::swans?"harbor":"shore";
     idle=loop("tangent_idle",engines); flight=loop("tangent_flight",engines); burner=loop("tangent_burner",engines);
-    wind=loop("air_rush",g::effects); inside=loop("tangent_cockpit",g::effects); shore=loop("shore",g::effects);
+    wind=loop("air_rush",surroundings); inside=loop("tangent_cockpit",surroundings);
     buffet=loop("buffet",engines);
     if(f.campaign||f.sparring) {
         gun=loop("carrotgun",weapons); warning=loop("missile",weapons);
@@ -91,15 +127,84 @@ void Deck::launch(const sim::Encounter& f) {
         music(0);
     }
 }
+void Deck::startVoice() {
+    // Continue can show a checkpoint order before its regional clip has
+    // decoded. The caption is immediate even if that transfer never arrives.
+    if(!pendingVoice||!bank.ready(sounds,pendingVoice->file))return;
+    voice=sounds.play(pendingVoice->file,{.group=g::speech});
+    captionLeft=pendingVoice->length+m::voice_margin_s;
+    pendingVoice=nullptr;
+}
 void Deck::say(std::string_view cue,bool order) {
     if(important&&captionLeft>0&&!order)return;
-    for(const auto& line:radio::lines)if(line.id==cue) {
-        if(voice)(void)sounds.stop(voice,m::attack_s);
-        if(!host::quiet)voice=sounds.play(line.file,{.group=g::speech});
-        captionLeft=line.length+m::voice_margin_s;
-        spoken=line.caption; important=order;
+    // A burst through the first duck can trigger the twins in the same
+    // breath. Let the pilot finish the joke before Satsuma gives the order.
+    if(cue=="m01.parade"&&currentCall=="m01.first_hit.01"&&captionLeft>0) {
+        followUp="m01.parade";
+        important=true;
         return;
     }
+    for(const auto& line:radio::lines)if(line.id==cue) {
+        if(voice)(void)sounds.stop(voice,m::attack_s);
+        currentCall=line.id;
+        followUp=cue=="m04.bridge.01"?"m04.bridge.02":"";
+        voice={};
+        captionLeft=line.length+m::voice_margin_s;
+        spoken=line.caption; important=order;
+        // Each new order supersedes an older unspoken one. The generated
+        // table owns the lines for the lifetime of the player.
+        pendingVoice=host::quiet?nullptr:&line;
+        startVoice();
+        return;
+    }
+}
+void Deck::time(float dt) {
+    captionLeft=std::max(0.f,captionLeft-dt);
+    if(!captionLeft)pendingVoice=nullptr;
+    if(!captionLeft&&!followUp.empty()) {
+        const auto cue=followUp;
+        followUp={};
+        say(cue,true);
+    }
+}
+void Deck::reveal() {
+    inReveal=true;
+    say(act::plan(act::submarine).beats.back().cue,true);
+    if(!host::quiet&&bank.ready(sounds,"fx/fx_surface_01"))
+        (void)sounds.play("fx/fx_surface_01",{.volume=m::reveal_gain,.group=vitamins});
+}
+void Deck::boss(float from,float to) {
+    // The edit and the camera use the same clock. One playback head freezes
+    // with Photo, so a resumed shot never repeats a click or a swallow.
+    using namespace boss_data;
+    pendingVoice=nullptr;
+    if(from==0&&to>0&&!host::quiet&&bank.ready(sounds,"fx/fx_whole_bottle_01"))
+        vitamin("whole_bottle");
+    if(from<hush_s&&to>=hush_s&&!host::quiet)(void)sounds.blend("Hush",1,m::boss_fade_s);
+    const auto label=[&](float end,std::string_view text){
+        spoken=text;
+        captionLeft=std::max(0.f,end-to);
+    };
+    if(to<cap_s)label(cap_s,gag_data::rattle_caption);
+    else if(to<pour_s)label(pour_s,radio::cap);
+    else if(to<cheeks_s)label(cheeks_s,radio::rush);
+    else if(to<hush_s)label(hush_s,radio::cheeks);
+    else if(to<gulp_s)label(gulp_s,{});
+    else if(to<eyes_s)label(eyes_s,radio::gulp);
+    else label(gag_data::boss_seconds,radio::eyes);
+}
+void Deck::endBoss() {
+    pendingVoice=nullptr;
+    inReveal=false;
+    important=false;
+    captionLeft=0;
+    if(host::quiet)return;
+    sounds.stop(vitamins,m::attack_s);
+    sounds.stop(g::speech,m::attack_s);
+    (void)sounds.blend("Hush",0,m::boss_fade_s);
+    // Launch the boss phrase on its own downbeat, including a cut on skip.
+    musicCue=-1;
+    music(2);
 }
 void Deck::briefingGulp() {
     swallow=sounds.play("fx/fx_vitamins_gulp_01",{.volume=m::brief_gulp_gain,.fade=m::brief_foley_fade_s,
@@ -150,11 +255,17 @@ void Deck::step(const sim::State& jet,const sim::State& previous,const sim::Inpu
             say(event.subject==1?"call.vitamins.01":"call.vitamins.02");
         } else if(event.cue==C::line) {
             static constexpr std::array beats{"m01.departure","m01.range","m01.parade","m01.approach"};
-            say(beats[std::size_t(f.beat)],true);
-        } else if(event.cue==C::victory)say("m01.finish",true);
+            if(f.mission>=act::swans)say(act::scene(f).cue,true);
+            else say(beats[std::size_t(f.beat)],true);
+        } else if(event.cue==C::victory)say(f.mission>=act::swans?act::plan(f.mission).finishCue:"m01.finish",true);
+        else if(event.cue==C::firedMissile&&captionLeft==0)say("call.missile");
         else if(event.cue==C::juiced)say("call.juiced",true);
-        else if(event.cue==C::lock&&captionLeft==0)say("call.lock");
-        else if(event.cue==C::puncture&&f.hits==1&&captionLeft==0)say("m01.first_hit.01");
+        else if(event.cue==C::lock&&captionLeft==0&&!calledLock) {
+            // Later locks have their own continuous tone.
+            calledLock=true;
+            say("call.lock");
+        }
+        else if(event.cue==C::puncture&&f.mission==1&&f.hits==1&&captionLeft==0)say("m01.first_hit.01");
         if(host::quiet)continue;
         const auto at=[&](std::string file) {
             (void)sounds.play("fx/fx_"+file,{.group=weapons,.at=event.position,
@@ -180,13 +291,19 @@ void Deck::step(const sim::State& jet,const sim::State& previous,const sim::Inpu
     }
 }
 void Deck::render(const sim::State& jet,const sim::Encounter& f,bool cockpit,bool stopped) {
-    if(!airborne||host::quiet)return;
+    if(host::quiet)return;
+    if(chapter>=act::swans)bank.update(sounds);
+    if(!airborne)return;
     if(stopped!=paused) {
         paused=stopped;
         (void)sounds.blend("Map",paused?1.f:0.f,m::fade_s);
         if(paused)sounds.pause(g::speech); else sounds.resume(g::speech);
+        if(inReveal)for(const auto group:{vitamins,g::music}) {
+            if(paused)sounds.pause(group); else sounds.resume(group);
+        }
     }
     if(paused)return;
+    startVoice();
     if(cockpit!=inSeat) {
         inSeat=cockpit;
         (void)sounds.blend("Canopy",inSeat?1.f:0.f,m::fade_s);
@@ -204,16 +321,18 @@ void Deck::render(const sim::State& jet,const sim::Encounter& f,bool cockpit,boo
     volume(burner,m::burner*clamp((power-m::burner_at)/(1-m::burner_at)));
     volume(inside,cockpit?m::inside:0);
     volume(wind,m::wind*speed);
-    volume(shore,m::shore*clamp(1-jet.position.y/m::shore_range_m));
+    if(!shore&&bank.ready(sounds,"loops/loop_"+std::string(coast)))shore=loop(coast,surroundings);
+    if(shore)volume(shore,m::shore*clamp(1-jet.position.y/m::shore_range_m));
     volume(buffet,m::buffet*(jet.stall?1:clamp(std::abs(jet.load-1)/m::buffet_g)));
     (void)sounds.pitch(idle,std::lerp(m::idle_pitch_min,m::idle_pitch_max,power));
     (void)sounds.pitch(flight,std::lerp(m::engine_pitch_min,m::engine_pitch_max,speed));
-    if(!f.campaign&&!f.sparring)return;
+    if(inReveal||(!f.campaign&&!f.sparring))return;
     volume(gun,gunTail>0?m::gun:0);
     volume(warning,f.hud.incoming?m::warning:0);
     volume(lock,f.stock.lock>=1&&f.stock.missiles>0?m::lock:0);
     volume(seek,f.stock.lock>0&&f.stock.lock<1&&f.stock.missiles>0?m::seek:0);
     const bool action=f.beat==sim::Beat::range||f.beat==sim::Beat::parade||f.provoked>0;
-    music(f.beat==sim::Beat::approach?2:action?1:0);
+    const bool finale=f.beat==sim::Beat::approach||(chapter>=act::swans&&f.beat==act::final);
+    music(finale?2:action?1:0);
 }
 } // namespace audio

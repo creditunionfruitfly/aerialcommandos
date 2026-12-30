@@ -3,15 +3,20 @@
 #include "stream.hpp"
 #include <engine/stage/stage.hpp>
 #include <cstdint>
+#include <memory>
 
 namespace world {
+namespace neighborhood { struct Pool; }
 struct TerrainSurface {
+    TerrainSurface();
+    ~TerrainSurface();
     Stream stream;
     Rings rings;
     engine::stage::Model model;
     engine::stage::Object object;
     std::vector<Patch> displayed;
     Publication publication;
+    std::unique_ptr<neighborhood::Pool> blocks;
     std::vector<engine::render::Vertex> scratch;
     std::uint64_t displayedRevision = 0;
     glm::vec3 shift{0.f};

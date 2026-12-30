@@ -1,0 +1,5 @@
+source: Owner's dialogue in docs/canon.md, with the confirmed Citrus Command wording and descriptions of audible events.
+tool: tools/audio/keys.py from data/audio/keys.json and data/strings.json
+date: '2026-12-30'
+license: original
+role: cinematics

@@ -1,0 +1,16 @@
+author_role: sound
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Three separate reads of one bulletin in an original animated comedy. Dry solo close studio
+  mic at a constant distance. Keep a clean, immediate attack with just enough breath to project, precise emphasis, and compelling
+  forward motion. Reach for the remote handover after the comma. Land the last two words as one crisp unit, then yield the microphone.
+  Say CapyX as cap-ee ex. Leave a full silent beat between readings. Read only the line each time, no ad libs.","language":"English"},"seconds":23,"transcript":[{"start":0.48,"end":6.51,"text":"[brisk,
+  with absolute conviction] Following this morning''s catastrophic CapyX launch failure, we go live to Citrus Command."},{"start":7.98,"end":14.01,"text":"[a
+  touch more urgent on catastrophic, then a clean change of gear] Following this morning''s catastrophic CapyX launch failure,
+  we go live to Citrus Command."},{"start":15.48,"end":21.509999999999998,"text":"[breaking news, an emphatic handoff] Following
+  this morning''s catastrophic CapyX launch failure, we go live to Citrus Command."}]}'
+role: sound
+sha256: 9c6e1b2e27817dcf630af0287d728df96d882cd99368071096cb8f93be0e6e66
+source: chatgpt-sound-generator
+take: keys_anchor
+tool: Sound by OpenAI

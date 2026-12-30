@@ -1,0 +1,21 @@
+author_role: sound
+continues: audio/takes/commando.wav
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"The previous solo studio dialogue by one young adult male American pilot continues. Let the
+  same laid-back, good-natured young man answer a rapid series of questions with these short, sleepy and clear replies. The same
+  adult male voice across every take. Warm conversational delivery with a little food in his cheeks. Have him enunciate the word
+  oranges as three audible syllables. Preserve the quiet breaths and the dry close mic sound from the recording. Silence between
+  takes. No other voices.","language":"en"},"seconds":33,"transcript":[{"start":0.5,"end":2.28,"text":"[sleepy and amused] Can''t,
+  man. No."},{"start":3.45,"end":4.65,"text":"[answering quietly] Full of air."},{"start":5.62,"end":6.76,"text":"[articulate the
+  three syllables] Oranges."},{"start":7.7,"end":8.32,"text":"[flatly] Off."},{"start":9.2,"end":10.19,"text":"[half smiling] Always."},{"start":11.5,"end":13.28,"text":"[sleepy
+  and amused] Can''t, man. No."},{"start":14.45,"end":15.65,"text":"[answering quietly] Full of air."},{"start":16.62,"end":17.76,"text":"[articulate
+  the three syllables] Oranges."},{"start":18.7,"end":19.32,"text":"[flatly] Off."},{"start":20.2,"end":21.19,"text":"[half smiling]
+  Always."},{"start":22.5,"end":24.28,"text":"[sleepy and amused] Can''t, man. No."},{"start":25.45,"end":26.65,"text":"[answering
+  quietly] Full of air."},{"start":27.62,"end":28.76,"text":"[articulate the three syllables] Oranges."},{"start":29.7,"end":30.32,"text":"[flatly]
+  Off."},{"start":31.2,"end":32.19,"text":"[half smiling] Always."}]}'
+role: sound
+sha256: b422256c482dc1b445420615d90bab6c67727ee96b5aad394f6a01bb3c0d342b
+source: chatgpt-sound-generator
+take: act1_commando_pickup
+tool: Sound by OpenAI

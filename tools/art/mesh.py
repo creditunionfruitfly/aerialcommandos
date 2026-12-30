@@ -1,6 +1,7 @@
 """Geometry shared by real-time GLBs and Cycles. Coordinates are Blender metres."""
 from collections import defaultdict
 import json
+import os
 from math import atan2, ceil, cos, pi, sin, sqrt, tau
 from pathlib import Path
 
@@ -9,7 +10,7 @@ from mathutils import Matrix, Quaternion, Vector as V
 
 ROOT = Path(__file__).resolve().parents[2]
 DESIGN = json.loads((ROOT / "data/art/design.json").read_text())
-TEMP = ROOT / "out/art"
+TEMP = ROOT / os.getenv("CAPY_ART_SCRATCH", "out/art")
 TEMP.mkdir(parents=True, exist_ok=True)
 X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
 
@@ -27,11 +28,11 @@ def save(target):
     bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True, check_existing=False)
 
 
-def sidecar(path, source, tool="Blender"):
+def sidecar(path, source, tool="Blender", date=None):
     asset = ROOT / path
     line = f"{tool} {bpy.app.version_string}" if tool == "Blender" else tool
     asset.with_name(asset.name + ".prov.yaml").write_text(
-        f'source: "{source}"\ntool: "{line}"\ndate: "{DESIGN["date"]}"\nlicense: original\nrole: character\n')
+        f'source: "{source}"\ntool: "{line}"\ndate: "{date or DESIGN["date"]}"\nlicense: original\nrole: character\n')
 
 
 def signed(x, power):
@@ -163,6 +164,20 @@ class Mesh:
                 p = V(deform(*p))
             p = V((p.x*r.x, p.y*r.y, p.z*r.z))
             return center + (orient @ p if orient else p)
+        if self.tip_spacing == 0 and arc == (-pi/2, pi/2) and caps and not uv:
+            # Closed flight props keep a single smooth vertex at each pole. No
+            # near-zero cap faces or duplicate normal seams in the skin stream.
+            rows = [[evaluate(i,j) for j in range(n)] for i in range(1,m)]
+            paint = (lambda i,j:mat(i+1,j)) if callable(mat) else mat
+            ids = self.rows(paint,rows,uv=lambda j,i,p:(j/n,(i+1)/m))
+            for i,edge,flip in ((0,ids[0],True),(m,ids[-1],False)):
+                pole = self.vertex(evaluate(i,0))
+                v = (1 if flip else m-1)/m
+                for j in range(n):
+                    shade = mat(0 if flip else m-1,j) if callable(mat) else mat
+                    self.face(shade,[edge[j],edge[(j+1)%n],pole],
+                              [(j/n,v),((j+1)/n,v),(.5,i/m)], True, flip)
+            return ids
         return self.rows(mat, [[evaluate(i,j) for j in range(n)] for i in range(m+1)], caps=caps, uv=uv)
 
     def ring(self, mat, center, axis, r, wire, n=20, k=6):

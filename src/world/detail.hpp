@@ -67,45 +67,63 @@ struct Batch {
         quad(p - y - x - z, p - y + x - z, p - y + x + z, p - y - x + z, tint);
     }
 
-    // Tapered, smooth shaft. Reuse each ring vertex, including for the seam.
+    // Reuse the seam position exactly, but give its two sides different U.
+    // Reusing its UV as well would smear the last face across the entire map.
+    static void tube(std::uint32_t first, int count, bool ends, int step, auto emit) {
+        for (int i = 0; i < count; i += step) {
+            const auto a = first + std::uint32_t(2*i), b = a + std::uint32_t(2*step);
+            emit(a, b, b+1);
+            emit(a, b+1, a+1);
+        }
+        if (!ends) return;
+        const auto foot = first + std::uint32_t(2 * (count + 1));
+        const auto cap = foot + std::uint32_t(count);
+        for (int i = step; i + step < count; i += step) {
+            const auto j = std::uint32_t(i), k = std::uint32_t(i + step);
+            emit(foot, foot+k, foot+j);
+            emit(cap, cap+j, cap+k);
+        }
+    }
+
     void rod(vec3 a, vec3 b, float r0, float r1, vec3 tint, int count, bool ends = false) {
         const auto first = next();
-        const vec3 axis = glm::normalize(b - a);
+        const float length = glm::distance(a, b);
+        const vec3 axis = (b-a) / length;
         const vec3 across = glm::normalize(glm::cross(axis, std::abs(axis.y) < .9f ? up : vec3(1, 0, 0)));
         const vec3 forward = glm::cross(axis, across);
-        const float slope = (r0 - r1) / glm::distance(a, b);
-        for (int i = 0; i < count; ++i) {
-            const auto cs = circle(turn * float(i) / float(count));
+        const float slope = (r0 - r1) / length;
+        const auto wraps = std::max(1.f, std::round(turn * .5f * (r0+r1) / repeat));
+        const auto v = glm::fract(glm::dot(a, axis) / repeat);
+        for (int i = 0; i <= count; ++i) {
+            const float u = float(i) / float(count);
+            const auto cs = i == count ? vec2(1,0) : circle(turn * u);
             const vec3 side = across * cs.x + forward * cs.y;
             const vec4 tangent{forward * cs.x - across * cs.y, 1};
             const vec3 normal = glm::normalize(side + slope * axis);
-            mesh.vertices.push_back({a + side * r0, normal, {}, tangent, {tint, 1}});
-            mesh.vertices.push_back({b + side * r1, normal, {}, tangent, {tint, 1}});
-            const auto low = first + std::uint32_t(2 * i);
-            const auto other = first + std::uint32_t(2 * ((i + 1) % count));
-            face(low, other, other + 1);
-            face(low, other + 1, low + 1);
+            mesh.vertices.push_back({a + side * r0, normal, {u*wraps, v}, tangent, {tint, 1}});
+            mesh.vertices.push_back({b + side * r1, normal, {u*wraps, v+length/repeat}, tangent, {tint, 1}});
         }
-        if (!ends) return;
-        for (unsigned k : {0u, 1u}) {
-            const auto base = next();
-            for (int i = 0; i < count; ++i) {
-                const vec3 point = mesh.vertices[first + std::uint32_t(2 * i) + k].position;
-                mesh.vertices.push_back({point, k ? axis : -axis, {}, {across, 1}, {tint, 1}});
-            }
-            for (int i = 1; i + 1 < count; ++i) {
-                const auto j = base + std::uint32_t(i);
-                face(base, j + 1 - k, j + k);
+        if (ends) {
+            for (unsigned k : {0u, 1u}) {
+                for (int i = 0; i < count; ++i) {
+                    const vec3 point = mesh.vertices[first + std::uint32_t(2*i) + k].position;
+                    const auto offset = point - (k ? b : a);
+                    const auto uv = vec2(glm::dot(offset, across), glm::dot(offset, forward)) / repeat;
+                    mesh.vertices.push_back({point, k ? axis : -axis, uv, {across, k ? 1.f : -1.f}, {tint, 1}});
+                }
             }
         }
+        tube(first,count,ends,1,[&](auto a0, auto a1, auto a2) { face(a0,a1,a2); });
     }
+
 };
 
 Scene island();
 Scene buildings();
 float canopyShade(vec2 position);
-Scene vegetation();
-Scene vegetation(const woodland::Forest& cover);
+struct Planting { Scene canopy, foliage; };
+Planting vegetation();
+Planting vegetation(const woodland::Forest& cover);
 Scene eolaPark();
 Scene lakefront();
 Scene lakefrontRoofs();
@@ -113,7 +131,8 @@ Scene bathhouse();
 Scene garden();
 Scene steam();
 Scene spray();
-Scene bridge();
+Scene bridge(unsigned* cableDraw=nullptr);
+Scene stayCover();
 Scene bridgeFinish();
 Scene waterfront();
 Scene downtown();

@@ -1,5 +1,6 @@
 {
   "_source":"Design values for Tangent's flight-only materials, painted panels, service hatches, cockpit furniture and gauge engravings. Aircraft dimensions in data/art/design.json. Needle sweep, airspeed and altitude correspond to rig_settings and src/art/controls.hpp. KTS uses the international nautical mile of 1852 metres. Colours are original sRGB.",
+  "export_date":"2026-12-30",
   "maps":{
     "Graphite":"powder","Cabin":"powder","Rubber":"hide","Shadow":"hide",
     "Chrome":"forged","Amber":"hide","Cream":"hide","Visor":"polished"
@@ -21,6 +22,11 @@
   },
   "canopy":{"segments":44, "stud_angles":[0.12,0.34,0.56,0.78,1.00,1.221,1.439]},
   "helmet":{
+    "flight_palette":{
+      "Visor":["264b68",0.49,0.145],
+      "PilotIris":["8a4e2a",0.05,0.23],
+      "Glint":["ffecca",0.02,0.2,"light",0.67]
+    },
     "segments":44,"rings":16,"visor_columns":36,"visor_rows":12,
     "joint_segments":22,"cup_segments":32,"hub":[0.246,-0.078,0.011],
     "foam":[0.171,-0.064,0.006],"foam_radius":[0.055,0.119,0.142],

@@ -29,6 +29,60 @@ The preliminary M3 player uses [distance thresholds with hysteresis](../../src/w
 
 For the cloud and mist review, study the skydive and space station drop only in the owner’s [HoldMyHand Git repository](https://github.com/creditunionfruitfly/holdmyhand). Keep the repository read-only. Compare the depth, light and motion of each layer during descent. Use the sequences for visual reference only and build the game’s effects with original assets.
 
+## Tree shapes in Act One
+
+The first low projection over the eastern cove showed crossing sheets of leaves nearly reaching the ground. They hid the trunks. The [new stands](../../src/world/foliage.cpp) put shorter sprays around the shoulder and flatter tufts above it. That exposes the forks and the gaps between the stems. From above, solid crowns with a [broadleaf map](../../src/world/bark.hpp) hold the mass of each grove even when the individual leaflets become too small to resolve.
+
+At the airfield the first palm masks merged into broad paddles nearby and vanished entirely at the two coarsest individual mip levels. Inspect the broken edges against the bright sky from the taxi lane. Follow the same row into the distance. Each folded frond flattens onto the same outer UV edges as it recedes. The last palm tiles retain the stem at the alpha threshold. The trunk uses continuous tapered rings with horizontal scars. Look for upright fissures on the hardwoods.
+
+The [stage](../../src/world/levels.hpp) chooses the simpler triangle lists for each view using a surface error in metres. Shadows use the same lists with their own texel scale. Stands with enough trees split into four sectors. The crowns stay out to [18.4 km](../../data/world/foliage.json), beyond the district cut for the individual branches and fronds. Compare the shape of the base against the edge of the runway and the lake water. The original planting points and swept volumes are unchanged.
+
+### Repeating the measurement
+
+Build the review tool as below, then run `python -B tools/map/review.py eola --levels`. Repeat for `tampa`, `skyway` and `fort`. Each run checks UV area, winding and the material boundaries of every alternate index list. The pinned stage then selects the meshes over a [fixed descent and climb](../../data/world/review.json) on the CPU. The tool rejects a reversal in detail on either pass.
+
+| Plantings, triangles before culling | 3,000 m | 780 m | 55 m |
+| --- | ---: | ---: | ---: |
+| Fort Loofah | 93,986 | 154,178 | 185,336 |
+| Skyway approach | 7,368 | 12,144 | 16,128 |
+| Tampa riverfront | 40,768 | 58,126 | 63,952 |
+| Lake Eola and reeds | 43,800 | 57,036 | 59,460 |
+
+These are local measurements with a 1,280 × 720 viewport and 60° vertical lens. The camera looks toward each group's origin from the south. The figures include every planting batch admitted to that view by the test. The player's visibility, actual camera, terrain streaming and GPU cost require a separate flight review. The projection used to inspect leaf shapes omits the player's lighting, wind, shadows and reflections.
+
+## Western landing
+
+From the center of Lake Eola look west toward the three slips. A projection along the first timber apron showed a gap of turf between it and the path. A short stone threshold now climbs to the walk between two lamps. The gaps in the reeds keep the lake access clear. The [lanterns](../../src/world/lakeside.hpp) have metal frames and glowing panes. Their warm color costs no separate lights. Check the bench slats and sealed timber from the bank and the run of the paving joints on approach.
+
+The Lake Eola model contains the streets, courts, basin, path, seating, lights and landing. It selects 55,540 triangles at 3,000 m, 57,916 at 780 m and 63,592 at 55 m on the same [CPU flight](#repeating-the-measurement). Buildings and trees are measured separately.
+
+## Reading the skyline
+
+The first close projection along the river at Tampa showed dark plinths with no doors. The [entries](../../src/world/arcades.hpp) now follow the grade beneath the measured towers in both districts. Tall glazed bays and pairs of doors sit under projecting rain covers. Each opening replaces part of the stone wall so a second surface cannot shimmer through the pane. Look for warm rooms among the cooler windows at dusk and the brighter horizontal lines of the awnings at noon.
+
+Bank over a flat roof and look for the lip along the perimeter, pressed seams on the access rooms, hooded vents and six pitched blades in the [condensers](../../src/world/roofwork.hpp). Climb away in the same light. The outer rim of each fan becomes simpler, followed by the fine ribs and ledges. The towers retain their footprints, stepped profiles and [curtain wall maps](../../src/world/downtown.cpp). Equipment and shading details remain decorative. Collision uses the existing surveyed masses.
+
+| Buildings, triangles before culling | 3,000 m | 780 m | 55 m |
+| --- | ---: | ---: | ---: |
+| Tampa skyline and fixtures | 18,960 | 42,424 | 53,892 |
+| Orlando skyline and fixtures | 16,070 | 36,460 | 46,556 |
+
+The [same flight](#repeating-the-measurement) drives both groups. Each district shares one set of glazing maps between the entries and upper floors. Four sectors let the stage choose different levels across a district on the same approach.
+
+## The main span
+
+Start at the southwest approach in golden light. Frame the orange-yellow stays against the sky, keep the channel clear of action and approach the center of the 55 m opening. Inspect the shadow under the deck, the lighter shoulder where the web meets the slab and the rhythm of the seams. On the return pass, check the wet stones around the pylon bases, the metal collars at each end of the stays and the change from single to paired boxes toward shore. The [source drawing and photo](tampa-bay.md#reference-photos) are references for the silhouette.
+
+The [three sections of the crossing](../../src/world/deck_finish.hpp) select their own level but retain a full perimeter at the joins. Climb out while looking back at each join. Watch for a thin opening in the deck, and check that the fan of stays reads continuously on a moving camera. The crossing and its fittings together select 112,332 triangles at 3,000 m, 135,746 at 780 m and 151,566 at 55 m on the [CPU flight](#repeating-the-measurement). The distant view at 6,800 m selects 92,018.
+
+In the 960 × 540 Low approach, the yellow stays broke into dotted lines about 485 m before the crossing. For distant side views, [a filtered fan](../../src/world/stay_fan.hpp) follows the same 84 centerlines. It replaces the round jackets with one 1,008-triangle draw. The numbers above include the round jackets. Fly through the transition both ways, then look along the span. Check for an unbroken silhouette at 485 m and a clear view of the shoulder and panel seams at 62 m.
+
+## Training island
+
+The first close projection at the training island showed a blank tail on each tug and upright posts protruding well above the tower handrail. The current [fixtures](../../src/world/structures.cpp) have bumpers, grilles and lamps, and the railing closes at hand height. Use the [apron walk](fort-loofah.md#apron-walk) for the shutters, windows, gables and tapered sleeve. A climb should simplify the railings, fans and window fittings before the citrus stripe recedes.
+
+The facilities alone select 17,630 triangles at 3,000 m, 23,514 at 780 m and 34,760 at 55 m on the [CPU flight](#repeating-the-measurement). An oblique climb past the windsock briefly brings the cloth closer while the hangars recede. The review checks the direction of each draw's level change against its own camera depth so the other buildings cannot hide a reversal.
+
 ## Static geometry in Blender
 
 The optional [review tool](../../tools/map/review.cpp) calls the same mesh builders as the player. The [packer](../../tools/map/review.py) preserves positions, normals, UVs, tangent frames, vertex colors, lamp emission and material maps in [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) with [emission strength](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md) for bright lamps.
@@ -44,6 +98,6 @@ python -B tools/map/review.py tampa
 
 If using a separate renderer checkout, pass its pinned source folder with `-DRENDERER=...` on the second line. Choose `fort`, `skyway`, `tampa` or `eola` on the last line. Import the resulting `.glb` in Blender at metre scale in an empty scene. Open Material Preview and inspect the imported groups individually before comparing their contact points together.
 
-A Blender 5.3.1 background import of the four files retained 16 mesh groups, 555,158 triangles and all 69 embedded images. Mesh validation, UVs, vertex colors, material slots and unpacked image pixels passed inspection. This checks the handoff. The in-game comparisons above still require moving footage.
+An earlier M3 Blender 5.3.1 background import of the four files retained 16 mesh groups, 555,158 triangles and all 69 embedded images. Mesh validation, UVs, vertex colors, material slots and unpacked image pixels passed inspection. This checks the handoff. The in-game comparisons above still require moving footage.
 
 The origins are the runway, bridge, downtown and lake reference points. The review includes static district geometry. Streamed land outside those groups, sky, atmospheric perspective, moving water, wakes, steam and live distance changes belong to the player comparison. Leave review files in the ignored `art/map/raw/` directory.

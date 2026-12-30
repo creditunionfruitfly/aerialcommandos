@@ -1,10 +1,12 @@
 #include "encounter.hpp"
+#include "campaign.hpp"
 #include "ai_training.hpp"
 #include "duck_data.hpp"
 #include "gag_data.hpp"
 #include "gag_limits.hpp"
 #include "handling.hpp"
 #include "juice_data.hpp"
+#include "sortie_data.hpp"
 #include "wet_flight.hpp"
 #include <algorithm>
 #include <cmath>
@@ -35,8 +37,9 @@ void begin(Encounter& f, Beat beat, glm::vec3 origin) {
         f.vessels[2].path = 2;
         f.hud.waypoint = f.vessels[1].position;
     }
-    if ((beat == Beat::range || beat == Beat::parade) && !f.secret && !f.vessels[3].active)
-        f.vessels[3] = inflatable(Kind::duck, duck::secret - origin, duck::body_m * duck::secret_scale, true);
+    auto& toy = slot(f.vessels, int(sortie_data::duck_slot));
+    if (beat != Beat::departure && !f.secret && !toy.active)
+        toy = inflatable(Kind::duck, duck::secret - origin, duck::body_m * duck::secret_scale, true);
     f.hud.target = f.hud.chamber = -1;
     f.hud.hasLead = false;
     f.stock.lock = 0;
@@ -93,6 +96,7 @@ void mission(Encounter& f, const State& player, const Environment& world) {
         fail(f, Reason::timeout, player.position);
         return;
     }
+    campaign::discover(f, player);
     ++f.beatTicks;
     if (f.beat == Beat::departure && player.liftedOff)
         checkpoint(f, Beat::range, player.position, origin);
@@ -167,6 +171,7 @@ void bottle(Encounter& f, const State& player, bool order) {
 
 Encounter wetFeet(State& player, Beat from) {
     Encounter f;
+    f.mission = 1;
     f.campaign = f.tanker = true;
     f.juiceBox = ai_training::juice_box;
     f.secondsLeft = wet_flight::limit_s;
@@ -205,6 +210,29 @@ void combat(Encounter& f, State& player, const CombatInput& input, const Environ
     if (f.result != Result::flying) return;
     ++f.ticks;
     if (f.sinceHit < play::ticks(gag_limits::since_hit_s)) ++f.sinceHit;
+    if (f.mission >= campaign::swans) {
+        // A precision chase is entirely quiet, including outside the bridge
+        // protection radius. The gate checks still run inside it.
+        const bool quiet = campaign::survey(f) || world.noBail;
+        if (world.noBail) {
+            for (auto& shot : f.shots) shot.active = false;
+            f.stock.lock = 0;
+            f.stock.lockTicks = 0;
+            f.hud.incoming = false;
+        } else if (!quiet) {
+            play::inflatables(f, world, terrain);
+            campaign::defend(f, player);
+            play::fire(f, player, input, world, terrain);
+            campaign::releaseGuide(f, player);
+        } else if (f.mission == campaign::submarine) {
+            play::inflatables(f, world, terrain);
+            play::service(f, player);
+        }
+        const auto before = f.beat;
+        campaign::progress(f, player, world);
+        play::bottle(f, player, quiet || input.order || before != f.beat);
+        return;
+    }
     const bool out = (f.sparring || f.campaign) &&
                      rangeMargin(player.position + (runway::center - world.runwayCenter)) < 0;
     if (world.noBail || out) {

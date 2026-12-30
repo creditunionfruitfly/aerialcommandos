@@ -76,4 +76,22 @@ assert.deepEqual(convoy.peaks.rise, { frame: 1678, fraction: 1 })
 assert.deepEqual(convoy.peaks.drop, { frame: 1679, fraction: 1 })
 assert.ok(partial.report().general.issues.includes(1686))
 assert.equal(partial.report().general.windows.at(-1).end, 1686)
+// The broadcast and the room use a second, shorter edit. The red and
+// luminance windows continue across a cut, including a partial scan.
+const keys = JSON.parse(readFileSync('data/art/keys.json', 'utf8'))
+const lastKeys = keys.markers.K01_Keys[1]
+const change = new Scan(lastKeys - 3)
+for (const frame of [black, visible, black, visible, black, visible, black, visible, black]) change.push(frame)
+const across = change.report(keys.markers)
+assert.deepEqual(across.shots.map(s => [s.name, s.first, s.last]),
+  [['K01_Keys', lastKeys - 3, lastKeys], ['K02_Screen', lastKeys + 1, lastKeys + 5]])
+assert.equal(across.ok, false)
+assert.deepEqual(across.general.issues, [lastKeys + 5])
+const tail = new Scan(keys.black - 1)
+tail.push(visible)
+for (let i = keys.black; i <= keys.end; ++i) tail.push(black)
+const ending = tail.report(keys.markers)
+assert.ok(ending.ok)
+assert.deepEqual(ending.shots.map(s => [s.name, s.last]), [['K07_Sigh', keys.end]])
+assert.equal(ending.shots[0].peaks.drop.frame, keys.black)
 console.log('Flash scan checks contrast, color boundaries, partial cuts and peak white area')

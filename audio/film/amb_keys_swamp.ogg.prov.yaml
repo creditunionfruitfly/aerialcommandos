@@ -1,0 +1,24 @@
+author_role: sound
+date: '2026-12-30'
+edits: Frogs at the dock. Stereo with overlapped edges.
+license: generated-sound
+prompt: '{"seconds":36,"caption":{"description":"Three original stereo field recording takes of the same Florida Keys
+  mangrove inlet at sunset, natural ambience alone. Each is its own sustained bed, steady level, with quiet water at a
+  wooden dock, crickets, distant tiny frog calls and a soft distant outboard boat. No speech, no score. Intimate cinematic
+  sound, no startling events. Keep loop points unremarkable."},"sections":[{"start":0,"end":12,"description":"Small warm
+  wavelets lapping the pilings, insects in the mangroves, a tree frog answers, low outboard motor receding softly across
+  the water."},{"start":12,"end":24,"description":"Small warm wavelets lapping the pilings, insects in the mangroves,
+  a tree frog answers, low outboard motor receding softly across the water."},{"start":24,"end":36,"description":"Small
+  warm wavelets lapping the pilings, insects in the mangroves, a tree frog answers, low outboard motor receding softly
+  across the water."}]}'
+ranges:
+  dock:
+  - 24.5
+  - 35.85
+role: sound
+samples: 2016000
+sha256: b1b2f6c04a2ac3a14cdeae98144690af3a7a9c0f7e4aa05d2b563ef55a55554c
+source: Original sessions for Meanwhile, in the Florida Keys…
+take:
+- keys_marsh
+tool: Sound by OpenAI and tools/audio/keys.py

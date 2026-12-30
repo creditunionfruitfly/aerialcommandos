@@ -142,24 +142,7 @@ struct Coverage {
 
 // Inspect what the chart selection really loads, including the view from
 // the air start south of each pin. Flight timing is tested separately.
-const Spec& settle(Stream& stream, Projected p) {
-    const auto deadline = std::chrono::steady_clock::now()+std::chrono::seconds(30);
-    for (int ready = 0; ready < 2;) {
-        stream.update(p);
-        if (streaming().misses) throw std::runtime_error(streaming().lastMiss);
-        if (std::chrono::steady_clock::now() > deadline) throw std::runtime_error("Chart tiles did not settle");
-        ready = streaming().pending ? 0 : ready+1;
-        std::this_thread::yield();
-    }
-    const Spec* finest = nullptr;
-    for (const auto& tile : storage::catalog()) {
-        if (p.east < tile.west || p.east > tile.east() || p.north < tile.south() || p.north > tile.north) continue;
-        if (!atlas().contains(tile)) throw std::runtime_error("Missing " + tile.filename() + " under chart pin");
-        if (!finest || tile.spacing < finest->spacing) finest = &tile;
-    }
-    if (!finest) throw std::runtime_error("Chart pin is outside Florida");
-    return *finest;
-}
+using test::settle;
 
 const Spec& arrive(Stream& stream, glm::vec3 at) {
     return settle(stream,projected(at,fort()));

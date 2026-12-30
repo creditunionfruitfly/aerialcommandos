@@ -111,7 +111,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("district", choices=["fort", "skyway", "tampa", "eola"])
     parser.add_argument("--tool", type=Path, default=RAW / "review-build/world-review")
+    parser.add_argument("--levels", action="store_true", help="Check all levels on the CPU stage without exporting")
     args = parser.parse_args()
+    if args.levels:
+        subprocess.run([args.tool, args.district, "--levels", ROOT / "theaters/florida"], check=True)
+        raise SystemExit
     RAW.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=RAW) as folder:
         handoff = Path(folder) / "batches"

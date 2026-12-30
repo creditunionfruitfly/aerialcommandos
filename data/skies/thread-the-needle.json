@@ -1,0 +1,11 @@
+{
+  "_source": "Golden hour from README The campaign and docs/references/tampa-bay.md. Art direction values on the Wet Feet date, in RaySynapse open-sky units. A low western sun catches the stays. Keep the channel and the underside of the span readable in a northeast pass.",
+  "year": 2026, "month": 6, "day": 21, "hour_utc": 23.85,
+  "visibility_m": 61000, "haze_microns": 1.36,
+  "haze_height_m": 575, "haze_slope": 0.31,
+  "cirrus": 0.18, "cover": 0.11, "base_m": 1540, "depth_m": 675,
+  "groups": 0.83, "size": 0.45, "ragged": 0.62, "shear": 0.39,
+  "wind_east_mps": 3, "wind_south_mps": 2, "seed": 7,
+  "silver": 1.1, "dusk": 1.04, "horizon_glow": 0.98,
+  "manual_gain": 1.95, "auto_ev": 0.06
+}

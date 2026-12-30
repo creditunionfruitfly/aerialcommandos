@@ -1,0 +1,39 @@
+{
+  "_source": "World Artist design values for ordinary developed cover in docs/references/free-flight.md, orlando.md and tampa-bay.md. All lots, buildings and trees are fictional. Decorative roof ridges, vents and tree tops stay below Easy clearance in data/flight/easy.json minus the flight radius in ground.json. Spacing and roof footprints follow the original two metre parcel drawing in ground.json. Heights and widths in metres, colors in linear light.",
+  "layout": {
+    "sectors": 8, "iterations": 7, "error_m": 0.41,
+    "show_below_m": 1410, "hide_above_m": 1670, "resident_mib": 10,
+    "full_m": 565, "end_m": 977, "refresh_m": 153, "vertical": 0.652,
+    "minimum": 0.215, "feather_m": 185,
+    "built_fraction": 0.53, "dry_m": 0.8, "grade_m": 1.92,
+    "road_margin_m": 1.8, "park_margin_m": 34, "stem_margin_px": 0.24,
+    "crown_scale": 0.68, "canopy_sides": 5, "wood_sides": 3
+  },
+  "shape": {
+    "house_m": [3.47,4.23,6.43], "upper_fraction": 0.19,
+    "shop_min_m": 5.98, "shop_max_m": 7.5, "tree_cap_m": 8.82, "footing_m": 2.9,
+    "pitch": 0.308, "ridge": 0.584, "max_rise_m": 2.37,
+    "plant_size": [0.206,1.35,0.162], "plant_shift": 0.346,
+    "oak": [1.73,1.91,0.622], "branch": [0.235,0.405,0.818],
+    "profile": [0.729,1,0.71], "bend": [0.238,-0.148,0.227],
+    "leaf_ring": [0.206,0.477,0.274], "jitter": 0.126, "wood_rise": 0.538,
+    "tone": [0.41,1.39,0.906],
+    "bole": 0.062, "taper": 0.56, "skirt": 0.264,
+    "shade": 0.446, "soffit": 0.833, "base": 0.324
+  },
+  "map": {
+    "cell_px": 128, "border": 0.036, "relief": 1.48, "varnish": 0.95,
+    "gable": [0.782,0.399,0.221], "timber": [0.364,0.21,0.143],
+    "slate": [0.484,0.519,0.54], "white": [0.818,0.82,0.787],
+    "shell": [0.906,0.825,0.669], "sage": [0.592,0.743,0.683],
+    "leaf": [0.146,0.263,0.081], "pine": [0.077,0.176,0.109],
+    "pane": [0.126,0.24,0.302], "rail": [0.442,0.396,0.326],
+    "join": 0.159, "ridge_height": 0.129, "roof_rows": 18, "roof_tiles": 29,
+    "shed_bays": 11, "bays": 5, "spandrel": 0.483, "glass_matte": 0.321,
+    "sash": 0.092, "lintel": 0.806, "casement": 0.319,
+    "rib_count": 22, "rib_depth": 0.37, "wall_grain": 0.104,
+    "speck": 0.067, "ambient": 0.34, "leaf_a": 7, "leaf_b": 21,
+    "leaf_c": 48, "leaf_tint": 0.82, "leaf_height": 0.39,
+    "shingle": 0.778, "mortar": 0.49, "bright": 0.923
+  }
+}

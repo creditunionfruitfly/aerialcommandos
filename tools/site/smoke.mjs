@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
+import { quickFlight } from '../qa/scenario.mjs'
 import { hosting, serve } from './serve.mjs'
 import sizes from '../../data/art/icon.json' with { type: 'json' }
 
@@ -12,6 +13,11 @@ try {
   assert.equal(url.pathname, hosting.base)
   browser = await chromium.launch({ channel: 'chromium' })
   const page = await browser.newPage()
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname
+    if (/\/(bath-times-over|meanwhile-in-the-keys)\.(en\.vtt|mse\.json|mp4)$/.test(path))
+      failures.push('Unexpected feature download at startup ' + path)
+  })
   page.on('pageerror', error => failures.push(error.message))
   page.on('requestfailed', req => failures.push(req.url() + ' ' + req.failure()?.errorText))
   page.on('response', res => {
@@ -36,12 +42,14 @@ try {
   const status = await page.evaluate(() => ({ state: game.state, support: game.support, error: game.error }))
   if (status.state === 'playing') {
     assert.ok(await page.locator('#view').isVisible())
-    await page.keyboard.press('Space')
+    const title = await page.evaluate(() => window.game.snapshot())
+    assert.equal(title.game.page,'title')
+    await quickFlight(page)
     const limit = Date.now()+30000
     let flight
     do {
       flight = await page.evaluate(() => window.game.snapshot())
-      assert.ok(Date.now()<limit,'Easy did not reach flight')
+      assert.ok(Date.now()<limit,'Easy did not reach flight, last page '+flight.game.page+', mode '+flight.game.mode+', tick '+flight.game.ticks)
     } while(flight.game.mode!=='easy'||!flight.game.ticks||!(flight.game.speed_mps>0))
     if (process.env.EXPECT_COMMIT) assert.equal(flight.game.commit, process.env.EXPECT_COMMIT)
     console.log('Easy flight', flight.game.commit, flight.game.position)
@@ -72,17 +80,20 @@ try {
     assert.equal(part.headers()['content-length'],'32')
     assert.match(part.headers()['content-range'],/^bytes 0-31\/\d+$/)
   }
-  if (JSON.parse(readFileSync('data/flags.json')).defaults.opening_film) {
+  const features = []
+  if (JSON.parse(readFileSync('data/flags.json')).defaults.opening_film) features.push('bath-times-over')
+  if (JSON.parse(readFileSync('data/film-release.json')).keys) features.push('meanwhile-in-the-keys')
+  for (const stem of features) {
     // The title does not download the movie. Verify delivery and seeking
     // separately, including on a runner that cannot create a WebGPU device.
-    const vtt = await page.request.get(new URL('bath-times-over.en.vtt', url).href)
+    const vtt = await page.request.get(new URL(stem + '.en.vtt', url).href)
     assert.equal(vtt.status(), 200)
     assert.match(vtt.headers()['content-type'], /text\/vtt/)
     assert.match(await vtt.text(), /^WEBVTT/)
-    const index = await page.request.get(new URL('bath-times-over.mse.json', url).href)
+    const index = await page.request.get(new URL(stem + '.mse.json', url).href)
     assert.equal(index.status(), 200)
-    assert.deepEqual(await index.json(), JSON.parse(readFileSync('film/out/bath-times-over.mse.json')))
-    const movie = await page.request.get(new URL('bath-times-over.mp4', url).href, { headers: { Range: 'bytes=0-31' } })
+    assert.deepEqual(await index.json(), JSON.parse(readFileSync('film/out/' + stem + '.mse.json')))
+    const movie = await page.request.get(new URL(stem + '.mp4', url).href, { headers: { Range: 'bytes=0-31' } })
     assert.equal(movie.status(), 206)
     assert.match(movie.headers()['content-type'], /video\/mp4/)
     assert.match(movie.headers()['content-range'], /^bytes 0-31\/\d+$/)

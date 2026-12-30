@@ -28,19 +28,25 @@ class Florida {
   private:
     TerrainSurface ground_;
     WaterSurface water_;
-    engine::stage::Object island_, buildings_, vegetation_;
-    engine::stage::Object bridge_, fittings_, shade_, harbor_, boulevard_, towers_, roofs_;
+    struct Woodland {
+        engine::stage::Object canopy, foliage;
+        bool crownVisible = false, leavesVisible = false;
+    };
+    Woodland airfield_, causeway_, boulevard_, grove_;
+    engine::stage::Object island_, buildings_;
+    engine::stage::Object bridge_, stayCover_, fittings_, harbor_, towers_, roofs_;
     engine::stage::Object bath_, garden_;
     engine::stage::Model parkModel_;
-    engine::stage::Object park_, grove_, lakefront_, lakefrontRoofs_;
+    engine::stage::Object park_, lakefront_, lakefrontRoofs_;
     Steam steam_;
-    bool parkVisible_ = false, groveVisible_ = false;
+    bool parkVisible_ = false;
     bool quartersVisible_ = false, rooflineVisible_ = false;
     bool bathVisible_ = false, gardenVisible_ = false;
     glm::vec3 origin_{0.f};
-    bool spanVisible_ = false, fittingsVisible_ = false, shadeVisible_ = false;
-    bool harborVisible_ = false, boulevardVisible_ = false;
+    unsigned cableDraw_=0;
+    bool spanVisible_ = false, fittingsVisible_ = false, filtering_=false;
+    bool harborVisible_ = false;
     bool towersVisible_ = false, roofsVisible_ = false;
-    bool baseVisible_ = true, nearVisible_ = true;
+    bool baseVisible_ = true;
 };
 } // namespace world

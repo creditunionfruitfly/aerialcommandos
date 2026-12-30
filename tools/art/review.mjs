@@ -1,9 +1,10 @@
 // Read the very same bytes that will be copied to models/. No Blender install needed.
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
-import { inspectFlight, inspectInstruments } from './geometry.mjs'
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { reviewLivery } from './markings.mjs'
+import { decode, inspectFlight, inspectInstruments } from './geometry.mjs'
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -90,7 +91,7 @@ export function review(bytes, type = 'tangent') {
   const vertices = inspectFlight({ gltf: g, binary })
   inspectInstruments({ gltf: g, binary }, finish.instruments)
   const joints = g.skins[0].joints.map(i => g.nodes[i].name)
-  const paired = ['elevon', 'rudder', 'flap', 'eye', 'cheek', 'upperarm', 'forearm', 'hand', 'thigh', 'shin', 'foot']
+  const paired = ['elevon', 'rudder', 'flap', 'eye', 'ear', 'cheek', 'upperarm', 'forearm', 'hand', 'thigh', 'shin', 'foot']
   const names = ['root', 'gear', 'gear_doors', 'nozzle', 'airbrake', 'belt', 'canopy', 'stick', 'pedals',
     'throttle', 'needle_height', 'needle_speed', 'needle_rpm', 'needle_heading', 'head', 'jaw',
     'bottle', 'cap', 'fill', ...paired.flatMap(name => [name + '_L', name + '_R'])]
@@ -103,6 +104,9 @@ export function review(bytes, type = 'tangent') {
   const face = g.meshes[node.mesh]
   assert.deepEqual(new Set(face.extras.targetNames), new Set(pilotKeys))
   assert.ok(face.weights.every(n => n === 0), 'The face must be neutral in the bind pose')
+  for (const name of ['PilotIris', 'Glint']) {
+    assert.ok(face.primitives.some(p => g.materials[p.material].name === name), type + ' missing ' + name)
+  }
   face.extras.targetNames.forEach((key, i) => {
     const deltas = face.primitives.map(p => g.accessors[p.targets[i].POSITION])
     assert.ok(deltas.some(a => a.max.some((v, j) => v !== 0 || a.min[j] !== 0)), 'Empty shape ' + key)
@@ -185,14 +189,73 @@ export function review(bytes, type = 'tangent') {
 
 const fleet = json('data/art/vessels.json')
 
+function reviewFlightRig (g, binary, name, joints, controls, primitives) {
+  const attached = new Set()
+  let gusset = false
+  for (const { attributes: attrs } of primitives) {
+    const ids = decode(g, binary, attrs.JOINTS_0)
+    const weights = decode(g, binary, attrs.WEIGHTS_0)
+    assert.equal(ids.length, weights.length)
+    for (const [i, row] of weights.entries()) {
+      assert.ok(Math.abs(row.reduce((a,b) => a+b) - 1) < 1e-5)
+      const parents = ids[i].filter((id, k) => row[k] > 0).map(id => joints[id].name)
+      for (const parent of parents) attached.add(parent)
+      if (parents.includes('front') && parents.includes('rear')) gusset = true
+    }
+    for (const key of ['NORMAL', 'TEXCOORD_0', 'POSITION'])
+      assert.equal(decode(g, binary, attrs[key]).length, ids.length)
+  }
+  for (const key of controls)
+    if (key !== 'root') assert.ok(attached.has(key), name + ' has an unweighted ' + key)
+  const from = label => json('data/missions/' + label + '.json')
+  const { swan, guide, big_peel: sub } = fleet.hulls
+  if (name === 'guide') {
+    assert.ok(![...attached].some(n => n.startsWith('rack_')), 'Guide cannot carry stores')
+    assert.equal(guide.body[0], from('thread-the-needle').flight.guide_radius_m)
+  } else if (name === 'swan') {
+    const [solo, pair, finale] = from('swan-song').beats
+    for (const target of [...solo.wave, ...pair.wave]) assert.equal(swan.body[0], target.radius_m)
+    assert.ok(finale.wave[0].radius_m > swan.body[0])
+  } else if (fleet.boats[name]) {
+    const { pressure } = json('data/weapons.json')
+    const plan = from(name === 'barge' ? 'high-tide' : 'going-bananas')
+    const poses = plan.beats.flatMap(b => b.wave ?? []).filter(v => v.kind === name)
+    assert.ok(poses.length, name + ' missing from the water course')
+    for (const { radius_m: radius } of poses) {
+      if (name === 'barge') {
+        for (const [i, key] of ['front', 'rear'].entries())
+          assert.deepEqual(fleet.hulls.barge[key], [radius, 0, (1-2*i)*radius*pressure.chamber_spacing, 0])
+      } else assert.deepEqual(fleet.hulls.peelboat.body, [radius, 0, 0, 0])
+    }
+    if (name === 'barge') assert.ok(gusset, 'The two pressure bags need a flexible joint')
+    const deck = joints.find(j => j.name === (name === 'barge' ? 'front' : 'body'))
+    const seated = deck.children.map(i => g.nodes[i].name)
+    const moving = g.animations.find(a => a.name === 'idle').channels.map(c => g.nodes[c.target.node].name)
+    for (const key of ['crew', ...fleet.boats[name].controls]) {
+      assert.ok(seated.includes(key), name + ' floating ' + key)
+      if (key !== 'propeller') assert.ok(moving.includes(key), name + ' missing motion on ' + key)
+    }
+  } else if (name === 'big_peel') {
+    const { pressure } = json('data/weapons.json')
+    const [{ radius_m: radius }] = from('going-bananas').beats.at(-1).wave
+    for (const [i, key] of ['front','center','rear'].entries())
+      assert.deepEqual(sub[key], [radius, 0, (1-i)*2*radius*pressure.chamber_spacing, 0])
+  }
+}
+
 export function reviewVessel(bytes, name) {
-  const { gltf: g } = parse(bytes)
+  const { gltf: g, binary } = parse(bytes)
   assert.ok(bytes.length <= fleet.max_bytes, name + ' exceeds the transfer budget')
   const hulls = fleet.hulls[name]
   const joints = g.skins[0].joints.map(i => g.nodes[i])
   const required = ['root', ...Object.keys(hulls)]
   if (name !== 'duck') required.push('crew', 'wave')
-  if (['pith', 'juicebox', 'rindcraft', 'peelboat'].includes(name)) required.push('propeller')
+  const boat = fleet.boats[name]
+  if (boat) required.push(...boat.controls)
+  if (['pith', 'juicebox', 'rindcraft', 'big_peel'].includes(name)) required.push('propeller')
+  if(name==='swan') required.push('neck','wing_L','wing_R','crown')
+  if(name==='big_peel') required.push('periscope','rudder','captain','mate')
+  if(name==='guide') required.push('elevon_L','elevon_R','rudder_L','rudder_R','canopy','nozzle')
   for (const key of required) assert.ok(joints.some(n => n.name === key), name + ' missing ' + key)
   for (const [key, [, x, y, z]] of Object.entries(hulls)) {
     const joint = joints.find(node => node.name === key)
@@ -204,7 +267,15 @@ export function reviewVessel(bytes, name) {
   assert.ok(primitives.length <= fleet.max_draws, name + ' exceeds the draw budget')
   for (const p of primitives) for (const key of ['NORMAL', 'TEXCOORD_0', 'JOINTS_0', 'WEIGHTS_0'])
     assert.ok(p.attributes[key] !== undefined, name + ' missing ' + key)
-  assert.ok(g.images.length === 1 && g.images[0].bufferView !== undefined && !g.images[0].uri)
+  const mapped = boat?.maps ?? (fleet.theater[name] ? ['Panel'] : [])
+  assert.equal(g.images.length, 1 + mapped.length * 2, name + ' maps')
+  assert.ok(g.images.every(im=>im.bufferView!==undefined&&!im.uri))
+  if (mapped.length) reviewFlightRig(g, binary, name, joints, required, primitives)
+  for (const paint of mapped) {
+    const panel = g.materials.find(m => m.name === paint)
+    assert.ok(panel?.normalTexture && panel.pbrMetallicRoughness.baseColorTexture)
+    assert.ok(panel.pbrMetallicRoughness.metallicRoughnessTexture)
+  }
   return { draws: primitives.length, bytes: bytes.length }
 }
 
@@ -359,7 +430,8 @@ export function reviewStatic (bytes, name) {
 
 function publish(name) {
   const source = 'art/export/' + name + '.glb'
-  const destination = 'models/' + name + '.glb'
+  const zone = fleet.theater[name]
+  const destination = (zone ? 'theaters/'+zone+'/' : '')+'models/'+name+'.glb'
   let bytes = readFileSync(source)
   // CI fetches only the model paths the starter imports. Validate their actual
   // bytes against the original artist export even in a pointer-only checkout.
@@ -370,6 +442,7 @@ function publish(name) {
     assert.equal(bytes.length, Number(pointer[2]), destination+' size')
     assert.equal(createHash('sha256').update(bytes).digest('hex'), pointer[1], destination+' differs from '+source)
   }
+  if (Object.hasOwn(planes, name)) reviewLivery(bytes, name)
   const result = Object.hasOwn(planes, name) ? review(bytes, name) :
     name === 'marmalade' ? reviewOfficer(bytes) :
     fleet.hulls[name] ? reviewVessel(bytes, name) : reviewStatic(bytes, name)
@@ -378,6 +451,7 @@ function publish(name) {
     const out = destination + suffix
     if (existsSync(out) && readFileSync(out).equals(content)) continue
     assert.ok(!process.argv.includes('--check'), out + ' is stale. Run pnpm art.')
+    mkdirSync(dirname(out), {recursive:true})
     writeFileSync(out, content)
   }
   console.log(name, result)

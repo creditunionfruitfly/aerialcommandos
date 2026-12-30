@@ -1,5 +1,5 @@
 // After the cpu and web builds, run node tools/qa/sim.mjs [local playtest URL].
-// These two campaigns use a real WebGPU player with fresh, isolated logbooks.
+// Each flight uses a real WebGPU player with a fresh, isolated logbook.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {existsSync,writeFileSync} from 'node:fs'
@@ -78,7 +78,9 @@ async function play({inputs,ticksPerSample,hz}) {
       s=await observe()
       if(performance.now()>deadline)throw Error('No input accepted at tick '+before)
     } while(!s.result&&s.ticks===before)
-    trace.push({tick:s.ticks,at:s.position,gear:s.gear,actions:s.actions,beat:s.beat,
+    trace.push({tick:s.ticks,at:s.position,actions:s.actions,beat:s.beat,advice:s.advice,
+      gear:s.gear,gearTarget:s.gearTarget,flaps:s.flaps,flapTarget:s.flapTarget,
+      grounded:s.grounded,landed:s.landed,returning:s.returning,
       hits:s.hits,pops:s.pops,guesses:s.guesses,misses:s.misses})
     if(s.result)break
     if(s.ticks!==before+ticksPerSample)throw Error('Input cadence changed at tick '+before)
@@ -87,20 +89,120 @@ async function play({inputs,ticksPerSample,hz}) {
   return {flight:s,trace}
 }
 
+const takeoff=(power,up)=>power+' for power. Raise the nose with '+up+' at 156 kt / 80 m/s.'
+
+async function keyboardTips({state,key,select,shot}) {
+  const end=Date.now()+120000
+  let s=await state()
+  while(s.mode==='briefing'||!s.viewReady) {
+    assert.ok(Date.now()<end,'Did not reach the runway')
+    s=await state()
+  }
+  assert.ok(s.mode==='sim'&&s.grounded&&s.campaign)
+  assert.equal(s.advice,takeoff('Left Shift','S'))
+  const edit=async()=>{
+    await key('Escape')
+    await select('Options')
+    await select('Controls')
+  }
+  const resume=async()=>{
+    await key('Escape') // Options
+    await key('Escape') // Pause
+    await key('Escape') // Runway
+  }
+  await edit()
+  await select('Invert pitch')
+  await resume()
+  assert.equal((await state()).advice,takeoff('Left Shift','W'))
+
+  await edit()
+  await select('Edit bindings')
+  // Inverted pitch uses the forward part of the physical stick for nose up.
+  await select('Nose down')
+  await key('j')
+  await select('Power up')
+  await key('k')
+  await key('Escape') // Controls
+  await resume()
+  await key('k')
+  const tip=await shot('remapped')
+  assert.ok(tip.grounded&&tip.throttle>s.throttle,'Rebound power key did not move the throttle')
+  assert.equal(tip.advice,takeoff('K','J'))
+}
+
+function checkPrompts(trace,win) {
+  // RaySynapse waits briefly before switching devices. Check the takeoff roll
+  // as a whole, without adding any extra snapshots to the recorded flight.
+  assert.ok(trace.some(f=>f.grounded&&!f.landed&&f.advice===takeoff('Right trigger','stick back')),
+    'The takeoff tip did not switch to the practice stick')
+  const confirmed=f=>f.advice?.includes('Gear and flaps down')
+  for(const f of trace.filter(confirmed)) {
+    assert.deepEqual([f.gearTarget,f.flapTarget,f.gear,f.flaps],[1,1,1,1],
+      'Premature landing confirmation at tick '+f.tick)
+  }
+  if(!win)return
+  const approach=trace.filter(f=>f.returning&&!f.grounded&&!f.landed)
+  assert.ok(approach.some(f=>f.gearTarget===0&&f.advice==='Press D-pad left to lower the gear.'),
+    'No gamepad gear prompt on final')
+  assert.ok(approach.some(f=>f.gear>0&&f.flaps>0&&(f.gear!==f.gearTarget||f.flaps!==f.flapTarget)&&
+    f.advice==='Gear or flaps moving. Hold steady.'),'No partial extension warning on final')
+  assert.ok(approach.some(confirmed),'No full extension confirmation before touchdown')
+  assert.ok(trace.some(f=>f.landed&&f.grounded&&f.advice==='Wheels down. Hold D-pad right and Left trigger to stop.'),
+    'No gamepad braking prompt after touchdown')
+}
+
+async function freeFlightTips({state,key,select,shot}) {
+  await select('Free Flight')
+  await select('Flight model') // Sim keeps the new lever position after keyup.
+  await select('Air start')
+  for(const [idle,binding] of [['X'],['J','Alternate power down'],['I','Power down']]) {
+    if(binding) {
+      await key('Escape')
+      await select('Options')
+      await select('Controls')
+      await select('Edit bindings')
+      await select(binding)
+      await key(idle.toLowerCase())
+      for(let i=0;i<3;i++)await key('Escape')
+      // Restart from the same power setting with a fresh flight tip.
+      await select('Restart flight')
+    }
+    const end=Date.now()+120000
+    let s=await state()
+    while(!s.viewReady) {
+      assert.ok(Date.now()<end,'Free Flight did not start')
+      s=await state()
+    }
+    assert.ok(s.mode==='sim'&&!s.campaign&&!s.grounded&&s.gear===0)
+    assert.equal(s.advice?.trim().replace(/\s+/g,' '),'S Climb Left Shift Power '+idle+' Slow down Z Camera')
+    await key(idle.toLowerCase())
+    const after=await shot('slow-'+idle)
+    assert.ok(after.throttle<s.throttle,idle+' did not reduce power')
+  }
+}
+
 async function rehearse(browser,url,which) {
   const folder=resolve(process.env.EVIDENCE_DIR??'builds/qa/sim',which)
-  const tape=JSON.parse(execFileSync(pilot,[which],{encoding:'utf8'}))
+  const tape=which==='win'||which==='loss'?JSON.parse(execFileSync(pilot,[which],{encoding:'utf8'})):null
   const page=await browser.newPage({viewport:{width:640,height:360}})
   const {errors,skipMovie}=campaignEvents(page,movieSize(),url)
   try {
-    const {ready,state,select,shot}=controls(page,folder)
-    writeFileSync(join(folder,'pad.json'),JSON.stringify(tape))
-    await page.addInitScript(attachController)
+    const ui=controls(page,folder)
+    const {ready,state,select,shot}=ui
+    if(tape) {
+      writeFileSync(join(folder,'pad.json'),JSON.stringify(tape))
+      await page.addInitScript(attachController)
+    }
     await page.goto(url)
     await ready()
     const end=Date.now()+120000
     while(!(await state()).logbook)assert.ok(Date.now()<end,'Logbook did not open')
     assert.equal((await state()).savedCampaign,false)
+    if(which==='free') {
+      await freeFlightTips(ui)
+      assert.deepEqual(errors,[])
+      return
+    }
     await select('Campaign')
     await select('Flight model')
     await select('New Campaign')
@@ -110,6 +212,11 @@ async function rehearse(browser,url,which) {
         while((await state()).mode==='opening')assert.ok(Date.now()<end,'Opening skip did not finish')
       } finally {await page.keyboard.up('q')}
     })
+    if(!tape) {
+      await keyboardTips(ui)
+      assert.deepEqual(errors,[])
+      return
+    }
     const {flight:s,trace}=await page.evaluate(play,tape)
     writeFileSync(join(folder,'flight.json'),JSON.stringify(trace))
     const endState=await shot('finish')
@@ -118,6 +225,7 @@ async function rehearse(browser,url,which) {
     assert.equal(endState.page,'debrief')
     assert.equal(s.result,which==='win'?1:2)
     assert.equal(s.medals,which==='win'?3:0)
+    checkPrompts(trace,which==='win')
     if(which==='win') {
       assert.equal(s.pops,3)
       assert.ok(s.grounded&&s.landed)
@@ -133,7 +241,7 @@ const url=new URL(remote??local.url)
 url.search=new URLSearchParams({quality:'low',locale:'en-US'})
 const browser=await chromium.launch({headless:true,channel:'chromium'})
 try {
-  for(const which of ['loss','win'])await rehearse(browser,url.href,which)
+  for(const which of ['loss','win','keyboard','free'])await rehearse(browser,url.href,which)
 } finally {
   await browser.close()
   local?.server.close()

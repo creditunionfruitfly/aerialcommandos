@@ -1,0 +1,29 @@
+{
+  "fps": 60,
+  "size": [1280, 720],
+  "steps": [
+    {"press": ["enter", "digit1"]},
+    {"wait": true, "frames": 1600},
+    {"shot": "lake"},
+    {"wait": true, "frames": 270},
+    {"press": "up"},
+    {"wait": true, "frames": 129},
+    {"shot": "first-lock"},
+    {"wait": true, "frames": 340},
+    {"press": "up"},
+    {"wait": true, "frames": 15},
+    {"press": "right"},
+    {"wait": true, "frames": 85},
+    {"press": "up"},
+    {"wait": true, "frames": 107},
+    {"shot": "pair"},
+    {"wait": true, "frames": 186},
+    {"press": "up"},
+    {"wait": true, "frames": 63},
+    {"shot": "gold"},
+    {"wait": true, "frames": 170},
+    {"shot": "pass"},
+    {"wait": true, "frames": 430},
+    {"shot": "debrief"}
+  ]
+}

@@ -1,13 +1,13 @@
 {
   "_source": "Original design for the fictional Fort Loofah island, guided by National Park Service hardwood hammock photographs in docs/references/fort-loofah.md. No photo data. Colors in linear light, distances in metres. Crown, frond and reed silhouettes are authored mathematically. Placement and shadow margins use the commissioned runway layout.",
   "canopy": {
-    "grove_pixels": 128, "seed": 91393, "count": 1280, "clumps_low": 8, "clumps_high": 25,
+    "grove_pixels": 256, "seed": 91393, "count": 1280, "clumps_low": 8, "clumps_high": 25,
     "core_area": 0.79, "radius_low": 5.2, "radius_high": 15.2, "height_factor": 1.64,
     "height_variation": 0.23, "bark_m": 0.34, "branch_sides": 3,
     "forest_drift_m": 57, "forest_narrow_m": 28, "finger_m": 120, "turn_rad": 0.7,
     "lean": 0.161, "lower": 0.29, "shoulder": 0.56, "cap": 0.86,
-    "falloff": 0.23, "base_shade": 0.47, "underside": 0.41, "fresh": 0.45, "lobe_size": 1.28,
-    "outer_lobes": 5, "slant": 0.77, "crown_sides": 6,
+    "falloff": 0.23, "base_shade": 0.47, "underside": 0.41, "fresh": 0.45, "lobe_size": 0.68,
+    "outer_lobes": 6, "slant": 0.35, "crown_sides": 6,
     "sweep_cell_m": 80, "crown_width": 1.1, "crown_height": 0.56,
     "palm_height": 0.74, "trunk_envelope": 1.82, "stem_height": 1.12, "tilt": 0.24,
     "cedar": [0.183,0.282,0.091], "bay": [0.061,0.188,0.103],
@@ -16,9 +16,25 @@
     "clear_x_m": 186, "clear_z_m": 1190, "edge_east_m": 435, "edge_west_m": 397, "bank_limit": 0.951,
     "test_count": 16, "row_east_m": 417, "row_stagger_m": 9.7
   },
+  "structure": {
+    "_source": "Design values for original meshes and procedural surface maps, based on the habitat and canopy references in docs/references/fort-loofah.md, docs/references/tampa-bay.md and docs/references/orlando.md. Each alternate mesh keeps the planting points. The bark, twig and leaf grain scales are illustrative. The far range is chosen for tree groups viewed from a jet.",
+    "root_depth_m": 0.29, "skirt_height": 0.39, "lobe_min": 0.44, "lobe_depth": 0.73,
+    "tufts": 3, "tuft_height": 0.224, "tuft_reach": 0.29, "tuft_tilt": 0.55,
+    "palm_sheaths": 4, "sheath_width_m": 0.46, "sheath_droop_m": 1.84, "sheath_spread_m": 0.91,
+    "crown_range_m": 18400, "sector_minimum": 320,
+    "stem_sides": 6, "forks": 2, "fork_base": 0.36, "fork_radius": 0.51, "fork_reach": 0.47, "fork_top": 0.48,
+    "shoulder_rise": 0.53, "shoulder_reach": 0.72, "leaf_light": 0.82, "fold_m": 0.18,
+    "bark_repeat_m": 1.75, "crown_repeat_m": 5.9, "pixels": 128,
+    "bark_cells": 8, "bark_veins": 15, "scar_warp": 0.69, "scar_width": 0.19,
+    "bark_shade": 0.83, "scar_dark": 0.35, "bark_grain": 0.21, "bark_roughness": 0.92,
+    "canopy_cells": 13, "canopy_flakes": 34, "canopy_shade": 0.79,
+    "canopy_grain": 0.21, "canopy_depth": 0.46, "canopy_roughness": 0.89,
+    "vein_relief": 1.65, "bark_relief": 1.88, "surface_occlusion": 0.65,
+    "mid_step": 2, "high_step": 3
+  },
   "fronds": {
     "seed": 7735, "palm_min_m": 11.9, "palm_max_m": 23.4, "height_low": 0.83, "trunk_m": 0.31,
-    "frond_m": 6.8, "frond_half_width_m": 1.18, "crown_m": 0.97, "frond_pitch": 0.86,
+    "frond_m": 6.8, "frond_half_width_m": 1.18, "crown_m": 0.62, "frond_pitch": 0.86,
     "droop_min": 0.52, "droop_max": 1.53, "turn_jitter": 0.187, "tip_tint": 0.37,
     "leaf_base": [0.061, 0.159, 0.049], "sunny": [0.292,0.39,0.103], "aged": [0.274,0.19,0.04],
     "straw": [0.303,0.259,0.098], "green": [0.081,0.157,0.038],
@@ -32,7 +48,8 @@
     "tint_low": 0.49, "tint_high": 0.955, "grain": 0.057, "height": 0.34, "lip": 0.17,
     "normal_strength": 0.58, "gloss": 0.85, "soft": 0.83, "leaf_roughness": 0.78,
     "twigs": 111, "leaves": 18, "patch": 0.363, "sprig": 0.119, "leaf_major": 0.027, "leaf_minor": 0.012,
-    "tuft": 0.158, "curl": 0.791, "leaflets": 40, "inset": 0.039, "fold": 0.128, "spine": 0.011,
+    "tuft": 0.158, "curl": 0.51, "leaflets": 31, "inset": 0.039, "fold": 0.128, "spine": 0.017,
+    "leaflet_half": 0.017, "leaflet_drift": 0.20, "missing_leaflet": 0.056,
     "stalks": 63, "stalk_half": 0.017, "mown_height": 0.74, "lance": 0.44
   }
 }

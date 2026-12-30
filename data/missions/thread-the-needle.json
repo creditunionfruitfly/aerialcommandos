@@ -1,0 +1,69 @@
+{
+  "_source": "README Content rules and The campaign set a quiet precision chase, the first line is from docs/sound-bible.md. Coordinates in metres relative to sunshine-skyway from data/pois.json. X follows the bridge axis in data/world/skyway.json and -Z crosses the channel to the northeast. Height in metres above the water. All flight gates, marker extents, dialogue and tolerances are design values.",
+  "id": "thread-the-needle",
+  "theater": "tampa-bay",
+  "anchor": "sunshine-skyway",
+  "flight": {
+    "limit_s": 1080,
+    "extent_m": 12500,
+    "edge_warning_m": 1850,
+    "secret": [224,91,4610],
+    "juice_box": [0,0,0],
+    "lead_m": 725,
+    "guide_radius_m": 6,
+    "bank_limit_deg": 28,
+    "exit_m": 100
+  },
+  "briefing": [
+    {"id":"m04.brief.01","speaker":"Marmalade","caption":"Follow the lead through the gates."},
+    {"id":"m04.brief.02","speaker":"Marmalade","caption":"Weapons?"},
+    {"id":"m04.brief.03","speaker":"Commando","caption":"Off."},
+    {"id":"m04.brief.04","speaker":"Marmalade","caption":"Keep them off."}
+  ],
+  "beats": [
+    {
+      "id": "m04.bridge.01",
+      "speaker": "Honeybell",
+      "caption": "Under the bridge, Cadet. Under. The bridge is not involved.",
+      "instruction": "Follow the lead jet. Tap {down} to descend.",
+      "checkpoint": [0,106,9650],
+      "heading_deg": 0,
+      "wave": [],
+      "gates": [
+        {"at":[0,94,7320],"half_width_m":310,"half_height_m":91},
+        {"at":[0,68,5050],"half_width_m":235,"half_height_m":58},
+        {"at":[0,32,2050],"half_width_m":198,"half_height_m":28}
+      ]
+    },
+    {
+      "id": "m04.line",
+      "speaker": "Satsuma",
+      "caption": "Wings level. Hold the line.",
+      "instruction": "Level your wings. Stay centered under the main span.",
+      "checkpoint": [0,30,1730],
+      "heading_deg": 0,
+      "wave": [],
+      "gates": [
+        {"at":[0,30,0],"half_width_m":124,"half_height_m":12}
+      ]
+    },
+    {
+      "id": "m04.climb",
+      "speaker": "Satsuma",
+      "caption": "Through. Climb with me.",
+      "instruction": "Pull {up} to climb. Pass both departure gates.",
+      "checkpoint": [0,30,-170],
+      "heading_deg": 0,
+      "wave": [],
+      "gates": [
+        {"at":[0,93,-1610],"half_width_m":250,"half_height_m":66},
+        {"at":[0,213,-4370],"half_width_m":349,"half_height_m":110}
+      ]
+    }
+  ],
+  "finish": {
+    "id": "m04.finish",
+    "speaker": "Marmalade",
+    "caption": "Textbook flying."
+  }
+}

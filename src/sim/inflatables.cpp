@@ -1,4 +1,5 @@
 #include "encounter.hpp"
+#include "campaign.hpp"
 #include "frames.hpp"
 #include "fruit.hpp"
 #include "ai_training.hpp"
@@ -58,7 +59,12 @@ void pressure(Encounter& f, Vessel& v, int index) {
     ++f.popped;
     f.score += static_cast<int>(p::points_per_pop);
     emit(f, Cue::pop, v.position, index);
-    if (v.hidden) f.secret = true;
+    if (v.hidden && !f.secret) {
+        // Wet Feet also accepts a free-aim carrot hit. Its normal pop and
+        // score remain intact, and the recorder sees the same discovery.
+        f.secret = true;
+        if (f.campaign) emit(f, Cue::medal, v.position, 4);
+    }
     if (v.kind != Kind::duck) escape(f, v);
 }
 
@@ -113,6 +119,11 @@ Vessel inflatable(Kind kind, glm::vec3 position, float size, bool hidden) {
         v.heading = duck_data::facing_deg * tau / 360;
         v.hull[1] = {duck_data::head * scale, duck_data::head_m * scale};
         v.hull[2] = {duck_data::tail * scale, duck_data::tail_m * scale};
+    } else if (kind == Kind::bigPeel) {
+        v.chambers = 3;
+        v.hull[1] = v.hull[2] = v.hull[0];
+        v.hull[0].offset.z = -2 * size * p::chamber_spacing;
+        v.hull[2].offset.z = -v.hull[0].offset.z;
     } else if (kind == Kind::pith || kind == Kind::barge) {
         v.chambers = 2;
         v.hull[0].offset.z = -size * p::chamber_spacing;
@@ -132,8 +143,10 @@ void inflatables(Encounter& f, const Environment& world, const Terrain& terrain)
             if (v.fold == 1) v.active = false;
         } else {
             const auto y = v.position.y;
-            animate(v, v.kind == Kind::duck ? static_cast<float>(f.beatTicks) * tick : elapsed);
-            if (terrain.wave && (v.kind == Kind::barge || v.kind == Kind::peelboat)) {
+            if (f.mission >= campaign::swans && v.kind != Kind::duck)
+                campaign::patrol(f, v, i);
+            else animate(v, v.kind == Kind::duck ? static_cast<float>(f.beatTicks) * tick : elapsed);
+            if (terrain.wave && (v.kind == Kind::barge || v.kind == Kind::peelboat || v.kind == Kind::bigPeel)) {
                 // The same absolute wave function drives the hull, hit chambers and rendered surface.
                 const auto absolute = v.position + runway::center - world.runwayCenter;
                 const glm::vec2 at(absolute.x, absolute.z);
@@ -176,6 +189,7 @@ bool hit(Encounter& f, Shot kind, glm::vec3 from, glm::vec3 to, float reach) {
     for (int i = 0; i < count(f.vessels); ++i) {
         auto& v = slot(f.vessels, i);
         if (!v.active || v.flat) continue;
+        if (f.mission >= campaign::swans && v.hidden) continue;
         for (int n = 0; n < v.chambers; ++n) {
             const auto& part = slot(v.hull, n);
             if (part.pressure <= p::flat_threshold) continue;
@@ -198,6 +212,11 @@ bool hit(Encounter& f, Shot kind, glm::vec3 from, glm::vec3 to, float reach) {
                        kind == Shot::missile ? p::missile_leak_s : p::carrot_leak_s;
     part.pressure = std::max(0.f, part.pressure - dent);
     part.leak += leak;
+    if (f.mission == campaign::barges && vessel.kind == Kind::barge && kind == Shot::orange) {
+        // A jumbo tears through both halves of the same deck. A second
+        // barge still needs a separate, aimed drop.
+        for (int cell = 0; cell < vessel.chambers; ++cell) slot(vessel.hull, cell).leak = part.leak;
+    }
     ++f.hits;
     f.score += static_cast<int>(p::points_per_hit);
     const auto where = glm::mix(from, to, earliest);

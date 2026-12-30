@@ -26,7 +26,7 @@ The gateway from the Gulf has bends at each end and a long, fine raised section 
 
 ## Light and weather
 
-Mission 3 uses high midday light. Mission 4 uses golden-hour light from the west. A comparison with the pinned renderer's `placeSky` on 21 June 2026 gives 68.9° elevation at 97.1° bearing over Tampa at 16:00 UTC, and 11.2° at 290.8° over the main span at 23:30 UTC. These are art-direction tests. The mission sky table chooses final dates. Keep a light humid veil toward the coast without losing the cable shapes against the sky.
+Mission 3 uses high midday light. Mission 4 uses golden-hour light from the west. A comparison with the pinned renderer's `placeSky` on 21 June 2026 gives 68.9° elevation at 97.1° bearing over Tampa at 16:00 UTC, and 11.2° at 290.8° over the main span at 23:30 UTC. These are art-direction tests. The [campaign departures](coastal-light.md#campaign-departures) put the sun higher over the channel and closer to the horizon at the main span. Keep a light humid veil toward the coast without losing the cable shapes against the sky.
 
 ## Sound
 
@@ -49,6 +49,10 @@ No reference photograph is redistributed. The theater separately resamples the p
 The [bridge model](../../src/world/bridge.cpp) follows a smooth curve through [measured and adjusted offsets](../../data/world/skyway.json). The artist sampled transects every 10 m in the National Map NAIP mosaic and softened the low approaches. Alignment through the central opening remains locked to the owner’s projected point. The road continues onto both causeways. Its earthwork profiles, lane paint and fixtures are original interpretations. No real signs or logos appear.
 
 The [FDOT field report](https://fdotwww.blob.core.windows.net/sitefinity/docs/default-source/content/structures/structuresresearchcenter/final-reports/field-instrumentation-to-study-the-time-dependent-behavior-in-the-sunshine-skyway-bridge.pdf#page=5) provides pier and span spacing, deck width and depth. The [1986 engineering proceedings](https://fib-ch.epfl.ch/pubs/FIP/FIP_NewDehli1986.pdf#page=34) describe the narrower lower box and the intermediate support rhythm. The [cable maintenance paper](https://skywaybridge.com/files/081203.pdf#page=1) distinguishes 21 stays on each side of each pylon. The monitoring summary gives 181 feet of headroom, consistent with the owner’s 55 m at game precision.
+
+For the underside, study the [segment drawing and construction description](https://fdotwww.blob.core.windows.net/sitefinity/docs/default-source/content/structures/structuresresearchcenter/final-reports/field-instrumentation-to-study-the-time-dependent-behavior-in-the-sunshine-skyway-bridge.pdf#page=7) on sheets 6 and 7 of the PDF. The curved transition from deck to web sits inside a wide, thin overhang. The game repeats the cast seam every 3.6576 m, following the drawing's approximate twelve-foot segment. The [FDOT crossing photograph](https://fdotwww.blob.core.windows.net/sitefinity/docs/default-source/maintenance/str/bi/outstanding_bridges_of_florida_2020.pdf#page=4) shows the central plane of stays and describes the oval pier sections. Both sources are for viewing only.
+
+An initial low pass in a [CPU projection](approaches.md#the-main-span) made the underside read as one flat plate. The [new section](../../src/world/box_section.hpp) carries a single flat bottom beneath the main span and opens into twin boxes above the paired rows of low piers. The game uses [design values](../../data/world/skyway.json) for the intervening curves, rain shadows, cast surfaces, light brackets and stays. The collision envelope and quiet zone remain unchanged.
 
 The deck, towers, pier columns and 84 stays share their structure with the CPU sweep test. A 10 km quiet radius covers every station. The open space beneath the center span remains navigable.
 

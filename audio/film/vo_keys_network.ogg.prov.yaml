@@ -1,0 +1,32 @@
+author_role: sound
+caption_id: film.keys.network
+character: General
+date: '2026-12-30'
+edits: Mono through the television cabinet.
+license: generated-sound
+prompt: '{"caption":{"description":"In a dry close studio recording deliver the same two lines of a cartoon press statement
+  three times, leaving clean silent gaps between lines. A broadcaster just handed over to you. The words have become all
+  too familiar after a day repeating this script. Your one great care is precise diction. In each reading, pronounce the
+  final D consonant of able-bodied with an audible little release before a tiny pause, then carry straight on with capybara.
+  Keep Florida moving to give that phrase room. Land the last word decisively. Start the second line each time as if already
+  partway through the sentence. Same voice and distance throughout. Read just the lines.","language":"English"},"seconds":39.6,"transcript":[{"start":0.42,"end":2.23,"text":"[weary
+  but formal] The siege of Florida continues."},{"start":2.54,"end":4.94,"text":"[insist on every syllable, release the
+  final D crisply] We are asking every able-bodied"},{"start":5.11,"end":6.85,"text":"capybara to do his part."},{"start":7.76,"end":12.13,"text":"[mid-sentence,
+  tired of repeating it] …on every major television network until further notice."},{"start":13.62,"end":15.43,"text":"[impatient]
+  The siege of Florida continues."},{"start":15.74,"end":18.14,"text":"[insist on every syllable, release the final D
+  crisply] We are asking every able-bodied"},{"start":18.31,"end":20.05,"text":"capybara to do his part."},{"start":20.96,"end":25.33,"text":"[mid-sentence,
+  tired of repeating it] …on every major television network until further notice."},{"start":26.82,"end":28.63,"text":"[perfectly
+  matter of fact] The siege of Florida continues."},{"start":28.94,"end":31.34,"text":"[insist on every syllable, release
+  the final D crisply] We are asking every able-bodied"},{"start":31.51,"end":33.25,"text":"capybara to do his part."},{"start":34.16,"end":38.53,"text":"[mid-sentence,
+  tired of repeating it] …on every major television network until further notice."}]}'
+ranges:
+  channel_two:
+  - 34.05
+  - 38.72
+role: sound
+samples: 224160
+sha256: 5c695988b0a14fd75bcee774d628708715caaf59d84e2ae5f149ecbef6a4f6c9
+source: Original sessions for Meanwhile, in the Florida Keys…
+take:
+- keys_general_clarity
+tool: Sound by OpenAI and tools/audio/keys.py

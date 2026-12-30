@@ -1,0 +1,21 @@
+author_role: sound
+continues: audio/takes/honeybell.wav
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Continue the same bright quick controller, same dry studio mic and same natural pitch. Conversational
+  airfield directions. First an enthusiastic call to line up the next orange drop, then two deliberate, reassuring phrases guiding
+  the cadet to a safe passage under a bridge. A gentle, precise correction, calm and respectful. Finish in bright wonder at a curious
+  sight out in the open sea. Three sets with a quiet gap between lines.","language":"en"},"seconds":45,"transcript":[{"start":0.4,"end":2.61,"text":"One
+  last barge. Lead the drop."},{"start":3.45,"end":5.21,"text":"[calmly] Under the bridge, Cadet."},{"start":5.55,"end":8.22,"text":"[deliberate]
+  Under. The bridge is not involved."},{"start":9.22,"end":11.16,"text":"Peelboats on the surface!"},{"start":12.18,"end":14.51,"text":"Green
+  glow. Follow the bubbles."},{"start":15.4,"end":17.61,"text":"One last barge. Lead the drop."},{"start":18.45,"end":20.21,"text":"[calmly]
+  Under the bridge, Cadet."},{"start":20.55,"end":23.22,"text":"[deliberate] Under. The bridge is not involved."},{"start":24.22,"end":26.16,"text":"Peelboats
+  on the surface!"},{"start":27.18,"end":29.51,"text":"Green glow. Follow the bubbles."},{"start":30.4,"end":32.61,"text":"One
+  last barge. Lead the drop."},{"start":33.45,"end":35.21,"text":"[calmly] Under the bridge, Cadet."},{"start":35.55,"end":38.22,"text":"[deliberate]
+  Under. The bridge is not involved."},{"start":39.22,"end":41.16,"text":"Peelboats on the surface!"},{"start":42.18,"end":44.51,"text":"Green
+  glow. Follow the bubbles."}]}'
+role: sound
+sha256: ce38bba724608c21a3b5eb4022ae64e51e3bcadd5f094bedbce053b1d7df3abb
+source: chatgpt-sound-generator
+take: act1_honeybell
+tool: Sound by OpenAI

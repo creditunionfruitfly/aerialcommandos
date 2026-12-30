@@ -1,0 +1,65 @@
+{
+  "_source": "README The campaign and docs/sound-bible.md set Lake Eola at dusk, swans and the opening radio call. Locations are design offsets in metres east, up and south of orlando-lake-eola from data/pois.json. Swan heights relative to data/world/eola.json water. Flight geometry, duration, dialogue and tuning are design values.",
+  "id": "swan-song",
+  "theater": "orlando",
+  "anchor": "orlando-lake-eola",
+  "flight": {
+    "limit_s": 1080,
+    "extent_m": 15500,
+    "edge_warning_m": 2600,
+    "secret": [1930,352,-1590],
+    "juice_box": [-2350,350,-2630],
+    "bob_m": 0.36,
+    "bob_period_s": 4.6
+  },
+  "briefing": [
+    {"id":"m02.brief.01","speaker":"Marmalade","caption":"Swans have closed Lake Eola."},
+    {"id":"m02.brief.02","speaker":"Marmalade","caption":"Real ones?"},
+    {"id":"m02.brief.03","speaker":"Commando","caption":"Full of air."},
+    {"id":"m02.brief.04","speaker":"Marmalade","caption":"Then let it out."}
+  ],
+  "beats": [
+    {
+      "id": "m02.swans.01",
+      "speaker": "Satsuma",
+      "caption": "Swans. Inflatable. Hostile. Elegant, though.",
+      "instruction": "Keep the white swan ahead. Press {missile} at full lock.",
+      "checkpoint": [6600,362,-6600],
+      "heading_deg": 225,
+      "wave": [
+        {"slot":0,"kind":"swan","anchor":[64,10,87],"radius_m":24,"drift":[14,0,0],"period_s":21}
+      ],
+      "gates": []
+    },
+    {
+      "id": "m02.pair",
+      "speaker": "Satsuma",
+      "caption": "Two more, side by side.",
+      "instruction": "Tap {lock} to change swans. Send one missile each.",
+      "checkpoint": [2880,382,-2880],
+      "heading_deg": 225,
+      "wave": [
+        {"slot":1,"kind":"swan","anchor":[-76,10,-58],"radius_m":24,"drift":[0,0,27],"period_s":19},
+        {"slot":2,"kind":"swan","anchor":[125,10,-45],"radius_m":24,"drift":[0,0,-32],"period_s":24}
+      ],
+      "gates": []
+    },
+    {
+      "id": "m02.gold",
+      "speaker": "Satsuma",
+      "caption": "Gold swan. Last one.",
+      "instruction": "Find the golden swan. Hold {lock} for a better look.",
+      "checkpoint": [3780,368,0],
+      "heading_deg": 270,
+      "wave": [
+        {"slot":0,"kind":"swan","anchor":[-74,10,72],"radius_m":32,"drift":[31,0,0],"period_s":17}
+      ],
+      "gates": []
+    }
+  ],
+  "finish": {
+    "id": "m02.finish",
+    "speaker": "Marmalade",
+    "caption": "Lake open. Nicely done."
+  }
+}

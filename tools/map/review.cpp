@@ -6,6 +6,7 @@
 #include "world/shoretrees.hpp"
 #include "world/park.hpp"
 #include "coasts.hpp"
+#include "review-levels.hpp"
 #include <algorithm>
 #include <bit>
 #include <cstdint>
@@ -23,6 +24,7 @@ static_assert(std::endian::native==std::endian::little);
 
 class Review {
     std::ofstream file;
+    bool measure;
     template<class T> void bytes(const T* p, std::size_t length) {
         static_assert(std::is_trivially_copyable_v<T>);
         if (length) file.write(reinterpret_cast<const char*>(p),std::streamsize(length*sizeof(T)));
@@ -32,10 +34,13 @@ class Review {
     void name(std::string_view text) { count(text.size()); bytes(text.data(),text.size()); }
 
 public:
-    explicit Review(const char* output) : file(output,std::ios::binary) {
+    explicit Review(const char* output) : measure(std::string_view(output)=="--levels") {
+        if (measure) return;
         file.exceptions(std::ios::badbit | std::ios::failbit);
+        file.open(output,std::ios::binary);
     }
     void capture(std::string_view title, const r::Scene& scene, glm::vec3 delta=glm::vec3(0)) {
+        if (measure) return review::levels(title,scene);
         name(title);
         put(delta);
         count(scene.textures.size());
@@ -68,30 +73,41 @@ public:
         }
     }
     void write(std::string_view district) {
+        const auto planting=[&](std::string title, const detail::Planting& trees, glm::vec3 delta=glm::vec3(0)) {
+            capture(title+" canopy",trees.canopy,delta);
+            capture(title,trees.foliage,delta);
+        };
         if (district=="tampa") {
             capture("Hillsborough waterfront",detail::waterfront());
-            capture("River gardens",detail::vegetation(tampa::river::gardens()));
+            planting("River gardens",detail::vegetation(tampa::river::gardens()));
             capture("Downtown",detail::downtown());
             capture("Rooftops",detail::rooftops());
         } else if (district=="skyway") {
-            capture("Skyway",detail::bridge());
+            unsigned stay=0;
+            const auto bridge=detail::bridge(&stay);
+            if (bridge.materials.at(bridge.draws.at(stay).material).name!="Sunlit stays")
+                throw std::runtime_error("Wrong range selected for Skyway stays");
+            capture("Skyway",bridge);
+            if (measure) capture("Filtered stays",detail::stayCover());
             capture("Crossing details",detail::bridgeFinish());
-            capture("Approach trees",detail::vegetation(tampa::shadeTrees()),tampa::groveCenter()-tampa::bridge());
+            planting("Approach trees",detail::vegetation(tampa::shadeTrees()),tampa::groveCenter()-tampa::bridge());
         } else if (district=="fort") {
             capture("Fort Loofah",detail::island());
             capture("Facilities",detail::buildings());
-            capture("Airfield planting",detail::vegetation());
+            planting("Airfield planting",detail::vegetation());
             capture("Spring",detail::bathhouse(),coasts::spring);
             capture("Spring garden",detail::garden(),coasts::spring);
         } else if (district=="eola") {
             capture("Lake Eola",detail::eolaPark());
-            capture("Lake park",detail::vegetation(eola::trees()));
+            planting("Lake park",detail::vegetation(eola::trees()));
             const auto relative=eola::reference-eola::center;
             capture("Central district",detail::lakefront(),relative);
             capture("Roofs",detail::lakefrontRoofs(),relative);
         } else throw std::invalid_argument("Unknown district");
-        name({});
-        file.close();
+        if (!measure) {
+            name({});
+            file.close();
+        }
     }
 };
 } // namespace

@@ -1,5 +1,5 @@
 {
-  "_source": "README Controls, Cameras and dollies, Rendering on RaySynapse, Fort Loofah approach in data/flight/runway.json. Action timings, presentation size, default sliders, air starts and save limits are design values in SI units. Twelve medal slots follow data/campaign.json. Minimum pose duration is the web step limit divided by the maximum pace ratio in camera-director.hpp. Shoulder eye from the Tangent geometry sweep in tools/art/check_views.py across 263 animated poses.",
+  "_source": "README Controls, Cameras and dollies, Rendering on RaySynapse, Fort Loofah approach in data/flight/runway.json. Action timings, presentation size, default sliders, air starts and save limits are design values in SI units. Twelve medal slots follow data/campaign.json. Minimum pose duration is the web step limit divided by the maximum pace ratio in camera-director.hpp. Shoulder eye from the Tangent geometry sweep in tools/art/check_views.py across 263 animated poses. Surface attack offsets are framing design values from the Lake Eola final lock at 1.1 km in tests/replay/mission-02.json.",
   "simulation": {
     "camera_hold_s": 0.35,
     "retry_hold_s": 1,
@@ -39,6 +39,8 @@
     "chase_up_speed_m": 1.75,
     "chase_extra_m": 4.6,
     "chase_aim_m": 1.32,
+    "surface_eye_m": 5.2,
+    "surface_aim_m": 2.65,
     "chase_bank": 0.2,
     "chase_response": 5.1,
     "high_speed": 300,

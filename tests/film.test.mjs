@@ -33,6 +33,38 @@ function assetDigest(filename) {
   return createHash('sha256').update(payload).digest('hex')
 }
 
+test('The second feature requires its own complete camera ledger, caption track and stream index',()=>{
+  const receipt=json('data/film-release.json').keys
+  if(!receipt)return // This approval is independent of opening_film.
+  const plan=json('data/art/keys.json')
+  const sound=json('data/audio/keys.json')
+  const master=json('film/keys-manifest.json')
+  const stem='film/out/meanwhile-in-the-keys'
+  assert.equal(receipt.manifest_sha256,assetDigest('film/keys-manifest.json'))
+  assert.equal(receipt.reviewed_frames,plan.end)
+  assert.equal(plan.fps*sound.seconds,plan.end)
+  assert.equal(master.end,plan.end)
+  for(const field of ['master','delivery','black','fps'])assert.deepEqual(master[field],plan[field])
+  assert.deepEqual(master.camera,plan.markers)
+  assert.equal(master.samples,json('data/art/keys-print.json').production.samples)
+  assert.deepEqual(master.columns,['frame','negative','grade','master','delivery'])
+  assert.equal(master.frames.length,plan.end)
+  master.frames.forEach(([frame,...digests],index)=>{
+    assert.equal(frame,index+1)
+    assert.equal(digests.length,4)
+    for(const hash of digests)assert.match(hash,/^[a-f0-9]{64}$/)
+  })
+  assert.equal(receipt.sha256,assetDigest(stem+'.mp4'))
+  assert.equal(receipt.captions_sha256,assetDigest(stem+'.en.vtt'))
+  assert.equal(receipt.index_sha256,assetDigest(stem+'.mse.json'))
+  const index=json(stem+'.mse.json')
+  assert.equal(index.sha256,receipt.sha256)
+  assert.equal(index.duration,sound.seconds)
+  assert.ok(index.size<json('data/delivery.json').maximum_bytes)
+  assert.ok(receipt.peak_cycles<=3 && receipt.red_cycles<=3)
+  assert.match(receipt.mix_sha256,/^[a-f0-9]{64}$/)
+})
+
 test('Only the reviewed cut can ship in a production build',()=>{
   const release=json('data/film-release.json')
   if(!json('data/flags.json').defaults.opening_film) {
@@ -118,8 +150,84 @@ test('The briefing tape stays blank through the reply, then the salute plays',()
   assert.ok(cues.reply_s<cues.gulp_s&&cues.gulp_s<cues.pencil_s)
   assert.ok(cues.pencil_s<cues.name_s&&cues.name_s>=first)
   assert.ok(cues.salute_s>=cues.name_s)
-  assert.equal(Object.keys(voices.lines).length,4)
-  assert.ok(speech(voices))
+  const act=json('data/audio/act.json')
+  const ids=Object.keys(voices.lines).sort()
+  assert.equal(ids.length,4*(act.missions.length+1))
+  assert.equal(voices.fps,stage.briefing.fps)
+  const tape=speech(voices)
+  const reordered={...voices,lines:Object.fromEntries(Object.entries(voices.lines).reverse())}
+  assert.equal(speech(reordered),tape)
+  const missing=structuredClone(voices)
+  delete missing.lines['m02.brief.02']
+  assert.throws(()=>speech(missing))
+  for(const key of ids) {
+    const entry=lines[key]
+    assert.ok(tape.includes(JSON.stringify(key)))
+    assert.ok(Math.abs(voices.lines[key].length-voices.fps*entry.duration_s)<1.05,key)
+    assert.ok(voices.lines[key].some(n=>n>0.7),key)
+    assert.ok(voices.lines[key].every(n=>n>=0&&n<=1),key)
+    const slot=Number(key.slice(-1))
+    // The flight tape has silent tails. Only breath or silence may run into
+    // the next performance or the pilot's gulp.
+    if(slot===2||slot===3) {
+      const time=slot===2?cues.reply_s-cues.call_sign_s:cues.gulp_s-cues.reply_s
+      const tail=voices.lines[key].slice(Math.round(time*voices.fps))
+      assert.ok(tail.every(amplitude=>amplitude<cues.mouth_min),key)
+    }
+  }
+})
+
+test('Act 1 pairs every authored line with the right actor, subtitle and take',()=>{
+  const act=json('data/audio/act.json')
+  const lines=json('data/strings.json')
+  for(const name of act.missions) {
+    const mission=json('data/missions/'+name+'.json')
+    for(const row of [...mission.briefing,...mission.beats,mission.finish]) {
+      const parts=row.id==='m04.bridge.01'?[row.id,'m04.bridge.02']:[row.id]
+      assert.equal(parts.map(key=>lines[key].caption).join(' '),row.caption)
+      for(const id of parts) {
+        assert.equal(lines[id].speaker,row.speaker)
+        assert.ok(act.voice[id])
+        if(!id.includes('.brief.')&&id!=='m05.peel.01')assert.ok(lines[id].duration_s<3,id)
+      }
+    }
+  }
+  const mix=json('data/mix.json').flight
+  for(const [cue,score] of Object.entries(act.score))assert.equal(mix[cue+'_bpm'],score.tempo_bpm)
+})
+
+test('The Keys news bulletin, foley and fan tail have the approved words and timing',()=>{
+  const plan=json('data/art/keys.json')
+  const audio=json('data/audio/keys.json')
+  const words=json('data/strings.json')
+  const source=read('film/out/meanwhile-in-the-keys.en.vtt').replaceAll('\r','')
+  assert.match(captions(source,true),/namespace film::keysMovie/)
+  assert.throws(()=>captions(source.replace('00:00:43.950','00:00:44.100'),true))
+  const [header,...blocks]=source.trim().split(/\n\n+/)
+  assert.equal(header,'WEBVTT')
+  assert.equal(audio.fps,plan.fps)
+  assert.equal(audio.seconds*plan.fps,plan.end)
+  assert.equal(audio.black_at*plan.fps+1,plan.black)
+  assert.equal(blocks.length,audio.captions.length)
+  const spoken=new Map()
+  const time=stamp=>stamp.split(':').reduce((n,t)=>n*60+Number(t),0)
+  let end=0
+  audio.captions.forEach(([a,b,id,start,stop],i)=>{
+    const [timing,...text]=blocks[i].split('\n')
+    const [from,to]=timing.split(' --> ').map(time)
+    assert.ok(end<=a&&a<b&&b<=audio.seconds)
+    assert.ok(Math.abs(from-a)<.001&&Math.abs(to-b)<.001)
+    end=b
+    const entry=words[id]
+    const line=text.join(' ')
+    if(!entry)return assert.equal(line,id)
+    const excerpt=entry.caption.split(/\s+/).slice(start,stop)
+    assert.equal(line,entry.speaker+': '+excerpt.join(' '))
+    spoken.set(id,[...(spoken.get(id)??[]),...excerpt])
+  })
+  for(const [,id] of audio.voices)assert.equal(spoken.get(id)?.join(' '),words[id].caption)
+  assert.match(spoken.get('film.keys.anchor').join(' '),/\bCitrus Command\b/)
+  assert.ok(end>audio.black_at)
 })
 
 test('Every timed line and effect in the mix has a matching WebVTT cue',()=>{
@@ -168,6 +276,50 @@ class Document extends EventTarget {
     return this.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key,repeat}))
   }
 }
+
+test('Only a staged second feature can select its own title, soundtrack and captions',()=>{
+  const dom=new Document()
+  const opening=new FilmScreen(dom,labels,{sha256:'opener'})
+  assert.throws(()=>opening.play(.5,true,true),/not staged/)
+  assert.equal(dom.body.children.length,0)
+  const player=new FilmScreen(dom,labels,{sha256:'opener'},{sha256:'second'})
+  assert.equal(dom.body.children.length,0)
+  player.play(.5,true,true)
+  const second=player.movie
+  assert.equal(second.src,'./meanwhile-in-the-keys.mp4')
+  assert.equal(second.volume,.5)
+  assert.equal(second['aria-label'],labels['keys.title'])
+  assert.equal(second.children[0].src,'./meanwhile-in-the-keys.en.vtt')
+  assert.equal(second.children[0].track.mode,'showing')
+  player.play(.8,false)
+  assert.ok(second.removed)
+  assert.equal(player.movie.src,'./bath-times-over.mp4')
+  assert.equal(player.movie.children[0].track.mode,'disabled')
+  player.stop()
+})
+
+test('A missing Keys range index keeps the same title and track for direct playback',async t=>{
+  const dom=new Document()
+  let source
+  dom.defaultView={
+    location:{protocol:'https:'},ManagedMediaSource:class {},
+    MediaSource:class extends EventTarget{constructor(){super();source=this}},
+    URL:{createObjectURL:()=>'blob:local',revokeObjectURL:()=>{}}
+  }
+  const got=[]
+  t.mock.method(globalThis,'fetch',async url=>{got.push(url);return new Response(null,{status:404})})
+  t.mock.method(console,'warn',()=>{})
+  const player=new FilmScreen(dom,labels,{sha256:'first'},{sha256:'second'})
+  player.play(.65,true,true)
+  source.dispatchEvent(new Event('sourceopen'))
+  await new Promise(done=>setImmediate(done))
+  assert.deepEqual(got,['./meanwhile-in-the-keys.mse.json'])
+  assert.equal(player.movie.src,'./meanwhile-in-the-keys.mp4')
+  assert.equal(player.movie.children[0].src,'./meanwhile-in-the-keys.en.vtt')
+  assert.equal(player.movie['aria-label'],labels['keys.title'])
+  assert.equal(player.movie.volume,.65)
+  player.stop()
+})
 
 test('Unsupported streaming falls back before playback and never replays a line on a late error',async t=>{
   const dom=new Document()

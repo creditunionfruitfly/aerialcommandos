@@ -1,0 +1,15 @@
+author_role: sound
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"seconds":36,"caption":{"description":"Three separate steady loop recordings of a tired ceiling fan overhead in a little
+  wooden room. Its loose, thin sheet-metal housing gives ONE soft, hollow knock every one and a half seconds as the blades turn
+  slowly. Under it a steady warm electric motor hum and wide soft air movement. No fast clatter or jingling, no rhythm changes.
+  Long stable loop seams, no voices or music."},"sections":[{"start":0,"end":12,"description":"Mellow slow motor, broad blades
+  overhead with a dull mechanical knock during each slow rotation."},{"start":12,"end":24,"description":"Mellow slow motor, broad
+  blades overhead with a dull mechanical knock during each slow rotation."},{"start":24,"end":36,"description":"Mellow slow motor,
+  broad blades overhead with a dull mechanical knock during each slow rotation."}]}'
+role: sound
+sha256: c6aa2009d5f7379164b5fec4ebc4dec49beff88f83401ef9558b67dfb5dda0f4
+source: chatgpt-sound-generator
+take: keys_fan
+tool: Sound by OpenAI

@@ -1,9 +1,10 @@
-import {stream} from './segments.js'
+import {filmPath, stream} from './segments.js'
 
-// The only startup request for the movie is a new campaign or an Extras selection.
+// Neither feature is requested until the campaign or Extras asks for it.
 // A decoder error returns control to the live briefing or Extras.
 export class FilmScreen {
-  constructor(dom, labels, plan) {
+  constructor(dom, labels, plan, keysPlan) {
+    this.keysPlan = keysPlan && {...keysPlan, keys: true}
     this.plan = plan
     this.dom = dom
     this.labels = labels
@@ -11,8 +12,12 @@ export class FilmScreen {
     this.retry = ''
     this.state = 'idle'
   }
-  play(gain, captions, plan = this.plan) {
+  play(gain, captions, keys = false, direct = false) {
     this.stop()
+    if (keys && !this.keysPlan) throw Error('Keys feature not staged')
+    const plan = direct ? null : keys ? this.keysPlan : this.plan
+    const path = filmPath(keys)
+    const name = this.labels[keys ? 'keys.title' : 'opening.title']
     const movie = this.dom.createElement('video')
     const track = this.dom.createElement('track')
     this.movie = movie
@@ -26,12 +31,12 @@ export class FilmScreen {
     movie.controls = false
     movie.disablePictureInPicture = true
     movie.id = 'opening-film'
-    movie.setAttribute('aria-label', this.labels['opening.title'])
+    movie.setAttribute('aria-label', name)
     track.kind = 'captions'
     track.srclang = 'en'
     track.label = 'English'
     track.default = captions
-    track.src = './bath-times-over.en.vtt'
+    track.src = path + '.en.vtt'
     movie.appendChild(track)
     const on = (kind, state) => {
       const set = event => {
@@ -58,23 +63,23 @@ export class FilmScreen {
       // A static host without byte ranges can still play an ordinary MP4.
       // Never restart a scene the player has already watched.
       if ((this.state === 'loading' || this.state === 'blocked') && !movie.currentTime)
-        this.play(gain, captions, null)
+        this.play(gain, captions, keys, true)
       else fail()
     })
-    if (!this.disconnect) movie.src = './bath-times-over.mp4' + this.retry
+    if (!this.disconnect) movie.src = path + '.mp4' + this.retry
     this.retry = ''
     this.dom.body.appendChild(movie)
     if (track.track) track.track.mode = captions ? 'showing' : 'disabled'
     this.skip(0)
-    this.start(movie, fail)
+    this.start(movie, fail, name)
   }
-  start(movie, fail) {
+  start(movie, fail, name) {
     const leader = this.dom.createElement('div')
     const title = this.dom.createElement('strong')
     const status = this.dom.createElement('p')
     const button = this.dom.createElement('button')
     leader.id = 'film-leader'
-    title.textContent = this.labels['opening.title']
+    title.textContent = name
     status.id = 'film-message'
     status.setAttribute('role', 'status')
     button.type = 'button'

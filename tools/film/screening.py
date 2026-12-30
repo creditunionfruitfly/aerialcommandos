@@ -31,11 +31,11 @@ def packets(path):
                '-f', 'streamhash', '-hash', 'sha256', '-')
 
 
-def remux(source, captions, target, frames):
+def remux(source, captions, target, frames, title="Bath Time’s Over"):
     run('-i', source, '-i', captions, '-map', '0:v:0', '-map', '0:a:0', '-map', '1:s:0',
         '-c', 'copy', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=eng',
         '-metadata:s:s:0', 'handler_name=English captions', '-disposition:s:0', 'default',
-        '-metadata', 'title=Bath Time’s Over', '-movflags', '+faststart', target)
+        '-metadata', 'title=' + title, '-movflags', '+faststart', target)
     tracks = streams(target)
     require([t['codec_name'] for t in tracks] == ['h264', 'aac', 'mov_text'], 'Unexpected tracks')
     require(int(tracks[0]['nb_frames']) == frames, 'Missing picture')

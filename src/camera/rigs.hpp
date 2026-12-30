@@ -12,6 +12,7 @@
 #include "cam_target.hpp"
 #include "cam_photo.hpp"
 #include "cam_film.hpp"
+#include "sim/campaign.hpp"
 #include "sim/combat.hpp"
 #include <engine/render/camera-director.hpp>
 #include <engine/render/camera-shots.hpp>
@@ -77,9 +78,15 @@ class Rigs {
         if(cinema) { lens.shutter=shutter; lens.stop=aperture; }
         const auto lookAngle=std::min(clipping::fov_max_deg,fov+(steady?0.f:speed*fov_swell_deg));
         const auto line=sim::forward(jet.heading,jet.climb);
-        const auto eye=jet.position-line*(chase_back_m+speed*chase_extra_m)+up*(chase_up_m+chase_up_speed_m*speed);
+        // Keep approaching surface targets above the tail. Framing belongs to
+        // the whole sortie so locks, misses and checkpoint retries never jolt it.
+        const bool surface=fight.mission==sim::campaign::swans||fight.mission==sim::campaign::barges||
+                           fight.mission==sim::campaign::submarine;
+        const auto aim=jet.position+up*(chase_aim_m+(surface?surface_aim_m:0.f));
+        const auto eye=jet.position-line*(chase_back_m+speed*chase_extra_m)+
+                       up*(chase_up_m+chase_up_speed_m*speed+(surface?surface_eye_m:0.f));
         bank=std::lerp(bank,std::sin(jet.bank)*chase_bank,1-std::exp(-chase_response*dt));
-        auto chase=cam::look(eye,jet.position+up*chase_aim_m,lens.fov(glm::radians(lookAngle)),steady?0.f:bank);
+        auto chase=cam::look(eye,aim,lens.fov(glm::radians(lookAngle)),steady?0.f:bank);
         followJet(chase,jet);
         chase.focus=jet.position;
         cam::State base=chase;
@@ -102,7 +109,6 @@ class Rigs {
             const float limit=glm::radians(look_max_deg);
             base.pitch=std::clamp(base.pitch+glance.y,-limit,limit);
             if(view==View::chase) {
-                const auto aim=jet.position+up*chase_aim_m;
                 base.eye=aim-base.forward()*glm::distance(eye,aim);
                 base.pivot=aim;
             }

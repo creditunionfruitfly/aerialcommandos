@@ -251,6 +251,7 @@ def place(g,index,tile,center,plane="xz"):
 
 
 def library():
+    DESIGN["palette"].update(F["helmet"]["flight_palette"])
     materials.library(finishes=F["maps"],patterns={"skin":panels,"powder":interior,"polished":interior})
     cards()
 

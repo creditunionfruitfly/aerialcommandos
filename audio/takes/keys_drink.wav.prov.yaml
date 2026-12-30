@@ -1,0 +1,17 @@
+author_role: sound
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"seconds":22.5,"caption":{"description":"Intimate comic foley, three separate long takes from the same quiet recording
+  studio. A straw pulls the very last liquid out of a nearly empty drink carton. One continuous gentle sucking and conspicuous
+  wet suction until the last few big hollow bubbly glugs. Record at mouth level, realistic and tactile, no music, speech or room
+  noise."},"sections":[{"start":0.4,"end":4,"description":"A long unbroken low sip of juice gets gradually louder."},{"start":4,"end":6.7,"description":"Hollow
+  liquid gurgles and big glugs, last liquid sucked through the straw, then quiet."},{"start":7.9,"end":11.5,"description":"A long
+  unbroken low sip of juice gets gradually louder."},{"start":11.5,"end":14.2,"description":"Hollow liquid gurgles and big glugs,
+  last liquid sucked through the straw, then quiet."},{"start":15.4,"end":19,"description":"A long unbroken low sip of juice gets
+  gradually louder."},{"start":19,"end":21.7,"description":"Hollow liquid gurgles and big glugs, last liquid sucked through the
+  straw, then quiet."}]}'
+role: sound
+sha256: 264912ee6cb4a82bf618aa6f5af7a3f81b0aa03df31ad85c22c8c44bc95e6e7e
+source: chatgpt-sound-generator
+take: keys_drink
+tool: Sound by OpenAI

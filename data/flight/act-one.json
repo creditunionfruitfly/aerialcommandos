@@ -1,0 +1,61 @@
+{
+  "_source": "README The campaign sets the mission order, medals and checkpoints. Numeric assists, optional duck flyby distance, action camera moves and durations are original flight test design values. Duck sighting range comes from the roll and reaction rehearsals in tests/replay/ducks.cpp. Easy pitch advice uses the Tangent release and reaction sweep through all six gates in tests/replay/act.cpp. Big Peel’s dolly clears the 266 m by 165 m rig and its periscope, measured in the M05 reveal frames. Boss bottle beats come from docs/canon.md. All lengths in metres, angles in degrees and times in seconds.",
+  "flight": {
+    "discovery_m": 180, "duck_scale": 0.34, "duck_slot": 3,
+    "patrol_turn": 0.25, "minimum_track_mps": 8,
+    "aim_clearance_m": 2, "tank_hint_m": 5500, "duck_sight_m": 1500,
+    "gate_reverse_m": 26, "gate_grace_m": 8,
+    "clean_points": 300, "duck_points": 250, "gate_points": 120, "score_ceiling": 1000000
+  },
+  "guidance": {
+    "margin": 213, "panel_top": 67, "panel_width": 488, "panel_height": 44,
+    "turn_cue_deg": 23, "bank_level_deg": 8,
+    "turn_arrow_radius": 171, "cue_height": 49,
+    "level_tolerance_m": 22, "gate_tolerance": 0.78,
+    "pitch_deadband": 0.18, "settled_mps": 3,
+    "climb_out_s": 2.45, "descent_out_s": 1.35, "lead_m": 20,
+    "target_time_s": 0.3, "callsign_size": 17, "corner": 5
+  },
+  "boss": {
+    "_source": "Canon bottle beat. Outer thread radius and far-side lip points measured on the seated Commando flight export. Label correction aligns the curved ink in data/art/design.json with the lens at full tip in act-one-cameras.json. Lip coordinates are metres from the head joint before jaw rotation. Wrist arc, pour gap and acting angles are design values for the fixed cockpit close-up.",
+    "cap_s": 0.9, "pour_s": 1.5, "cheeks_s": 2.4,
+    "hush_s": 3.3, "gulp_s": 3.7, "eyes_s": 4.3,
+    "reach_s": 0.18, "lift_s": 0.63, "tip_s": 0.95, "jaw_s": 1.24,
+    "twist_deg": 360, "unscrew_s": 0.54, "thread_m": 0.012,
+    "cap_velocity_mps": [-0.34,1.87,-0.05], "cap_turn_dps": 620, "cap_drop_s": 0.47,
+    "cap_hide_s": 0.53, "shake_start_s": 0.26, "shake_stop_s": 0.81,
+    "flow_s": 0.16, "mouth_close_s": 2.55, "bulge_s": 2.75, "lower_s": 3.15,
+    "ear_deg": 12, "tilt_deg": 31, "look_deg": 18, "nod_deg": -13,
+    "face_bottle_deg": 47, "pour_deg": -163, "roll_label_deg": -61, "label_correction_deg": -33.28, "rim_m": 0.04,
+    "raised_lip": [-0.0576,-0.0514,-0.3106], "lower_lip": [-0.0556,-0.0611,-0.2931],
+    "neck_from_lips": [-0.0314,-0.013,-0.0268], "past_lip": [0.008,-0.014,0.019],
+    "arc_m": [-0.13,0.035,0.045], "fall_m": 0.004,
+    "pause_yaw_deg": 8, "pause_pitch_deg": -5, "gulp_nod_deg": 11,
+    "eye_yaw_deg": -12, "eye_pitch_deg": -12,
+    "gulp_peak_s": 0.112, "gulp_length_s": 0.42, "relax_s": 4.04,
+    "joy_s": 4.18, "stow_s": 4.76
+  },
+  "recorder": {
+    "sample_hz": 30, "duration_s": 4.8, "highlight_s": 2.5,
+    "playback_rate": 0.65, "rail_clearance_m": 2.2, "ground_clearance_m": 3,
+    "maximum_path_deviation_m": 25, "minimum_s": 0.6
+  },
+  "edit": {
+    "fps": 24, "sensor_height_mm": 24, "aspect": [1920,1080], "keys": 11,
+    "curves": [
+      {"name":"loofah","lens_mm":110,"height_m":[0,180],"points":[[104,17,146],[92,10,66],[88,6,0],[96,8,-75],[113,11,-149]]},
+      {"name":"eola","lens_mm":112,"height_m":[185,1700],"points":[[128,39,159],[109,42,82],[96,51,0],[99,54,-77],[116,59,-154]]},
+      {"name":"channel","lens_mm":119,"height_m":[100,1500],"points":[[131,-11,166],[122,-17,77],[106,-26,0],[98,-23,-76],[115,-9,-157]]},
+      {"name":"needle","lens_mm":95,"height_m":[16,44],"points":[[86,3,117],[77,1,56],[69,2,0],[72,3,-54],[85,6,-112]]},
+      {"name":"peel","lens_mm":102,"height_m":[100,1800],"points":[[112,28,164],[97,26,82],[91,15,0],[95,4,-75],[108,-7,-167]]}
+    ],
+    "fallback":{"name":"wide","lens_mm":85,"points":[[112,18,134],[104,14,66],[94,10,0],[96,9,-72],[106,9,-141]]}
+  },
+  "reveal": {
+    "rise_start_s": 0.25, "rise_end_s": 3.81,
+    "camera_in": [219,45,-14], "camera_out": [211,91,221],
+    "aim_y_m": 42, "fov_deg": 42, "portrait_fov_deg": 54,
+    "portrait_eye": [0.197,1.17,-3.175], "portrait_aim": [-0.04,1.124,-2.336],
+    "spray_s": 2.2, "spray_mps": 110
+  }
+}

@@ -745,7 +745,7 @@ aerialcommandos/
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/creditunionfruitfly/aerialcommandos.git
 cd aerialcommandos
-git lfs pull --include "models/**,levels/*.glb,sounds/**,art/ui/*.png,art/review/title.png,theaters/florida/*.tile,film/out/bath-times-over.mp4" --exclude ""
+git lfs pull --include="theaters/florida/*.tile,theaters/*/models/*.glb,theaters/*/sounds/**/*.ogg,theaters/*/sounds/**/*.wav,art/ui/*.png,art/review/title.png,art/jets/livery.png,models/**,levels/*.glb,film/out/bath-times-over.mp4,film/out/meanwhile-in-the-keys.mp4,sounds/*.wav,sounds/*.ogg,sounds/*.mp3,sounds/**/*.wav,sounds/**/*.ogg,sounds/**/*.mp3" --exclude=""
 pnpm install --frozen-lockfile
 
 ./dev doctor                 # what is installed and what is missing
@@ -776,7 +776,7 @@ pnpm site                    # the web build under /aerialcommandos/, as Pages s
 
 **Tools.** Windows: Node.js 24, Git with LFS, and Visual Studio 2022 or newer with the C++ desktop workload. Browser build on any system: Node.js 24, CMake 3.28, Ninja and Emscripten 7.0.5 with `EMSDK` set. `./dev` downloads its pinned Slang compiler by itself. Artists add Blender 5.1; the map pipeline adds Python 3.12, GDAL and PROJ; film and sound work add FFmpeg.
 
-**First Florida flight.** The [playtest guide](docs/playtest.md) covers the map, cameras, saves and *Wet Feet*. The [coverage sheet](docs/references/free-flight.md) lists the modeled districts and terrain at every marker.
+**First Florida flight.** The [playtest guide](docs/playtest.md) covers the map, cameras, saves, Act 1 and the Hangar. The [coverage sheet](docs/references/free-flight.md) lists the modeled districts and terrain at every marker.
 
 **Mac playtest.** The Electron app carries the packaged WebGPU player and serves it locally, including range requests for terrain and the film. On a Mac with the browser tools installed, run these commands from the project root. Keep the checkout at the same commit through both packaging steps. The ad hoc signature is for a local playtest.
 

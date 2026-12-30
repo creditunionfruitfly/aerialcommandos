@@ -12,6 +12,7 @@ class Briefing {
     std::shared_ptr<Officer> colonel;
     engine::stage::Object actor,stairs,cover;
     engine::camera::Film cut;
+    std::size_t base{};
     int speaker{-1};
     Skip skip;
   public:
@@ -19,7 +20,7 @@ class Briefing {
     float time() const {return cut.time();}
     std::string_view shot() const;
     void load(host::World& world);
-    void begin(host::World& world,const sim::State& jet);
+    void begin(host::World& world,const sim::State& jet,int mission=1);
     void showOfficer(engine::stage::Stage& stage,bool visible) const;
     void end(host::World& world,art::Controls& pilot);
     bool update(FirstPose::Step step,host::World& world,art::Controls& pilot,audio::Deck& deck,

@@ -10,6 +10,7 @@ inline void emit(Encounter& f, Cue cue, glm::vec3 at, int subject = -1, float sp
 }
 
 void supply(Encounter& f, Jet jet);
+void service(Encounter& f, State& player);
 void populate(Encounter& f);
 void pilots(Encounter& f, const State& player, const Environment& world, const Terrain& terrain);
 void inflatables(Encounter& f, const Environment& world, const Terrain& terrain);

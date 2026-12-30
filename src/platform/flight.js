@@ -1,7 +1,7 @@
 import { TIERS, tuner } from './support.js'
 import { displayStamp, flightSize } from './flight-size.js'
 import { FilmScreen } from './video.js'
-window.flightFilm = new FilmScreen(document, @WEB_FILM@, @WEB_MOVIE_PLAN@)
+window.flightFilm = new FilmScreen(document, @WEB_FILM@, @WEB_MOVIE_PLAN@, @WEB_KEYS_PLAN@)
 const size = flightSize(@WEB_AUTO@, tuner)
 const standard = Object.fromEntries(Object.entries(TIERS).map(([k,{pixels,ratio}])=>[k,{pixels,ratio}]))
 // Set the budget before the host's next fit. Never resize the canvas here,

@@ -1,0 +1,15 @@
+author_role: sound
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"seconds":42,"caption":{"description":"Orlando in the blue hour, listening from a small lake on a humid evening. Original
+  realistic stereo ambience, three separate sustained field takes. A fountain on the lake throws water continuously, with tiny
+  surface ripples near the microphone, evening insects and a few distant cars around the perimeter. No speech, music or audible
+  people. Soft seamless loops."},"sections":[{"start":0,"end":14,"description":"A steady fountain pattering on water at medium
+  distance, light insects, very distant traffic. Continuous natural loop."},{"start":14,"end":28,"description":"A steady fountain
+  pattering on water at medium distance, light insects, very distant traffic. Continuous natural loop."},{"start":28,"end":42,"description":"A
+  steady fountain pattering on water at medium distance, light insects, very distant traffic. Continuous natural loop."}]}'
+role: sound
+sha256: b96e8eb746ec186801e02c7dbd2414d7ec45dccc1df5e217cd42c38bf8a20c34
+source: chatgpt-sound-generator
+take: act1_eola
+tool: Sound by OpenAI

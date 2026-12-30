@@ -1,0 +1,27 @@
+{
+  "fps": 60,
+  "size": [1280, 720],
+  "steps": [
+    {"press": ["enter", "digit3"]},
+    {"wait": true, "frames": 840},
+    {"shot": "formation"},
+    {"wait": true, "frames": 410},
+    {"hold": "w", "frames": 93},
+    {"wait": true, "frames": 757},
+    {"shot": "level"},
+    {"wait": true, "frames": 960},
+    {"shot": "span"},
+    {"wait": true, "frames": 141},
+    {"shot": "girder"},
+    {"wait": true, "frames": 19},
+    {"shot": "under"},
+    {"wait": true, "frames": 120},
+    {"hold": "s", "frames": 58},
+    {"wait": true, "frames": 362},
+    {"shot": "climb"},
+    {"wait": true, "frames": 1070},
+    {"shot": "pass"},
+    {"wait": true, "frames": 460},
+    {"shot": "debrief"}
+  ]
+}

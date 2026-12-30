@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { blocked } from '../tools/check.mjs'
 import { checkRecord } from '../tools/provenance/assets.mjs'
@@ -16,6 +17,16 @@ test('Starter credit links must exist in the checked revision of the fork', () =
   assert.throws(() => checkLinks(credits, files), /toy-town.*pinned renderer/)
   assert.throws(() => checkLinks(credits), /fork check/)
   assert.throws(() => checkLinks(['RAYSYNAPSE.md'], files), /fonts\/OFL.txt/)
+})
+
+test('Getting started downloads the same player assets as the packaging jobs', () => {
+  const imports = file => {
+    const commands = readFileSync(file, 'utf8').split(/\r?\n/).map(row => row.trim())
+      .filter(row => row.startsWith('git lfs pull --include'))
+    assert.equal(commands.length, 1, file + ' needs one player import command')
+    return commands[0]
+  }
+  assert.equal(imports('README.md'), imports('.github/actions/setup/action.yml'))
 })
 
 test('Pages restores the newest numbered patch of each milestone', () => {

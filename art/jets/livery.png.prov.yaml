@@ -1,0 +1,5 @@
+source: "Original five mission palettes, lettering and decals drawn in tools/art/medals.mjs from data/art/livery.json"
+tool: "Hand-authored SVG with resvg 2.6.2"
+date: "2026-12-30"
+license: original
+role: character

@@ -1,0 +1,25 @@
+{
+  "_source": "World Artist design values for original architectural details in the districts described by docs/references/tampa-bay.md and docs/references/orlando.md. Use the measured lots in downtown.json and lakefront.json. Finish, roof equipment and sheltered entries are game designs. Distances in metres and colors in linear light.",
+  "panels": {
+    "pixels": 128, "metres": 3.5, "columns": 4, "rows": 2,
+    "join": 0.026, "crimp": 0.091, "inset": 0.108, "stud": 0.043,
+    "clouds": 8, "cloud_gain": 0.105, "scuff_gain": 0.037, "rib_gain": 0.065,
+    "relief": 0.73, "reflectance": 0.88, "roughness": 0.89,
+    "joint_ao": 0.52, "joint_shade": 0.41, "rib_light": 0.098
+  },
+  "arcade": {
+    "post_span_m": 5.8, "post_width_m": 0.48, "post_depth_m": 0.44,
+    "sill_m": 0.53, "soffit_m": 7.5, "reveal_m": 0.14, "canopy_m": 1.82, "canopy_depth_m": 0.37,
+    "warm": [0.78, 0.51, 0.27], "blue": [0.157, 0.287, 0.322], "inside": [0.117, 0.078, 0.033],
+    "open_chance": 0.23, "transom_m": 2.65, "frame_m": 0.118, "lintel_m": 0.76,
+    "slats": 14, "slat_gain": 0.19, "sunset": [0.61, 0.458, 0.276], "late_office": 0.071,
+    "sheet_spacing_m": 2.9, "coating_m": 0.26, "cap_m": 0.35
+  },
+  "plant": {
+    "stub_m": 0.158, "fan_rim_m": 0.766, "blade_height_m": 0.074, "sweep": 0.49,
+    "blades": 6, "rotor_sides": 12, "hub_sides": 6, "grate_m": 0.072,
+    "blade_color": [0.32, 0.346, 0.36], "rotor_shift": 1.77,
+    "inspection_m": 0.47, "hatch_m": 0.9, "shade_m": 0.18,
+    "rib_m": 0.089, "capping": 0.78
+  }
+}

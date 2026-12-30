@@ -1,6 +1,7 @@
 // The range plan uses the original MP4. Each group starts on a video keyframe.
 // Positive runs contain pictures and negative runs contain AAC. Both tracks
 // keep the times, edits and packet bytes checked by tools/film/fragments.py.
+export const filmPath=keys=>keys?'./meanwhile-in-the-keys':'./bath-times-over'
 const decode=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0))
 const lengthOf=group=>group.runs.reduce((n,size)=>n+Math.abs(size),0)
 
@@ -42,7 +43,8 @@ function event(target,name,signal,begin) {
 }
 
 export async function loadMovie(movie,source,plan,signal,read=fetch) {
-  const json=await read('./bath-times-over.mse.json',{signal})
+  const path=filmPath(plan.keys)
+  const json=await read(path+'.mse.json',{signal})
   if(!json.ok)throw Error('Movie index unavailable')
   const index=await json.json()
   signal.throwIfAborted()
@@ -61,7 +63,7 @@ export async function loadMovie(movie,source,plan,signal,read=fetch) {
     if(movie.currentTime>plan.keep_s&&queue.buffered.length&&queue.buffered.start(0)<movie.currentTime-plan.keep_s)
       await event(queue,'updateend',signal,()=>queue.remove(0,movie.currentTime-plan.keep_s))
     const range=start+'-'+(end-1)
-    const response=await read('./bath-times-over.mp4',{signal,headers:{Range:'bytes='+range}})
+    const response=await read(path+'.mp4',{signal,headers:{Range:'bytes='+range}})
     if(response.status!==206||response.headers.get('Content-Range')!=='bytes '+range+'/'+index.size){
       await response.body?.cancel()
       throw Error('Movie range unavailable')

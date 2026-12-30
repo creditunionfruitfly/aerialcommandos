@@ -1,0 +1,17 @@
+author_role: sound
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"seconds":15,"caption":{"description":"Three separate original creature foley takes for a quiet comedy. A very bored
+  large adult capybara reclines, idly draws in a tiny breath, lets out one long heavy weary sigh of air through its nose and settles.
+  Low breathy texture close to the listener, no pitched singing, no words. Very natural animal exhalation in a quiet dry room.
+  Separated takes with silence between."},"sections":[{"start":0.32,"end":1.14,"description":"Quiet little intake of breath."},{"start":1.15,"end":3.75,"description":"One
+  continuous close weary nasal exhalation, a falling breath with a faint low purr at its onset. A long tail back to quiet."},{"start":5.32,"end":6.14,"description":"Quiet
+  little intake of breath."},{"start":6.15,"end":8.75,"description":"One continuous close weary nasal exhalation, a falling breath
+  with a faint low purr at its onset. A long tail back to quiet."},{"start":10.32,"end":11.14,"description":"Quiet little intake
+  of breath."},{"start":11.15,"end":13.75,"description":"One continuous close weary nasal exhalation, a falling breath with a faint
+  low purr at its onset. A long tail back to quiet."}]}'
+role: sound
+sha256: b9273bd70162e2b780a3776d59347825cf53a7367a57b9dd3ee436723e16590a
+source: chatgpt-sound-generator
+take: keys_sigh
+tool: Sound by OpenAI

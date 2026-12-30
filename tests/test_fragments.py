@@ -8,14 +8,58 @@ from pathlib import Path
 import struct
 import sys
 import unittest
+from tempfile import TemporaryDirectory
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'tools/film'))
 import fragments as film
+import keys
 
 
 def box(kind, data=b''):
     return struct.pack('>I4s', len(data) + 8, kind) + data
+
+
+class SecondFeature(unittest.TestCase):
+    """Reject an incomplete cut before launching an encoder or a decoder."""
+
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.ledger = self.root/'film/keys-manifest.json'
+        self.ledger.parent.mkdir()
+        profile = self.root/'data/art/keys-print.json'
+        profile.parent.mkdir(parents=True)
+        profile.write_text('{"production":{"samples":5}}', encoding='utf-8')
+        self.record = {k: keys.film[k] for k in ('fps', 'end', 'black', 'master', 'delivery')}
+        self.record.update(columns=['frame', 'negative', 'grade', 'master', 'delivery'],
+                           samples=5, camera=keys.film['markers'], grade=keys.film['render']['view'],
+                           engine=keys.film['render']['engine'], paths=dict(delivery='film/%05d.png'),
+                           frames=[[n, '', '', '', hashlib.sha256(bytes([0])).hexdigest()]
+                                   for n in range(1, keys.count+1)])
+
+    def reject(self, problem):
+        self.ledger.write_text(json.dumps(self.record), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, problem):
+            keys.verify_source(self.root)
+
+    def test_only_the_signed_camera_edit_and_final_quality(self):
+        for key, bad, problem in [('samples', 1, 'sampling'), ('camera', {}, 'camera edit'),
+                                  ('master', keys.film['delivery'], 'Frame size'),
+                                  ('frames', self.record['frames'][:-1], 'Partial picture')]:
+            with self.subTest(key=key):
+                original = self.record[key]
+                self.record[key] = bad
+                self.reject(problem)
+                self.record[key] = original
+
+    def test_changed_and_reordered_delivery_plates(self):
+        (self.root/'film/00001.png').write_bytes(bytes([0]))
+        (self.root/'film/00002.png').write_bytes(bytes([1]))
+        self.reject('Wrong plate 2')
+        self.record['frames'][0][0] = 2
+        self.reject('Expected plate 1, found 2')
 
 
 class FilmFragments(unittest.TestCase):
@@ -56,6 +100,15 @@ class FilmFragments(unittest.TestCase):
         with self.assertRaises(ValueError):
             film.describe(self.movie, BytesIO(self.fragmented[:-1]), self.packets, 'fixture', 1)
 
+    def test_alternate_picture_retains_its_own_source_name_and_duration(self):
+        source = 'Original film/out/meanwhile-in-the-keys.mp4'
+        index = film.describe(self.movie, self.remux, self.packets.copy(), 'second', 44, source)
+        self.assertEqual(index['_source'], source)
+        self.assertEqual(index['duration'], 44)
+        self.assertEqual(index['sha256'], 'second')
+        self.assertEqual(b''.join(film.reconstruct(self.movie, index)), self.fragmented)
+        self.assertEqual(self.index['_source'], film.SOURCE)
+
     def test_bad_ranges_and_corrupt_base64(self):
         for updates in (dict(offset=self.start), dict(runs=[2]), dict(runs=[2, -2]),
                         dict(runs=[0, -3]), dict(header='invalid!')):
@@ -83,17 +136,24 @@ class FilmFragments(unittest.TestCase):
             film.map_packets(source, dict(copy, packets=[video]), 1)
 
     def test_published_ranges_cover_every_source_byte_after_header(self):
-        data = (root / film.INDEX).read_text(encoding='utf-8').encode()
+        release = json.loads((root/'data/film-release.json').read_bytes())
+        self.assert_published(film.MOVIE, release)
+        if 'keys' in release:
+            self.assert_published(film.MOVIE.with_name('meanwhile-in-the-keys.mp4'), release['keys'])
+
+    def assert_published(self, movie, approved):
+        path = movie.with_suffix('.mse.json')
+        data = (root / path).read_text(encoding='utf-8').encode()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), approved['index_sha256'])
         index = json.loads(data)
-        approved = json.loads((root/'data/film-release.json').read_bytes())
         self.assertEqual(index['sha256'], approved['sha256'])
-        sidecar = (root / (str(film.INDEX) + '.prov.yaml')).read_text(encoding='utf-8').splitlines()
+        sidecar = (root / (str(path) + '.prov.yaml')).read_text(encoding='utf-8').splitlines()
         self.assertIn('sha256: ' + hashlib.sha256(data).hexdigest(), sidecar)
         self.assertIn('movie_sha256: ' + index['sha256'], sidecar)
         init = BytesIO(b64decode(index['init'], validate=True))
         self.assertEqual([tag for tag, _, _ in film.boxes(init)], [b'ftyp', b'moov'])
         pos = index['segments'][0]['offset']
-        with (root / film.MOVIE).open('rb') as source:
+        with (root / movie).open('rb') as source:
             pointer = source.read(160)
             if pointer.startswith(b'version https://git-lfs.github.com/spec/v1'):
                 self.assertIn('oid sha256:' + index['sha256'], pointer.decode().splitlines())

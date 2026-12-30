@@ -1,0 +1,17 @@
+author_role: sound
+date: '2026-12-30'
+edits: Mono from 30.41 to 44.79 s, equal-power join and level match
+license: generated-sound
+loop: true
+prompt: '{"seconds":45,"caption":{"description":"Three seamless field recording takes of open ocean far out in the Gulf.
+  Natural stereo. Wind brushing long swells, slow rise and fall of big wavelets at water level, water lapping and little
+  crests breaking just beside the listener. No land, no voices or music, no bird calls or engine."},"sections":[{"start":0,"end":15,"description":"Gentle
+  cresting swells, close wavelets sloshing and air blowing softly over wide open water."},{"start":15,"end":30,"description":"Gentle
+  cresting swells, close wavelets sloshing and air blowing softly over wide open water."},{"start":30,"end":45,"description":"Gentle
+  cresting swells, close wavelets sloshing and air blowing softly over wide open water."}]}'
+role: sound
+sha256: d868008e48ca03795ed9a79a80d041b11d9ef8c3b06e7e4b4b23fea72333c422
+source: chatgpt-sound-generator
+take:
+- act1_swell
+tool: Sound by OpenAI

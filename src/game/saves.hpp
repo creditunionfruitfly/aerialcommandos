@@ -1,12 +1,19 @@
 #pragma once
 #include "game/bookmark.hpp"
+#include "features.hpp"
 #include "host/game.hpp"
 #include "world/geo.hpp"
 
 namespace game {
+inline constexpr int available=features::act_one?sim::campaign::last:1;
+
 inline void fields(engine::save::Fields& f, Logbook& v) {
     f("campaign",v.campaign); f("freeFlight",v.freeFlight);
     f("mission",v.mission); f("beat",v.beat); f("difficulty",v.difficulty); f("mode",v.mode);
+    f("actStarted",v.actStarted); f("briefPending",v.briefPending); f("actComplete",v.actComplete);
+    f("points",v.points); f("pops",v.pops); f("hits",v.hits); f("found",v.found);
+    f("mouthfuls",v.mouthfuls);
+    f("camouflage",v.livery[0]); f("noseArt",v.livery[1]); f("callsign",v.livery[2]);
     f("campaignJet",v.campaignJet,{"tangent","pulp_wagon","zephyr_peel"});
     f("freeJet",v.freeJet,{"tangent","pulp_wagon","zephyr_peel"});
     f("medals",v.medals); f("freeMode",v.freeMode); f("position",v.position);
@@ -23,7 +30,8 @@ class Saves {
         engine::save::Parts parts;
         parts.put("pilot",pilot);
         dirty=false;
-        store.save("pilot", parts, {.title="Commando",.place=pilot.campaign?"Wet Feet":"Free Flight",.played=elapsed},
+        const auto place=pilot.campaign?std::string(sim::campaign::name(pilot.mission).title):"Free Flight";
+        store.save("pilot", parts, {.title="Commando",.place=place,.played=elapsed},
             [this](const auto& result) {
                 note=result ? "Progress saved" : result.message;
                 notice=play_data::notice_s;
@@ -44,6 +52,7 @@ class Saves {
                 store.load(item.slot,[this](engine::save::Loaded& data) {
                     Logbook restored;
                     if(data && data.parts.get("pilot",restored) && restored.valid(int(::world::places().size()))) {
+                        if(features::act_one)restored.upgrade();
                         pilot=std::move(restored); elapsed=data.entry.played;
                     } else {
                         note="Save unreadable. Original kept."; readOnly=true; notice=play_data::notice_s;

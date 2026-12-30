@@ -16,6 +16,24 @@
     "stay_from_m": 32.5, "stay_height_m": 1.7, "stay_radius_m": 0.229,
     "rail_m": 1.32
   },
+  "girder": {
+    "_source": "FDOT field report, figure 3 and construction description at pages 6 and 7 of the PDF linked from docs/references/tampa-bay.md. The precast units are approximately 12 feet long (3.6576 m), with a single box at the main span, twin boxes at low level and curved haunches. Oval piers from the FDOT crossing photo sheet linked there. Other dimensions are original design values following that silhouette between the deck and the specified 55 m clear plane. Distances in metres. Surface colors in linear light. Subpixel stay coverage uses the same centerlines and tapers to the physical width. The view transition and coverage values are design choices for the 960 by 540 Skyway approach.",
+    "segment_m": 3.6576, "lip_m": 0.302, "first_drop": 0.69, "bevel_m": 0.18,
+    "high_outer_m": [10.79,9.69,8.72], "low_outer_m": [12.52,11.68,11.12],
+    "high_web_m": 7.998, "low_web_m": 10.82, "shoulder": 0.085, "slope": 0.205,
+    "high_center_m": 2.54, "high_step_m": 1.8, "low_step_m": 3.65,
+    "zone_m": 456, "rain_shadow": 0.85, "web_shade": 0.63, "cast_shade": 0.91,
+    "panels": 2, "lifts": 5, "joint": 0.016, "bolt": 0.016, "bolt_pitch": 4, "pocket": 0.57,
+    "aggregate": 0.084, "tint": 0.13, "scale": 0.069, "wash": 0.146, "rough": 0.914,
+    "stain_cells": 9, "pore_cells": 37, "relief": 0.779, "surface": 0.916,
+    "stay_face_m": 232, "stay_release_m": 52, "stay_alignment": 0.39, "stay_margin": 0.07,
+    "coverage_px": 64, "stripe_width": 0.245, "coverage_segments": 3,
+    "jacket_pixels": 128, "jacket_m": 1.64, "wraps": 3, "trim": 0.051, "wax": 0.083,
+    "jacket_relief": 0.375, "stay_sides": 12, "cap_m": 0.132, "sleeve_m": 0.063,
+    "pier_sides": 12, "tide": 0.63, "rock_slope": 0.27, "rock_flat": 0.74,
+    "wedge_m": 0.449, "socket_m": 0.69, "shield_m": 0.871, "strap_m": 0.276,
+    "bracket_m": 0.218, "strut_m": 0.074, "cleat_m": 0.088, "recess_m": 0.183
+  },
   "alignment": {
     "_source": "World Artist interpretation of the bright centerline in naip/skyway.tif resampled on a 10 m abscissa centered at the owner's Skyway coordinate. First column is axial station in the main span frame. Second column is perpendicular offset towards the northeast. The north and south fill sections extrapolate the earthworks along the photographed road corridor.",
     "knots": [
@@ -110,7 +128,7 @@
     "beacon_m": 0.56, "foot_spread": 1.52, "shade": 0.14,
     "bank_shoulder_m": 3.61, "bank_skirt_m": 17,
     "pylon_batter": 0.58, "crown_taper": 0.49, "mast_flute_m": 0.39,
-    "rock_radius_m": 1.53, "rock_count": 55, "facets": 6, "ring_segments": 22, "seed": 18723
+    "rock_radius_m": 1.53, "rock_count": 97, "facets": 6, "ring_segments": 22, "seed": 18723
   },
   "colors": {
     "_source": "Linear art-direction colors selected from visual comparison with the FDOT phase-one report photograph and National Map NAIP imagery. No reference photograph is distributed.",

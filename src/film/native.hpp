@@ -98,7 +98,7 @@ class Native {
         if(media)FreeLibrary(media);
         if(com)CoUninitialize();
     }
-    bool play(void* host,const std::filesystem::path& folder,float volume,bool) {
+    bool play(void* host,const std::filesystem::path& folder,float volume,bool,Feature selection) {
         parent=static_cast<HWND>(host);
         if(!parent)return false;
         // Optional at load time, including on Windows installations without the media feature pack.
@@ -126,7 +126,8 @@ class Native {
            FAILED(attr->SetUINT64(MF_MEDIA_ENGINE_PLAYBACK_HWND,reinterpret_cast<UINT_PTR>(surface))) ||
            FAILED(factory->CreateInstance(0,attr.value,&movie)))return false;
         std::error_code error;
-        const auto file=std::filesystem::absolute(folder/L"bath-times-over.mp4",error);
+        const auto basename=selection==Feature::keys?L"meanwhile-in-the-keys.mp4":L"bath-times-over.mp4";
+        const auto file=std::filesystem::absolute(folder/basename,error);
         if(error)return false;
         std::vector<wchar_t> address(file.native().size()*3+MAX_PATH);
         auto length=DWORD(address.size());

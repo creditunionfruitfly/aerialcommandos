@@ -73,6 +73,23 @@ The steps are those of [the opening film](opening-film.md#how-it-is-made), with 
 
 The delivery command is the opening film's with the other names. In the browser the file loads during mission 6 and never joins the first download.
 
+### Rehearse the cut
+
+After the CPU and web builds, run the clip through RaySynapse's two camera directors. The test reads the seven exported lenses at the centre of every film frame and checks the edit against the shot sheet. The television has its own 4:3 camera. CI runs this without video or a graphics device.
+
+```sh
+cmake -S tests/camera -B out/camera -DCMAKE_BUILD_TYPE=Release
+cmake --build out/camera --config Release
+ctest --test-dir out/camera -C Release -R keys_directors
+```
+
+For picture review, use the LFS source scenes and Blender. The optional step exports only evaluated grey geometry at the nine review poses. RaySynapse picks both views into a contact sequence, including the news camera seen through curved glass. The grey pass omits station graphics, textures, fur and lens effects. Compare the room at frame 385 to the reference above before committing to the long render.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tests/camera/keys.py -- "$PWD" builds/film/grey
+out/camera/keys-previs builds/film/grey
+```
+
 ## Files
 
 | File | Holds |

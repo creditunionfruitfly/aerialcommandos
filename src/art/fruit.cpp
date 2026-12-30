@@ -20,7 +20,9 @@ Scene mesh(Batch& pieces, std::string name, float alpha=1.f) {
     return builder.finish();
 }
 
-// A shared pole at each end keeps the fruit closed without zero-area triangles.
+} // namespace
+
+// A shared pole at each end keeps each inflatable closed without zero-area triangles.
 void globe(Batch& b, vec3 p, vec3 radius, vec3 colour) {
     constexpr unsigned n=unsigned(segments), bands=n/2;
     const auto start=b.next();
@@ -50,6 +52,7 @@ void globe(Batch& b, vec3 p, vec3 radius, vec3 colour) {
     }
 }
 
+namespace {
 void carrotBody(Batch& b,bool guided) {
     const auto r=guided?missile_radius:gun_radius;
     const auto l=guided?missile_length:gun_length;

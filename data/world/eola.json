@@ -41,5 +41,24 @@
     "bed": [0.068,0.113,0.062], "mud": [0.146,0.177,0.083],
     "gravel": [0.387,0.338,0.245], "walk": [0.61,0.56,0.415], "curb": [0.419,0.407,0.364],
     "post": [0.178,0.107,0.048], "landing": [0.49,0.344,0.193]
+  },
+  "promenade": {
+    "_source": "World Artist design values for an original sheltered walk based on the waterfront in docs/references/orlando.md. Keep the lake access open. Group shorter plants along damp edges on either side of it. Lanterns, seating, stone joints and metals are decorative. Linear colors and metre dimensions.",
+    "posts_every": 8, "seat_every": 16, "seat_phase": 3, "furniture_m": 16.2, "skip_rad": 0.053,
+    "iron": [0.056, 0.097, 0.106], "trim": [0.278, 0.259, 0.158], "glass": [0.824, 0.718, 0.448],
+    "glow": [1.48, 0.755, 0.294], "grain": 0.081, "skin_pixels": 64, "grain_depth": 0.411,
+    "enamel": 0.69, "sparkle": 0.39, "finish": 0.36,
+    "foot_m": 0.244, "heel_m": 0.171, "base_m": 0.58, "shaft_m": 2.93, "stem_m": 0.092,
+    "socket_m": 0.188, "bulb_m": 0.57, "glass_m": 0.28, "cap_m": 0.329,
+    "rise_m": 0.287, "tip_m": 0.067, "collar_m": 0.113, "finial_m": 0.189, "cage_m": 0.018,
+    "seat_m": 0.483, "seat_length_m": 2.21, "leg_m": 0.124, "leg_slot_m": 0.708,
+    "slat_m": 0.161, "pitch_m": 0.189, "slats": 3, "back_m": 0.97, "board_m": 0.068, "plinth_m": 0.152,
+    "wedges": 4, "splice": 0.78, "iron_repeat_m": 1.94, "cap_height_m": 0.12,
+    "paver_x": 6, "paver_y": 12, "paver_cells": 5, "width": 0.053, "joint": 0.438,
+    "roughness": 0.779, "patch": 0.109, "vein": 0.27, "paving_depth": 0.583,
+    "court_m": 3.57, "court_margin_m": 1.73, "toe_m": 0.28, "curb_m": 0.105,
+    "plaza": [0.473, 0.459, 0.399], "plaza_edge": [0.192, 0.189, 0.161],
+    "reed_seed": 6845, "clumps": 47, "blades": 11, "clump_rad": 0.054, "water_min_m": 0.29,
+    "water_max_m": 1.74, "root_m": 0.18
   }
 }

@@ -1,5 +1,22 @@
 {
   "_source": "Author's design values in metres. Station order is back of skull to nose. Each row gives the longitudinal position, half width, crest, ventral edge and superellipse exponent. Shared by both bodies and both characters. The 52 controls follow README The cast and the jets. Mouth names follow RaySynapse 0.1.0-alpha.13 engine/animation/face.cpp.",
+  "pilot": {
+    "_source": "Seated Commando close-up, original design values. Whisker rows give skull station, azimuth in radians and tip offset in Blender metres. Each shaft sweeps back out of the bottle path on both sides. The muzzle colours use linear multipliers.",
+    "whiskers": [
+      [0.701, 1.71, 0.045, -0.034, 0.014],
+      [0.735, 1.77, 0.068, -0.046, 0.007],
+      [0.693, 1.84, 0.066, -0.041, -0.002],
+      [0.738, 1.92, 0.053, -0.038, -0.010],
+      [0.680, 1.99, 0.042, -0.031, -0.015]
+    ],
+    "whisker_radii": [0.00165, 0.00134, 0.00084],
+    "whisker_bow": [0.005,-0.003,0.005], "whisker_root": 0.002,
+    "glint_radii": [0.0042,0.0018,0.0027], "iris_radii": [0.018,0.006,0.014],
+    "ear_center": [0.190,0.047,0.067], "ear_outer": [0.019,0.018,0.031],
+    "ear_fold": [0.001,0.014,0.002], "ear_inner": [0.010,0.005,0.020],
+    "ear_flare_rad": 0.36,
+    "pelt_gain": [1.21,1.23,1.26], "comb": 0.29, "guard_bump": 0.053
+  },
   "skull": [
     [-0.195,0.045,0.082,-0.064,2.0],
     [-0.163,0.128,0.141,-0.113,2.0],

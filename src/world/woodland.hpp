@@ -49,6 +49,7 @@ struct Palm {
 struct Forest {
     std::vector<Tree> trees;
     std::vector<Palm> palms;
+    std::vector<vec3> reeds;
     explicit Forest(std::vector<Tree> planting) : trees(std::move(planting)) {}
     Forest() {
         hammocks();

@@ -1,5 +1,6 @@
 #pragma once
 #include "ground_detail.hpp"
+#include "parcel_layout.hpp"
 #include "scatter.hpp"
 
 #include <algorithm>
@@ -54,12 +55,24 @@ struct Noise {
     }
 };
 
+// Retain the same locations for low flights. Coordinates are pixel
+// centres in the repeating material before projection into metres.
+enum class Kind { tile, shingle, flat, crown };
+struct Parcel {
+    glm::vec2 center{0}, radius{0};
+    float variation;
+    Kind kind;
+    bool north;
+};
+using Plan=std::vector<Parcel>;
+
 // A material-scale impression of built cover. The green channel retains
 // the organic grain, red and blue carry small chroma differences, and the
 // alpha channel modulates light and shadow on developed land only.
 struct Parcels {
     using Paint=glm::vec3;
     std::vector<std::uint8_t>& pixels;
+    Plan* plan = nullptr;
     detail::Random random{std::uint32_t(d::seed)};
 
     static int index(int x,int y) { return 4*((y&(width-1))*width+(x&(width-1))); }
@@ -81,7 +94,7 @@ struct Parcels {
     }
     // The morning light comes from the east. The crowns have an irregular
     // silhouette and cast their shadows toward the west and slightly south.
-    void crown(int x,int y) {
+    Parcel crown(int x,int y) {
         const int r=int(random.range(d::crown_px.x,d::crown_px.y));
         const int shift=int(float(r)*d::crown_px.z);
         const float tone=random.range(-d::leaf_light.x,d::leaf_light.x);
@@ -95,6 +108,7 @@ struct Parcels {
                 ink(x+u,y+v,d::leaf,tone+d::leaf_light.y*(float(u)*inverse-edge+noise));
             }
         }
+        return {glm::vec2(x,y)+.5f,glm::vec2(float(r)),tone,Kind::crown,false};
     }
     void lane(int left,int top,int right,int bottom,int across,int down) {
         const bool main=across>=int(d::lane_px.z);
@@ -125,6 +139,11 @@ struct Parcels {
         const float age=random.range(-d::age.x,large?d::age.y:d::age.z);
         const auto pitch=d::slope;
         const bool north=random.unit()<.5f;
+        if (plan) {
+            const auto radius=glm::vec2(right-left,bottom-top)*.5f;
+            const auto kind=large ? Kind::flat : (topcoat==d::tile ? Kind::tile : Kind::shingle);
+            plan->push_back({glm::vec2(left,top)+radius,radius,age,kind,north});
+        }
         const int ridge=left+(right-left)/2;
         const int ridgeY=top+(bottom-top)/2;
         for (int y=top;y<bottom;++y) {
@@ -193,13 +212,22 @@ struct Parcels {
         }
         const auto limit=open ? d::trees.z : (large ? d::trees.x : d::trees.y);
         const int trees=int(random.range(1,limit+1.f));
+        Parcel largest{};
         for (int k=0;k<trees;++k) {
             const int u=plant();
             const int inset=int(random.unit()*h*d::tree_band);
             const int edge=random.unit()<.5f ? y+inset : last-1-inset;
             const int v=open ? int(random.range(float(y),float(last))) : edge;
-            crown(u,v);
+            const auto tree=crown(u,v);
+            if (!plan || tree.radius.x<=largest.radius.x) continue;
+            // Raise only the largest tree clear of the walls on each
+            // lot. Keep the rest in the distant canopy below it.
+            const auto margin=parcel_layout::stem_margin_px;
+            const auto p=tree.center;
+            if (open || p.x<px-margin || p.x>end-mx+margin || p.y<py-margin || p.y>last-my+margin)
+                largest=tree;
         }
+        if (plan && largest.radius.x>0) plan->push_back(largest);
     }
     void paint() {
         for (int j=0;j<cells;++j) {
@@ -226,7 +254,7 @@ struct Parcels {
 
 // One RGBA map. RGB carries multiscale organic detail. Alpha is signed
 // parcel contrast about the middle value, never surface transparency.
-inline std::vector<std::uint8_t> texture() {
+inline std::vector<std::uint8_t> texture(Plan* plan=nullptr) {
     std::vector<std::uint8_t> rgba;
     rgba.reserve(std::size_t(width)*width*6);
     rgba.resize(std::size_t(width)*width*4);
@@ -249,7 +277,8 @@ inline std::vector<std::uint8_t> texture() {
             rgba[i+3]=byte(.5f+d::yard*canopy);
         }
     }
-    Parcels{rgba}.paint();
+    if (plan) plan->clear();
+    Parcels{rgba,plan}.paint();
     return rgba;
 }
 } // namespace field

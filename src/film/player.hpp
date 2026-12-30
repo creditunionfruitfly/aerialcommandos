@@ -3,10 +3,12 @@
 #include <cmath>
 #include <filesystem>
 #include <memory>
+#include <string_view>
 
 namespace film {
 // Negative values distinguish playback events from the media clock.
 // The caller handles a skip or a return to the game on error.
+enum class Feature { opening, keys };
 enum class Playback { playing, finished, unavailable };
 // A browser waiting for a gesture reports -3. Time spent reading the prompt
 // belongs to the player and does not count against the decoder timeout.
@@ -28,10 +30,13 @@ class Player {
     struct Decoder;
     std::unique_ptr<Decoder> decoder;
     PlaybackClock timeline;
+    Feature feature{};
   public:
     Player();
     ~Player();
-    bool start(void* host, const std::filesystem::path& folder, float volume, bool captions);
+    bool start(void* host, const std::filesystem::path& folder, float volume, bool captionsOn,
+               Feature selection=Feature::opening);
+    std::string_view caption() const;
     Playback update(float seconds,float skip);
     void stop();
     double time() const { return timeline.position; }

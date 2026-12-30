@@ -69,8 +69,9 @@ struct Lesson {
     enum class Leg { outbound, right, downwind, base, inbound } leg{Leg::outbound};
 
     Input controls(const Run& run, int frame) {
-        const auto& s = run.jet;
-        const auto at = run.position();
+        return controls(run.jet,run.position(),run.fight.beat,frame);
+    }
+    Input controls(const State& s, glm::vec3 at, Beat beat, int frame, bool duckPass = false) {
         if (s.liftedOff) airborne = frame;
         if (s.grounded) {
             if (s.landed) return {.throttle = -1, .brakes = true};
@@ -79,7 +80,12 @@ struct Lesson {
 
         Input in;
         float bank = 0, height = 118, path = 0, speed = easy::cruise_mps;
-        if (run.fight.beat == Beat::approach) {
+        if (duckPass) {
+            // The little fourth duck is high on the right after the twins.
+            // Begin the downwind turn early with a climbing bank.
+            height = 183;
+            bank = easy::bank_limit_deg * rad;
+        } else if (beat == Beat::approach) {
             height = runway::approach.y;
             if (leg == Leg::outbound) leg = Leg::right;
             if (leg == Leg::right && std::abs(s.heading) > 167 * rad) leg = Leg::downwind;
@@ -113,9 +119,11 @@ struct Lesson {
             in.pitch = clip((height - at.y) * .006f, .3f);
             return in;
         }
-        if (airborne >= 0 && frame - airborne < 25) return {.pitch = 1, .throttle = 1};
-        if (frame - airborne == 70) in.gear = true;
-        if (frame - airborne == 100) in.flaps = -1;
+        if (airborne >= 0) {
+            if (frame - airborne < 25) return {.pitch = 1, .throttle = 1};
+            if (frame - airborne == 70) in.gear = true;
+            if (frame - airborne == 100) in.flaps = -1;
+        }
         in.roll = clip((bank - s.bank) * 3 / static_cast<float>(aero::airframe(s.jet).rollRate));
         path += clip((height - at.y) * .006f, .24f);
         if (leg == Leg::inbound && at.y < 16) {

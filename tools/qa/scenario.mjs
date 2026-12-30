@@ -53,6 +53,25 @@ export async function sampleDisplay(count,source=globalThis) {
 
 export const aircraft=[['Tangent','tangent'],['Pulp Wagon','pulp_wagon'],['Zephyr Peel','zephyr_peel']]
 
+// A press and release inside one display frame can miss the next
+// fixed input sample. Keep Space down across three game submissions.
+export async function quickFlight(page) {
+  await page.keyboard.down('Space')
+  try {
+    const start=await page.evaluate(()=>game.frames)
+    await page.waitForFunction(from=>game.frames>=from+3||game.state==='failed',start)
+    assert.equal(await page.evaluate(()=>game.state),'playing')
+  } finally {await page.keyboard.up('Space')}
+}
+
+// The renderer can submit frames while cloud preparation keeps the cover
+// visible and the flight clock stopped. Report a startup failure immediately.
+export function startupSettled(surface) {
+  const {game,document}=surface??globalThis
+  return game?.state==='failed'||(game?.state==='playing'&&game.frames>6&&
+    document.getElementById('cover')?.hidden===true)
+}
+
 export function controls(page,folder) {
   mkdirSync(folder,{recursive:true})
   const frames=async n=>page.evaluate(async n=>{
@@ -80,7 +99,7 @@ export function controls(page,folder) {
     await frames(3)
   }
   const ready=async ()=>{
-    await page.waitForFunction(()=>window.game?.state==='failed'||(window.game?.state==='playing'&&game.frames>6), null,{timeout:120000})
+    await page.waitForFunction(startupSettled,null,{timeout:120000})
     const start=await page.evaluate(()=>({state:game.state,error:game.error,resolution:game.resolution,support:game.support}))
     assert.equal(start.state,'playing',start.error)
     assert.equal(await page.locator('#quality').isVisible(),false)

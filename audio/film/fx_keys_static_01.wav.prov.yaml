@@ -1,0 +1,24 @@
+author_role: sound
+date: '2026-12-30'
+edits: Channel change, rounded attack and decay.
+license: generated-sound
+prompt: '{"seconds":30,"caption":{"description":"Isolated electrical sound effects for an original film, no dialogue or
+  music. A vintage small glass tube television just before receiving a signal. Three different long takes recorded a metre
+  away. Provide a very stable low mains hum, slight warm speaker buzz and faint fuzzy whine, then a short wash of soft
+  analog television snow at the end of each take."},"sections":[{"start":0.1,"end":7.5,"description":"Steady looping tube
+  hum and a distant very thin electrical whine under it."},{"start":7.6,"end":9.2,"description":"A change to warm broadband
+  television static, then silence."},{"start":10.1,"end":17.5,"description":"Steady looping tube hum and a distant very
+  thin electrical whine under it."},{"start":17.6,"end":19.2,"description":"A change to warm broadband television static,
+  then silence."},{"start":20.1,"end":27.5,"description":"Steady looping tube hum and a distant very thin electrical whine
+  under it."},{"start":27.6,"end":29.2,"description":"A change to warm broadband television static, then silence."}]}'
+ranges:
+  snow:
+  - 7.72
+  - 8.29
+role: sound
+samples: 40800
+sha256: 9171e25a6b7eccbbfcf6c0a310df956e752cef0102ab327c4d044343d578a1a0
+source: Original sessions for Meanwhile, in the Florida Keys…
+take:
+- keys_tube
+tool: Sound by OpenAI and tools/audio/keys.py

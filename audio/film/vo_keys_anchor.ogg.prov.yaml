@@ -1,0 +1,26 @@
+author_role: sound
+caption_id: film.keys.anchor
+character: News anchor
+date: '2026-12-30'
+edits: Mono through the television cabinet.
+license: generated-sound
+prompt: '{"caption":{"description":"Three separate reads of one bulletin in an original animated comedy. Dry solo close
+  studio mic at a constant distance. Keep a clean, immediate attack with just enough breath to project, precise emphasis,
+  and compelling forward motion. Reach for the remote handover after the comma. Land the last two words as one crisp unit,
+  then yield the microphone. Say CapyX as cap-ee ex. Leave a full silent beat between readings. Read only the line each
+  time, no ad libs.","language":"English"},"seconds":23,"transcript":[{"start":0.48,"end":6.51,"text":"[brisk, with absolute
+  conviction] Following this morning''s catastrophic CapyX launch failure, we go live to Citrus Command."},{"start":7.98,"end":14.01,"text":"[a
+  touch more urgent on catastrophic, then a clean change of gear] Following this morning''s catastrophic CapyX launch
+  failure, we go live to Citrus Command."},{"start":15.48,"end":21.509999999999998,"text":"[breaking news, an emphatic
+  handoff] Following this morning''s catastrophic CapyX launch failure, we go live to Citrus Command."}]}'
+ranges:
+  anchor:
+  - 0.47
+  - 6.66
+role: sound
+samples: 297120
+sha256: 85369e9a1d1590808689ba15e41f2b5992a8fd4f8cde97a6d88f43edca14f6cc
+source: Original sessions for Meanwhile, in the Florida Keys…
+take:
+- keys_anchor
+tool: Sound by OpenAI and tools/audio/keys.py

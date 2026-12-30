@@ -1,0 +1,54 @@
+{
+  "_source": "The seven shot timings and dialogue follow docs/meanwhile-in-the-keys.md and docs/canon.md. Sound by OpenAI performances selected by the Sound Director. All cut points are measurements in seconds on the original 48 kHz reels. Fades, filter limits, panning, room and gain are design values.",
+  "seconds": 44, "fps": 24, "black_at": 42, "rate": 48000, "target_lufs": -18, "ceiling_dbtp": -1.9,
+  "lookahead": {"knee_db": -4.0, "hold_s": 0.018, "smooth_s": 0.012},
+  "takes": {
+    "anchor": ["anchor", 0.47, 6.66], "general": ["general_clarity", 26.70, 33.48],
+    "channel_two": ["general_clarity", 34.05, 38.72], "dock": ["marsh", 24.5, 35.85],
+    "blade": ["fan", 12.25, 16.8], "knock": ["fan", 5.83, 6.18],
+    "glass": ["tube", 10.1, 17.12], "snow": ["tube", 7.72, 8.29],
+    "music": ["fanfare", 6.42, 10.42], "sip": ["drink", 15.36, 19.39],
+    "fold1": ["carton", 16.22, 16.96], "fold2": ["carton", 18.13, 19.24],
+    "fold3": ["carton", 20.02, 20.75], "glug": ["drink", 19.45, 20.79],
+    "button": ["channel", 0.029, 0.34], "seat": ["channel", 12.45, 13.94],
+    "breath": ["sigh", 5.47, 7.95]
+  },
+  "voices": [
+    ["anchor", "film.keys.anchor", 6.00, -20, -0.10],
+    ["general", "film.keys.siege", 13.00, -20, -0.24],
+    ["channel_two", "film.keys.network", 32.00, -20, -0.08]
+  ],
+  "captions": [
+    [0.00, 1.00, "[Frogs and water under the dock]"],
+    [1.00, 4.70, "MEANWHILE, IN THE FLORIDA KEYS…"],
+    [4.86, 5.99, "[Television news fanfare]"],
+    [6.00, 9.78, "film.keys.anchor", 0, 7],
+    [9.78, 12.41, "film.keys.anchor", 7],
+    [13.00, 15.04, "film.keys.siege", 0, 5],
+    [15.04, 19.86, "film.keys.siege", 5],
+    [20.00, 21.88, "[Ceiling fan rattles]"],
+    [22.00, 26.18, "[Carton slowly collapses]"],
+    [26.27, 27.78, "[Last gurgle]"],
+    [29.00, 30.38, "[Click]"],
+    [31.00, 31.98, "[Television static]"],
+    [32.00, 36.83, "film.keys.network"],
+    [37.22, 38.82, "[Recliner creaks]"],
+    [39.00, 40.96, "[Sighs]"],
+    [42.00, 43.95, "[Fan rattles on]"]
+  ],
+  "room": [[0.012, -23, 0.56], [0.025, -27, -0.69], [0.039, -33, 0.25], [0.063, -37, -0.38]],
+  "tv_hz": [172, 5750], "tv_drive": 1.94, "tube_station_two": [262, 4930],
+  "knocks": {"start": 6.5, "period": 1.5, "bright": 20.0, "last": 43.4, "loop_fade": 0.18},
+  "duck_music": [[0, 0], [0.94, 0], [1.17, -11], [3.90, -11]],
+  "outside": [[0, -1], [4.50, 0], [5.24, -15], [11, -17], [12.4, -12], [19.7, -16], [39, -18], [41.98, -58]],
+  "inside": [[0, -50], [4.6, -50], [5.3, -4], [12.1, -1], [18, -1], [20, 2], [21.9, -1], [42, -1], [42.36, 2]],
+  "fx": [
+    ["sip", 22.29, -31, 0.32], ["fold1", 22.22, -31, 0.34], ["fold2", 24.18, -29, 0.31],
+    ["fold3", 26.10, -28, 0.27], ["glug", 26.36, -29, 0.29],
+    ["button", 28.92, -26, 0.06], ["seat", 37.13, -34, 0.34], ["breath", 38.23, -25, 0.38]
+  ],
+  "music": {"start": 4.86, "tempo": 120, "first_beat": 0.06, "gain": -23, "pan": -0.12},
+  "static": {"start": 31.04, "duration": 0.85, "db": -29, "pan": -0.10},
+  "levels": {"dock": -32, "blade": -40, "knock": -32, "bright": -26, "tube": -48},
+  "filters": {"blade_low": 43, "breath_low": 100, "snow_low": 680, "upper": 12600}
+}

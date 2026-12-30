@@ -1,0 +1,26 @@
+author_role: sound
+date: '2026-12-30'
+edits: Synchronous foley. Room reflections added in the final mix.
+license: generated-sound
+prompt: '{"seconds":22.799999999999997,"caption":{"description":"A handheld plastic remote control with soft rubber buttons,
+  a short hiss from the television changing channel and one small metal recliner spring settling with a creak. Dry isolated
+  foley, recorded up close. Three clean separate sets of these spot effects, each with silence between sounds. Quiet studio,
+  no speech or music."},"sections":[{"start":0.4,"end":1.25,"description":"One short rubberised mechanical button click."},{"start":2.38,"end":3.25,"description":"A
+  short burst of low fuzzy television static, abrupt end."},{"start":4.7,"end":6.55,"description":"Tired recliner chair
+  spring creaks as old vinyl crinkles and upholstery relaxes."},{"start":8,"end":8.85,"description":"One short rubberised
+  mechanical button click."},{"start":9.98,"end":10.85,"description":"A short burst of low fuzzy television static, abrupt
+  end."},{"start":12.3,"end":14.15,"description":"Tired recliner chair spring creaks as old vinyl crinkles and upholstery
+  relaxes."},{"start":15.6,"end":16.45,"description":"One short rubberised mechanical button click."},{"start":17.58,"end":18.45,"description":"A
+  short burst of low fuzzy television static, abrupt end."},{"start":19.9,"end":21.75,"description":"Tired recliner chair
+  spring creaks as old vinyl crinkles and upholstery relaxes."}]}'
+ranges:
+  seat:
+  - 12.45
+  - 13.94
+role: sound
+samples: 71520
+sha256: aa04db17352bb3d4c78ceb4b0f00b476e5620498a02643452fb759f4caba38ca
+source: Original sessions for Meanwhile, in the Florida Keys…
+take:
+- keys_channel
+tool: Sound by OpenAI and tools/audio/keys.py

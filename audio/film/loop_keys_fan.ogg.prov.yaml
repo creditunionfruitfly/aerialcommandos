@@ -1,0 +1,26 @@
+author_role: sound
+date: '2026-12-30'
+edits: Two rotations at 40 rpm, one knock a turn.
+license: generated-sound
+loop: true
+prompt: '{"seconds":36,"caption":{"description":"Three separate steady loop recordings of a tired ceiling fan overhead
+  in a little wooden room. Its loose, thin sheet-metal housing gives ONE soft, hollow knock every one and a half seconds
+  as the blades turn slowly. Under it a steady warm electric motor hum and wide soft air movement. No fast clatter or
+  jingling, no rhythm changes. Long stable loop seams, no voices or music."},"sections":[{"start":0,"end":12,"description":"Mellow
+  slow motor, broad blades overhead with a dull mechanical knock during each slow rotation."},{"start":12,"end":24,"description":"Mellow
+  slow motor, broad blades overhead with a dull mechanical knock during each slow rotation."},{"start":24,"end":36,"description":"Mellow
+  slow motor, broad blades overhead with a dull mechanical knock during each slow rotation."}]}'
+ranges:
+  blade:
+  - 12.25
+  - 16.8
+  knock:
+  - 5.83
+  - 6.18
+role: sound
+samples: 144000
+sha256: bf76a479786be2276c19d2f2124d76215a736a59959f3c12e0692e6a959266ef
+source: Original sessions for Meanwhile, in the Florida Keys…
+take:
+- keys_fan
+tool: Sound by OpenAI and tools/audio/keys.py

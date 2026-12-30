@@ -1,0 +1,29 @@
+author_role: sound
+date: '2026-12-30'
+edits: Four-second instrumental broadcast sting, heard from the screen.
+first_beat_s: 0.06
+license: generated-sound
+prompt: '{"seconds":18,"caption":{"description":"Three distinct takes of an original four second instrumental local news
+  bulletin sting for an absurdly serious small town television station. Fanfare, exactly two bars in 4/4 at 120 bpm. F
+  major. Bright brass, one poised timpani flourish, precise warm woodblocks. Tiny vintage studio orchestra at close range,
+  no speech, no vocals. Sharp beginning, a rising question answered immediately with an overconfident cadence and a very
+  short tail. Each take ends decisively, followed by clean silence before the next."},"sections":[{"start":0.48,"end":2.48,"description":"A
+  rising brass tattoo above a brisk timpani roll in F major."},{"start":2.48,"end":4.46,"description":"Big answering brass
+  chord and a crisp, decisive tonic ending. Let it ring briefly."},{"start":4.5,"end":5.94,"description":"Quiet gap."},{"start":6.48,"end":8.48,"description":"A
+  rising brass tattoo above a brisk timpani roll in F major."},{"start":8.48,"end":10.46,"description":"Big answering
+  brass chord and a crisp, decisive tonic ending. Let it ring briefly."},{"start":10.5,"end":11.94,"description":"Quiet
+  gap."},{"start":12.48,"end":14.48,"description":"A rising brass tattoo above a brisk timpani roll in F major."},{"start":14.48,"end":16.46,"description":"Big
+  answering brass chord and a crisp, decisive tonic ending. Let it ring briefly."},{"start":16.5,"end":17.94,"description":"Quiet
+  gap."}]}'
+ranges:
+  music:
+  - 6.42
+  - 10.42
+role: sound
+samples: 192000
+sha256: 5d95b2c223d7d480d46ead99f0f334d2a4c8921fe3b56e6a52de83310426cd01
+source: Original sessions for Meanwhile, in the Florida Keys…
+take:
+- keys_fanfare
+tempo_bpm: 120
+tool: Sound by OpenAI and tools/audio/keys.py

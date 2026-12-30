@@ -1,5 +1,5 @@
 {
-  "_source": "docs/opening-film.md, docs/sound-bible.md, data/missions/wet-feet.json and docs/canon.md for exact lines. HUD and button labels are design values.",
+  "_source": "docs/opening-film.md, docs/meanwhile-in-the-keys.md, docs/sound-bible.md, data/missions/wet-feet.json and docs/canon.md for exact lines. HUD and button labels are design values.",
   "language": "en",
   "captions_default": true,
   "call.vitamins.01": {
@@ -131,5 +131,23 @@
     "caption": "Wheels dry. Feet wet. You'll do.",
     "file": "vo/vo_marmalade_m01_finish",
     "duration_s": 3.29
+  },
+  "film.keys.anchor": {
+    "speaker": "News anchor",
+    "caption": "Following this morning's catastrophic CapyX launch failure, we go live to Citrus Command.",
+    "duration_s": 6.19,
+    "file": "audio/film/vo_keys_anchor"
+  },
+  "film.keys.siege": {
+    "speaker": "General",
+    "caption": "The siege of Florida continues. We are asking every able-bodied capybara to do his part.",
+    "duration_s": 6.78,
+    "file": "audio/film/vo_keys_siege"
+  },
+  "film.keys.network": {
+    "speaker": "General",
+    "caption": "…on every major television network until further notice.",
+    "duration_s": 4.67,
+    "file": "audio/film/vo_keys_network"
   }
 }

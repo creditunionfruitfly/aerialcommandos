@@ -1,0 +1,21 @@
+author_role: sound
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"seconds":24,"caption":{"description":"Close studio foley for an original animated comedy. Three distinct takes of a
+  waxed paperboard orange juice carton being slowly sucked flat. Each take builds three separate papery structural buckles under
+  sustained suction with tiny damp clicks and ends with an almost empty box gurgling. Quiet, tactile, funny by its timing. Leave
+  still air between takes. Dry isolated sound, no music or speech."},"sections":[{"start":0.4,"end":2.2,"description":"Small tight
+  slurp, soft paper crease and first deep inward fold."},{"start":2.3,"end":4.1,"description":"Second wider flap caves inward with
+  a dry double crunch."},{"start":4.25,"end":5.58,"description":"Firm, final crumple as the carton goes fully flat."},{"start":5.65,"end":6.85,"description":"A
+  last wet hollow bubbly pull. Release with a little paper tick."},{"start":8.4,"end":10.2,"description":"Small tight slurp, soft
+  paper crease and first deep inward fold."},{"start":10.3,"end":12.1,"description":"Second wider flap caves inward with a dry
+  double crunch."},{"start":12.25,"end":13.58,"description":"Firm, final crumple as the carton goes fully flat."},{"start":13.65,"end":14.85,"description":"A
+  last wet hollow bubbly pull. Release with a little paper tick."},{"start":16.4,"end":18.2,"description":"Small tight slurp, soft
+  paper crease and first deep inward fold."},{"start":18.3,"end":20.1,"description":"Second wider flap caves inward with a dry
+  double crunch."},{"start":20.25,"end":21.58,"description":"Firm, final crumple as the carton goes fully flat."},{"start":21.65,"end":22.85,"description":"A
+  last wet hollow bubbly pull. Release with a little paper tick."}]}'
+role: sound
+sha256: 3ba06418bb20473f4699c93a3a5f6e097b5ed804cf9af11766210aa573df5e33
+source: chatgpt-sound-generator
+take: keys_carton
+tool: Sound by OpenAI

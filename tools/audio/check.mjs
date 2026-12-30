@@ -1,3 +1,4 @@
+import { checkBroadcast } from './broadcast.mjs'
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -134,6 +135,7 @@ for (const file of files) {
     rows.push({file,duration,rms,peak,join,caption:strings[record.caption_id]?.caption})
   } catch(error) {throw Error(file+' — '+error.message,{cause:error})}
 }
+await checkBroadcast({strings,voices,rows,wave,decoder,cues})
 decoder.free()
 for (const [key,line] of Object.entries(strings)) if(line.speaker) assert.ok(voices.has(key),'Missing voice for '+key)
 assert.ok(rows.length>0)
@@ -145,7 +147,7 @@ if (process.argv.includes('--audition')) {
   const page = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fort Loofah • Sound booth</title>'+
     '<style>body{background:#091f2c;color:#f4f0de;font:16px/1.5 system-ui;max-width:1100px;margin:auto;padding:5vw}h1,b{color:#ffb144}section{display:flex;align-items:center;gap:16px;border-top:1px solid #416579;padding:12px 0;flex-wrap:wrap}section div{flex:1;min-width:240px}small{color:#9bc7d3}audio{max-width:100%}</style>'+
     '<h1>Fort Loofah &nbsp; / &nbsp; Sound booth</h1><p>Each cue plays on its own. The loop switch repeats the join. Levels are measured before the flight mix.</p>'+
-    rows.map(row=>'<section><div><b>'+escape(row.file.slice(7))+'</b><br>'+escape(row.caption??'')+'<br><small>'+row.duration.toFixed(2)+' s &nbsp; '+row.rms.toFixed(1)+' dB RMS &nbsp; '+(20*Math.log10(row.peak)).toFixed(1)+' dB peak</small></div>'+
+    rows.map(row=>'<section><div><b>'+escape(row.file.replace(/^sounds\//,''))+'</b><br>'+escape(row.caption??'')+'<br><small>'+row.duration.toFixed(2)+' s &nbsp; '+row.rms.toFixed(1)+' dB RMS &nbsp; '+(20*Math.log10(row.peak)).toFixed(1)+' dB peak</small></div>'+
       '<audio controls preload="none" src="../../'+escape(row.file)+'"></audio><label><input type="checkbox">Loop</label></section>').join('')+
     '<script>for(const row of document.querySelectorAll("section")){const a=row.querySelector("audio");a.onplay=()=>document.querySelectorAll("audio").forEach(b=>{if(b!==a)b.pause()});row.querySelector("input").onchange=e=>a.loop=e.target.checked}</script>'
   const file=resolve('builds/audio/audition.html')

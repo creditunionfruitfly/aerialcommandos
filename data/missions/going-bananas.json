@@ -29,7 +29,7 @@
       "id": "m05.escort",
       "speaker": "Honeybell",
       "caption": "Peelboats on the surface!",
-      "instruction": "Clear both escorts. Press F when chased by a missile.",
+      "instruction": "Clear both escorts. Press {flare} for flares.",
       "checkpoint": [0,355,15750],
       "heading_deg": 0,
       "wave": [
@@ -54,7 +54,7 @@
       "id": "m05.peel.01",
       "speaker": "Rind",
       "caption": "Behold! The Big Peel! Unsinkable, because it is already underneath!",
-      "instruction": "Deflate the three marked chambers. Press F for flares.",
+      "instruction": "Deflate all three chambers. Press {flare} for flares.",
       "checkpoint": [0,306,3220],
       "heading_deg": 0,
       "wave": [

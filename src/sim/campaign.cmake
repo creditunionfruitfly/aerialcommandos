@@ -1,6 +1,7 @@
 # Keep mission geometry, objectives and radio ids on the same sheet for CPU
 # replays and the two players. No runtime parser or engine in the simulation.
 capy_settings(sortie_data data/flight/act-one.json flight)
+capy_settings(guidance_data data/flight/act-one.json guidance)
 capy_settings(boss_data data/flight/act-one.json boss)
 capy_settings(swan_data data/missions/swan-song.json flight)
 capy_settings(tide_data data/missions/high-tide.json flight)

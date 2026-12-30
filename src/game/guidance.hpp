@@ -1,0 +1,107 @@
+#pragma once
+#include "guidance_data.hpp"
+#include "juice_data.hpp"
+#include "missile_data.hpp"
+#include "sim/campaign.hpp"
+#include "sortie_data.hpp"
+#include "tide_data.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace game {
+// A read-only picture of what the pilot can see. Never feeds steering,
+// selection, ammunition or camera data back into the simulation.
+struct Guidance {
+    enum class Cue { close,turn,blocked,align,launch,pair,travel,wait,drop,correct,gate,level,service,stay,escort,gun };
+    Cue cue=Cue::close;
+    glm::vec3 mark{};
+    float angle{},range{},altitude{};
+    int current{},total{};
+    bool supply{},offCourse{},duckNear{},duckRight{};
+};
+
+inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
+    namespace route=sim::campaign;
+    using C=Guidance::Cue;
+    const auto& h=f.hud;
+    const auto& sheet=route::plan(f.mission);
+    Guidance guide;
+    guide.mark=h.waypoint;
+    const auto& secret=f.vessels[std::size_t(sortie_data::duck_slot)];
+    const auto duck=secret.position-jet.position;
+    guide.duckNear=secret.active&&!f.secret&&glm::length(duck)<sortie_data::duck_sight_m;
+    guide.duckRight=duck.x*std::cos(jet.heading)+duck.z*std::sin(jet.heading)>0;
+    const bool delivery=f.mission==route::barges;
+    const bool transit=route::survey(f);
+    int incoming=0,needed=1;
+    if(!transit&&h.target>=0) {
+        const auto& v=f.vessels[std::size_t(h.target)];
+        needed=0;
+        for(int i=0;i<v.chambers;++i) {
+            const auto& ch=v.hull[std::size_t(i)];
+            if(ch.marked && ch.pressure>0 && !ch.leak)++needed;
+        }
+        if(delivery&&needed)needed=1;
+        for(const auto& shot:f.shots)if(shot.active&&!shot.enemy&&
+            ((shot.kind==sim::Shot::missile&&shot.target==h.target)||
+             (delivery&&shot.kind==sim::Shot::orange)))++incoming;
+    }
+    const bool inFlight=incoming>=needed&&h.target>=0;
+    const bool sub=f.mission==route::submarine;
+    const auto tanker=f.juiceBox-jet.position;
+    const bool closeEnough=glm::length(tanker)<sortie_data::tank_hint_m;
+    const bool onWay=glm::dot(tanker,jet.velocity)>0;
+    const bool toRing=transit&&sub&&f.stock.missiles<int(missile_data::carried)&&
+                      (onWay||(f.stock.rearm>0&&f.stock.rearm<1));
+    const bool guns=sub&&h.hasLead&&f.stock.missiles==0;
+    guide.supply=f.tanker&&!inFlight&&
+        (toRing||(!transit&&!guns&&(delivery?f.stock.oranges==0:f.stock.missiles==0))||
+         (closeEnough&&jet.juice>0&&onWay));
+    if(guide.supply)guide.mark=f.juiceBox;
+    const auto d=guide.mark-jet.position;
+    guide.angle=std::remainder(glm::degrees(std::atan2(d.x,-d.z)-jet.heading),360.f);
+    guide.range=glm::length(d);
+    guide.altitude=guide.mark.y;
+    guide.offCourse=std::abs(guide.angle)>guidance_data::turn_cue_deg;
+    if(transit) {
+        guide.current=h.gate+1;
+        for(std::size_t i=0;i<sheet.beats.size();++i) {
+            const int gates=int(sheet.beats[i].gates.size());
+            if(i<std::size_t(f.beat))guide.current+=gates;
+            guide.total+=gates;
+        }
+    } else if(route::boss(f)) {
+        guide.total=f.vessels[2].chambers;
+        guide.current=std::min(guide.total,guide.total-needed+1);
+    } else {
+        for(const auto& beat:sheet.beats)for(const auto& hull:beat.wave)
+            if(hull.kind!=sim::Kind::bigPeel)++guide.total;
+        guide.current=std::min(guide.total,f.popped+1);
+    }
+
+    if(guide.supply)guide.cue=f.stock.rearm>0?C::stay:C::service;
+    else if(inFlight) {
+        guide.cue=C::travel;
+        if(f.mission==route::swans&&f.beat==sim::Beat::range) {
+            const int other=h.target==1?2:1;
+            const auto& swan=f.vessels[std::size_t(other)];
+            if(swan.active&&!swan.flat&&!swan.hull[0].leak&&std::ranges::none_of(f.shots,[&](const auto& shot) {
+                return shot.active&&!shot.enemy&&shot.kind==sim::Shot::missile&&shot.target==other;
+            }))guide.cue=C::pair;
+        }
+    }
+    else if(guide.offCourse)guide.cue=C::turn;
+    else if(transit)guide.cue=!sub&&std::abs(glm::degrees(jet.bank))>guidance_data::bank_level_deg?
+                                      C::level:sub?C::escort:C::gate;
+    else if(delivery) {
+        if(h.inBasket)guide.cue=C::drop;
+        else if(h.dropSolution&&h.releaseIn<0)guide.cue=C::turn;
+        else if(h.dropSolution&&std::abs(h.crossTrack)>tide_data::burst_m)guide.cue=C::correct;
+        else guide.cue=C::wait;
+    } else if(h.obstructed)guide.cue=C::blocked;
+    else if(guns)guide.cue=C::gun;
+    else if(f.stock.lock>=1)guide.cue=C::launch;
+    else if(guide.range<=missile_data::range_m)guide.cue=C::align;
+    return guide;
+}
+} // namespace game

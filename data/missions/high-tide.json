@@ -23,7 +23,7 @@
       "id": "m03.bombs.01",
       "speaker": "Tangelo",
       "caption": "Everybody gets an orange! Everybody!",
-      "instruction": "Follow the drop guide. Press G when it reads DROP.",
+      "instruction": "Follow the drop guide. Press {orange} when it reads DROP.",
       "checkpoint": [0,350,25240],
       "heading_deg": 0,
       "wave": [
@@ -35,7 +35,7 @@
       "id": "m03.convoy",
       "speaker": "Tangelo",
       "caption": "Two barges, both moving!",
-      "instruction": "Lead both barges. Use G for each delivery.",
+      "instruction": "Lead both barges. Use {orange} for each delivery.",
       "checkpoint": [0,350,16800],
       "heading_deg": 0,
       "wave": [

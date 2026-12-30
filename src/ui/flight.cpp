@@ -1,4 +1,5 @@
 #include "ui/flight.hpp"
+#include "ui/guidance.hpp"
 #include "wet_flight.hpp"
 #include <numbers>
 
@@ -172,7 +173,7 @@ void FlightHud::sights(Canvas& c,const engine::render::Perspective& camera,const
             c.centerText(decimal(km)+" km",pos.x,pos.y+11,15,white,0,true);
         }
     }
-    if(!f.campaign&&!f.sparring)return;
+    if(!sim::campaign::armed(f))return;
     if(auto ret=xy(jet.position+sim::forward(jet.heading,jet.pitch)*display::reticle_m)) {
         c.disc(*ret,2,white);
         c.ring(*ret,13,1.4f,white,24);
@@ -191,12 +192,13 @@ void FlightHud::sights(Canvas& c,const engine::render::Perspective& camera,const
                         radius=std::max(radius,glm::distance(*aim,*rim)*display::lock_scale);
             }
             radius=std::min(radius,display::lock_max);
+            const bool drop=f.mission==sim::campaign::barges;
             for(int quarter=0;quarter<4;++quarter) {
                 const float from=tau*(float(quarter)+display::lock_gap)*.25f;
                 const float to=tau*(float(quarter)+display::locked_arc)*.25f;
                 c.ring(*aim,radius,display::lock_stroke*2,fade(ink,display::aim_shadow),16,from,to);
-                const auto progress=std::min(to,tau*f.stock.lock);
-                if(progress>from)c.ring(*aim,radius,display::lock_stroke,tone,16,from,progress);
+                const auto progress=drop?to:std::min(to,tau*f.stock.lock);
+                if(progress>from)c.ring(*aim,radius,display::lock_stroke,drop&&f.hud.inBasket?amber:tone,16,from,progress);
             }
             c.centerText(std::string(ready?"LOCK  ":"")+integer(f.hud.distance)+" m",aim->x,
                          aim->y-radius-display::lock_margin,15,white,.5f,true);
@@ -215,9 +217,11 @@ void FlightHud::sights(Canvas& c,const engine::render::Perspective& camera,const
 
 void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const sim::State& jet,
                      const sim::Encounter& f,glm::vec3 origin,const Menu& menu,const Views& views,
-                     const ::game::Saves& saves,std::string_view actions) {
+                     const ::game::Saves& saves,std::string_view actions,const engine::input::Actions& controls) {
     if(views.photo){photo(c,views,menu);return;}
-    const bool armed=f.campaign||f.sparring;
+    const bool armed=sim::campaign::armed(f);
+    const bool mission=f.mission>=sim::campaign::swans;
+    const auto guide=mission?::game::guidance(jet,f) : ::game::Guidance{};
     if(armed&&jet.canopy>0&&!menu.options.steady) {
         // Keep the horizon, gun sight, captions and instruments readable.
         const float alpha=display::splatter_opacity*jet.canopy;
@@ -231,13 +235,24 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
             c.disc(at-V2(r*.27f,r*.44f),r*.19f,{display::splatter_highlight,alpha});
         }
     }
-    const bool marker=f.campaign?f.beat!=sim::Beat::departure&&f.hud.target<0:waypoint;
+    const bool marker=mission?guide.supply:f.campaign?f.beat!=sim::Beat::departure&&f.hud.target<0:waypoint;
     const auto& place=::world::places()[std::size_t(menu.destination)];
-    const auto beacon=f.campaign?f.hud.waypoint:place.position-origin;
+    const auto beacon=mission?guide.mark:f.campaign?f.hud.waypoint:place.position-origin;
     if(!views.cameras.live(flight_camera::View::portrait))sights(c,camera,jet,f,beacon,marker);
     instruments(c,jet,menu.options.metric);
-    if(armed||waypoint)radar(c,jet,f,beacon);
-    if(armed) {
+    if(armed||mission||waypoint)radar(c,jet,f,beacon);
+    if(mission)routePanel(c,guide,jet,f,menu.options.metric,controls);
+    if(f.mission==sim::campaign::swans||f.mission==sim::campaign::barges) {
+        const bool missiles=f.mission==sim::campaign::swans;
+        const int available=missiles?f.stock.missiles:f.stock.oranges;
+        c.rect(24,c.h-177,178,119,fade(ink,.82f),6);
+        c.label(missiles?"MISSILES":"ORANGES",37,c.h-163,14,aqua,Canvas::Align::left,1.2f);
+        c.right(std::to_string(available),188,c.h-170,21,white);
+        c.label("CLEARED",37,c.h-127,14,fog,Canvas::Align::left,1.2f);
+        c.right(std::to_string(f.popped)+" / "+std::to_string(guide.total),188,c.h-129,16,white);
+        c.label("SCORE",37,c.h-93,14,fog,Canvas::Align::left,1.2f);
+        c.right(std::to_string(f.score),188,c.h-95,16,white);
+    } else if(armed) {
         c.rect(24,c.h-177,178,119,fade(ink,.82f),6);
         c.label("MSL   "+std::to_string(f.stock.missiles)+"    ORG   "+std::to_string(f.stock.oranges),37,c.h-169,17,white);
         c.label("FLARES   "+std::to_string(f.stock.flares),37,c.h-143,14,aqua);
@@ -248,19 +263,36 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
             c.rect(93,y-3,95,6,ash,2);
             c.rect(93,y-3,95*value,6,amber,2);
         }
-        c.centerText("SCORE   "+std::to_string(f.score),c.w*.5f,74,14,white,1.2f,true);
+        if(!mission)c.centerText("SCORE   "+std::to_string(f.score),c.w*.5f,74,14,white,1.2f,true);
     } else if(waypoint)c.centerText(place.name,c.w*.5f,78,16,amber,1,true);
-    if(menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)strip(c,c.h-91,tip(jet,f));
-    if(menu.options.captions)strip(c,c.h-139,caption,aqua);
-    if(armed&&sim::rangeMargin(jet.position+origin)<wet_flight::edge_warning_m)
-        strip(c,116,"Training boundary    /    Turn back toward Fort Loofah",amber);
-    else if(noticeLeft>0)strip(c,116,notice,amber);
-    else if(saves.notice>0)strip(c,116,saves.note,aqua);
+    const bool tipOn=menu.options.hints||jet.stall||jet.bailed||f.hud.incoming;
+    if(mission) {
+        if(tipOn)messageLine(c,c.h-44,ui::direction(guide,jet,f,menu.options.invert,controls),f.hud.incoming?amber:white);
+        if(menu.options.captions)messageLine(c,c.h-100,caption,aqua);
+    } else {
+        if(tipOn)strip(c,c.h-91,tip(jet,f));
+        if(menu.options.captions)strip(c,c.h-139,caption,aqua);
+    }
+    const float noticeY=mission?131.f:116.f;
+    const auto warn=mission?sim::campaign::plan(f.mission).warning:wet_flight::edge_warning_m;
+    if((armed||mission)&&sim::campaign::margin(f,jet.position+origin)<warn)
+        strip(c,noticeY,mission?"Course boundary    /    Turn back toward the marker":
+                               "Training boundary    /    Turn back toward Fort Loofah",amber);
+    else if(noticeLeft>0)strip(c,noticeY,notice,amber);
+    else if(saves.notice>0)strip(c,noticeY,saves.note,aqua);
     c.rect(0,c.h-36,c.w,36,fade(ink,.75f));
-    c.label(f.campaign?"01    /    WET FEET":f.sparring?"PRACTICE RANGE":"FREE FLIGHT",24,c.h-28,13,amber,Canvas::Align::left,1.2f);
-    c.centerText(actions.empty()?(armed?"P    Photo      /      ESC    Pause":"M    Chart      /      P    Photo      /      ESC    Pause"):actions,
-                 c.w*.5f,c.h-28,14,white,.4f);
+    c.label(f.campaign?sim::campaign::name(f.mission).label:f.sparring?"PRACTICE RANGE":"FREE FLIGHT",
+            24,c.h-28,13,amber,Canvas::Align::left,1.2f);
+    std::string center=actions.empty()?(f.campaign||f.sparring?"P    Photo      /      ESC    Pause":"M    Chart      /      P    Photo      /      ESC    Pause"):std::string(actions);
+    if(mission&&actions.empty()) {
+        const int seconds=int(std::ceil(f.secondsLeft));
+        center=std::to_string(seconds/60)+(seconds%60<10?":0":":")+std::to_string(seconds%60)+
+            (c.w>1000?"     /     P   Photo     /     ESC   Pause":"     /     ESC   Pause");
+    }
+    if(mission&&float(center.size())*8>c.w-510)center=center.substr(0,std::size_t((c.w-510)/8)-3)+"...";
+    c.centerText(center,c.w*.5f,c.h-28,14,white,.4f);
     c.right("BUILD    "+std::string(GAME_COMMIT).substr(0,std::size_t(display::build_digits)),c.w-24,c.h-28,13,fog,.5f);
-    if(board)strip(c,185,"TANGENT     /     COMMANDO      •      "+std::to_string(f.popped)+" popped      •      "+std::to_string(f.hits)+" hits");
+    if(board)strip(c,185,std::string(Options::plane(jet.jet))+"     /     COMMANDO      •      "+
+                   std::to_string(f.popped)+" popped      •      "+std::to_string(f.hits)+" hits");
 }
 } // namespace ui

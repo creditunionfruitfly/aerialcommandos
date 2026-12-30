@@ -63,6 +63,6 @@ class FlightHud {
 
     void draw(Canvas& c,const engine::render::Perspective& camera,const sim::State& jet,
               const sim::Encounter& f,glm::vec3 origin,const Menu& menu,const Views& views,
-              const ::game::Saves& saves,std::string_view actions);
+              const ::game::Saves& saves,std::string_view actions,const engine::input::Actions& controls);
 };
 } // namespace ui

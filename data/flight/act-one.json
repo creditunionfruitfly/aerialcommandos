@@ -3,9 +3,15 @@
   "flight": {
     "discovery_m": 180, "duck_scale": 0.34, "duck_slot": 3,
     "patrol_turn": 0.25, "minimum_track_mps": 8,
-    "aim_clearance_m": 2, "tank_hint_m": 5500,
+    "aim_clearance_m": 2, "tank_hint_m": 5500, "duck_sight_m": 780,
     "gate_reverse_m": 26, "gate_grace_m": 8,
     "clean_points": 300, "duck_points": 250, "gate_points": 120, "score_ceiling": 1000000
+  },
+  "guidance": {
+    "margin": 213, "panel_top": 67, "panel_width": 488, "panel_height": 44,
+    "turn_cue_deg": 23, "bank_level_deg": 8,
+    "turn_arrow_radius": 171, "cue_height": 49,
+    "target_time_s": 0.3, "callsign_size": 17, "corner": 5
   },
   "boss": {
     "cap_s": 0.9, "pour_s": 1.5, "cheeks_s": 2.4,

@@ -478,7 +478,7 @@ class Commandos final : public host::Game {
         else if(menu.active())menu.draw(canvas,player,saves,jet,session.origin,deck.blocked());
         else {
             hud.caption=deck.caption();
-            hud.draw(canvas,shot.camera,jet,session.fight,session.origin,menu,views,saves,hud.inputs(player));
+            hud.draw(canvas,shot.camera,jet,session.fight,session.origin,menu,views,saves,hud.inputs(player),player);
         }
         if(portrait)inset.paint(canvas);
         canvas.feedback(problem);

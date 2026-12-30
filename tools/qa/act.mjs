@@ -202,7 +202,11 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,maxSeconds,mi
       const fill=fills.get(leg)??{}
       if(/^(BANK |HOLD BANK)/.test(s.guidePrompt))fill.bank??=s.ticks
       if(s.guidePrompt==='REARMING') {
+        // The late countdown alone can miss the ship passing through
+        // the view. Review entry, the midpoint and the departing jet.
         fill.ordered=true
+        if(!has('refill-entry'))capture('refill-entry',s)
+        if(s.rearm>=.5&&!has('refill-middle'))capture('refill-middle',s)
         if(s.rearm>=.8&&!has('refill'))capture('refill',s)
       }
       if(fill.ordered&&fill.bank)throw Error('Bank order during refill at '+fill.bank)
@@ -211,7 +215,10 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,maxSeconds,mi
     if(mission===2&&!s.routeGuide&&s.guidePrompt?.endsWith('SWITCH')&&!has('pair'))capture('pair',s)
     if(s.routeGuide&&!has('approach-'+s.outbound))capture('approach-'+s.outbound,s)
     if(mission===5&&s.routeGuide&&s.sound.music==='music/mus_banana_fight'&&!has('scouts'))capture('scouts',s)
-    if(mission===5&&!s.routeGuide&&s.guidePrompt?.startsWith('REARM')&&!has('hose'))capture('hose',s)
+    if(mission===5&&!s.routeGuide&&s.guidePrompt?.startsWith('REARM')) {
+      if(!has('hose'))capture('hose',s)
+      if(s.rearm>=.5&&!has('hose-middle'))capture('hose-middle',s)
+    }
     if(s.duckHint&&!has('duck'))capture('duck',s)
     if(s.routeChoice&&!has('fork-'+s.highRoute))capture('fork-'+s.highRoute,s)
     if(s.beat!==lastBeat) {
@@ -235,6 +242,7 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,maxSeconds,mi
   set([])
 
   return {first,firstBoss,stop,log,cues,skips,limited,mixPeak,heard:[...heard],music:[...music],words:[...words],
+    refills:photos.filter(p=>p.name.startsWith('refill')).map(({name,at})=>({name,at})),
     elapsed:Math.round((performance.now()-start)/1000),
     photos:photos.map(({image,...meta})=>({...meta,png:image.toDataURL('image/png').split(',')[1]}))}
 }
@@ -351,7 +359,11 @@ async function play(page,url) {
         if(mission===5)assert.ok(photos.some(p=>p.name==='scouts'),'Missing scout battle score')
         if(mission===3)assert.ok(photos.some(p=>p.name==='duck'),'Missing channel duck signal')
         assert.ok(photos.some(p=>p.name==='fork-'+!alternate),id+' missed the requested route')
-        if(mission!==4)assert.ok(photos.some(p=>p.name==='refill'),id+' missed the first refill')
+        if(mission!==4) {
+          assert.deepEqual(report.refills.map(p=>p.name),['refill-entry','refill-middle','refill'],id+' incomplete refill')
+          const [entry,middle,late]=report.refills
+          assert.ok(entry.at<middle.at&&middle.at<late.at,id+' missing the view beside Juice Box')
+        }
       }
       assert.equal(stop.medals&3,3,id+' clean medal')
       assert.equal(stop['medals0'+mission]&3,3)
@@ -371,7 +383,7 @@ async function play(page,url) {
       assert.ok(!heard.some(v=>mission!==1&&v.includes('m01_first_hit')))
       if(mission===5) {
         assert.ok(report.firstBoss&&photos.some(p=>p.name==='cheeks'))
-        assert.ok(photos.some(p=>p.name==='hose'),'Flew past Juice Box after the escorts')
+        assert.ok(photos.some(p=>p.name==='hose-middle'),'Flew past Juice Box after the escorts')
         assert.equal(report.firstBoss.missiles,json('data/weapons.json').missile.carried,
           'Enter the reveal with a fresh rack')
       }
@@ -392,6 +404,7 @@ async function play(page,url) {
       assert.ok(again.first.replayMission&&again.stop.actComplete)
       assert.ok(again.firstBoss.missiles<json('data/weapons.json').missile.carried,'Missed-refill test took on fuel')
       assert.ok(again.log.some(s=>!s.missiles&&s.mark.split('|')[8]==='REARM'),'No empty-rack recovery')
+      assert.ok(photos.some(p=>p.name==='hose-middle'),'Missed the return to Juice Box')
       assert.equal(again.stop.result,1,'Could not recover from the missed refill')
       checkVoices(again)
       console.log('Recovered with',again.stop.hits,'hits at tick',again.stop.ticks)

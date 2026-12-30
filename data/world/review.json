@@ -1,0 +1,7 @@
+{
+  "_source": "World Artist design view for the standalone CPU review in tools/map. A fixed vertical lens, 16:9 viewport and oblique approach let the pinned Stage select a level for each draw. Heights in metres are a test flight, independent of the player's lens or route. Clip range encloses the largest district.",
+  "width": 1280, "height": 720, "vertical_fov_deg": 60,
+  "near_m": 0.3, "far_m": 50000, "south_ratio": 0.6,
+  "cruise_m": 6800, "high_m": 3000, "approach_m": 780, "pass_m": 55,
+  "sweep_samples": 120
+}

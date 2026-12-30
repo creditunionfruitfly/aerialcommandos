@@ -29,6 +29,27 @@ The preliminary M3 player uses [distance thresholds with hysteresis](../../src/w
 
 For the cloud and mist review, study the skydive and space station drop only in the owner’s [HoldMyHand Git repository](https://github.com/creditunionfruitfly/holdmyhand). Keep the repository read-only. Compare the depth, light and motion of each layer during descent. Use the sequences for visual reference only and build the game’s effects with original assets.
 
+## Tree shapes in Act One
+
+The first low projection over the eastern cove showed crossing sheets of leaves nearly reaching the ground. They hid the trunks. The [new stands](../../src/world/foliage.cpp) put shorter sprays around the shoulder and flatter tufts above it. That exposes the forks and the gaps between the stems. From above, solid crowns with a [broadleaf map](../../src/world/bark.hpp) hold the mass of each grove even when the individual leaflets become too small to resolve.
+
+At the airfield the first palm masks merged into broad paddles nearby and vanished entirely at the two coarsest individual mip levels. Inspect the broken edges against the bright sky from the taxi lane. Follow the same row into the distance. Each folded frond flattens onto the same outer UV edges as it recedes. The last palm tiles retain the stem at the alpha threshold. The trunk uses continuous tapered rings with horizontal scars. Look for upright fissures on the hardwoods.
+
+The [stage](../../src/world/levels.hpp) chooses the simpler triangle lists for each view using a surface error in metres. Shadows use the same lists with their own texel scale. Stands with enough trees split into four sectors. The crowns stay out to [18.4 km](../../data/world/foliage.json), beyond the district cut for the individual branches and fronds. Compare the shape of the base against the edge of the runway and the lake water. The original planting points and swept volumes are unchanged.
+
+### Repeating the measurement
+
+Build the review tool as below, then run `python -B tools/map/review.py eola --levels`. Repeat for `tampa`, `skyway` and `fort`. Each run checks UV area, winding and the material boundaries of every alternate index list. The pinned stage then selects the meshes over a [fixed descent and climb](../../data/world/review.json) on the CPU. The tool rejects a reversal in detail on either pass.
+
+| Trees, triangles before culling | 3,000 m | 780 m | 55 m |
+| --- | ---: | ---: | ---: |
+| Fort Loofah | 93,986 | 154,178 | 185,336 |
+| Skyway approach | 7,368 | 12,144 | 16,128 |
+| Tampa riverfront | 40,768 | 58,126 | 63,952 |
+| Lake Eola | 41,760 | 54,996 | 57,420 |
+
+These are local measurements with a 1,280 × 720 viewport and 60° vertical lens. The camera looks toward each group's origin from the south. The figures include every planting batch admitted to that view by the test. The player's visibility, actual camera, terrain streaming and GPU cost require a separate flight review. The projection used to inspect leaf shapes omits the player's lighting, wind, shadows and reflections.
+
 ## Static geometry in Blender
 
 The optional [review tool](../../tools/map/review.cpp) calls the same mesh builders as the player. The [packer](../../tools/map/review.py) preserves positions, normals, UVs, tangent frames, vertex colors, lamp emission and material maps in [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) with [emission strength](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md) for bright lamps.
@@ -44,6 +65,6 @@ python -B tools/map/review.py tampa
 
 If using a separate renderer checkout, pass its pinned source folder with `-DRENDERER=...` on the second line. Choose `fort`, `skyway`, `tampa` or `eola` on the last line. Import the resulting `.glb` in Blender at metre scale in an empty scene. Open Material Preview and inspect the imported groups individually before comparing their contact points together.
 
-A Blender 5.3.1 background import of the four files retained 16 mesh groups, 555,158 triangles and all 69 embedded images. Mesh validation, UVs, vertex colors, material slots and unpacked image pixels passed inspection. This checks the handoff. The in-game comparisons above still require moving footage.
+An earlier M3 Blender 5.3.1 background import of the four files retained 16 mesh groups, 555,158 triangles and all 69 embedded images. Mesh validation, UVs, vertex colors, material slots and unpacked image pixels passed inspection. This checks the handoff. The in-game comparisons above still require moving footage.
 
 The origins are the runway, bridge, downtown and lake reference points. The review includes static district geometry. Streamed land outside those groups, sky, atmospheric perspective, moving water, wakes, steam and live distance changes belong to the player comparison. Leave review files in the ignored `art/map/raw/` directory.

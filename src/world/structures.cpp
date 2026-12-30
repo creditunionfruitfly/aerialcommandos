@@ -228,8 +228,10 @@ struct Yard {
                 const auto p = rim(i,low), q = rim(i,high), r = rim(next,high), k = rim(next,low);
                 if (j == 0) {
                     const auto first = steel.next();
-                    for (auto corner : {p,q,r})
-                        steel.mesh.vertices.push_back({corner,axis,{}, {u,1}, {color,1}});
+                    for (auto corner : {p,q,r}) {
+                        const auto uv=vec2(glm::dot(corner-joint,u),glm::dot(corner-joint,v))/steel.repeat;
+                        steel.mesh.vertices.push_back({corner,axis,uv,{u,1},{color,1}});
+                    }
                     steel.face(first, first+1, first+2);
                     continue;
                 }

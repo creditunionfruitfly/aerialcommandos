@@ -62,13 +62,15 @@ struct Sheet {
     void leaflets() {
         for (int i = 0; i < int(m::leaflets); ++i) {
             const float t = float(i)/m::leaflets;
-            const float span = m::lance * std::sin(.5f*turn*t);
             for (float sign : {-1.f,1.f}) {
-                const float along = m::inset + (1.f-m::inset)*t;
+                const float phase = t + rng.range(-m::leaflet_drift,m::leaflet_drift)/m::leaflets;
+                if (phase<=0 || rng.unit()<m::missing_leaflet) continue;
+                const float span = m::lance * std::sin(.5f*turn*phase);
+                const float along = m::inset + (1.f-m::inset)*phase;
                 const auto start = vec2(.5f,along);
                 const float length = span * rng.range(m::soft,1.f);
-                const auto tip = start + vec2(length*sign, m::fold * (1.f-t));
-                stroke(Plant::palm,start,tip,m::stalk_half,rng.range(m::tint_low,m::tint_high),true);
+                const auto tip = start + vec2(length*sign,m::fold*(1.f-phase));
+                stroke(Plant::palm,start,tip,m::leaflet_half,rng.range(m::tint_low,m::tint_high),true);
             }
         }
         stroke(Plant::palm,{.5f,0},{.5f,1.f},m::spine,m::tint_high);
@@ -112,7 +114,25 @@ struct Sheet {
         leaflets();
         blades(Plant::grass);
         blades(Plant::reed);
-        return finishMaps(builder,color,normals,orm);
+        for (auto* map : {&color,&normals,&orm}) finishLevels(*map);
+        // The palm occupies the upper right quadrant. Below three texels
+        // per blade the stem otherwise vanishes, briefly leaving bare poles.
+        // Bring the mean up to the first surviving alpha code at those mips.
+        std::size_t offset=0;
+        for (unsigned n=edge; n>1; offset+=n*n*4, n/=2) {
+            if (n/2>2) continue;
+            const auto visit = [&](auto process) {
+                for (unsigned y=0; y<n/2; ++y)
+                    for (unsigned x=n/2; x<n; ++x) process(color.bytes[offset+4*(y*n+x)+3]);
+            };
+            unsigned sum=0;
+            visit([&](auto a) { sum+=a; });
+            const float target=std::ceil(m::cutoff*255.f)*float(n*n/4);
+            if (sum && float(sum)<target)
+                visit([&](auto& a) { a=channel(float(a)*target/(255.f*float(sum))); });
+        }
+        return {.albedo=builder.texture(std::move(color)),.normal=builder.texture(std::move(normals)),
+                .orm=builder.texture(std::move(orm))};
     }
 };
 

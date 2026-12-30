@@ -13,7 +13,8 @@ endif()
 find_path(GLM_INCLUDE glm/vec3.hpp HINTS "${cpu}/_deps/glm-src" REQUIRED)
 
 find_package(Threads REQUIRED)
-add_executable(world-review review.cpp)
+# The CPU stage admits meshes and selects draw levels without a GPU device.
+add_executable(world-review review.cpp "${RENDERER}/engine/animation/animation.cpp")
 target_link_libraries(world-review PRIVATE Threads::Threads)
 foreach(name IN ITEMS airstrip bath bridge downtown foliage garden geo inflate lake river storage stream structures terrain)
     target_sources(world-review PRIVATE "${root}/src/world/${name}.cpp")

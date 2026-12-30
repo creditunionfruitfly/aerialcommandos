@@ -108,7 +108,6 @@ std::string direction(const ::game::Guidance& guide,const sim::State& jet,const 
         case C::level:return "Ease out of the bank. Keep the lead centered.";
         default:break;
     }
-    if(guide.duckNear&&!route::boss(f))return guide.duckRight?"A little yellow shape on your right…":"A little yellow shape on your left…";
     std::string message(route::scene(f).instruction);
     // The sheet names actions. Resolve them against the active device and
     // its bindings, including a reversed stick, instead of teaching defaults.

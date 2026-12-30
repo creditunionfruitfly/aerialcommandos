@@ -694,6 +694,7 @@ class Commandos final : public host::Game {
         }
         out.flag("campaign",f.campaign&&flying);out.integer("beat",int(f.beat));
         out.integer("mission",flying?f.mission:0);out.integer("gate",f.hud.gate);
+        if(menu.options.hints&&f.campaign)out.integer("duckHint",int(::game::duckHint(jet,f)));
         out.flag("secret",f.secret);out.flag("safe",!sim::campaign::armed(f));
         out.flag("dropReady",f.hud.inBasket);out.number("releaseIn",f.hud.releaseIn);
         out.flag("obstructed",f.hud.obstructed);out.integer("chamber",f.hud.chamber);

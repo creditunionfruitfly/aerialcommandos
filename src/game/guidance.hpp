@@ -19,8 +19,25 @@ struct Guidance {
     glm::vec3 mark{};
     float angle{},range{},altitude{};
     int current{},total{};
-    bool supply{},offCourse{},duckNear{},duckRight{};
+    bool supply{},offCourse{};
 };
+
+// An optional direction clue above the scope. Keep the main panel
+// clear for navigation, weapons, threat calls and protected approaches.
+enum class DuckHint { quiet, left, right, ahead, behind, found };
+inline DuckHint duckHint(const sim::State& jet,const sim::Encounter& f) {
+    using D=DuckHint;
+    if(!f.campaign)return D::quiet;
+    if(f.secret)return D::found;
+    const auto& toy=f.vessels[std::size_t(sortie_data::duck_slot)];
+    if(!toy.active||!toy.hidden||toy.flat)return D::quiet;
+    const auto delta=toy.position-jet.position;
+    if(glm::length(delta)>=sortie_data::duck_sight_m)return D::quiet;
+    const float cs=std::cos(jet.heading),sn=std::sin(jet.heading);
+    const float across=delta.x*cs+delta.z*sn;
+    if(std::abs(across)>=sortie_data::discovery_m)return across>0?D::right:D::left;
+    return delta.x*sn-delta.z*cs>=0?D::ahead:D::behind;
+}
 
 // Anticipate the distance the Easy assist will travel when the pilot
 // releases pitch. Sim holds load instead, so it needs an explicit level-off.
@@ -47,10 +64,6 @@ inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
     const auto& sheet=route::plan(f.mission);
     Guidance guide;
     guide.mark=h.waypoint;
-    const auto& secret=f.vessels[std::size_t(sortie_data::duck_slot)];
-    const auto duck=secret.position-jet.position;
-    guide.duckNear=secret.active&&!f.secret&&glm::length(duck)<sortie_data::duck_sight_m;
-    guide.duckRight=duck.x*std::cos(jet.heading)+duck.z*std::sin(jet.heading)>0;
     const bool delivery=f.mission==route::barges;
     const bool transit=route::survey(f);
     int incoming=0,needed=1;

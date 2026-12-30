@@ -4,6 +4,37 @@
 namespace {
 using namespace act_rehearsal;
 
+bool clueDirections() {
+    using D=game::DuckHint;
+    State pilot{};
+    Encounter f{};
+    auto& toy=f.vessels[std::size_t(sortie_data::duck_slot)];
+    const auto hint=[&]{return game::duckHint(pilot,f);};
+    const float offset=sortie_data::discovery_m*2;
+    pilot.position={323,25,-76};
+    pilot.heading=0;
+    toy.position=pilot.position+glm::vec3(offset,0,-offset);
+    toy.active=true;
+    toy.hidden=true;
+    if(hint()!=D::quiet)return false;
+    f.campaign=true;
+    if(hint()!=D::right)return false;
+    pilot.heading=glm::radians(90.f);
+    if(hint()!=D::left)return false;
+    toy.position.z=pilot.position.z;
+    if(hint()!=D::ahead)return false;
+    toy.position.x=pilot.position.x-offset;
+    if(hint()!=D::behind)return false;
+    toy.hidden=false;
+    if(hint()!=D::quiet)return false;
+    toy.hidden=true;
+    toy.position.x=pilot.position.x-sortie_data::duck_sight_m;
+    if(hint()!=D::quiet)return false;
+    f.secret=true;
+    toy.active=false;
+    return hint()==D::found;
+}
+
 bool exercise(int number, Mode mode, Jet type) {
     const auto run = recorded(number, mode, type).finish();
     const auto duplicate = recorded(number, mode, type).finish();
@@ -54,7 +85,8 @@ bool followCues(int number, Mode mode, int reactions=0) {
 } // namespace
 
 int main() {
-    bool ok = true;
+    bool ok = clueDirections();
+    if(!ok)std::fprintf(stderr,"Wrong hidden duck cue.\n");
     for (int number = route::swans; number <= route::last; ++number)
         for (const auto mode : {Mode::easy, Mode::sim}) {
             ok &= exercise(number, mode, Jet::tangent);

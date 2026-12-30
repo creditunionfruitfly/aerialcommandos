@@ -15,6 +15,33 @@ void strip(Canvas& c,float y,std::string_view text,Color color=white) {
     c.rect((c.w-w)*.5f,y-6,w,35,fade(ink,.85f),5);
     c.centerText(text,c.w*.5f,y,16,color);
 }
+void duckSign(Canvas& c,::game::DuckHint clue) {
+    using D=::game::DuckHint;
+    if(clue==D::quiet)return;
+    const bool found=clue==D::found;
+    const auto fg=found?aqua:amber;
+    const V2 at(c.w-33-display::radar_radius,c.h-57-2*display::radar_radius-30);
+    c.rect(at.x-68,at.y-16,136,32,fade(ink,.93f),6);
+    // A side-on rubber duck and an independent, high contrast arrow.
+    const auto d=at+V2(-50,0);
+    c.rect(d.x-9,d.y-2,19,10,fg,5);
+    c.disc(d+V2(4,-4),6,fg);
+    c.rect(d.x+7,d.y-4,6,3,white,1);
+    c.disc(d+V2(5,-5),1.5f,ink);
+    if(found) {
+        c.label("FOUND",at.x-30,at.y-10,14,fg,Canvas::Align::left,1);
+        c.line(at+V2(42,0),at+V2(46,5),2,fg);
+        c.line(at+V2(46,5),at+V2(55,-5),2,fg);
+        return;
+    }
+    const bool lateral=clue==D::left||clue==D::right;
+    const V2 dir(lateral?(clue==D::left?-1.f:1.f):0.f,lateral?0.f:(clue==D::ahead?-1.f:1.f));
+    const V2 head=at+V2(49,0)+dir*8.f,wing(-dir.y,dir.x);
+    c.line(head-dir*16.f,head,2,white);
+    for(float k:{-1.f,1.f})c.line(head-dir*6.f+wing*6.f*k,head,2,white);
+    c.label(lateral?(clue==D::left?"LEFT":"RIGHT"):(clue==D::ahead?"AHEAD":"BEHIND"),
+            at.x-30,at.y-10,14,white,Canvas::Align::left,1);
+}
 void photoLight(Canvas& c,const Menu& menu) {
     const auto& p=menu.photo;
     const auto& options=menu.options;
@@ -242,6 +269,7 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     instruments(c,jet,menu.options.metric);
     if(armed||mission||waypoint)radar(c,jet,f,beacon);
     if(mission)routePanel(c,guide,jet,f,menu.options.metric,controls);
+    if(menu.options.hints&&f.campaign)duckSign(c,::game::duckHint(jet,f));
     if(f.mission==sim::campaign::swans||f.mission==sim::campaign::barges) {
         const bool missiles=f.mission==sim::campaign::swans;
         const int available=missiles?f.stock.missiles:f.stock.oranges;

@@ -189,6 +189,8 @@ float margin(const Encounter& f, vec3 absolute) {
     if (f.mission < swans) return rangeMargin(absolute);
     const auto& sheet = plan(f.mission);
     const auto delta = absolute - sheet.anchor;
+    if (f.mission == precision && outbound::active(f))
+        return needle_data::route_extent_m - glm::length(glm::vec2(delta.x,delta.z));
     if (f.mission == barges && outbound::active(f)) {
         const float area = tide_data::route_extent_m - glm::length(glm::vec2(delta.x,delta.z));
         return outbound::delivery(f) ? std::min(area,tide_data::west_limit_m-delta.x) : area;
@@ -253,7 +255,7 @@ void arrive(Encounter& f, const State& player, glm::vec3 origin) {
     f.route.station = 0;
     f.vessels = {};
     f.popped = 0;
-    f.tanker = true;
+    f.tanker = f.mission != precision;
     f.juiceBox = local(f.mission,plan(f.mission).tanker,origin);
     enter(f,Beat::departure,player,origin);
     emit(f,Cue::checkpoint,player.position,int(f.beat));

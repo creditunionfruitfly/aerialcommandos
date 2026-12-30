@@ -39,10 +39,10 @@ struct Progress {
     }
     sim::Encounter launch(sim::State& jet,int number,sim::Difficulty level,bool flyRoute=false) const {
         using Phase=sim::outbound::Phase;
-        const bool route=flyRoute&&(number==sim::campaign::swans||number==sim::campaign::barges)&&!beat;
+        const bool route=flyRoute&&number>=sim::campaign::swans&&number<=sim::campaign::precision&&!beat;
         auto f=route?sim::outbound::launch(jet,number,Phase(section),station):
                      sim::campaign::launch(jet,number,sim::Beat(beat));
-        if(flyRoute&&number==sim::campaign::barges&&beat) {
+        if(flyRoute&&(number==sim::campaign::barges||number==sim::campaign::precision)&&beat) {
             f.route.phase=Phase::arrived;
             f.secondsLeft=sim::outbound::duration(number);
         }

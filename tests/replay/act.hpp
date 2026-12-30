@@ -8,6 +8,7 @@
 #include "peel_data.hpp"
 #include "play_data.hpp"
 #include "sim/campaign.hpp"
+#include "sim/coast.hpp"
 #include "sim/encounter.hpp"
 #include "world/geo.hpp"
 #include "world/sea.hpp"
@@ -59,7 +60,7 @@ struct Sortie {
                               .obstacle = world::obstacle,
                               .noBail = f.mission == route::precision || outbound::coastal(f) ||
                                         world::protectedFlight(at.x,at.z)};
-        step(jet, axes, env);
+        step(jet, coast::controls(jet,f,axes), env);
         combat(f, jet, buttons, env, {world::height, world::blocked, world::sea::height});
         recording.record(jet,f,origin);
         if (f.beat != before) {

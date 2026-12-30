@@ -2,6 +2,7 @@
 #include "game/saves.hpp"
 #include "world/sea.hpp"
 #include "sim/combat.hpp"
+#include "sim/coast.hpp"
 #include "ui/menu.hpp"
 #include <cmath>
 
@@ -98,7 +99,8 @@ class Session : public Snapshot {
                 const auto& progress=detached?restart:static_cast<const Progress&>(pilot);
                 // Direct quiet exercises keep their focused final approach.
                 const bool enabled=(features::swan_route&&number==sim::campaign::swans)||
-                                   (features::tide_route&&number==sim::campaign::barges);
+                                   (features::tide_route&&number==sim::campaign::barges)||
+                                   (features::needle_route&&number==sim::campaign::precision);
                 const bool full=enabled&&(!host::quiet||!detached||fullApproach);
                 fight=progress.launch(current,number,level,full);
                 menu.number=fight.mission;
@@ -171,7 +173,7 @@ class Session : public Snapshot {
                                    .noBail=fight.mission==sim::campaign::precision||sim::outbound::coastal(fight)||
                                            ::world::protectedFlight(p.x,p.z)};
         previous=current;
-        sim::step(current,in,env);
+        sim::step(current,sim::coast::controls(current,fight,in),env);
         const auto beat=fight.beat;
         const auto phase=fight.route.phase;
         const auto station=fight.route.station;

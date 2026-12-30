@@ -20,7 +20,9 @@ std::string pitch(const Controls& controls,bool up,bool inverted) {
         return controls.text(engine::input::Binding(prompt.binding.parts[forward?0:2]));
     return forward?"stick forward":"stick back";
 }
-std::string part(const Controls& controls,Do action,bool positive) {
+} // namespace
+
+std::string pairKey(const Controls& controls,Do action,bool positive) {
     const auto binding=controls.prompt(action).binding;
     if(binding.size()!=2)return key(controls,action);
     using namespace engine::input;
@@ -40,6 +42,8 @@ std::string part(const Controls& controls,Do action,bool positive) {
     }
     return controls.text(Binding(control));
 }
+
+namespace {
 std::string bankKey(const Controls& controls,bool right) {
     const auto binding=controls.prompt(Do::roll).binding;
     if(binding.size()==4)return controls.text(engine::input::Binding(binding.parts[right?3:1]));
@@ -60,8 +64,8 @@ std::string instruction(std::string_view line,bool inverted,const Controls& cont
     replace("{down}",[&]{return pitch(controls,false,inverted);});
     replace("{up}",[&]{return pitch(controls,true,inverted);});
     replace("{guns}",[&]{return key(controls,Do::guns);});
-    replace("{power}",[&]{return part(controls,Do::throttle,true);});
-    replace("{idle}",[&]{return part(controls,Do::throttle,false);});
+    replace("{power}",[&]{return pairKey(controls,Do::throttle,true);});
+    replace("{idle}",[&]{return pairKey(controls,Do::throttle,false);});
     replace("{brakes}",[&]{return key(controls,Do::brakes);});
     return message;
 }
@@ -105,7 +109,7 @@ std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool inve
                     using enum ::game::LandingCue;
                     case moving:return "Gear or flaps moving. Hold steady.";
                     case gear:return "Press "+key(controls,Do::gear)+" to lower the gear.";
-                    case flaps:return "Tap "+part(controls,Do::flaps,true)+" until the flaps reach 100%.";
+                    case flaps:return "Tap "+pairKey(controls,Do::flaps,true)+" until the flaps reach 100%.";
                     case ready:return "Gear and flaps down. Track the runway and ease the nose up to land.";
                 }
         }
@@ -125,7 +129,7 @@ std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::ve
     const auto clue=::game::lesson(jet,f,origin);
     const auto turn=clue==L::right||clue==L::circleRight;
     switch(clue) {
-        case L::power:return "Hold "+part(controls,Do::throttle,true)+" for take-off power.";
+        case L::power:return "Hold "+pairKey(controls,Do::throttle,true)+" for take-off power.";
         case L::rotate:return "Keep power on. Hold "+pitch(controls,true,inverted)+" to climb.";
         case L::level:return "Release the controls. Close in on the duck.";
         case L::holdFire:return "Hold steady while the missile locks.";

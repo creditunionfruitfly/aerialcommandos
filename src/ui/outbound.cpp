@@ -22,12 +22,10 @@ std::string key(const Controls& controls,Do action) {
 }
 std::string axis(const Controls& controls,Do action,bool positive) {
     const auto prompt=controls.prompt(action);
-    const auto part=action==Do::throttle?unsigned(positive):
-                    action==Do::roll?(positive?3u:1u):(positive?0u:2u);
-    if(prompt.binding.size()>= (action==Do::throttle?2u:4u))
+    const auto part=action==Do::roll?(positive?3u:1u):(positive?0u:2u);
+    if(prompt.binding.size()==4)
         return controls.text(engine::input::Binding(prompt.binding.parts[part]));
     if(prompt.text.empty())return "unbound";
-    if(action==Do::throttle)return prompt.text;
     return prompt.text+(action==Do::roll?(positive?" right":" left"):(positive?" forward":" back"));
 }
 std::string height(float metres,bool metric) {
@@ -80,9 +78,9 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
     if(g.task==Task::drop)return key(controls,Do::orange)+"    Drop one orange now.";
     if(g.task==Task::fall)return "Orange away. Hold steady for the splash.";
     if(g.task==Task::extend)return "Fly clear. Wait for the turn cue to try another pass.";
-    if(g.power)return axis(controls,Do::throttle,true)+"    Add power before the turn.";
+    if(g.power)return pairKey(controls,Do::throttle,true)+"    Add power before the turn.";
     if(g.slow)return easy?"Release boost. Approach the blimp at cruise.":
-                            axis(controls,Do::throttle,false)+"    Reduce power for the refuel.";
+                            pairKey(controls,Do::throttle,false)+"    Reduce power for the refuel.";
     if(g.turn==Turn::left||g.turn==Turn::right) {
         const bool right=g.turn==Turn::right;
         if(g.fine)return axis(controls,Do::roll,right)+(right?"    Fine bank right.":"    Fine bank left.")+
@@ -100,7 +98,7 @@ std::string advice(const Guide& g,const sim::State& jet,const sim::Encounter& f,
                height(g.altitude,o.metric)+".";
     }
     switch(g.task) {
-    case Task::regain:return axis(controls,Do::throttle,true)+"    Close the gap. The caller will circle.";
+    case Task::regain:return pairKey(controls,Do::throttle,true)+"    Close the gap. The caller will circle.";
     case Task::track:return "Point at the caller until the signal fills.";
     case Task::follow:return "Stay on the caller's tail and follow its turns.";
     case Task::lock:

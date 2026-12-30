@@ -4,6 +4,7 @@
 #include "ui/canvas.hpp"
 
 namespace ui {
+std::string pairKey(const engine::input::Actions& controls,Do action,bool positive);
 std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool inverted,const engine::input::Actions& controls);
 std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::vec3 origin,
                            bool inverted,const engine::input::Actions& controls);

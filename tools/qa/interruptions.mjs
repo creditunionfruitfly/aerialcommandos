@@ -76,10 +76,16 @@ export function campaignEvents(page,bytes,base='capy://game/aerialcommandos/') {
     // decoder recovery or a natural end.
     const badge=await page.locator('#film-skip').elementHandle()
     try {
-      await interrupt(reason,action)
-      const percent=await badge.evaluate(el=>Number(el.textContent.match(/(\d+)%$/)?.[1]??0))
-      log?.('badge',null,{reason,percent})
-      checkMovieHold(percent)
+      await interrupt(reason,async()=>{
+        await action()
+        const percent=await badge.evaluate(el=>{
+          if(el.isConnected)throw Error('Skip badge is still attached')
+          return Number(el.textContent.match(/(\d+)%$/)?.[1]??0)
+        })
+        log?.('badge',null,{reason,percent})
+        checkMovieHold(percent)
+        if(stopping&&stopping===playing)await finishRead(page,stopping.request)
+      })
     }finally{await badge.dispose()}
   }
   // The Mac campaign forces exactly one decoder failure in a fresh document.
@@ -91,4 +97,23 @@ export function campaignEvents(page,bytes,base='capy://game/aerialcommandos/') {
     return retry
   }
   return {errors,interrupt,skipMovie,expectRetry}
+}
+
+// Keyup and the removal of the video can reach the page before Playwright
+// delivers the final network event. Keep the original request identity until
+// that event, bounded by the film player's timeout. The error filter above
+// still rejects bad ranges, replacement requests and unexpected failures.
+async function finishRead(page,request) {
+  const {screen:{timeout_s}}=JSON.parse(readFileSync('data/cinema.json'))
+  const {promise,resolve,reject}=Promise.withResolvers()
+  const end=read=>{if(read===request)resolve()}
+  page.on('requestfinished',end)
+  page.on('requestfailed',end)
+  const limit=setTimeout(()=>reject(new Error('Movie read is still pending after skip')),timeout_s*1000)
+  try{await promise}
+  finally{
+    clearTimeout(limit)
+    page.off('requestfinished',end)
+    page.off('requestfailed',end)
+  }
 }

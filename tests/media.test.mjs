@@ -136,3 +136,44 @@ test('Web campaign skips keep the request that predates the hold, even while awa
   badge='Skip   6%'
   await assert.rejects(skipMovie('partial skip',()=>{}),/partial hold/)
 })
+
+test('A confirmed skip waits for its exact pending read to finish or abort after keyup',async()=>{
+  const page=new EventEmitter()
+  const root='https://example.invalid/aerialcommandos/'
+  const movie=root+'bath-times-over.mp4'
+  const {errors,skipMovie}=campaignEvents(page,100,root)
+  let connected=false
+  page.locator=()=>({elementHandle:async()=>({
+    evaluate:f=>f({textContent:'Skip   99%',isConnected:connected}),
+    dispose:()=>{}
+  })})
+  const read=errorText=>{
+    const request={url:()=>movie,method:()=>'GET',resourceType:()=>'media',
+      headers:()=>({range:'bytes=0-'}),failure:()=>({errorText})}
+    page.emit('request',request)
+    page.emit('response',{request:()=>request,status:()=>206,
+      headers:()=>({'content-range':'bytes 0-99/100'})})
+    return request
+  }
+  const listeners=()=>['requestfailed','requestfinished'].map(event=>page.listenerCount(event))
+  const initial=listeners()
+  for(const result of ['requestfailed','requestfinished']){
+    const media=read('net::ERR_ABORTED')
+    let delivered=false
+    await skipMovie('Sim skip',()=>setImmediate(()=>{
+      page.emit('requestfinished',{}) // Another resource must not release the wait.
+      setImmediate(()=>{
+        delivered=true
+        page.emit(result,media)
+      })
+    }))
+    assert.equal(delivered,true)
+    assert.deepEqual(listeners(),initial)
+    assert.deepEqual(errors,[])
+  }
+  const failure=read('net::ERR_CONNECTION_RESET')
+  await skipMovie('broken transfer',()=>setImmediate(()=>page.emit('requestfailed',failure)))
+  assert.deepEqual(errors,[[movie,'net::ERR_CONNECTION_RESET']])
+  connected=true
+  await assert.rejects(skipMovie('badge still attached',()=>{}),/still attached/)
+})

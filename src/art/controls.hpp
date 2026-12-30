@@ -78,7 +78,7 @@ class Controls final : public engine::animation::Finish {
             change("needle_height", z, -std::numbers::pi_v<float>*2*jet.position.y/altitude_lap_m);
             change("needle_rpm", z, -glm::radians(needle_span_deg)*jet.throttle);
             change("needle_heading", z, -jet.heading);
-            const float free=1-action.strength;
+            const float free=action.boss?0.f:1-action.strength;
             const auto bone=[&](std::string_view name)->auto& {
                 const int id=rig.bone(name);
                 if(id<0)throw std::runtime_error("Missing pilot control "+std::string(name));
@@ -90,6 +90,7 @@ class Controls final : public engine::animation::Finish {
             auto& cap=bone("cap");
             cap.translation+=action.lidOffset;
             cap.rotation=action.lid;
+            cap.scale*=action.lidScale;
             auto& fill=bone("fill");
             fill.scale.y=std::max(gesture::min_scale,action.fill);
             if(action.fill<=0)fill.scale*=gesture::min_scale;
@@ -99,7 +100,7 @@ class Controls final : public engine::animation::Finish {
             auto& head=bone("head");
             head.rotation=glm::normalize(head.rotation*action.head);
             change("jaw",x,-action.jaw);
-            change("ear_L",z,glm::radians(gesture::ear_fold_deg)*action.fold);
+            change("ear_L",z,glm::radians(gesture::ear_fold_deg)*action.fold+action.ear);
             change("ear_R",z,-glm::radians(gesture::ear_fold_deg)*action.fold);
             change("head", x, glm::radians(nod_deg)*std::sin(time*breaths_rad_s)*free);
             change("head", y, glm::radians(scan_deg)*std::sin(time*scan_rad_s)*free);
@@ -119,7 +120,11 @@ class Controls final : public engine::animation::Finish {
             (void)player.morph("eyeSquintLeft",gesture::eye_squint*action.wink);
         }
         const float t = std::fmod(time, blink_interval);
-        if (t < 2*blink_time && action.wink==0) {
+        if(action.eyes>0) {
+            (void)player.morph("eyeWideLeft",action.eyes);
+            (void)player.morph("eyeWideRight",action.eyes);
+        }
+        if (t < 2*blink_time && action.wink==0 && !action.boss) {
             const float close = 1.f-std::abs(t/blink_time-1.f);
             (void)player.morph("eyeBlinkLeft", close);
             (void)player.morph("eyeBlinkRight", close);

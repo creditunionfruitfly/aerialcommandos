@@ -1,5 +1,7 @@
 #include "gags.hpp"
 #include "bind_pose.hpp"
+#include "air_data.hpp"
+#include "boss_data.hpp"
 #include "gag_data.hpp"
 #include "wet_flight.hpp"
 #include <algorithm>
@@ -107,6 +109,69 @@ Gesture gestureAt(const sim::Bottle& action,bool preflight,float answer) {
     pose.lid=glm::angleAxis(glm::radians(g::hinge_deg)*pose.cap,x);
     pose.lidOffset=g::hinge_m-pose.lid*g::hinge_m;
     reach(pose,beat(t,0,g::grab,g::stow,1));
+    return pose;
+}
+
+Gesture bossGesture(float seconds) {
+    namespace a=boss_data;
+    Gesture pose;
+    pose.boss=true;
+    const float t=std::clamp(seconds,0.f,gag_data::boss_seconds);
+    const float tip=beat(t,a::tip_s,a::pour_s,a::cheeks_s,a::lower_s);
+    const float look=beat(t,0,a::lift_s,a::cap_s,a::pour_s);
+    const float rattle=std::sin(tau*g::rattle_hz*t)*g::rattle_m*
+                       beat(t,a::shake_start_s,a::unscrew_s,a::lift_s,a::shake_stop_s);
+    pose.strength=beat(t,a::reach_s,a::lift_s,a::eyes_s,a::stow_s);
+    const auto held=glm::mix(g::hold+y*rattle,a::pour,tip);
+    pose.bottle=glm::mix(b::bottle,held,pose.strength);
+    const auto label=glm::angleAxis(glm::radians(g::label_degrees),y);
+    pose.twist=glm::slerp(identity,label,pose.strength*(1-tip))*
+               glm::angleAxis(glm::radians(a::pour_deg)*tip,z);
+    pose.head=glm::angleAxis(glm::radians(a::tilt_deg*tip+a::nod_deg*look),x)*
+              glm::angleAxis(glm::radians(a::look_deg*look+g::look_bottle_deg*tip),y);
+    pose.jaw=glm::radians(g::jaw_open_deg)*beat(t,a::jaw_s,a::pour_s,a::cheeks_s,a::mouth_close_s);
+    pose.fill=std::lerp(gag_data::boss_fill_0,gag_data::boss_fill_1,
+                        rise(t,a::pour_s,a::cheeks_s-a::flow_s));
+    // Once the threads part, solve the cap trajectory in aircraft space
+    // and convert back into the moving bottle joint for the rig.
+    pose.cap=rise(t,a::unscrew_s,a::cap_s);
+    pose.lid=glm::angleAxis(glm::radians(a::twist_deg)*pose.cap,y);
+    pose.lidOffset=y*a::thread_m*pose.cap;
+    if(t>a::cap_s) {
+        const float u=std::min(t-a::cap_s,a::cap_hide_s);
+        const auto rest=b::cap-b::bottle;
+        const auto path=g::hold+label*(rest+y*a::thread_m)+
+                        a::cap_velocity_mps*u-y*(.5f*air_data::gravity_mps2*u*u);
+        const auto inverse=glm::inverse(pose.twist);
+        pose.lidOffset=inverse*(path-pose.bottle)-rest;
+        pose.lid=inverse*label*glm::angleAxis(glm::radians(a::cap_turn_dps)*u,x)*pose.lid;
+        pose.lidScale=std::lerp(1.f,g::min_scale,rise(u,a::cap_drop_s,a::cap_hide_s));
+    }
+    const auto spout=pose.bottle+pose.twist*g::bottle_spout;
+    const auto lip=b::head+pose.head*g::lip;
+    for(std::size_t i=0;i<pose.pellets.size();++i) {
+        const float phase=float(i)/float(pose.pellets.size()-1);
+        const auto start=std::lerp(a::pour_s,a::cheeks_s-a::flow_s,phase);
+        const auto u=(t-start)/a::flow_s;
+        if(u<0||u>=1)continue;
+        const auto scatter=vec3(std::cos(tau*phase),0,std::sin(tau*phase))*g::stream_width_m;
+        pose.pellets[i]=glm::mix(spout,lip,u)+(y*a::fall_m+scatter)*(4*u*(1-u));
+        pose.loose[i]=true;
+    }
+    // Settle before the pause. The only moving control in the gap is the
+    // left ear. Four successive shape keys then carry one lump downward.
+    pose.cheeks=beat(t,a::cheeks_s-a::flow_s,a::bulge_s,a::gulp_s,a::relax_s);
+    const float twitch=std::clamp((t-a::hush_s)/(a::gulp_s-a::hush_s),0.f,1.f);
+    pose.ear=glm::radians(a::ear_deg)*std::sin(tau*twitch)*(1-twitch);
+    for(std::size_t i=0;i<pose.throat.size();++i) {
+        const float phase=float(i)/float(pose.throat.size()-1);
+        const auto since=t-a::gulp_s;
+        const auto peak=a::gulp_peak_s+phase*a::gulp_length_s;
+        pose.throat[i]=1-rise(std::abs(since-peak),0,a::gulp_peak_s);
+    }
+    pose.eyes=rise(t,a::joy_s,a::eyes_s);
+    pose.smile=rise(t,a::relax_s,a::eyes_s);
+    reach(pose,beat(t,0,a::reach_s,a::stow_s,gag_data::boss_seconds));
     return pose;
 }
 } // namespace game

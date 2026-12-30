@@ -16,6 +16,21 @@
   "boss": {
     "cap_s": 0.9, "pour_s": 1.5, "cheeks_s": 2.4,
     "hush_s": 3.3, "gulp_s": 3.7, "eyes_s": 4.3,
-    "twist_deg": 360, "lift_m": 0.046, "ear_deg": 12, "tilt_deg": 30
+    "reach_s": 0.18, "lift_s": 0.63, "tip_s": 0.95, "jaw_s": 1.24,
+    "twist_deg": 360, "unscrew_s": 0.54, "thread_m": 0.012,
+    "cap_velocity_mps": [-0.34,1.87,-0.05], "cap_turn_dps": 620, "cap_drop_s": 0.47,
+    "cap_hide_s": 0.53, "shake_start_s": 0.26, "shake_stop_s": 0.81,
+    "flow_s": 0.16, "mouth_close_s": 2.55, "bulge_s": 2.75, "lower_s": 3.15,
+    "ear_deg": 12, "tilt_deg": 30, "look_deg": 18, "nod_deg": -13,
+    "pour_deg": -178, "pour": [-0.163,1.282,-2.546], "fall_m": 0.026,
+    "gulp_peak_s": 0.112, "gulp_length_s": 0.42, "relax_s": 4.04,
+    "joy_s": 4.18, "stow_s": 4.76
+  },
+  "reveal": {
+    "rise_start_s": 0.25, "rise_end_s": 3.81,
+    "camera_in": [177,48,159], "camera_out": [231,34,-52],
+    "aim_y_m": 24, "fov_deg": 44, "portrait_fov_deg": 54,
+    "portrait_eye": [0.197,1.17,-3.175], "portrait_aim": [-0.04,1.124,-2.336],
+    "spray_s": 2.2, "spray_mps": 110
   }
 }

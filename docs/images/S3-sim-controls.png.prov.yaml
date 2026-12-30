@@ -1,0 +1,5 @@
+source: "Original game capture from 6263ebc at Fort Loofah. The pilot enabled inverted pitch, assigned the forward key to J and takeoff power to K in the live Options menu."
+tool: "WebGPU, tools/qa/sim.mjs, 640 by 360"
+date: "2026-12-30"
+license: original
+role: gameplay

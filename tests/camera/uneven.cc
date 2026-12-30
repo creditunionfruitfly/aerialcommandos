@@ -13,22 +13,22 @@
 // geographic coordinates. A change of origin must not move the wind field.
 static bool testSky() {
     using namespace engine::render;
-    namespace cfg = morning_settings;
     const glm::vec3 shift{play_data::step_m,0,-play_data::step_m};
     unsigned count=0;
     for (auto anchors:{world::theaters(),world::points()}) for (const auto& pin:anchors) {
         const glm::vec3 at(world::local(pin.point,world::fort()));
-        for (double hour:{double(cfg::hour_utc),16.,23.5,25.}) {
-            const double clock=(hour-cfg::hour_utc)*3600.;
+        for(int mission=0;mission<=sim::campaign::last;++mission) for (double elapsed:{0.,.25,1.,12.}) {
+            const auto& cfg=daylight_sky::departure(mission);
+            const double hour=cfg.hour_utc+elapsed,clock=elapsed*3600.;
             const auto ref=placeSky({.latitude=pin.latitude,.longitude=pin.longitude},
-                {.year=int(cfg::year),.month=int(cfg::month),.day=int(cfg::day),.hour=hour});
-            const auto here=daylight_sky::morning(at,glm::vec3(0.f),clock,SkyTier::high);
-            const auto moved=daylight_sky::morning(at-shift,shift,clock,SkyTier::high);
+                {.year=cfg.year,.month=cfg.month,.day=cfg.day,.hour=hour});
+            const auto here=daylight_sky::morning(at,glm::vec3(0.f),clock,SkyTier::high,mission);
+            const auto moved=daylight_sky::morning(at-shift,shift,clock,SkyTier::high,mission);
             validateOpenSky(here);
             if (glm::distance(ref.sun,here.sun)>1e-6f || glm::distance(here.sun,moved.sun)>1e-6f ||
                 moved.time!=clock || moved.driftX+shift.x!=here.driftX || moved.driftZ+shift.z!=here.driftZ ||
-                moved.clouds.seed!=here.clouds.seed || !(here==daylight_sky::morning(at,glm::vec3(0.f),clock,SkyTier::high))) {
-                std::cerr<<"Sky changed at "<<pin.id<<" hour "<<hour<<"\n";
+                moved.clouds.seed!=here.clouds.seed || !(here==daylight_sky::morning(at,glm::vec3(0.f),clock,SkyTier::high,mission))) {
+                std::cerr<<"Sky changed at "<<pin.id<<" in mission "<<mission<<" at hour "<<hour<<"\n";
                 return false;
             }
             ++count;

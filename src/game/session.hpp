@@ -30,7 +30,7 @@ class Session : public Snapshot {
         // expired, awkward bank or empty rack cannot poison a checkpoint.
         checkpoint.current=current;
         checkpoint.origin=glm::vec3(0.f);
-        checkpoint.fight=progress.launch(checkpoint.current,fight.mission,fight.difficulty);
+        checkpoint.fight=progress.launch(checkpoint.current,fight.mission,fight.difficulty,features::swan_route);
         checkpoint.fight.clean=false;
         if(!detached) {
             static_cast<Progress&>(saves.pilot)=progress;
@@ -50,7 +50,8 @@ class Session : public Snapshot {
     bool rescued{},needsBriefing{},onRamp{};
     bool replayMission() const {return detached;}
 
-    void start(ui::Action action,ui::Menu& menu,Saves& saves,bool airborne,int chapter=1) {
+    void start(ui::Action action,ui::Menu& menu,Saves& saves,bool airborne,int chapter=1,
+               bool fullApproach=false) {
         using A=ui::Action;
         // Relocating on the chart preserves the active aircraft, including a
         // resumed flight whose aircraft differs from the new-flight menu.
@@ -94,7 +95,9 @@ class Session : public Snapshot {
                                  sim::Difficulty(pilot.difficulty);
                 const Progress restart{};
                 const auto& progress=detached?restart:static_cast<const Progress&>(pilot);
-                fight=progress.launch(current,number,level);
+                // Direct quiet exercises keep their focused Eola approach.
+                const bool full=features::swan_route&&(!host::quiet||!detached||fullApproach);
+                fight=progress.launch(current,number,level,full);
                 menu.number=fight.mission;
                 needsBriefing=detached||pilot.briefPending;
                 if(!detached)saves.request();
@@ -166,6 +169,8 @@ class Session : public Snapshot {
         previous=current;
         sim::step(current,in,env);
         const auto beat=fight.beat;
+        const auto phase=fight.route.phase;
+        const auto station=fight.route.station;
         if(fight.campaign||fight.sparring) {
             sim::combat(fight,current,buttons,env,{.height=::world::height,.blocked=::world::blocked,.wave=::world::sea::height});
         } else {
@@ -173,7 +178,8 @@ class Session : public Snapshot {
             fight.stock={};
             sim::combat(fight,current,{},env);
         }
-        if(fight.campaign&&beat!=fight.beat)saveBeat(saves);
+        if(fight.campaign&&(beat!=fight.beat||phase!=fight.route.phase||station!=fight.route.station))
+            saveBeat(saves);
         if(previous.bailed&&!current.bailed) {
             previous=shown=current;
             shownTime=double(current.ticks)*sim::tick;

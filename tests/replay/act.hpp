@@ -37,9 +37,9 @@ struct Sortie {
     int cinematic{};
     explicit Sortie(int number, Mode mode, Jet type, Beat from = Beat::departure) :
         jet(onRunway(mode,type)), f(route::launch(jet, number, from)) { recording.reset();shiftIfNeeded(); }
-    explicit Sortie(const game::Logbook& save) :
+    explicit Sortie(const game::Logbook& save,bool extended=false) :
         jet(onRunway(Mode(save.mode),save.campaignJet)),
-        f(save.launch(jet,save.mission,Difficulty(save.difficulty))) { recording.reset();shiftIfNeeded(); }
+        f(save.launch(jet,save.mission,Difficulty(save.difficulty),extended)) { recording.reset();shiftIfNeeded(); }
 
     void shiftIfNeeded() {
         auto delta = glm::vec3(jet.position.x,0,jet.position.z);

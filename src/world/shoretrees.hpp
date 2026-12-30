@@ -63,9 +63,9 @@ inline const woodland::Forest& gardens() {
             const vec2 outside(direction.y,-direction.x);
             for (float s=rng.unit()*t::pitch_m;s<glm::length(vector);s+=t::pitch_m) {
                 if (rng.unit()>t::row_density) continue;
-                const auto side=rng.unit()>.5f ? -1.f:1.f;
+                const auto roadSide=rng.unit()>.5f ? -1.f:1.f;
                 const float offset=road.width*.5f+t::setback_m+rng.unit()*t::jitter_m;
-                plant(road.from()+s*direction+side*offset*outside,false);
+                plant(road.from()+s*direction+roadSide*offset*outside,false);
             }
         }
         for (unsigned pass=0;pass<unsigned(t::tests_per_park);++pass) {

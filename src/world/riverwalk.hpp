@@ -10,8 +10,8 @@ using detail::horizontal, detail::xz, detail::up;
 // The same cross sections supply the pilot's sweep, banks and bridge views.
 struct Frame {
     vec3 center, across, along;
-    vec3 at(float side, float rise, float forward = 0) const {
-        return center + across*side + up*rise + along*forward;
+    vec3 at(float lateral, float rise, float forward = 0) const {
+        return center + across*lateral + up*rise + along*forward;
     }
 };
 

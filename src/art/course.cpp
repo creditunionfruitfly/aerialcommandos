@@ -133,7 +133,10 @@ void Course::place(Stage& stage,const sim::Encounter& f,float lag) {
     (undersea?channel:sonar).hide(stage);
     if(!stage.alive(marker.id))prepare(stage,f.mission);
     const bool next=checkpoint!=int(f.beat)||gate!=f.hud.gate;
-    marker.pose(stage,formation::gate(f),next);
+    // The approach follows Satsuma along the coast. The fixed gate
+    // belongs to the final channel axis, after the formation turns in.
+    if(!undersea&&sim::outbound::active(f))marker.hide(stage);
+    else marker.pose(stage,formation::gate(f),next);
     checkpoint=int(f.beat);
     gate=f.hud.gate;
     const auto& lead=f.vessels.front();

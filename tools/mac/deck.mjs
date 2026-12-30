@@ -3,6 +3,7 @@
 // No system fonts, online services or runtime rasterizer are needed.
 import { Resvg } from '@resvg/resvg-js'
 import { readFileSync, writeFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
 
 const hud = JSON.parse(readFileSync('data/hud.json', 'utf8'))
 const { ink, petrol, turquoise, ivory, coral, gold, pale, chrome, slate, density } = hud.deck_art
@@ -97,7 +98,7 @@ function ribbon(title, name, width, selected, row, resume = false) {
   const typeW = resume ? 174 : width * (selected ? 1.10 : 1)
   const size = selected ? 39 : 34
   const top = resume ? resumeY : row * hud.deck_ribbon
-  return `<g transform="translate(${(selected ? w : 0) + (2 - row) * 5} ${top + hud.deck_ribbon / 2 + 1}) rotate(-1 250 0)" stroke-linejoin="round">
+  return `<g transform="translate(${(selected ? w : 0) + (2 - row) * 5} ${top + hud.deck_ribbon / 2 - 2}) rotate(-1 250 0)" stroke-linejoin="round">
     <path d="${hull}" transform="translate(-2 3)" fill="${ink}" stroke="${ink}" stroke-width="11"/>
     <path d="${hull}" transform="translate(0 2)" fill="${line}" stroke="${line}" stroke-width="6"/>
     <path d="${hull}" fill="url(#${paint})" stroke="${selected ? ivory : ink}" stroke-width="5"/>
@@ -112,7 +113,7 @@ function ribbon(title, name, width, selected, row, resume = false) {
     </g>
     <g fill="${line}">
       <path d="M${rear-25} -17L${rear+9} -20L${rear+7} -14Z M${rear-18} 11L${rear+1} 9L${rear-1} 14Z"/>
-      <path fill="${selected ? gold : ivory}" d="M${rear-32} -4L${rear+5} -8L${rear+3} 0Z"/>
+      <path fill="${selected ? gold : ivory}" d="M${rear-28} -4L${rear+5} -8L${rear+3} 0Z"/>
     </g>
     ${icon(name, selected ? 68 : 72, 0, size, selected ? gold : ivory)}
     ${label(title, 121, 1.6, typeH, typeW, selected ? ivory : chrome)}
@@ -126,7 +127,7 @@ function tool(rect, title, name, width, selected) {
   const half = selected ? 24 : 22
   const frame = `M14 ${-half}H${right}L${right-10} ${half}H4Z`
   return `<g transform="translate(${x + (selected ? w : 0)} ${y + hud.deck_tool/2 - 1})" stroke-linejoin="round">
-    <path d="${frame}" stroke="${ink}" stroke-width="7" transform="translate(0 2)"/>
+    <path d="${frame}" stroke="${ink}" stroke-width="6" transform="translate(0 2)"/>
     <path d="${frame}" stroke="${selected ? ivory : '#62AEB9'}" stroke-width="${selected ? 3 : 2}" fill="url(#${selected ? 'sun' : 'steel'})"/>
     <path d="M5 ${half-1}L${span-15} ${half-4}V${half-1}Z" fill="${selected ? coral : petrol}"/>
     ${icon(name, 26, 0, 21, selected ? ink : turquoise)}
@@ -159,4 +160,21 @@ const output = `<svg width="${w*2*density}" height="${h*density}" viewBox="0 0 $
   ${offline(279, 192, 'VERSUS', 60)}
   ${offline(w + 52, 397, 'CAMPAIGN', 132, 'IN PREPARATION', 127)}
 </svg>`
-writeFileSync('art/ui/deck.png', new Resvg(output).render().asPng())
+const image = new Resvg(output).render()
+// A transparent texel on every edge keeps the linear filter from picking up
+// a neighbour's ink. Run --check after editing the art or its source boxes.
+const pixels = image.pixels
+const clear = (x,y) => assert.equal(pixels[(y * image.width + x) * 4 + 3], 0, `Ink at ${x},${y}`)
+for (const side of [0, w]) {
+  const check = ([x,y,width],height) => {
+    const l = (side+x)*density, r = l+width*density-1, t = y*density, b = t+height*density-1
+    for (let i=l; i<=r; i++) { clear(i,t); clear(i,b) }
+    for (let j=t; j<=b; j++) { clear(l,j); clear(r,j) }
+  }
+  for (const y of [0,hud.deck_ribbon,2*hud.deck_ribbon,resumeY]) check([0,y,w],hud.deck_ribbon)
+  for (const box of [hud.deck_options,hud.deck_manual,hud.deck_extras]) check(box,hud.deck_tool)
+  check([0,hud.deck_offline_y,w],hud.deck_locked)
+}
+const file = 'art/ui/deck.png'
+if (process.argv.includes('--check')) assert.ok(image.asPng().equals(readFileSync(file)), 'Regenerate '+file)
+else writeFileSync(file, image.asPng())

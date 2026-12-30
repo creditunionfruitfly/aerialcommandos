@@ -2,11 +2,12 @@
 #include "game/training.hpp"
 #include "sim/fruit.hpp"
 #include <deque>
+#include <string_view>
 
 namespace {
 using namespace act_rehearsal;
 using L=game::Lesson;
-enum class Timing { queued,readAim,readCircuit };
+enum class Timing { queued,readAim,readCircuit,sweep };
 
 // These bearings used to ask for gunfire outside the duck, or a
 // steady hold just outside the missile lock cone. Mirror both cases.
@@ -41,7 +42,7 @@ bool fly(Jet type,Beat from,int reaction,int nudge=0,Timing timing=Timing::queue
     auto seen=L::power;
     for(int i=0;i<limit&&run.f.result==Result::flying;++i) {
         const auto advice=game::lesson(run.jet,run.f,run.origin);
-        if(nudge&&timing!=Timing::readCircuit&&advice!=seen&&run.f.beat!=Beat::approach) {
+        if(nudge&&(timing==Timing::queued||timing==Timing::readAim)&&advice!=seen&&run.f.beat!=Beat::approach) {
             // No one-frame prompts or conflicting banks during recovery.
             if(i-since<play::ticks(guidance_data::target_time_s))return false;
             if(timing==Timing::readAim) {
@@ -83,7 +84,7 @@ bool fly(Jet type,Beat from,int reaction,int nudge=0,Timing timing=Timing::queue
                         .lock=cue!=previous&&cue==L::switchTarget});
         previous=cue;
     }
-    if(run.f.result==Result::won&&run.jet.landed&&landed&&(!nudge||corrected)&&
+    if(run.f.result==Result::won&&run.jet.landed&&landed&&(!nudge||corrected||timing==Timing::sweep)&&
        (from==Beat::approach||turned)&&(from>=Beat::parade||carrots)&&
        run.f.medals==(from==Beat::departure?3:1))return true;
     std::fprintf(stderr,"Training jet %d, start %d, lag %d, beat %d, hits %d, result %d, medals %d\n",
@@ -92,7 +93,22 @@ bool fly(Jet type,Beat from,int reaction,int nudge=0,Timing timing=Timing::queue
 }
 } // namespace
 
-int main() {
+int main(int argc,char** argv) {
+    // Exhaustive review outside the short CI regressions. A small bank can
+    // still leave the duck inside the sight, so require a win and a clean
+    // landing here. The targeted tests below require specific corrections.
+    if(argc==2&&std::string_view(argv[1])=="--sweep") {
+        int passed=0,total=0;
+        for(auto type:{Jet::tangent,Jet::pulpWagon,Jet::zephyrPeel})
+            for(int delay=0;delay<=play::ticks(1.f);++delay)
+                for(int side:{-1,0,1}) {
+                    if(fly(type,Beat::departure,delay,side,Timing::sweep))++passed;
+                    ++total;
+                }
+        std::printf("Wet Feet, centered and banked departures, 0 to 1 s response: %d/%d clean landings\n",passed,total);
+        return passed==total?0:1;
+    }
+    if(argc!=1)return 2;
     bool ok=aiming(Beat::range,1400,10)&&aiming(Beat::parade,2500,21);
     // The 53-tick pilot previously missed the leader by less than a metre,
     // overheated, then received the first correction too late to respond.

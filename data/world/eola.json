@@ -1,0 +1,45 @@
+{
+  "_source": "World Artist measurements and design from docs/references/orlando.md, projected distances in EPSG 3086 around the owner's orlando-lake-eola pin. Heights in metres NAVD88. Only the water level and visible outline derive from public map data. Park width, bed depth, planting, street and landing details, culling, colors and all art parameters are original design values.",
+  "measurements": {
+    "_source": "USGS National Map 3DEP 1 arc second and USDA NAIP. Both public data. Review via tools/map/eola.py. Lake shore is sampled clockwise every 5 degrees from east, in projected metres from the owner pin. Traced points run east and south relative to the pin. The tree line partly hides the shore. Surface level is the median within 95 m, rounded to a decimetre.",
+    "dem": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w082/USGS_1_n29w082.tif",
+    "dem_sha256": "4c561bf2a10faacfab481f761ed1d67b787ead55a0a08559aa4dffa1e995a7f5",
+    "aerial": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-81.378,28.539,-81.368,28.549&bboxSR=4326&imageSR=4326&format=tiff&size=1200,1200&f=image",
+    "aerial_sha256": "e67103c552573f3975327a30b281843188d68ff7dc892c354615625ad4c6400f",
+    "median_radius_m": 95, "review_extent_m": 365,
+    "trace_m": [
+      [-195,26],[-193,-6],[-175,-56],[-151,-72],[-120,-116],[-96,-132],[-39,-154],[-10,-161],
+      [23,-161],[53,-153],[77,-161],[133,-149],[168,-133],[189,-111],[195,-96],[210,-105],
+      [227,-117],[238,-96],[246,-63],[240,-32],[224,7],[196,38],[170,60],[97,117],
+      [48,147],[-20,165],[-80,177],[-119,166],[-143,150],[-174,112],[-201,67],[-204,42],[-185,35]
+    ],
+    "shore_m": [
+      228,216,202,190,179,171,164,159,156,153,152,152,
+      152,153,154,155,156,158,160,164,170,178,187,195,
+      200,204,206,207,207,207,207,209,211,214,189,200,
+      195,191,189,187,179,168,164,164,166,167,165,163,
+      161,159,159,159,160,161,162,163,162,160,163,177,
+      187,193,198,204,212,219,219,258,256,255,247,237
+    ]
+  },
+  "site": {
+    "level_m": 26.6, "extent_m": 510, "visible_m": 11000, "detail_m": 4900, "hysteresis_m": 420,
+    "depth_m": 4.6, "shoal_m": 65, "rise_m": 0.94, "edge_m": 6.5, "park_slope": 0.013,
+    "retain_m": 117, "blend_m": 212, "reserve_m": 50, "merge_m": 89, "sink_m": 6.1,
+    "rim_steps": 288, "walk_m": 12.5, "walk_width_m": 4, "verge_m": 0.47, "path_rise_m": 0.072,
+    "quay_m": 14, "quay_width_m": 4.4, "quay_deg": 212, "quay_rise_m": 0.96,
+    "plank_m": 0.42, "post_m": 0.21, "post_height_m": 1.52, "post_sides": 8, "quay_depth_m": 0.22,
+    "slips": 3, "slip_m": 9, "slip_width_m": 1.9, "slip_pitch_m": 6.4,
+    "bed_rings": 6, "overlap_m": 0.7, "end_m": 105, "crossfall_m": 1.3
+  },
+  "garden": {
+    "seed": 88766, "groves": 66, "group_min": 3, "group_max": 9, "cluster_rad": 0.137, "vine_m": 2.9,
+    "inner_m": 8.6, "outer_m": 18.9, "limit_m": 49.8, "inner_fraction": 0.34,
+    "height_factor": 1.91, "radius_min_m": 3.8, "radius_max_m": 8.7, "quay_clear_rad": 0.14,
+    "paving_m": 5.6, "turf_m": 11.8, "pixels": 128, "grain": 0.29, "edge_wander_m": 27, "edge_first_m": 27, "edge_last_m": 64, "plank_grain": 0.31,
+    "grass": [0.204,0.306,0.091], "dry": [0.333,0.342,0.133], "moss": [0.106,0.184,0.078],
+    "bed": [0.068,0.113,0.062], "mud": [0.146,0.177,0.083],
+    "gravel": [0.387,0.338,0.245], "walk": [0.61,0.56,0.415], "curb": [0.419,0.407,0.364],
+    "post": [0.178,0.107,0.048], "landing": [0.49,0.344,0.193]
+  }
+}

@@ -46,7 +46,7 @@ void Deck::silence() {
     sounds.stopMusic({.when=s::When::now,.fade=title_mix::fade_s});
     if(title)(void)sounds.stop(title,title_mix::fade_s);
     for(const auto* part:{"Map","Canopy","Under"})(void)sounds.blend(part,0,m::fade_s);
-    musicCue=-1; title={}; airborne=inSeat=paused=underwater=important=false;
+    musicCue=-1; title={}; swallow={}; airborne=inSeat=paused=underwater=important=false;
     gunTail=lastPower=captionLeft=0; spoken.clear();
 }
 void Deck::playTitle() {
@@ -57,9 +57,19 @@ void Deck::playTitle() {
     // first spoken line and the burst of engine voices at the runway.
     if(!primed) {
         primed=true;
-        for(const auto name:radio::flight_cues)if(name.starts_with("fx/fx_menu_"))(void)sounds.load(name);
-        for(const auto& line:radio::lines)if(!line.id.starts_with("film."))(void)sounds.load(line.file);
-        for(const auto name:radio::flight_cues)if(!name.starts_with("fx/fx_menu_"))(void)sounds.load(name);
+        // On slower decoders the bottle can otherwise wait behind all the
+        // combat and aircraft sounds, past the mixer's late-play deadline.
+        const auto menuCue=[](std::string_view name){return name.starts_with("fx/fx_menu_");};
+        const auto boarding=[](std::string_view name){
+            return name=="fx/fx_vitamins_rattle_full_01"||name=="fx/fx_vitamins_pour_01"||
+                   name=="fx/fx_vitamins_gulp_01"||name=="fx/fx_pencil_01";
+        };
+        for(const auto name:radio::flight_cues)if(menuCue(name))(void)sounds.load(name);
+        for(const auto& line:radio::lines)if(line.id.starts_with("m01.brief."))(void)sounds.load(line.file);
+        for(const auto name:radio::flight_cues)if(boarding(name))(void)sounds.load(name);
+        for(const auto& line:radio::lines)
+            if(!line.id.starts_with("film.")&&!line.id.starts_with("m01.brief."))(void)sounds.load(line.file);
+        for(const auto name:radio::flight_cues)if(!menuCue(name)&&!boarding(name))(void)sounds.load(name);
     }
 }
 void Deck::music(int index) {
@@ -90,6 +100,16 @@ void Deck::say(std::string_view cue,bool order) {
         spoken=line.caption; important=order;
         return;
     }
+}
+void Deck::briefingGulp() {
+    swallow=sounds.play("fx/fx_vitamins_gulp_01",{.volume=m::brief_gulp_gain,.fade=m::brief_foley_fade_s,
+                        .from=m::brief_gulp_from_s,.group=vitamins});
+}
+void Deck::pencil() {
+    // The long second sound in the flight take would cover the new call sign.
+    if(swallow)(void)sounds.stop(swallow,m::attack_s);
+    (void)sounds.play("fx/fx_pencil_01",{.volume=m::brief_pencil_gain,.fade=m::brief_foley_fade_s,
+                      .from=m::brief_pencil_from_s,.group=g::effects});
 }
 void Deck::splash(glm::vec3 point) {
     if(!host::quiet)(void)sounds.play("fx/fx_orange_splash_01",{.group=weapons,.at=point,

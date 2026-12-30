@@ -8,7 +8,7 @@
 
 namespace ui {
 enum class Key { up, down, left, right, accept, back, quick, pick, scrollUp, scrollDown,
-                 look, chart, photo, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR, near, far, open, shut, faster, slower, fullscreen, reel, testView };
+                 look, chart, photo, photoLight, photoFilter, hide, snap, viewUp, viewDown, zoomIn, zoomOut, rotateL, rotateR, near, far, open, shut, faster, slower, fullscreen, reel, testView };
 inline std::vector<engine::input::Action> navigation() {
     using namespace engine::input;
     using K=engine::input::Key;
@@ -30,7 +30,11 @@ inline std::vector<engine::input::Action> navigation() {
         {Key::scrollDown,"scrollDown",Type::button,{Mouse::wheelDown}},
         {Key::look,"look",Type::look,{Mouse::move,Pad::rightStick,Touch::look}},
         {Key::chart,"chart",Type::button,{K::m}},
-        {Key::photo,"photo",Type::button,{K::p}},
+        // The fixed-step recorder exposes only the starter keys. The two
+        // digit bindings below run only while the simulation is paused.
+        {Key::photo,"photo",Type::button,{host::quiet?K::backtick:K::p}},
+        {Key::photoLight,"photoLight",Type::button,{host::quiet?K::digit1:K::t,Pad::west}},
+        {Key::photoFilter,"photoFilter",Type::button,{host::quiet?K::digit2:K::n,Pad::select}},
         {Key::hide,"hide",Type::button,{K::h,Pad::north}},
         {Key::snap,"snap",Type::button,{K::enter,Pad::south}},
         {Key::viewUp,"viewUp",Type::button,{K::e,Pad::rightBumper}},

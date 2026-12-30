@@ -1,0 +1,45 @@
+{
+  "_source": "An original second, sheltered spring at the fictional Fort. Its position comes from data/sea/geography.json. Design dimensions in metres. The opening bath's pool span, depth, black basalt, wet coping, cedar, paper lanterns and reeds were supplied by the film artist as visual references. This bath is separate from the one at the start of the bus trip. All materials are original, in linear color.",
+  "site": {
+    "outer_m": [13.8,0,11.1], "basin_m": [2.4,0,1.54], "depth_m": 0.56, "floor_m": -1.02,
+    "coping_m": 0.094, "terrace_m": 0.31, "flat": 0.64, "slope": 0.89, "jagged": 0.033, "frequency": [3,7,11],
+    "columns": 64, "terrace_steps": 4, "bed_scale": 0.77, "rim_stain": 1.38, "slope_layers": 3, "shore_edge": 1.08, "skirt_m": 0.36, "easement": 1.19, "shelf_m": 24, "shelf_end_m": 46,
+    "deck_m": 0.138, "paver_gap_m": 0.018, "paver_side_m": 0.577, "steps": 5, "pavers": 17, "paver_margin_m": 0.19, "paver_depth_m": 0.063,
+    "gallery": [0,0,-6.52], "span_m": [10.46, 3.7, 3.7], "porch_m": 0.39, "joist_m": 0.22, "threshold_m": 0.32, "bevel_m": 0.018, "inset_m": 0.25, "gallery_planks": 15,
+    "bays": 5, "stud_m": 0.148, "screen_m": 0.072, "screen_bars": 4, "ridge_m": 1.31,
+    "eave_m": 0.78, "eave_beams": 24, "ridge_radius_m": 0.14, "roof_m": 0.17, "lantern_low_m": 0.61, "lantern_high_m": 1.28,
+    "lantern_radius_m": 0.182, "lantern_pitch_m": 2.84, "lantern_z_m": -2.21,
+    "lantern_bands": 10, "lantern_sides": 16, "wire_m": 0.009, "lantern_length_m": 0.56, "lantern_min": 0.72,
+    "lantern_rings": 4, "rail_height_m": 1.63, "rod_sides": 8, "foot_m": 0.096,
+    "boardwalk_z_m": -3.12, "start_m": 4.9, "ramp_end_m": 13.9, "end_m": 125.8, "pier_end_m": 110,
+    "width_m": 2.7, "pier_m": 1.04, "pier_boards": 305, "board_gap_m": 0.021, "plank_m": 0.13,
+    "posts": 45, "post_radius_m": 0.088, "handrail_m": 0.93, "lower_rail_m": 0.48, "handrail_r_m": 0.044,
+    "seed": 2875, "stone_sides": 10, "small_stones": 50, "shore_stones": 94,
+    "rim_base": 1.14, "pool_stone_m": 0.39, "shore_stone_m": 0.94, "stone_height": 0.78,
+    "stone_flat": 0.54, "stone_cap": 0.55, "stone_foot": 0.76, "stone_shoulder": 0.38,
+    "root_m": 0.052, "bud_m": 0.023, "bud_height_m": 0.24, "scale_low": 0.58, "lean": 0.18, "stone_gaps": 0.23, "noise": 0.19,
+    "leaf_count": 9, "reed_count": 29, "leaf_pitch": 1.12, "leaf_reach_m": 0.94, "leaf_span_m": 0.197,
+    "growth_m": 1.52, "stalk_m": 0.011, "leaf_steps": 4, "reed_radius": 2.1, "cluster_m": 0.52, "leaf_taper": 0.14, "fern_cluster": 0.52,
+    "fern_gate": 0.73, "circlet": 0.79, "reed_patches": 8, "reed_tilt": 0.19, "broad_fronds": 26, "tall": 2.56, "low": 0.81, "rear": [6.46,0,-6.18], "stem_sides": 4, "leaf_fold": 0.21, "leaf_lift": 1.64,
+    "footing_m": 0.68, "deck_timber_m": 0.211,
+    "visible_m": 3200, "handwork_m": 580, "hysteresis_m": 120
+  },
+  "finish": {
+    "basalt": [0.041,0.047,0.049], "wet": [0.145,0.172,0.198], "sand": [0.486,0.381,0.224],
+    "dune": [0.238,0.268,0.12], "pool": [0.052,0.094,0.129], "cedar": [0.29,0.107,0.033],
+    "dark": [0.088,0.041,0.023], "trim": [0.47,0.273,0.141], "tiles": [0.085,0.124,0.122],
+    "warm": [0.913,0.562,0.241], "light": [1.21,0.563,0.243], "paper": [0.522,0.246,0.081],
+    "leaf": [0.042,0.193,0.049], "lime": [0.189,0.307,0.054], "stalk": [0.114,0.247,0.076],
+    "wet_roughness": 0.217, "wet_coat": 0.61, "dry_roughness": 0.74, "wood_roughness": 0.55,
+    "darkening": 0.49, "map_px": 128, "rock_repeat_m": 2.08, "grain_m": 1.34, "grain_stretch": 23, "grain_cells": 5, "grain_width": 0.084,
+    "normal_gain": 1.71, "smooth_grain": 0.89, "stone_noise": 0.243,
+    "stone_cells": [5,17,39], "stone_weights": [0.37,0.26,0.19], "plank_variance": 0.16, "grain_warp_m": 1.82, "margin": 0.42, "silt_weight": 0.25
+  },
+  "steam": {
+    "visible_m": 270, "size_px": 128, "planes": 5, "batches": 3,
+    "wisp_m": 0.75, "rise_m": 1.08, "drift_m": 0.46, "spread_m": 1.38, "period_s": 4.1,
+    "tint": [0.657,0.743,0.781], "opacity": 0.215, "turbulence": 0.781, "fade_m": 190, "swirl": 0.61,
+    "spread_factor": 1.32, "lean": 0.27, "fade_in": 0.24,
+    "cells": [4,13,39], "bands": [0.79,0.38,0.19]
+  }
+}

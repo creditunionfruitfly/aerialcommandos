@@ -139,7 +139,7 @@ shared:
 
 **Character and Vehicle Artist.** Capybaras, jets, vessels and weapons in Blender: models, groom, rigs, face shapes, animation, and Commando's bottle and gulp as the canon times them. Done when the importer is clean, controls carry the README's names, and five look-dev pictures stand beside the references.
 
-**World Artist.** The map pipeline, theaters, sea floor, props, dossiers. No theater starts without its dossier. Done when `pnpm check` passes, borders match and a scripted flight shows no hole.
+**World Artist.** The map pipeline, theaters, sea floor, props, dossiers. No theater starts without its dossier. From M6 onward, give trees, buildings and other scenery detailed meshes and texture maps. Follow [Addendum C](docs/canon.md#addendum-c-scenery-at-flight-altitude) and the [approach review](docs/references/approaches.md#detail-in-motion) on climbs and descents at high altitude, middle distance and near the ground. Review cloud and mist effects with the Rendering Engineer. Study the skydive and space station drop only through the owner’s [HoldMyHand Git repository](https://github.com/creditunionfruitfly/holdmyhand). Done when `pnpm check` passes, borders match and a scripted flight shows no hole.
 
 **Cinematics Director.** Both films (*Bath Time's Over* and *Meanwhile, in the Florida Keys…*), mission scenes, dolly rails, flight cameras, the pilot picture, captions' timing. Done when scenes skip cleanly, no rig causes a guessed cut, and the two film sheets are current.
 

@@ -3,9 +3,21 @@
   "fps": 24, "end": 270, "near": 0.1, "sensor": 36,
   "actor": {"model":"marmalade.glb", "position":[-3,-0.071,-3], "yawDeg":-103.5},
   "stairs": {"model":"stairs.glb", "position":[-3,-1.8,-3], "yawDeg":0},
+  "web_visibility": {
+    "_source": "Fort Loofah camera and shadow survey in docs/perf/M3-briefing.md. The tested frame range is 4:3 through 2.35:1. Positions in metres record the launch pose from data/flight/runway.json and Juice Box from data/ai.json. A change to either position restores the full cast.",
+    "min_width": 4, "min_height": 3, "max_width": 47, "max_height": 20,
+    "jet": [0,6.8,1060], "tanker": [1850,265,-2600]
+  },
   "equipment": {
     "platform": [1.37,1.238,1.729], "steps": 9, "run": 2.468, "tread": 1.035,
     "rail": 0.906, "roller": 0.112, "caster": 0.078,
+    "handrail": {
+      "_source": "Original folded-steel design in metres. The B01 1920 × 1080 first frame exposed a 9 mm clearance between the previous horizontal rail and its end post. The revised handle uses one continuous sweep into the upright, with the platform and all blocking unchanged.",
+      "edge": 0.448, "end": 0.766, "drop": 0.062,
+      "radius": 0.032, "post": 0.031, "return": 0.106,
+      "sides": 12, "bend_steps": 8,
+      "collar": [0.056,0.046,0.038], "clip": [0.0145,0.009,0.006]
+    },
     "materials": {
       "Ground crew green": ["284d54",0.395,0.37], "Sand paint": ["d9b980",0.427,0.21],
       "Orange stripe": ["f28a27",0.315,0.14], "Steel": ["859493",0.348,0.812],

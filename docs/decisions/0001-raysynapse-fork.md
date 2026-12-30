@@ -12,6 +12,8 @@ Only the Engine Engineer changes the fork, on `aerialcommandos`. Leave `holdmyha
 
 ## Upgrade or roll back
 
+Use `./dev help` for command help. In this starter, `./dev upgrade --help` resolves the fork’s default branch and writes its revision to the project. Always pass the full approved hash when upgrading.
+
 1. Write a new decision with the candidate, benefit, compatibility risks, test plan and last working pin. Fetch the tag from upstream and verify its peeled commit. Check the fork history and account for each patch, including any now provided upstream.
 2. In a clean game branch, run `./dev upgrade <full-fork-commit> --json`. Review the starter comparison. Preserve the managed notes, keep the generated hosts intact and leave the engine cache to the CLI. Never commit local overrides.
 3. Run the [CPU and package checks](../../README.md#getting-started), the Loofah flight and `./dev check --all --json` on the reference PC. Confirm the web package also works under the Pages subfolder. Include both players' evidence and the updated log for Master and Engine review.

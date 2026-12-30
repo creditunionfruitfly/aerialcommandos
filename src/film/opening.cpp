@@ -109,6 +109,6 @@ void Opening::paint(ui::Canvas& canvas,bool captionsOn) const {
         canvas.image(canvas.art.command,(canvas.w-w)*.5f,(canvas.h-d::height*scale)*.5f+d::title_y*scale,
                      w,w/d::title_aspect,{1,1,1,alpha});
     }
-    letterbox(canvas,captionsOn?caption():std::string_view{},skip.amount);
+    letterbox(canvas,captionsOn?caption():std::string_view{},skip.amount,decoded());
 }
 } // namespace film

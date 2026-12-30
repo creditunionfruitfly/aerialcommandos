@@ -8,6 +8,24 @@
 #endif
 
 namespace platform {
+inline bool browser() {
+#if defined(__EMSCRIPTEN__) && !defined(ENGINE_STUDIO_BENCHMARK)
+    return !host::quiet&&EM_ASM_INT({return location.protocol==='capy:'?0:1;})!=0;
+#else
+    return false;
+#endif
+}
+// The host fits the canvas immediately before update. Read that frame's
+// size here, including the first draw after a change of aspect or quality.
+inline double automaticAspect() {
+#ifdef __EMSCRIPTEN__
+    if(browser())return EM_ASM_DOUBLE({
+        const r=window.game?.resolution;
+        return r?.mode==='auto'&&r.height>0?r.width/r.height:0;
+    });
+#endif
+    return 0;
+}
 inline void holdView() {
 #ifdef __EMSCRIPTEN__
     if(!host::quiet)EM_ASM({window.flightDeck?.hold();});

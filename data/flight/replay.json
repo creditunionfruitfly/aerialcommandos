@@ -1,9 +1,11 @@
 {
-  "_source": "Measured final state of tests/replay/loofah.hpp under Apple Clang on arm64 and Emscripten 7.0.5 under Node 24 at 60 Hz. Tolerances from README Testing. Subtract 4,096 m origin shifts per README Rendering on RaySynapse.",
+  "_source": "Measured final state of tests/replay/loofah.hpp under Apple Clang on arm64 and Emscripten 7.0.5 under Node 24 at 60 Hz. Tolerances from README Testing. Subtract 4,096 m origin shifts per README Rendering on RaySynapse. Wet Feet design values set the practice gun cue distance and the number of fixed ticks in one browser input sample.",
   "position": [301.537384, 357.844147, -3655.58008],
   "heading_pitch_bank_rad": [-0.0464810915, 0.0266708601, 0],
   "distance_tolerance_m": 0.01,
   "angular_tolerance_deg": 0.01,
   "origin_threshold_m": 4096,
+  "gun_start_m": 1470,
+  "pad_ticks": 4,
   "duration_minutes": 20
 }

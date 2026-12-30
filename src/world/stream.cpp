@@ -21,6 +21,12 @@ using Clock = std::chrono::steady_clock;
 namespace lod = tile_lod;
 StreamStatus current;
 
+void accepted(const Spec& tile) {
+    current.resident = unsigned(atlas().size());
+    ++current.tileRevision;
+    current.acceptedTile = tile.id;
+}
+
 float distance(const Spec& tile, Projected p) {
     const double x = std::max(0., std::max(tile.west - p.east, p.east - tile.east()));
     const double y = std::max(0., std::max(tile.south() - p.north, p.north - tile.north));
@@ -65,6 +71,20 @@ Request select(Projected eye, std::span<const Clock::time_point> retry, Clock::t
     }
     return best;
 }
+
+// Recheck a proposed eviction after a chart jump. A pending survey can
+// still be in range at the new site while the grid marked for eviction is under
+// the aircraft. Keep the read if it still wins against a different grid.
+bool retainRequest(Request& request, Projected eye, std::span<const Clock::time_point> retry, Clock::time_point now) {
+    const auto lead = request.spec->ring == Ring::region ? lod::region_lead_m : lod::theater_lead_m;
+    const auto range = distance(*request.spec, eye);
+    if (range > lead + lod::cache_margin_m) return false;
+    if (!request.evict || distance(*request.evict, eye) >= range + lod::cache_margin_m) return true;
+    const auto next = select(eye, retry, now);
+    if (next.spec != request.spec) return false;
+    request = next;
+    return true;
+}
 } // namespace
 
 const StreamStatus& streaming() { return current; }
@@ -75,7 +95,7 @@ struct Stream::State {
     Report report;
     std::vector<Clock::time_point> retry;
     Request request;
-    bool decoding = false;
+    bool decoding = false, checking = false;
 
 #ifdef __EMSCRIPTEN__
     emscripten_fetch_t* transfer = nullptr;
@@ -124,6 +144,7 @@ struct Stream::State {
 #endif
 
     void fail(std::string_view reason) {
+        atlas().cancel();
         ++current.misses;
         current.lastMiss = request.spec->filename() + " " + std::string(reason);
         const auto index = std::size_t(request.spec - storage::catalog().data());
@@ -131,40 +152,71 @@ struct Stream::State {
         if (report) report(current.lastMiss);
     }
 
+    void finish() {
+        request = {};
+        decoding = checking = false;
+        current.pending = 0;
+        current.activeTile = {};
+    }
+
     void update(Projected eye) {
         const auto startTime = Clock::now();
         if (!request.spec) {
             request = select(eye, retry, startTime);
             if (request.spec) {
-                current.pending = 1;
-                start(*request.spec);
+                if (atlas().request(*request.spec)) {
+                    current.pending = 1;
+                    current.activeTile = request.spec->id;
+                    start(*request.spec);
+                } else {
+                    fail("terrain pool refused request");
+                    finish();
+                }
             }
             return;
         }
         if (pending()) return;
-        if (!decoding) decoding = begin(*request.spec);
-        if (!decoding) {
-            fail("read or header check failed");
-        } else {
-            const auto deadline = startTime + std::chrono::microseconds(int(lod::decode_budget_us));
+        if (!retainRequest(request, eye, retry, startTime)) {
+            atlas().cancel();
+            reader = {};
+            close();
+            finish();
+            return;
+        }
+        const auto deadline = startTime + std::chrono::microseconds(int(lod::decode_budget_us));
+        if (!checking) {
+            if (!decoding) decoding = begin(*request.spec);
+            if (!decoding) {
+                fail("read or header check failed");
+            } else {
+                Progress result;
+                do {
+                    result = reader.step();
+                } while (result == Progress::more && Clock::now() < deadline);
+                if (result == Progress::more) return;
+                if (result == Progress::invalid) {
+                    fail("decompression or checksum failed");
+                } else {
+                    result = atlas().stage(reader.release());
+                    checking = result == Progress::more;
+                    if (result == Progress::invalid) fail("terrain pool rejected payload");
+                }
+            }
+            close();
+        }
+        if (checking) {
             Progress result;
             do {
-                result = reader.step();
+                result = atlas().advance();
             } while (result == Progress::more && Clock::now() < deadline);
             if (result == Progress::more) return;
-            if (result == Progress::complete) {
-                auto next = reader.release();
-                if (request.evict) atlas().evict(*request.evict);
-                atlas().insert(std::move(next));
-                current.resident = unsigned(atlas().size());
-            } else {
-                fail("decompression or checksum failed");
-            }
+            if (result == Progress::invalid) fail("terrain sample or shared border invalid");
         }
-        close();
-        request = {};
-        decoding = false;
-        current.pending = 0;
+        if (atlas().contains(*request.spec)) {
+            if (request.evict) atlas().evict(*request.evict);
+            accepted(*request.spec);
+        }
+        finish();
     }
 };
 
@@ -187,12 +239,18 @@ void Stream::load(const std::filesystem::path& content) {
     atlas().clear();
     atlas().insert(reader.release());
     current = {};
-    current.resident = 1;
+    accepted(base);
 }
 
 void Stream::reportTo(Report report) { state_->report = std::move(report); }
 
 void Stream::update(Projected eye) {
     if (!state_->retry.empty()) state_->update(eye);
+}
+
+bool Stream::drain(Projected eye) {
+    if (!state_->request.spec) return false;
+    state_->update(eye);
+    return true;
 }
 } // namespace world

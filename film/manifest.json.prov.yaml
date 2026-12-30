@@ -1,0 +1,6 @@
+source: "Original camera, Cycles pass and print checksums for film/bath-times-over.blend. Full grading recipe in data/art/lenses.json."
+tool: "tools/art/cinema/manifest.py"
+date: "2026-12-30"
+role: cinematics
+license: original
+sha256: 7659a30039efb08f7902873c0da8ccd7d141277dc3768ec960379d92ce05be8a

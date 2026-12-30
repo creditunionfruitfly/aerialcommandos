@@ -22,6 +22,8 @@ jobs:
       - run: cmake --preset cpu
       - run: cmake --build --preset cpu
       - run: ctest --preset cpu
+      - run: python tests/test_measurement.py
+      - run: python tests/test_fragments.py
       - run: pnpm check
 
   web:
@@ -33,9 +35,22 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           player: web
+      - run: python3 tests/test_measurement.py
       - run: pnpm sound:check
       - run: pnpm art --check
       - run: ./dev package --web --pinned
+      - name: Test fork shaders, staging and module boundaries
+        run: |
+          sha=$(node -p "require('./raysynapse.json').renderer.revision.slice(0,12)")
+          engine=".raysynapse/renderer-$sha"
+          export SLANGC="$PWD/.raysynapse/tools/slang-2026.24/bin/slangc"
+          test -x "$SLANGC"
+          # Compiler tests write output relative to the source tree. Isolate it from the cache.
+          work="$RUNNER_TEMP/render-tests"
+          mkdir -p "$work"
+          cp -R "$engine"/{engine,tools,packages,CMakeLists.txt} "$work/"
+          cd "$work"
+          node --test tools/upscaling-reflections.test.mjs tools/boundary.test.mjs tools/sky-shade.test.mjs tools/staging.test.mjs
       - name: Fly all three camera rigs across the origin shifts
         run: |
           cmake --preset cpu
@@ -57,17 +72,26 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           player: windows
-      - run: ./dev.cmd package --windows --pinned
+      # Run 52647195941 reached 608 of 1249 steps in the default 1200 s.
+      - run: ./dev.cmd package --windows --pinned --timeout 3600
       - name: Run the pinned renderer's CPU regression tests
         shell: pwsh
         run: |
           $sha = (Get-Content raysynapse.json | ConvertFrom-Json).renderer.revision
           $engine = ".raysynapse/renderer-" + $sha.Substring(0,12)
-          cmake -S "$engine" -B out/fork-check -A x64 -DBUILD_TESTING=ON -DENGINE_BUILD_ASSETS=ON -DENGINE_BUILD_ANIMATION=ON -DENGINE_BUILD_PHYSICS=ON
+          $slang = (Resolve-Path ".raysynapse/tools/slang-2026.24/bin/slangc.exe").Path
+          cmake -S "$engine" -B out/fork-check -A x64 -DBUILD_TESTING=ON -DENGINE_BUILD_ASSETS=ON -DENGINE_BUILD_ANIMATION=ON -DENGINE_BUILD_PHYSICS=ON -DENGINE_BUILD_DEVICE=ON "-DSLANGC=$slang"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cmake --build out/fork-check --config Release --target engine-origin-tests engine-origin-view-tests engine-frame-tests engine-camera-tests engine-volume-tests engine-physics-tests engine-terrain-tests engine-stage-terrain-tests engine-stage-tests
+          $tests = @(
+            'origin','origin-view','frame','camera','camera-director','camera-shots','volume','physics','terrain','stage-terrain','stage','stage-images',
+            'coordinates','tiles','residency','open-sky','open-sky-high','open-sky-clouds','fog',
+            'path-tracing','reflections','ray-shadows','raster-options','device','graphics-failure'
+          )
+          $targets = $tests | ForEach-Object { ('engine-{0}-tests' -f $_) }
+          cmake --build out/fork-check --config Release --target @targets
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          ctest --test-dir out/fork-check -C Release -R '^engine-(origin|origin-view|frame|camera|volume|physics|terrain|stage-terrain|stage)-tests$' --output-on-failure --no-tests=error
+          $filter = '^engine-(' + ($tests -join '|') + ')-tests$'
+          ctest --test-dir out/fork-check -C Release -R $filter --output-on-failure --no-tests=error
 
   rooms:
     runs-on: ubuntu-latest

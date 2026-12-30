@@ -1,6 +1,7 @@
 #include "sim/encounter.hpp"
 #include "sim/fruit.hpp"
 #include "ai_training.hpp"
+#include "duck_data.hpp"
 #include "gag_data.hpp"
 #include "guns_data.hpp"
 #include "juice_data.hpp"
@@ -28,6 +29,54 @@ int cue(const Encounter& f, Cue kind) {
     for (int i = 0; i < f.eventCount; ++i)
         if (play::slot(f.events, i).cue == kind) return play::slot(f.events, i).subject;
     return -2;
+}
+
+void loads() {
+    for(const auto& [type, capacity] : std::array{std::pair{Jet::tangent,orange_stock::tangent},
+        std::pair{Jet::pulpWagon,orange_stock::pulp_wagon}, std::pair{Jet::zephyrPeel,orange_stock::zephyr_peel}}) {
+        auto player=onRunway(Mode::easy,type);
+        auto mission=wetFeet(player);
+        auto range=practice(type,true);
+        const auto full=loadout(type);
+        expect(full.oranges==int(capacity)&&full.missiles==int(missile_data::carried),"Rack geometry disagrees with loadout");
+        for(const auto* stock:{&mission.stock,&range.stock})
+            expect(stock->oranges==full.oranges&&stock->missiles==full.missiles,"Incorrect stores at launch");
+        expect(player.jet==type,"Campaign changed the selected jet");
+
+        // Drain both stores independently. Keep the fruit in flight while
+        // shooting so a changing inventory cannot move earlier releases.
+        player=airStart(Mode::easy,{0,500,0},0,180,type);
+        auto stage=practice(type);
+        stage.vessels[0]=play::inflatable(Kind::duck,{0,500,-3800},65);
+        int oranges=full.oranges, missiles=full.missiles;
+        for(int n=0;n<full.missiles*(ticks(missile_data::lock_s)+1);++n) {
+            combat(stage,player,{.missile=true,.orange=true});
+            const auto check=[&](int slot, int rack) {
+                const auto& shot=play::slot(stage.shots,slot);
+                expect(shot.active&&shot.release.jet==type&&shot.release.rack==rack,"Release on the wrong socket");
+                expect(shot.position==player.position,"A visual offset leaked into simulation");
+            };
+            if(int slot=cue(stage,Cue::droppedOrange);slot>=0)check(slot,oranges--);
+            if(int slot=cue(stage,Cue::firedMissile);slot>=0)check(slot,full.oranges+missiles--);
+        }
+        expect(oranges==0&&missiles==0&&stage.stock.oranges==0&&stage.stock.missiles==0,"Incomplete rack drain");
+        auto& first=stage.shots.front();
+        expect(first.active&&first.release.rack==full.oranges,"Release followed inventory");
+        first.active=false;
+        const auto replacement=play::spawn(stage,Shot::carrot,player.position,player.velocity);
+        expect(replacement==0&&!first.release.rack,"Reused pool slot kept an old rack");
+    }
+}
+
+void checkpoints() {
+    auto player = onRunway();
+    for (const auto beat : {Beat::range, Beat::parade}) {
+        const auto fight = wetFeet(player, beat);
+        const bool range = beat == Beat::range;
+        const auto expected = range ? duck_data::leader : duck_data::left;
+        expect(fight.hud.waypoint == expected && fight.vessels[range ? 0u : 1u].anchor == expected &&
+               fight.vessels[3].anchor == duck_data::secret, "Checkpoint moved the starting formation");
+    }
 }
 
 void belt() {
@@ -207,6 +256,11 @@ void edgeOfRange() {
     const glm::vec3 end{0,300,wet_flight::north_m};
     auto jet=airStart(Mode::easy,end-origin);
     auto range=practice(Jet::tangent,true);
+    Encounter inactive;
+    shift(inactive,origin);
+    expect(inactive.vessels.front().position==-origin && inactive.vessels.front().anchor==-origin &&
+           inactive.juiceBox==-origin && inactive.hud.aim==-origin && inactive.hud.waypoint==-origin,
+           "Dormant objects must share the same initial origin as the active aircraft");
     shift(range,origin);
     expect(rangeMargin(end)==0,"Exact edge must stay on the range");
     const auto fruit=play::spawn(range,Shot::carrot,jet.position,{0,0,-600});
@@ -253,6 +307,8 @@ void gags() {
 } // namespace
 
 int main() {
+    loads();
+    checkpoints();
     belt();
     locking();
     balloons();

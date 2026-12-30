@@ -1,0 +1,20 @@
+{
+  "_source": "The playback sample allows up to 0.25 percent dropped video frames in a full screening. This is a local review design value. Briefing probe and runway interval are design values for comparing cuts with flight. README Performance and testing, expressed in decimal bytes and milliseconds. RaySynapse docs/measure.md excludes 60 warm-up frames. The stream budget applies on the frame that accepts a verified tile. Report the 8 following frames as context for incremental mesh changes. The endpoint tolerance of 20 m includes one 20 Hz script step at 300 m/s and a simulation tick. Both are design values for tests/flights/skyway.json. The web heap is measured at its committed capacity, including unused space. RaySynapse engine/device/webgpu/timing.hpp and d3d12/timing.hpp reserve 4 and 8 slots for outstanding GPU timestamps. The final draw may leave these readbacks pending. Require every earlier GPU sample. The coastal sample uses the M2 360-display-callback timing window for comparison. These shoreline approaches are a design selection from the chart, covering the bay, east and west coasts, Jacksonville and the Keys. The right turn is a test route over Green Banana Hole. A local Easy flight sweep from a height of 780 m at 180 m/s gave a pullout near 117 m after 335 nose-down ticks and 182 nose-up ticks. The ceiling, timeout and sample headings are design values for reviewing long and short crests through the sun.",
+  "pending_gpu_slots": {"web": 4, "windows": 8},
+  "warmup_frames": 60,
+  "movie_lost_fraction": 0.0025,
+  "briefing_probe_ms": 150,
+  "runway_sample_ms": 6000,
+  "coastal_frames": 360,
+  "water_turn": {
+    "start": "green-banana-hole", "pull_m": 380, "recovery_ticks": 183, "ceiling_m": 180,
+    "timeout_ms": 90000, "headings": [0, 15, 30, 45, 60, 65, 70, 75, 80, 85, 90, 100, 110]
+  },
+  "coastal_starts": ["miami-brickell", "sunshine-skyway", "patrick", "mayport", "naples-pier", "key-west"],
+  "arrival_context_frames": 8,
+  "route_tolerance_m": 20,
+  "arrival_max_median_ratio": 2,
+  "gpu_p95_ms": 16.67,
+  "gpu_p99_ms": 20,
+  "wasm_limit_bytes": 1600000000
+}

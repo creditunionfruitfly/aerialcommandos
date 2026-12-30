@@ -15,25 +15,31 @@ export async function watchDisplay(page,folder,label) {
   return async ()=>{
     await cdp.send('Page.stopScreencast')
     await cdp.detach()
-    const flat=await page.evaluate(async frames=>{
-      const canvas=document.createElement('canvas')
-      const ctx=canvas.getContext('2d',{willReadFrequently:true})
-      const blank=[]
-      for(const [i,bits] of frames.entries()) {
-        const bytes=Uint8Array.from(atob(bits),c=>c.charCodeAt(0))
-        const img=await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}))
-        canvas.width=img.width
-        canvas.height=img.height
-        ctx.drawImage(img,0,0)
-        img.close()
-        const {data}=ctx.getImageData(0,0,canvas.width,canvas.height)
-        if(data.every((v,j)=>v===data[j%4]))blank.push(i)
-      }
-      return blank
-    },images)
+    const flat=await blankFrames(page,images,'image/jpeg')
     for(const i of flat)writeFileSync(join(folder,label+'-blank-'+i+'.jpg'),Buffer.from(images[i],'base64'))
     console.log(label,images.length,'compositor frames,',flat.length,'blank')
     assert.ok(images.length>1,'Waiting for compositor frames')
     assert.deepEqual(flat,[],'The display cleared during a preset change')
   }
+}
+
+// Test the actual compositor image. A healthy game snapshot can still
+// coincide with an empty drawable during an output size change.
+export function blankFrames(page,images,type) {
+  return page.evaluate(async({frames,type})=>{
+    const canvas=document.createElement('canvas')
+    const ctx=canvas.getContext('2d',{willReadFrequently:true})
+    const blank=[]
+    for(const [i,bits] of frames.entries()) {
+      const bytes=Uint8Array.from(atob(bits),c=>c.charCodeAt(0))
+      const img=await createImageBitmap(new Blob([bytes],{type}))
+      canvas.width=img.width
+      canvas.height=img.height
+      ctx.drawImage(img,0,0)
+      img.close()
+      const {data}=ctx.getImageData(0,0,canvas.width,canvas.height)
+      if(data.every((v,j)=>v===data[j%4]))blank.push(i)
+    }
+    return blank
+  },{frames:images,type})
 }

@@ -20,7 +20,7 @@ struct Input {
 
 struct Environment {
     float ground{};                         // Ground or water height at the aircraft, in local metres.
-    glm::vec3 wind{};                       // Air mass velocity in world axes, metres per second.
+    glm::vec3 wind{0.f};                       // Air mass velocity in world axes, metres per second.
     glm::vec3 runwayCenter = runway::center; // Subtract the same floating origin as State::position.
     bool (*obstacle)(glm::vec3 start, glm::vec3 end, float radius){}; // Scenery only, in absolute coordinates.
     bool noBail{};                          // Protected scenery. No combat or ejections.
@@ -28,7 +28,7 @@ struct Environment {
 
 struct Dynamics {
     glm::dquat attitude{1, 0, 0, 0};
-    glm::dvec3 rates{}, velocity{}, remainder{}, stick{};
+    glm::dvec3 rates{0.}, velocity{0.}, remainder{0.}, stick{0.};
     double gearTarget{}, flapTarget{}, power{}, recovery{};
     double guard{}, escape{};               // Clearance assist time remaining and target flight path.
     bool ready{}, departing{}, clearing{};
@@ -41,6 +41,7 @@ struct State {
     float heading{}, climb{}, bank{};              // Nose clockwise from north, path up, right wing down.
     float throttle = easy::cruise_throttle;
     std::uint64_t ticks{};
+    std::uint64_t discontinuities{};               // Forced pose or velocity resets, retained between ticks.
     Mode mode{Mode::easy};
     Jet jet{Jet::tangent};
     glm::vec3 velocity{0, 0, -easy::cruise_mps};   // World velocity, including wind.

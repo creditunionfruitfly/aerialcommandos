@@ -1,0 +1,5 @@
+source: USGS 3DEP, USGS Annual NLCD 2024, no validated NOAA CUDEM depths used and original waterline design. Grid region-patrick in theaters/florida/manifest.json
+tool: tools/map/tiles.py using GDAL, PROJ and zlib
+date: "2026-12-29"
+license: US-public-data
+role: world

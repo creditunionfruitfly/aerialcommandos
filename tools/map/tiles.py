@@ -1,4 +1,4 @@
-"""Build the permanent Florida grid, the flying corridor and the Tampa Bay detail.
+"""Build the permanent Florida grid, the flying corridor and local surveys.
 
 Python 3.12, tools/map/requirements.txt. All projection, resampling, classification
 and packaging happen here, never on a player's machine. Unknown datums are skipped.
@@ -41,7 +41,7 @@ def cover_grid(grid, name):
     return cover(grid, extent=rasterio.transform.array_bounds(rows, cols, transform), pixels=cols, name=name)
 
 
-def cudem(grid, wanted):
+def cudem(grid, wanted, survey=None):
     """Take the best requested level we can verify, with no datum guessing."""
     provider = CONFIG["bathymetry"]
     root = provider["root"]
@@ -49,6 +49,11 @@ def cudem(grid, wanted):
     listing = read(base + ".com/?list-type=2&prefix=" + directory + "/", "cudem/index.xml")
     names = [n.text.rsplit("/", 1)[-1] for n in XML.parse(listing).getroot().findall(".//{*}Key")
              if n.text.lower().endswith(".tif")]
+    if survey is not None:
+        # Rebuilding a reviewed theater needs only the selected COG headers.
+        chosen = {Path(key).name for key in survey["inputs"] if key.startswith("cudem/")}
+        chosen.update(survey["excludedNoDatum"])
+        names = [name for name in names if name in chosen]
     shape, origin = lattice(grid)
     west, south, east, north = rasterio.transform.array_bounds(*shape, origin)
     skipped = []
@@ -69,7 +74,7 @@ def cudem(grid, wanted):
 
     depth = np.full(shape, MISSING, np.float32)
     paths = [listing]
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=1 if survey is not None else 3) as pool:
         for item in pool.map(source, names):
             if item is not None:
                 path, source_path = item
@@ -130,20 +135,23 @@ def distance_field(wet):
     return field
 
 
-def classify(grid, land, group, imagery=None):
-    terrain, dem = elevations(grid, land, group["dem_resolution"], group["dem_factor"])
-    # Open water has a flat mean surface at zero. The (usually quite different)
-    # floor receives measured depths only where a matching vertical datum exists.
-    wet = np.isin(land, CONFIG["cover"]["classes"]["water"])
-    if np.any((terrain == MISSING) & ~wet):
-        raise ValueError("Missing dry-land elevation")
-    water, bathy, skipped = cudem(grid, group["depth_factor"])
+def coastal_floor(grid, group, land, terrain, wet, survey, *, verify_sand=False):
+    water, bathy, skipped = cudem(grid, group["depth_factor"], survey)
     # Land cover can follow the road across a bridge. Its deck belongs to the
     # landmark model, never to a raised wall of dirt across the ship channel.
-    deck = ((water != MISSING) & (water < -ENC["bridge_depth_m"]) &
-            np.isin(land, CONFIG["cover"]["classes"]["built"]))
-    wet |= deck
-    land[deck] = 11
+    classes = CONFIG["cover"]["classes"]
+    submerged = ((water != MISSING) & (water < -ENC["bridge_depth_m"]) &
+                 np.isin(land, classes["built"]))
+    if verify_sand:
+        # Naples has NLCD sand cells a full sample seaward of the bank.
+        # Retain the published cover unless both NAVD88 grids place that
+        # sample below the shallowest modeled floor. Never infer from nodata.
+        threshold = -ENC["min_depth_m"]
+        submerged |= (np.isin(land, classes["sand"]) &
+                      (water != MISSING) & (water < threshold) &
+                      (terrain != MISSING) & (terrain < threshold))
+    wet |= submerged
+    land[submerged] = 11
     measured = wet & (water != MISSING) & (water < -ENC["min_depth_m"])
     distance = distance_field(wet)
     # Local modeled shallows are identified in the manifest, never described
@@ -159,12 +167,34 @@ def classify(grid, land, group, imagery=None):
     bed[measured] += weight[measured] * (water[measured] - bed[measured])
     terrain[~wet] = np.maximum(ENC["min_height_m"], terrain[~wet])
     terrain[wet] = bed[wet]
+    return distance, measured, bathy, skipped
+
+
+def classify(grid, land, group, imagery=None, survey=None, raised_lakes=False, *, verify_sand=False):
+    terrain, dem = elevations(grid, land, group["dem_resolution"], group["dem_factor"])
+    # Open water has a flat mean surface at zero. The (usually quite different)
+    # floor receives measured depths only where a matching vertical datum exists.
+    wet = np.isin(land, CONFIG["cover"]["classes"]["water"])
+    if np.any((terrain == MISSING) & ~wet):
+        raise ValueError("Missing dry-land elevation")
+    if raised_lakes:
+        # Landlocked lakes retain 3DEP's surface elevations and NAIP color.
+        # Cutting those cells down to the sea would open cliffs in the city.
+        if np.any(terrain <= 0):
+            raise ValueError("Inland theater needs above-sea elevations at every sample")
+        distance = distance_field(wet)
+        measured = np.zeros_like(wet)
+        bathy, skipped = [], []
+    else:
+        distance, measured, bathy, skipped = coastal_floor(
+            grid, group, land, terrain, wet, survey, verify_sand=verify_sand)
+        if imagery is not None:
+            imagery[wet] = 0
     quantized = np.rint(terrain * ENC["height_scale"])
     if not np.isfinite(quantized).all() or np.max(np.abs(quantized)) > 32767:
         raise ValueError("Height outside signed decimetres")
     tiles = dict(height=quantized.astype("<i2"), cover=land.copy(), distance=distance, measured=measured)
     if imagery is not None:
-        imagery[wet] = 0
         tiles["aerial"] = imagery
     return tiles, dem + bathy, skipped
 
@@ -217,6 +247,29 @@ def sidecar(file, source, license_name):
         f'date: "{DATE}"\nlicense: {license_name}\nrole: world\n')
 
 
+def urban_relief(grid, data, target):
+    """Keep street and tree grades stable while the wider Orlando survey loads."""
+    district = json.loads((ROOT / "data/world/lakefront.json").read_text())["relief"]
+    spacing = district["step_m"]
+    col, dx = divmod(district["west_m"] - grid["west"], spacing)
+    row, dz = divmod(grid["north"] - district["north_m"], spacing)
+    if spacing != grid["step_m"] or dx or dz or min(col, row) < 0:
+        raise ValueError("The permanent relief must align with the survey")
+    n = district["side"]
+    cut = np.s_[row:row+n, col:col+n]
+    height = data["height"][cut]
+    if height.shape != (n, n) or np.any(height <= 0):
+        raise ValueError("Invalid inland relief window")
+    wet = np.isin(data["cover"][cut], CONFIG["cover"]["classes"]["water"])
+    words = height.astype(np.uint16) | (wet.astype(np.uint16) << 15)
+    payload = words.astype(">u2").tobytes()
+    if digest(payload) != district["digest"]:
+        raise ValueError("Orlando heights changed. Review the park and commercial ground first.")
+    target.write_bytes(payload)
+    sidecar(target, "USGS 3DEP 1/3 arc second NAVD88 heights and USGS Annual NLCD 2024 water mask. "
+                    "Grid lake-eola in theaters/florida/manifest.json", "US-public-data")
+
+
 def quicklook(data):
     cover_data = data["cover"]
     height = data["height"].astype(np.float32) / ENC["height_scale"]
@@ -240,12 +293,13 @@ def quicklook(data):
 
 
 class Catalog:
-    def __init__(self):
+    def __init__(self, target=TARGET):
+        self.target = target
         self.sources = {}
         self.grids = {}
         self.tiles = []
         self.previews = []
-        TARGET.mkdir(exist_ok=True, parents=True)
+        self.target.mkdir(exist_ok=True, parents=True)
 
     def record(self, key, sources, rejected):
         names = []
@@ -255,12 +309,15 @@ class Catalog:
             names.append(record["file"])
         self.grids[key] = dict(inputs=names, excludedNoDatum=rejected)
 
-    def write(self, name, kind, group, grid, data):
+    def write(self, name, kind, group, grid, data, raised_lakes=False):
         rows, cols = data["height"].shape
-        file = TARGET / (name+".tile")
+        file = self.target / (name+".tile")
         blob = pack(data, grid)
         file.write_bytes(blob)
-        sidecar(file, "USGS 3DEP, USGS Annual NLCD 2024, NOAA CUDEM" +
+        depth = "" if raised_lakes else ", NOAA CUDEM"
+        if kind == "region" and group == name and not data["measured"].any():
+            depth = ", no validated NOAA CUDEM depths used"
+        sidecar(file, "USGS 3DEP, USGS Annual NLCD 2024" + depth +
                 (", USDA NAIP" if "aerial" in data else "") +
                 f" and original waterline design. Grid {group} in theaters/florida/manifest.json", "US-public-data")
         record = dict(id=name, ring=kind, grid=group, west=grid["west"], north=grid["north"],
@@ -283,7 +340,7 @@ class Catalog:
         print(name, rows, cols, f"{len(blob):,} bytes", flush=True)
 
     def finish(self):
-        index = TARGET/"manifest.json"
+        index = self.target/"manifest.json"
         info = "EPSG 3086, NAVD88. USGS 3DEP, Annual NLCD 2024, NOAA CUDEM, USDA NAIP. Fictional waterline and fallback depths in data/world/stream.json."
         index.write_text(json.dumps(dict(_source=info, version=ENC["format_version"], tiles=self.tiles,
                                          grids=self.grids, inputs=[self.sources[k] for k in sorted(self.sources)]),
@@ -335,18 +392,45 @@ def regions(catalog):
         del data
 
 
-def theater(catalog):
+def coastal_regions(catalog):
+    """The outlying Free Flight starts share the corridor's region format."""
+    group = STREAM["regions"]
+    edge = group["edge_m"]
+    right, bottom = {}, {}
+    # North and west own the shared edge, including its distance field.
+    for tile in sorted(group["coasts"]["tiles"], key=lambda t: (-t["north"], t["west"])):
+        key, x, y = tile["id"], tile["west"], tile["north"]
+        grid = footprint(group, x, y)
+        land, sources = cover_grid(grid, key)
+        data, more, skipped = classify(grid, land, group, verify_sand=True)
+        catalog.record(key, sources + more, skipped)
+        cut = trim(data, grid)
+        for field, layer in cut.items():
+            if (x, y, field) in right:
+                layer[:, 0] = right[x, y, field]
+            if (x, y, field) in bottom:
+                layer[0, :] = bottom[x, y, field]
+            right[x+edge, y, field] = layer[:, -1].copy()
+            bottom[x, y-edge, field] = layer[-1, :].copy()
+        catalog.write(key, "region", key, grid, cut)
+
+
+def theater(catalog, surveys=None):
     group = STREAM["theater"]
     right, top = {}, {}
     for tile in group["tiles"]:
         key = tile["id"]
+        if surveys is not None and key not in surveys:
+            continue
+        raised_lakes = tile.get("raised_lakes", False)
         grid = footprint(group, tile["west"], tile["north"])
         land, sources = cover_grid(grid, key)
         photo, imagery = aerial(tile, grid)
-        data, more, skipped = classify(grid, land, group, photo)
+        survey = None if surveys is None else surveys[key]
+        data, more, skipped = classify(grid, land, group, photo, survey, raised_lakes)
         catalog.record(key, sources + more + imagery, skipped)
-        # Grids are cut in column order, from south to north. Choose one
-        # authoritative set of samples for every edge, including RGB565.
+        # Grids are cut from the southwest, west and south neighbors first.
+        # Use a single set of samples for every edge, including RGB565.
         cut = trim(data, grid)
         x, y, edge = tile["west"], tile["north"], group["edge_m"]
         for field, channel in cut.items():
@@ -356,7 +440,9 @@ def theater(catalog):
                 channel[-1,:] = top[x, y, field]
             right[x+edge, y, field] = channel[:,-1].copy()
             top[x, y+edge, field] = channel[0,:].copy()
-        catalog.write(key, "theater", key, grid, cut)
+        if key == "lake-eola":
+            urban_relief(grid, cut, ROOT / "data/world/orlando.relief")
+        catalog.write(key, "theater", key, grid, cut, raised_lakes)
 
 
 def main():
@@ -367,6 +453,7 @@ def main():
     state(catalog)
     regions(catalog)
     theater(catalog)
+    coastal_regions(catalog)
     catalog.finish()
     if args.chart:
         import runpy

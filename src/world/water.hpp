@@ -10,7 +10,7 @@ struct Quality;
 namespace world {
 // Call for every pipeline construction after selecting screen reflections.
 // The engine copies the planar rectangles and starts each host picture empty.
-void prepareWater(engine::gpu::Quality& quality, glm::vec3 origin = {});
+void prepareWater(engine::gpu::Quality& quality, glm::vec3 origin = glm::vec3(0.f));
 
 class WaterSurface {
   public:
@@ -34,9 +34,9 @@ class WaterSurface {
     };
     engine::stage::Model model_;
     engine::stage::Object object_;
-    glm::vec3 anchor_{};
-    glm::vec2 center_{};
-    glm::vec3 origin_{};
+    glm::vec3 anchor_{0.f};
+    glm::vec2 center_{0.f};
+    glm::vec3 origin_{0.f};
     std::uint64_t painted_ = 0;
     unsigned peakRows_{};
     const engine::gpu::Pipeline* pipeline_{};

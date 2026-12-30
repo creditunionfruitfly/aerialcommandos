@@ -409,7 +409,7 @@ RaySynapse supplies the renderer, window hosts, input, sound, physics, terrain, 
 
 - **4x MSAA** (`Quality::sceneSamples = 4`) is a switch in the menu for the first three presets. Upscaling needs [one sample](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/game-api.md#which-features-work-together), and so does a Pipeline that only has it prepared, so turning one on turns the other off and says why. A mirrored plane at four samples can show [hard edges](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/reflections.md), so the Rendering Engineer compares it with the screen path per theater.
 - **Changing preset.** Performance, Balanced and High switch on one prepared Pipeline, as the starter's levels do. The sample count is fixed when a Pipeline is made, so MSAA and Cinematic change only from the menu or a loading screen.
-- **First start** uses the engine's automatic choice: it guesses from the device, measures, and goes one level down when frames come late. The player's choice always wins.
+- **First start** uses Auto. The browser and the Mac app start with Performance lighting. The adapter sets the initial pixel budget. Auto keeps that lighting through the briefing and into flight, then reduces the scene size if the engine measures sustained late frames. The title menu keeps its own text resolution. An explicit preset in Options or the browser address takes priority. With upscaling Off, the browser and Mac app defer its graphics programs until you first enable it. The menu holds its picture during that switch. A saved upscaling choice is ready at startup. See the [browser measurements](docs/perf/S2-browser.md).
 - **Browsers** need WebGPU. RaySynapse has run in Chromium, Edge and Firefox on Windows and in Chromium and Safari on a MacBook Air M5 ([devices](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/devices.md)); phones and Linux are untested. A browser without WebGPU gets the engine's explanation page before any large download, with a link to the Windows build.
 
 **Set-up.** The starter's `prepared()` reserves shadows, bounce probes, reflections and bloom for all of its levels at once, and `select()` picks among them while the game runs. `CMakeLists.txt` turns on `GAME_UPSCALING` for the upscaling menu and `GAME_STREAM_MODELS`, so large models leave their fine detail on the disk or the server until the camera needs it. The game adds what stays fixed for the life of a Pipeline:
@@ -450,6 +450,7 @@ Each patch lives on the fork's `aerialcommandos` branch, takes caller data and n
 | 5 | Reflection bindings | Release the bindings that refer to a reflection image when its view changes | Manual and automatic tier changes work with 1× and 4× sampling without using a destroyed texture | 3 |
 | 6 | Camera velocity | Let each shot supply the velocity of its subject to the director | Uneven frames, banks and missile rides preserve the shot while jumps still cut | 3 |
 | 7 | Moving light probes | Update overlapping cells during continuous flight and blend in fresh light as samples arrive | The pilot stays evenly lit at short and long frame intervals across a change of origin. A jump still resets the lighting | 3 |
+| 8 | Origin resets | Clear consumed shifts and volume offsets explicitly on every compiler | Only the leading view consumes a shift, and a second submission leaves the cells in place | 3 |
 
 Patch 1 exists because the engine's [physics guide](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/physics.md) asks for a cut on every shift, and cuts reset the picture's history. Physics is exact to a millimeter within 8 km of the origin, so the world shifts by whole meters whenever the jet passes 4,096 m, about every 16 seconds at 250 m/s.
 
@@ -481,7 +482,9 @@ Upstream RaySynapse 0.1.0-alpha.13 has no path tracer. Its DXR mode, `Quality::t
 
 **Coastal color.** Follow the [owner's direction](docs/canon.md#addendum-b-florida-coastal-water). Keep the sea clear and bright turquoise-blue off Southwest Florida and along the Southeast coast through mid Florida. Blend gradually toward Atlantic brown on approach to the Panhandle or Jacksonville. Sample the water at its geographic position so that crossing a tile, shifting the origin or turning the camera never moves the transition. Let depth and absorption reveal the bottom in the shallows. Both the material shader and the path tracer reflect the sky and surroundings over that same water. Measure the coastal flight in Electron with WebGPU on Metal against a 60 Hz target on macOS.
 
-**The sea** is one function, a sum of Gerstner waves with ω² = g k tanh(k D) ([Tessendorf](https://jtessen.people.clemson.edu/reports/papers_files/coursenotes2004.pdf)). `data/sea/<theater>.json` lists each wave's length, height and heading; `tools/sea/` writes the same table into C++ for RaySynapse's [`Water`](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/floating.md) and into Slang for the surface, so barges ride the waves that players see. Its clock is the match clock, so all players share one sea and nothing about it is sent.
+**The sea** starts from a shared sum of Gerstner waves with ω² = g k tanh(k D) ([Tessendorf](https://jtessen.people.clemson.edu/reports/papers_files/coursenotes2004.pdf)). `data/sea/<theater>.json` lists each wave's length, height and heading; `tools/sea/` writes the same table into C++ for RaySynapse's [`Water`](https://github.com/georgevibing/raysynapse/blob/v0.1.0-alpha.13/docs/floating.md) and into Slang for the surface, so barges ride the waves that players see. Its clock is the match clock, so all players share one sea and nothing about it is sent.
+
+**Wave variation.** Vary the strength, spacing and direction of wave groups across open water. Mix longer swells with short wind ripples. Let distant detail fade before it shimmers and retain calmer patches between crests. The owner allows departures from the base formula to break up repetition. Check the surface from a low pass, a climb and a bank in the sun. Reflections, foam and floating objects should respond to the same sea, even after an origin shift or a pause in Photo mode.
 
 | Part | How |
 | --- | --- |
@@ -758,7 +761,11 @@ pnpm check                   # data, provenance, patches, links, content rules, 
 pnpm art --check             # compare the Blender exports and imported models
 pnpm art                     # publish the exports to models/
 pnpm map                     # verify the baked Florida tiles and shared borders
+pnpm map --theater tampa-bay # verify the Bay and riverfront without network access
+pnpm map --theater tampa-bay --rebuild   # rebuild them from the local map cache
 pnpm map --help              # instructions for rebuilding from public data
+./dev measure --web --input tests/flights/skyway.json --runs 3 --budget 16.6 --timeout 3600 --json
+python3 tools/qa/route.py path/to/frames.csv   # use the table from the run under out/measure/
 pnpm sound:check             # formats, loudness, loops, names, logs
 pnpm sound:audition          # listen to each cue and check its loop locally
 pnpm rooms                   # reserved for local emulation after the network gate
@@ -769,6 +776,8 @@ pnpm site                    # the web build under /aerialcommandos/, as Pages s
 
 **Tools.** Windows: Node.js 24, Git with LFS, and Visual Studio 2022 or newer with the C++ desktop workload. Browser build on any system: Node.js 24, CMake 3.28, Ninja and Emscripten 7.0.5 with `EMSDK` set. `./dev` downloads its pinned Slang compiler by itself. Artists add Blender 5.1; the map pipeline adds Python 3.12, GDAL and PROJ; film and sound work add FFmpeg.
 
+**First Florida flight.** The [playtest guide](docs/playtest.md) covers the map, cameras, saves and *Wet Feet*. The [coverage sheet](docs/references/free-flight.md) lists the modeled districts and terrain at every marker.
+
 **Mac playtest.** The Electron app carries the packaged WebGPU player and serves it locally, including range requests for terrain and the film. On a Mac with the browser tools installed, run these commands from the project root. Keep the checkout at the same commit through both packaging steps. The ad hoc signature is for a local playtest.
 
 ```bash
@@ -777,6 +786,7 @@ pnpm --dir tools/mac install --frozen-lockfile
 ./dev package --web --pinned
 pnpm package:mac local
 node tools/mac/smoke.mjs local
+node tools/qa/chart.mjs local --coasts   # all 15 starts and six coastal frame-time samples
 open "builds/local/Capy Aerial Commandos.app"
 ```
 
@@ -828,7 +838,7 @@ Actions are pinned to full commit hashes. Emscripten is pinned at 7.0.5 the way 
 
 Work moves in daily sprints; a milestone closes when its exit check passes on both builds, not on a date. The Master writes `docs/sprints/S<n>.md` each morning and records the review each evening.
 
-**Current playtest order.** The owner brought M5’s visual work into M1–M3, including the cast, cockpits, water, presets, photography and opening film. Stop after the preliminary M3 build reaches Pages for the first official playtest. The next approved single-player goal is M6, the five missions of Act 1. Keep Squadron Ops and Versus disabled until the owner approves network play after protocol and readiness tests. The milestone numbers and exit checks below stay available for release tracking.
+**Current playtest order.** The owner brought M5’s visual work into M1–M3, including the cast, cockpits, water, presets, photography and opening film. Stop for the first official playtest when M3 reaches Pages. After owner feedback, M6 covers all five single-player missions of Act 1. Revisit the multiplayer code and infrastructure after M6. Keep Squadron Ops and Versus disabled until the owner approves network play after protocol and readiness tests. The milestone numbers and exit checks below stay available for release tracking.
 
 | # | Milestone | What exists at the end | Exit check |
 | --- | --- | --- | --- |

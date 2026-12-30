@@ -1,7 +1,11 @@
 #pragma once
 #include "host/hud.hpp"
 #include "loofah.hpp"
+#include "render/materials.hpp"
+#include "render/sampling.hpp"
+#include "render/sun-fit.hpp"
 #include "world/water.hpp"
+#include "features.hpp"
 #include "sun_data.hpp"
 #include "host/upscaling.hpp"
 
@@ -10,15 +14,24 @@
 #include <algorithm>
 
 namespace raster {
-inline unsigned samples=1;
-inline glm::vec3 origin{};
+#if !defined(GAME_UPSCALING)
+inline constexpr auto upscaler=Upscaler::unavailable;
+#elif defined(__EMSCRIPTEN__) && !defined(ENGINE_STUDIO_BENCHMARK)
+// P7 docs/upscaling.md. Even an Off reservation compiles optional cameras.
+// Quiet captures bypass the live options and keep the prepared default.
+inline constexpr auto upscaler=Upscaler::onRequest;
+#else
+inline constexpr auto upscaler=Upscaler::atStartup;
+#endif
+inline Sampling sampling{1,upscaler!=Upscaler::unavailable};
+inline glm::vec3 origin{0.f};
 
 // Set true to reserve both profiles at startup and switch with Enter.
 inline constexpr bool switchQuality = false;
 inline constexpr engine::gpu::RasterProfile performance{1, 512}, fine{4, 2048};
 // Keep the same diffuse grid reservation for Balanced through Cinematic.
-// Surface bounce follows the airframe without resetting a world probe field
-// on the alpha.13 camera's long frames. See docs/perf/S2-wet-feet.md.
+// Default to shared light. The outdoor flight camera can opt into the
+// moving probe grid when the renderer supports it. See decision 0008.
 inline constexpr bool bounceLight = true;
 inline bool bounces() { return bounceLight && !switchQuality && host::preset != host::Preset::low; }
 
@@ -103,7 +116,8 @@ inline engine::gpu::Quality quality(const engine::materials::Environment& sky) {
 #ifdef GAME_UPSCALING
     q.upscale = engine::gpu::Upscale{}; // Prepared, off; the player's menu chooses the mode.
 #endif
-    q.focusBlur = true;  // Takes nothing until a camera has a lens.stop. See docs/game-optics.md.
+    // Both paths honor the same aperture, focal distance and comfort slider.
+    q.focusBlur = sampling.focus==Focus::layered;
     q.temporalScale = level().detail;
     q.temporalHistory = level().history;
     q.bloomPyramid = level().bloom > 0;
@@ -174,10 +188,13 @@ inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, 
     q.screenReflections = reflections;
     q.openSky = q.weather = true;
     q.volumes = unsigned(sun_data::volumes);
-    q.sceneSamples = samples;
-    if(samples==4)q.upscale.reset();
+#ifdef RAYSYNAPSE_PATH_TRACING
+    q.pathTracing = features::photo && features::path_tracing;
+#endif
+    q.sceneSamples = sampling.count;
+    if(!sampling.upscalePrepared)q.upscale.reset();
     ::world::prepareWater(q,origin);
-    q.shaders = {"sea"};
+    q.shaders = {"sea", "ground"};
     q.reversedDepth = true;
     q.diffuseGrid = bounceLight && !switchQuality;
 #ifdef ENGINE_STUDIO_BENCHMARK
@@ -202,7 +219,11 @@ inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, 
 }
 
 inline engine::gpu::Quality prepared(const engine::materials::Environment& sky, const engine::render::Scene& scene) {
-    return prepared(sky, wantsLobes(scene), wantsReflections(scene), wantsScatter(scene));
+    auto q = prepared(sky, wantsLobes(scene), wantsReflections(scene), wantsScatter(scene));
+#ifdef __EMSCRIPTEN__
+    q.fixedMaterials = fixedMaterials(scene);
+#endif
+    return q;
 }
 
 inline void select(engine::gpu::Pipeline& pipeline) {
@@ -240,16 +261,17 @@ inline engine::gpu::Lighting lighting(const host::World& world) {
     light.clear = glm::vec4(world.sky, 1);
     light.direction = glm::normalize(world.sunToward);
     light.radiance = world.sunLight;
+    if(!level().autoExposure)light.exposure = sun_data::performance_gain;
     return light;
 }
 
 inline engine::gpu::Effects frame(glm::vec3 player, bool motionFilter, host::OutputSwitch& output,
-                                  engine::gpu::Pipeline& pipeline, bool closeUp = false) {
+                                  engine::gpu::Pipeline& pipeline, SunFit& sunFit, bool closeUp = false) {
     auto fx = effects();
     if(cascades()) {
         // At altitude the wide default first split can cover the entire jaw
         // in a texel. Keep the near pages fine and stable as the pilot climbs.
-        const auto t=closeUp?1.f:std::clamp(player.y/sun_data::ceiling_m,0.f,1.f);
+        const auto t=sunFit.scale(player.y,closeUp);
         auto sun=engine::render::shadows::Options::sun(level().cascades,
                       std::lerp(sun_data::start_m,sun_data::end_m,t),
                       std::lerp(sun_data::ground_reach_m,sun_data::reach_m,t));
@@ -290,10 +312,12 @@ inline void toggle(engine::gpu::Pipeline& pipeline) {
 }
 struct Controls {
     host::OutputSwitch output;
+    SunFit sunFit;
     bool motionFilter = false;
     host::Preset active = host::preset;
 
     void choose(engine::gpu::Pipeline& pipeline, std::string& problem) {
+        sunFit.reset();
         try {
             select(pipeline);
             active = host::preset;
@@ -317,6 +341,7 @@ struct Controls {
             return q;
         });
         output.configured = nullptr;
+        sunFit.reset();
         select(*pipeline);
         active = host::preset;
     }

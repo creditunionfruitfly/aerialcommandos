@@ -8,7 +8,7 @@
 
 namespace world {
 struct Splash {
-    glm::vec3 at{};
+    glm::vec3 at{0.f};
     float speed = 0;
     bool orange = false;
 };
@@ -50,7 +50,7 @@ class Foam {
     std::vector<std::uint8_t> pixels_;
     std::vector<Update> changes_;
     std::vector<std::uint8_t> touched_;
-    glm::vec2 center_{};
+    glm::vec2 center_{0.f};
 
     void stamp(glm::vec2 p, float radius, float crest, glm::vec3 tint);
     void disturbance(const Hit& hit);

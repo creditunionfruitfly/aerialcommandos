@@ -47,6 +47,7 @@ try {
     const current=await readyView()
     assert.equal(current.page,prior.page)
     assert.equal(current.samples,samples)
+    assert.equal(current.compactFocus,expected===0,'Only browser Auto uses compact focus')
     const size=await page.evaluate(()=>game.resolution)
     if(expected) {
       assert.equal(size.mode,'manual')
@@ -61,6 +62,19 @@ try {
     log.push(change)
     console.log(change.page,change.preset,change.samples,change.width,change.height,change.latencyMs+' ms')
   }
+  async function verifyScaler(prepared,mode='Off') {
+    await readyView()
+    const {game:{upscalePrepared},rendering:{upscale}}=await page.evaluate(()=>game.snapshot())
+    console.log('Upscaling',mode,upscalePrepared,upscale.active,upscale.reason)
+    assert.equal(upscalePrepared,prepared)
+    assert.equal(upscale.mode,mode)
+    if(mode==='Off')assert.equal(upscale.active,'Off')
+    else {
+      assert.notEqual(upscale.active,'Off',upscale.reason)
+      assert.ok(upscale.outputWidth>0)
+      if(mode==='Quality')assert.ok(upscale.width<upscale.outputWidth)
+    }
+  }
   const enter=async()=>{
     await select('Options')
     await select('Graphics')
@@ -70,6 +84,26 @@ try {
     await key('Escape')
   }
   console.log('Starting',start.resolution)
+  assert.equal((await state()).compactFocus,true)
+  await verifyScaler(false)
+  await enter()
+  // Fetch optional camera programs on the first explicit request. Watch
+  // the compositor through the rebuild, turn Off, then reuse that pipeline.
+  const scaling=await watchDisplay(page,folder,'scaler')
+  await key('ArrowDown')
+  await key('ArrowDown')
+  await adjust('Upscaling','ArrowRight',0,1)
+  await verifyScaler(true,'Native anti-aliasing')
+  await adjust('Upscaling','ArrowLeft',0,1)
+  await verifyScaler(true)
+  await adjust('Upscaling','ArrowRight',0,1)
+  await adjust('Upscaling','ArrowRight',0,1)
+  await verifyScaler(true,'Quality')
+  await frames(20)
+  await scaling()
+  await page.reload()
+  await ready()
+  await verifyScaler(true,'Quality')
   await enter()
   const title=await watchDisplay(page,folder,'title')
   for(const p of [1,2,3,4,0])await adjust('Preset','ArrowRight',p,p===4?4:1)
@@ -82,6 +116,7 @@ try {
   const saved=await ready()
   assert.equal(saved.resolution.mode,'manual')
   assert.equal(saved.resolution.tier,'low')
+  assert.equal((await state()).compactFocus,false,'Manual focus survives a reload')
   await enter()
   for(const p of [2,3,4,0])await adjust('Preset','ArrowRight',p,p===4?4:1)
   await back()
@@ -100,7 +135,15 @@ try {
   await page.keyboard.up('ArrowDown')
   await frames(2)
   await adjust('4x MSAA','ArrowRight',0,4,true)
+  await verifyScaler(false)
   await adjust('4x MSAA','ArrowLeft',0,1)
+  await verifyScaler(false)
+  await key('ArrowDown')
+  await adjust('Upscaling','ArrowRight',0,1)
+  await verifyScaler(true,'Native anti-aliasing')
+  await adjust('Upscaling','ArrowLeft',0,1)
+  await verifyScaler(true)
+  assert.equal((await state()).ticks,paused)
   await switches()
   await back()
   await select('Resume flight')

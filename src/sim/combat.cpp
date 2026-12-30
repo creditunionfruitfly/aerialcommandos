@@ -172,7 +172,7 @@ Encounter wetFeet(State& player, Beat from) {
     f.secondsLeft = wet_flight::limit_s;
     f.clean = from == Beat::departure;
     play::supply(f, player.jet);
-    play::begin(f, from, {});
+    play::begin(f, from, glm::vec3(0.f));
     switch (from) {
     case Beat::departure: player = onRunway(player.mode, player.jet); break;
     case Beat::range:

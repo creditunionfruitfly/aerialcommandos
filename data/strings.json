@@ -12,6 +12,12 @@
   "controls.slow": "X slows down",
   "flight.location": "Fort Loofah",
   "flight.mode": "Easy",
+  "briefing.preparing": "Preparing the flight line…",
+  "opening.title": "Bath Time’s Over",
+  "opening.loading": "Starting the film…",
+  "opening.play": "Play film",
+  "opening.retry": "Press Enter or tap to start with sound.",
+  "opening.muted": "Press Enter or tap to start.",
   "film.cadet": {
     "speaker": "Marmalade",
     "caption": "Cadet Yuzu.",

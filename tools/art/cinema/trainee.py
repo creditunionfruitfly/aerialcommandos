@@ -155,6 +155,11 @@ def carried(rig,first,last,onset):
     # Three beats, two brief and one long. Grip, wrist and label travel together.
     ticks=((-.11,0),(0,-.76),(.067,.93),(.15,0),(.221,-.77),(.3,.92),(.376,0),
            (.426,-.33),(.496,.942),(.614,-1),(.743,.65),(.864,-.11),(.998,0))
+    if first==FILM["markers"]["F05_Grove"][0]:
+        # In close-up the label fills the arc of the wrist. Keep the first two
+        # rattles small and let the last one carry the hand and sleeve with it.
+        accents=marks["bus_accents"]
+        ticks=tuple((t,w*accents[min(i//4,2)]) for i,(t,w) in enumerate(ticks))
     samples=[(t,0) for t,_ in turns if t<onset+ticks[0][0] or t>onset+ticks[-1][0]]
     for t,w in sorted(samples+[(onset+t,w) for t,w in ticks]):
         f=frame(t)
@@ -182,7 +187,7 @@ def walk(rig,first,last,pace,phase=0):
             rig.keyframe_insert(data_path=fc.data_path,index=fc.array_index,frame=f)
 
 
-def cadet(grove=True):
+def cadet(grove=True,finish=None):
     first,last=(1009,1392) if grove else (1681,1920)
     rig,c=actor("Commando.Biped",(0,0,0),actions=("Commando.Biped.walk",))
     for ob in list(rig.children):
@@ -190,8 +195,11 @@ def cadet(grove=True):
             bpy.data.objects.remove(ob,do_unlink=True)
     face=next(o for o in rig.children if o.type=="MESH" and o.data.shape_keys)
     portrait.resculpt(rig,face,BIPED['head'],BIPED['scale'])
-    groom.plant(rig,face,BIPED["head"],BIPED["scale"],"Commando",wet=grove,
-                density=2.477,portrait=portrait.P)
+    if finish:
+        finish(rig,face,BIPED["head"],BIPED["scale"],"Commando",portrait.P)
+    else:
+        groom.plant(rig,face,BIPED["head"],BIPED["scale"],"Commando",wet=grove,
+                    density=2.477,portrait=portrait.P)
     dress(rig)
     if grove:
         walk(rig,first,last,rails.GROVE["pace"])

@@ -7,7 +7,11 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
-const { Tangent: expected, palette } = json('data/art/design.json')
+const { Tangent, palette } = json('data/art/design.json')
+const { pulp_wagon, zephyr_peel } = json('data/art/airframes.json')
+const planes = { tangent: Tangent, pulp_wagon, zephyr_peel }
+const { orange, missile } = json('data/weapons.json')
+const { limits } = json('data/art/fit.json')
 const head = json('data/art/head.json')
 const finish = json('data/art/finish.json')
 const pilotKeys = [...head.face, ...Object.keys(head.visemes).map(v => 'viseme_' + v), ...head.special]
@@ -29,10 +33,60 @@ function parse(bytes) {
   return { gltf, binary }
 }
 
-export function review(bytes) {
+function mountPoints(g, expected, type) {
+  const pivot = (name, x, y, z) => {
+    const socket = g.nodes.find(node => node.name === name)
+    assert.ok(socket && [x, z, -y].every((v, i) => Math.abs(v - socket.translation[i]) < limits.bind_m),
+      type + ' incorrect pivot ' + name)
+  }
+  let count = 0
+  function pair(x, y, z) {
+    for (const side of [-1, 1]) pivot('rack_' + String(++count).padStart(2, '0'), side * x, y, z)
+  }
+  const fruit = []
+  for (const [y, ...xs] of expected.orange_rows) {
+    for (const x of xs) {
+      pair(x, y, expected.orange_z)
+      for (const [a, b] of fruit) assert.ok(Math.hypot(a - x, b - y) > orange.diameter_m, 'Crowded orange racks')
+      fruit.push([x, y])
+    }
+  }
+  assert.equal(count, orange.carried[type])
+  for (const [x, y] of expected.missile_pairs) pair(x, y, expected.missile_z)
+  assert.equal(count, orange.carried[type] + missile.carried)
+  for (const [i, [x, y, z, scale]] of expected.engines.entries()) {
+    pivot(i ? 'nozzle_R' : 'nozzle', x, y + expected.nozzle_pivot * scale, z)
+  }
+}
+
+function mounts(type, count) {
+  const stations = json('data/art/stations.json')
+  const body = type.replace(/_(.)/g, (_, c) => c.toUpperCase())
+  const sockets = stations.pairs[body].flatMap(([x, y, z]) => [[-x, y, z], [x, y, z]])
+  assert.equal(sockets.length, count, type + ' release station count')
+  return sockets.map((aim, index) => ({
+    aim, size: index < orange.carried[type] ? orange.diameter_m : stations.mounted.missile_length,
+    lo: [Infinity, Infinity, Infinity], hi: [-Infinity, -Infinity, -Infinity]
+  }))
+}
+
+function measureStation(s, positions, view, binary, i) {
+  assert.equal(positions.componentType, 5126)
+  const start = (view.byteOffset ?? 0) + (positions.byteOffset ?? 0) + i * (view.byteStride ?? 12)
+  for (let axis = 0; axis < 3; axis++) {
+    const v = binary.readFloatLE(start + axis * 4)
+    s.lo[axis] = Math.min(s.lo[axis], v)
+    s.hi[axis] = Math.max(s.hi[axis], v)
+  }
+}
+
+export function review(bytes, type = 'tangent') {
+  const expected = planes[type]
+  const stores = orange.carried[type] + missile.carried
   const { gltf: g, binary } = parse(bytes)
-  assert.ok(bytes.length <= finish.limit.bytes, 'Tangent transfer budget')
-  assert.ok(g.images.length <= finish.limit.textures, 'Tangent texture budget')
+  assert.ok(bytes.length <= finish.limit.bytes, type + ' transfer budget')
+  assert.ok(g.images.length <= finish.limit.textures, type + ' texture budget')
+  if (expected.engines) mountPoints(g, expected, type)
   const vertices = inspectFlight({ gltf: g, binary })
   inspectInstruments({ gltf: g, binary }, finish.instruments)
   const joints = g.skins[0].joints.map(i => g.nodes[i].name)
@@ -40,7 +94,8 @@ export function review(bytes) {
   const names = ['root', 'gear', 'gear_doors', 'nozzle', 'airbrake', 'belt', 'canopy', 'stick', 'pedals',
     'throttle', 'needle_height', 'needle_speed', 'needle_rpm', 'needle_heading', 'head', 'jaw',
     'bottle', 'cap', 'fill', ...paired.flatMap(name => [name + '_L', name + '_R'])]
-  const racks = Array.from({ length: 24 }, (_, i) => 'rack_' + String(i + 1).padStart(2, '0'))
+  if (expected.engines?.length === 2) names.push('nozzle_R')
+  const racks = Array.from({ length: Math.max(stores, 24) }, (_, i) => 'rack_' + String(i + 1).padStart(2, '0'))
   for (const key of [...names, ...racks]) assert.ok(joints.includes(key), 'Missing control ' + key)
   assert.ok(g.animations.some(a => a.name === 'idle' && a.channels.length))
   const node = g.nodes.find(n => n.name === 'Tangent.Face')
@@ -57,7 +112,7 @@ export function review(bytes) {
   assert.equal(alpha.alphaMode, 'BLEND')
   assert.ok(alpha.doubleSided)
   assert.ok(Math.abs(alpha.pbrMetallicRoughness.baseColorFactor[3] - palette.Canopy[4]) < 1e-5)
-  for (const name of ['Porcelain', 'Tangerine', 'Flight', 'Patina', 'Ginger', 'Flyaway', ...Object.keys(finish.maps)]) {
+  for (const name of ['Porcelain', 'Tangerine', 'Flight', 'Patina', 'Ginger', 'Flyaway', ...(expected.paints ?? []), ...Object.keys(finish.maps)]) {
     const material = g.materials.find(m => m.name === name)
     const pbr = material.pbrMetallicRoughness
     assert.ok(material.normalTexture && pbr.baseColorTexture && pbr.metallicRoughnessTexture,
@@ -70,6 +125,8 @@ export function review(bytes) {
   let triangles = 0
   const xyz = [[], [], []]
   const attached = new Set()
+  const loaded = new Map()
+  const releases = mounts(type, stores)
   for (const m of g.meshes) for (const p of m.primitives) {
     triangles += g.accessors[p.indices].count / 3
     for (const [i, values] of xyz.entries()) {
@@ -87,11 +144,37 @@ export function review(bytes) {
     for (let i = 0; i < id.count; i++) for (let k = 0; k < 4; k++) {
       const jointOffset = (a.byteOffset ?? 0) + (id.byteOffset ?? 0) + i * (a.byteStride ?? 4 * size) + k * size
       const weightOffset = (b.byteOffset ?? 0) + (weight.byteOffset ?? 0) + i * (b.byteStride ?? 16) + k * 4
-      if (binary.readFloatLE(weightOffset) > 0) attached.add(joints[binary.readUIntLE(jointOffset, size)])
+      if (binary.readFloatLE(weightOffset) > 0) {
+        const key = joints[binary.readUIntLE(jointOffset, size)]
+        attached.add(key)
+        if (key.startsWith('rack_')) {
+          if (!loaded.has(key)) loaded.set(key, new Set())
+          const material = g.materials[p.material].name
+          loaded.get(key).add(material)
+          const n = Number(key.slice(5)) - 1
+          // The orange socket includes a leaf. The Tangent also carries its
+          // pylon on this joint. Only the fruit and missile determine release.
+          const shell = n < orange.carried[type] ? material === 'Orange' :
+            ['Tangerine', 'Orange', 'Butter', 'Titanium', 'Leaf'].includes(material)
+          if (shell && n < stores) {
+            const positions = g.accessors[p.attributes.POSITION]
+            measureStation(releases[n], positions, g.bufferViews[positions.bufferView], binary, i)
+          }
+        }
+      }
     }
   }
-  // The remaining hardpoints are reserved for the two larger loadouts.
-  for (const key of [...names, ...racks.slice(0, 12)]) assert.ok(attached.has(key), 'Unweighted control ' + key)
+  for (const key of names) assert.ok(attached.has(key), 'Unweighted control ' + key)
+  for (const [i, key] of racks.entries()) {
+    assert.equal(loaded.has(key), i < stores, type + ' unexpected store at ' + key)
+    if (i >= stores) continue
+    const { aim, size, lo, hi } = releases[i]
+    assert.ok(aim.every((v, j) => Math.abs((lo[j] + hi[j]) * .5 - v) < limits.bind_m),
+      type + ' released object jumps at ' + key)
+    assert.ok(Math.abs(hi[2] - lo[2] - size) < limits.bind_m, type + ' mounted length at ' + key)
+    assert.ok(loaded.get(key).has('Orange'), 'Missing store ' + key)
+    assert.equal(loaded.get(key).has('Tangerine'), i >= orange.carried[type], 'Wrong store ' + key)
+  }
   const span = axis => Math.max(...xyz[axis]) - Math.min(...xyz[axis])
   // Allow millimetres for surface stencils, formation lamps and panel lips.
   assert.ok(Math.abs(span(0) - expected.span) < .01)
@@ -183,6 +266,44 @@ export function reviewOfficer (bytes) {
   return { vertices, controls: bones.length, expressions: pilotKeys.length, bytes: bytes.length }
 }
 
+// A capped tube may end just short of a post even when the overall bounds
+// are right. Trace an actual welded strip through the elbow on both sides.
+// Merge identical positions at split UV, normal and paint boundaries.
+function inspectHandrails (parts, g, values) {
+  const joints = new Map()
+  for (const part of parts) {
+    const xyz = values(part.attributes.POSITION, 5126, 3)
+    const kind = g.accessors[part.indices].componentType
+    assert.ok(kind === 5123 || kind === 5125)
+    const corners = values(part.indices, kind, 1)
+    const points = []
+    for (let i = 0; i < xyz.length; i += 3) {
+      const [x, y, z] = xyz.subarray(i, i + 3)
+      const key = [x, y, z].join(',')
+      if (!joints.has(key)) joints.set(key, { x, y, z, edges: new Set() })
+      points.push(joints.get(key))
+    }
+    for (let i = 0; i < corners.length; i += 3) {
+      const [a, b, c] = corners.subarray(i, i + 3)
+      for (const [p, q] of [[a, b], [b, c], [c, a]]) {
+        points[p].edges.add(points[q])
+        points[q].edges.add(points[p])
+      }
+    }
+  }
+  const { platform: [length, width, height], handrail: h, rail } = briefing.equipment
+  const base = height - h.drop
+  const end = length * (h.end - 0.5)
+  for (const side of [-1, 1]) {
+    const z = side * width * h.edge
+    const reached = new Set([...joints.values()].filter(p => Math.abs(p.y - base) < 1e-5 &&
+      Math.hypot(p.x - end, p.z - z) <= h.post + 1e-5))
+    for (const p of reached) for (const q of p.edges) reached.add(q)
+    assert.ok([...reached].some(p => p.y > base + rail && p.x < end - h.return &&
+      Math.abs(p.z - z) <= h.radius), 'Gap above the boarding stairs post at z = ' + z)
+  }
+}
+
 export function reviewStatic (bytes, name) {
   const { gltf: g, binary } = parse(bytes)
   assert.ok(!g.skins?.length && !g.animations?.length)
@@ -194,22 +315,22 @@ export function reviewStatic (bytes, name) {
     assert.equal(g.accessors[p.attributes.NORMAL].count, position.count)
     assert.ok([...position.min, ...position.max].every(Number.isFinite))
   }
+  const values = (index, type, components) => {
+    const entry = g.accessors[index]
+    const view = g.bufferViews[entry.bufferView]
+    assert.equal(entry.componentType, type)
+    assert.equal(entry.type, components === 1 ? 'SCALAR' : 'VEC3')
+    assert.ok(!view.byteStride && !entry.byteOffset)
+    const offset = (view.byteOffset ?? 0) + binary.byteOffset
+    const ArrayType = type === 5126 ? Float32Array : type === 5123 ? Uint16Array : Uint32Array
+    const count = entry.count * components
+    assert.equal(view.byteLength, count * ArrayType.BYTES_PER_ELEMENT)
+    return new ArrayType(binary.buffer, offset, count)
+  }
   if (name.startsWith('film-')) {
     assert.equal(g.nodes.length, 1)
     assert.deepEqual(g.nodes[0], { name: name.slice(5), mesh: 0 }, 'Raw metre-space root required')
     assert.ok(!g.images?.length && parts.length <= clay.palette.length)
-    const values = (index, type, components) => {
-      const entry = g.accessors[index]
-      const view = g.bufferViews[entry.bufferView]
-      assert.equal(entry.componentType, type)
-      assert.equal(entry.type, components === 1 ? 'SCALAR' : 'VEC3')
-      assert.ok(!view.byteStride && !entry.byteOffset)
-      const offset = view.byteOffset + binary.byteOffset
-      const ArrayType = type === 5126 ? Float32Array : type === 5123 ? Uint16Array : Uint32Array
-      const count = entry.count * components
-      assert.equal(view.byteLength, count * ArrayType.BYTES_PER_ELEMENT)
-      return new ArrayType(binary.buffer, offset, count)
-    }
     for (const p of parts) {
       const xyz = values(p.attributes.POSITION, 5126, 3)
       const normal = values(p.attributes.NORMAL, 5126, 3)
@@ -226,6 +347,7 @@ export function reviewStatic (bytes, name) {
     }
   }
   if (name === 'stairs') {
+    inspectHandrails(parts, g, values)
     const top = Math.max(...parts.map(p => g.accessors[p.attributes.POSITION].max[1]))
     const floor = Math.min(...parts.map(p => g.accessors[p.attributes.POSITION].min[1]))
     const deck = briefing.actor.position[1] - briefing.stairs.position[1]
@@ -248,7 +370,7 @@ function publish(name) {
     assert.equal(bytes.length, Number(pointer[2]), destination+' size')
     assert.equal(createHash('sha256').update(bytes).digest('hex'), pointer[1], destination+' differs from '+source)
   }
-  const result = name === 'tangent' ? review(bytes) :
+  const result = Object.hasOwn(planes, name) ? review(bytes, name) :
     name === 'marmalade' ? reviewOfficer(bytes) :
     fleet.hulls[name] ? reviewVessel(bytes, name) : reviewStatic(bytes, name)
   for (const suffix of ['', '.prov.yaml']) {
@@ -263,7 +385,7 @@ function publish(name) {
 }
 
 if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const name of ['tangent', ...Object.keys(fleet.hulls), 'marmalade', 'stairs']) publish(name)
+  for (const name of [...Object.keys(planes), ...Object.keys(fleet.hulls), 'marmalade', 'stairs']) publish(name)
   const names = [...Object.keys(clay.samples), ...Object.keys(clay.figures)]
   const references = json('data/art/previs.json')
   const used = [...references.cameras, ...references.movers].map(s => s.model)

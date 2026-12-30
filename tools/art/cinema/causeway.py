@@ -197,6 +197,7 @@ def build():
     sea()
     deck()
     gull()
+    coach.dawn_glass()
     class01=company.Class(1393,1680,ST["seed"])
     for i,p in enumerate(ST["buses"]):
         bus=coach.build(i,p,True)

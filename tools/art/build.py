@@ -17,7 +17,7 @@ import tangent
 import share_views
 
 
-def aircraft(hero=False):
+def aircraft(hero=False, airframe=tangent):
     mesh.reset()
     mesh.Mesh.tip_spacing=.002 if hero else head.H["flight"]["tip_spacing"]
     bpy.context.scene.collection.children.link(bpy.data.collections.new("Tangent"))
@@ -29,10 +29,10 @@ def aircraft(hero=False):
         import flight_finish as finish
         mesh.DESIGN["palette"]["Tongue"]=head.H["flight"]["tongue"]
         finish.library()
-    bones = tangent.airframe_bones()
+    bones = airframe.airframe_bones()
     bones.update(pilot.rider_bones())
     rig=mesh.skeleton("Tangent",bones)
-    jet=tangent.airframe(finish).build(rig)
+    jet=airframe.airframe(finish).build(rig)
     body=pilot.pilot(bones,hero,finish).build(rig)
     mask=head.add_face(rig,pilot.HEAD,dense=hero,animate=False)
     mask.name="Tangent.Face"
@@ -52,16 +52,21 @@ def aircraft(hero=False):
     return rig
 
 
-def publish(first=False):
-    glb = mesh.TEMP/"tangent.glb"
+def publish(first=False, stem="tangent"):
+    glb = mesh.TEMP/(stem+".glb")
     mesh.export_glb(glb)
     share_views.pack(glb)
     print("Flight geometry",sum(len(o.data.vertices) for o in bpy.data.objects if o.type=="MESH"))
     if first:
-        mesh.save("art/jets/tangent.blend")
-        mesh.sidecar("art/jets/tangent.blend","Original flight assembly from tools/art/build.py. See data/art/design.json")
-        shutil.copyfile(glb,mesh.ROOT/'art/export/tangent.glb')
-        mesh.sidecar("art/export/tangent.glb","Original export from art/jets/tangent.blend via tools/art/build.py")
+        scene=f"art/jets/{stem}.blend"
+        export=f"art/export/{stem}.glb"
+        original=stem=="tangent"
+        script="tools/art/"+("build" if original else "airframes")+".py"
+        design="data/art/"+("design" if original else "airframes")+".json"
+        mesh.save(scene)
+        mesh.sidecar(scene,f"Original flight assembly from {script}. See {design}")
+        shutil.copyfile(glb,mesh.ROOT/export)
+        mesh.sidecar(export,f"Original export from {scene} via {script}")
 
 
 def main(argv):

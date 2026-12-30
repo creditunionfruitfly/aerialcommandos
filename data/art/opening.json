@@ -11,7 +11,34 @@
     "volume_bounces": 0, "sample_clamp_indirect": 4, "adaptive_threshold": 0.079,
     "view": "AgX", "look": "Medium High Contrast", "exposure": 0.12,
     "glow": {"threshold": 1.27, "strength": 0.237, "size": 0.243},
-    "preview_width": 576, "preview_samples": 4, "master_codec": "DWAA", "vector_codec": "ZIP"
+    "preview_width": 576, "preview_samples": 4, "master_codec": "DWAA", "vector_codec": "ZIP",
+    "gallery": {
+      "_source": "Original optical finish for the travelling floor shot. Measured on the 320-pixel proof against the moving-window flash screen, then scaled to the output width. The signal comes from the original camera Beauty and a separate geometric matte for the two background surfaces.",
+      "shot": "F03_Boots", "surfaces": ["Reed wall and canopy", "Bathhouse gallery"],
+      "width": 320, "blur": 7.4, "exposure": -0.314,
+      "edge": 1.147, "threshold": 0.8, "mix": 0.94,
+      "blink": {
+        "_source": "Design colour correction approaching the gallery cut. Reduce the amber saturation of the lantern by 5.4 per cent as the eye closes. The mix is scene-linear, before glow and AgX.",
+        "shot": "F02_Eye", "from": 437, "hold": 460, "amount": 0.054
+      },
+      "ribbons": {
+        "_source": "The small silk bars in tools/art/cast.py. At a 320 px frame width, track the projected bar centre through the F03 camera keys in data/art/opening-tracks.json. Absolute X and Y speeds in pixels per frame with a short side allowance at the moving shoulder. A design shutter and shoulder curve recover the varnish as the tilt settles. All other materials stay under the original key light.",
+        "object": "Marmalade.Biped.Uniform", "origin": [-0.142,0.198,0.976],
+        "twist": 0.287, "half": [0.084,0.023,0.045],
+        "falloff": 6.4, "bias": 1.16, "hold": 0.11, "edge": 1.36,
+        "shutter": [1.12,1.31], "pad": 0.24, "limit": 1.1,
+        "ease": [[623,0],[659,0],[674,0.123],[691,0.69],[706,1]],
+        "speed": [[619,0.27,3.14],[637,0.07,2.54],[655,0.25,2.86],[667,0.80,2.22],
+                  [673,0.99,1.67],[679,0.86,1.16],[685,0.48,0.68],[691,0.09,0.31],
+                  [697,0.02,0.09],[703,0,0]]
+      },
+      "tilt": {
+        "_source": "Optical shutter radii in review pixels, following the projected vertical speed below. The shutter opens progressively at the torch and closes as the lens levels. Samples are [frame, horizontal, vertical].",
+        "radius": [[594,0,0],[615,0.5032,4.874],[619,0.46472,4.5204],[637,0.37592,3.7044],
+                   [655,0.42328,4.1396],[667,0.32856,3.2692],[673,0.24716,2.5212],[679,0.17168,1.8276],
+                   [685,0.10064,1.1748],[691,0.04588,0.4216],[697,0.01332,0.1224],[703,0,0]]
+      }
+    }
   },
   "markers": {
     "F01_Steam": [1,288,85,2.8],
@@ -37,6 +64,11 @@
     "colonel": [0,0.944,0.094], "coping": [0,0.496,0.094],
     "dolly": [3.66,2.16], "water": 0, "bottom": -0.56,
     "orange_radius": 0.077, "gravity": 9.81, "splash": [0.312,-0.524,0],
+    "crown": {
+      "_source": "Design geometry for the short ring as the orange hits the spring. Compare frames 963, 965 and 967. Rim and weld distances in metres.",
+      "stations": 66, "tracks": 4, "radial": 5, "tube_m": 0.002, "rim_m": 0.00105,
+      "weld_m": 0.000001, "surface_tension": 0.487, "levels": 2
+    },
     "lantern": [0.264,0.296,0.592], "moon": [-2.802,-1.923,2.334],
     "seed": 881,
     "portrait": {

@@ -1,0 +1,140 @@
+// After the cpu and web builds, run node tools/qa/sim.mjs [local playtest URL].
+// These two campaigns use a real WebGPU player with fresh, isolated logbooks.
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {existsSync,writeFileSync} from 'node:fs'
+import {join,resolve} from 'node:path'
+import {chromium} from 'playwright'
+import {serve} from '../site/serve.mjs'
+import {controls} from './scenario.mjs'
+import {campaignEvents,movieSize} from './interruptions.mjs'
+
+const build=resolve('out/sim-pad')
+execFileSync('cmake',['--build','--preset','cpu','--target','capy_cpu','--parallel','1'],{stdio:'inherit'})
+execFileSync('cmake',['-S','tests/replay','-B',build,'-DCMAKE_BUILD_TYPE=Release'],{stdio:'inherit'})
+execFileSync('cmake',['--build',build,'--config','Release','--parallel','1'],{stdio:'inherit'})
+const exe=process.platform==='win32'?'sim-pad.exe':'sim-pad'
+const pilot=existsSync(join(build,exe))?join(build,exe):join(build,'Release',exe)
+
+// Only browser inputs and the cadence of display callbacks are supplied.
+// The game polls the standard Gamepad API, including its normal dead zones.
+function attachController() {
+  const neutral={pressed:false,touched:false,value:0}
+  const pad={mapping:'standard',connected:true,index:0,id:'Practice stick',timestamp:0,
+    buttons:Array(17).fill(neutral),axes:[0,0,0,0],vibrationActuator:null}
+  Object.defineProperty(navigator,'getGamepads',{value:()=>[pad,null,null,null]})
+  let flap=0,interval=0,stamp=0,last=-1
+  const key=(value,down)=>{
+    if(!value)return
+    const key=value<0?'1':'2'
+    document.querySelector('#view').dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',
+      {code:'Digit'+key,key,bubbles:true,cancelable:true}))
+  }
+  const schedule=window.requestAnimationFrame.bind(window)
+  window.requestAnimationFrame=callback=>schedule(now=>{
+    // All callbacks in one refresh receive the same timestamp.
+    if(now!==last){
+      stamp=interval?stamp+interval:now
+      last=now
+    }
+    callback(stamp)
+  })
+  window.practiceStick={
+    pace(ticks,hz){interval=ticks*1000/hz},
+    move([x,y,power,guns,missile,lock,gear,brakes,change]=[0,0,0,0,0,0,0,0,0]) {
+      pad.timestamp=performance.now()
+      pad.axes=[x,y,0,0]
+      // Standard south, east, north, left and right trigger, D-pad left and right.
+      const values={0:guns,1:missile,3:lock,6:Math.max(0,-power),7:Math.max(0,power),14:gear,15:brakes}
+      pad.buttons=pad.buttons.map((_,i)=>values[i]?{pressed:values[i]>.5,value:values[i],touched:true}:neutral)
+      if(change!==flap){
+        key(flap,false)
+        key(change,true)
+        flap=change
+      }
+    }
+  }
+}
+
+async function play({inputs,ticksPerSample,hz}) {
+  const observe=async()=>{
+    if(game.state==='failed')throw Error(game.error)
+    return (await game.snapshot()).game
+  }
+  const trace=[]
+  const deadline=performance.now()+10*60*1000
+  let s=await observe()
+  practiceStick.pace(ticksPerSample,hz)
+  while(s.mode==='briefing'||!s.viewReady) {
+    if(performance.now()>deadline)throw Error('The briefing did not finish')
+    s=await observe()
+  }
+  if(s.mode!=='sim'||!s.grounded||!s.campaign)throw Error('Expected a Sim campaign on the runway')
+  for(const row of inputs) {
+    if(performance.now()>deadline)throw Error('The campaign stopped advancing')
+    const before=s.ticks
+    practiceStick.move(row)
+    do {
+      s=await observe()
+      if(performance.now()>deadline)throw Error('No input accepted at tick '+before)
+    } while(!s.result&&s.ticks===before)
+    trace.push({tick:s.ticks,at:s.position,gear:s.gear,actions:s.actions,beat:s.beat,
+      hits:s.hits,pops:s.pops,guesses:s.guesses,misses:s.misses})
+    if(s.result)break
+    if(s.ticks!==before+ticksPerSample)throw Error('Input cadence changed at tick '+before)
+  }
+  practiceStick.move()
+  return {flight:s,trace}
+}
+
+async function rehearse(browser,url,which) {
+  const folder=resolve(process.env.EVIDENCE_DIR??'builds/qa/sim',which)
+  const tape=JSON.parse(execFileSync(pilot,[which],{encoding:'utf8'}))
+  const page=await browser.newPage({viewport:{width:640,height:360}})
+  const {errors,skipMovie}=campaignEvents(page,movieSize(),url)
+  try {
+    const {ready,state,select,shot}=controls(page,folder)
+    writeFileSync(join(folder,'pad.json'),JSON.stringify(tape))
+    await page.addInitScript(attachController)
+    await page.goto(url)
+    await ready()
+    const end=Date.now()+120000
+    while(!(await state()).logbook)assert.ok(Date.now()<end,'Logbook did not open')
+    assert.equal((await state()).savedCampaign,false)
+    await select('Campaign')
+    await select('Flight model')
+    await select('New Campaign')
+    if((await state()).mode==='opening')await skipMovie('Sim '+which+' skip',async()=>{
+      await page.keyboard.down('q')
+      try {
+        while((await state()).mode==='opening')assert.ok(Date.now()<end,'Opening skip did not finish')
+      } finally {await page.keyboard.up('q')}
+    })
+    const {flight:s,trace}=await page.evaluate(play,tape)
+    writeFileSync(join(folder,'flight.json'),JSON.stringify(trace))
+    const endState=await shot('finish')
+    console.log(which,s.ticks,'ticks',s.hits,'hits',s.pops,'pops',s.medals,'medal mask',s.commit)
+    assert.deepEqual(errors,[])
+    assert.equal(endState.page,'debrief')
+    assert.equal(s.result,which==='win'?1:2)
+    assert.equal(s.medals,which==='win'?3:0)
+    if(which==='win') {
+      assert.equal(s.pops,3)
+      assert.ok(s.grounded&&s.landed)
+      assert.ok(trace.some(f=>f.gear===0),'The gear was never raised')
+    }
+    assert.ok(trace.length&&trace.every(f=>f.guesses===0&&f.misses===0),'Unexpected camera cut or missing terrain')
+  } finally {await page.close()}
+}
+
+const remote=process.argv[2]
+const local=remote?null:await serve()
+const url=new URL(remote??local.url)
+url.search=new URLSearchParams({quality:'low',locale:'en-US'})
+const browser=await chromium.launch({headless:true,channel:'chromium'})
+try {
+  for(const which of ['loss','win'])await rehearse(browser,url.href,which)
+} finally {
+  await browser.close()
+  local?.server.close()
+}

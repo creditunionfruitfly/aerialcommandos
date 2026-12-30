@@ -1,5 +1,6 @@
 #include "detail.hpp"
 #include "airfield.hpp"
+#include "apron.hpp"
 #include "geo.hpp"
 #include "materials.hpp"
 #include "grass.hpp"
@@ -28,14 +29,15 @@ void terrain(Batch& bed) {
         radii.push_back(a::plateau * float(i) / a::row_count);
     for (int i = 1; i <= int(loofah_cover::rim_loops); ++i)
         radii.push_back(std::lerp(a::plateau, a::sand, float(i) / loofah_cover::rim_loops));
-    radii.insert(radii.end(), {a::sand + a::shore_width, a::water - a::shore_width, a::water});
+    for (int i = 1; i <= int(littoral::loops); ++i)
+        radii.push_back(std::lerp(a::sand, a::water, float(i) / littoral::loops));
     const auto point = [&](vec2 p, float r) {
         const auto uv = grass::uv(p);
         const auto v = horizontal(p, loofah::elevation(r));
-        bed.mesh.vertices.push_back({v, up, uv, {1, 0, 0, 1}, {grass::tint(p, r), 1}});
+        bed.mesh.vertices.push_back({v, up, uv, {1, 0, 0, 1}, {grass::tint(p, r) * canopyShade(p), 1}});
     };
     Random scatter{std::uint32_t(a::seed)};
-    point({}, 0);
+    point(vec2(0.f), 0);
     for (const float r : radii) {
         const auto base = bed.next();
         for (unsigned j = 0; j < spokes; ++j) {
@@ -50,19 +52,6 @@ void terrain(Batch& bed) {
                 bed.face(i, k - spokes, k);
             }
         }
-    }
-}
-
-void runwayNumber(Batch& markings, float side, float offset, int mask) {
-    const float stroke = s::digit_stroke_m, width = s::digit_width_m, height = s::digit_length_m;
-    for (int part = 0; part < 7; ++part) {
-        if (!(mask & (1 << part))) continue;
-        const bool cross = part == 0 || part == 3 || part == 6;
-        const float dx = cross ? 0.f : (part == 1 || part == 2 ? 1.f : -1.f) * (width - stroke) * .5f;
-        const float dz = part == 6 ? 0.f : (part == 0 || part == 1 || part == 5 ? -1.f : 1.f)
-                                            * (height - stroke) * (cross ? .5f : .25f);
-        const vec3 center{side * (offset + dx), paint, side * (end - s::digit_offset_m + dz)};
-        markings.slab(center, cross ? width : stroke, cross ? stroke : (height - stroke) * .5f, a::paint);
     }
 }
 
@@ -88,12 +77,15 @@ void threshold(Batch& markings, float side) {
         }
     }
     // Seven-segment strokes, facing the approaching pilot. Northbound 36 and southbound 18.
-    runwayNumber(markings, side, -s::digit_pitch_m * .5f, side > 0 ? 0b1001111 : 0b0000110);
-    runwayNumber(markings, side, s::digit_pitch_m * .5f, side > 0 ? 0b1111101 : 0b1111111);
+    const auto number = [&](float offset, int digit) {
+        const vec3 center{side*offset, paint, side*(end-s::digit_offset_m)};
+        parking::number(markings, center, digit, side, s::digit_width_m, s::digit_length_m, s::digit_stroke_m, a::paint);
+    };
+    number(-s::digit_pitch_m*.5f, side > 0 ? 3 : 1);
+    number(s::digit_pitch_m*.5f, side > 0 ? 6 : 8);
 }
 
 void airside(Batch& asphalt, Batch& markings, Batch& wear) {
-    asphalt.repeat = a::aggregate_scale;
     // Separate asphalt, shoulder and paint depths keep their edges stable in the cockpit.
     asphalt.slab({0, field + a::apron_drop_m * .5f, 0}, runway::width_m + a::shoulder_m * 2,
                  runway::length_m + a::shoulder_m * 2, a::taxi);
@@ -133,7 +125,7 @@ void taxiways(Batch& asphalt, Batch& markings) {
     const float y = field + a::apron_drop_m * .35f;
     const float line = y + a::paint_height_m;
     const float r = s::turn_corner_m;
-    asphalt.slab(a::apron + up * (field + a::apron_drop_m * .2f), a::apron_size.x, a::apron_size.z, a::concrete);
+    parking::slab(asphalt, a::apron + up * (field + a::apron_drop_m * .2f), a::apron_size, true);
     asphalt.slab({a::taxi_east_m, y, 0}, a::taxi_width_m, 2 * (a::taxi_half_m + track), a::taxi);
     markings.slab({a::taxi_east_m, line, 0}, s::line_width_m, 2 * (a::taxi_half_m - r), a::ochre);
     for (int i = -2; i <= 2; ++i) {
@@ -176,7 +168,7 @@ void service(Batch& paved, Batch& markings) {
     namespace b = structures;
     const float deck = field + a::apron_drop_m * .42f;
     const auto pad = [&](vec3 center, vec3 size) {
-        paved.slab(center + up * (deck + a::apron_drop_m * .12f), size.x, size.z, a::concrete);
+        parking::slab(paved, center + up * (deck + a::apron_drop_m * .12f), size);
     };
     const auto pave = [&](vec2 start, vec2 finish, float width) {
         paved.stripe(start, finish, width, deck, a::taxi);
@@ -279,11 +271,12 @@ struct Lighting {
 Scene island() {
     MeshBuilder builder;
     Batch bed, asphalt, markings, wear;
-    markings.repeat = wear.repeat = a::aggregate_scale;
+    asphalt.repeat = markings.repeat = wear.repeat = a::aggregate_scale;
     terrain(bed);
     taxiways(asphalt, markings);
     service(asphalt, markings);
     airside(asphalt, markings, wear);
+    parking::surface(markings, wear, paint);
     const auto resolution = unsigned(a::tarmac_grain);
     const auto soil = aggregate(builder, resolution, false);
     const auto road = aggregate(builder, resolution, true);

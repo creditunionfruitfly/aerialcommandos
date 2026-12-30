@@ -1,0 +1,9 @@
+source: "Original Blender animation in film/bath-times-over.blend. Camera receipts in film/manifest.json. Original title in art/ui/command.png. Sound by OpenAI mix assembled from data/audio/opening.json with tools/audio/film.py."
+tool: "Blender 5.3.1, tools/art/cinema, tools/film/encode.py and FFmpeg"
+date: "2026-12-30"
+license: original
+role: cinematics
+audio: "See sounds/film/bath_times_over.ogg.prov.yaml for the Sound by OpenAI take list and audio/takes for individual prompts."
+manifest_sha256: 7659a30039efb08f7902873c0da8ccd7d141277dc3768ec960379d92ce05be8a
+mix_sha256: e15acdb66f373b6a744c6707569cb9182a5fff0156515bfbec2b427304c6e989
+sha256: f841b5236736f444467180d6c2152b4e27c2ff6298a163604d0a4f12fc377a5e

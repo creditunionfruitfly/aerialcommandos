@@ -7,10 +7,6 @@
 namespace world::detail {
 namespace surf = surface;
 
-inline float noise(int x, int z) {
-    return float(mixBits(std::uint32_t(x) + std::uint32_t(z) * 0x9e3779b9u) >> 8) / float(1 << 24) - .5f;
-}
-
 inline float periodic(vec2 st, int cells) {
     st *= float(cells);
     const int x = int(st.x), z = int(st.y);
@@ -22,6 +18,32 @@ inline float periodic(vec2 st, int cells) {
 
 inline std::uint8_t channel(float value) {
     return std::uint8_t(.5f + 255.f * std::clamp(value, 0.f, 1.f));
+}
+
+// Area-average complete mip chains. A normal is normalized after sampling.
+inline void finishLevels(engine::render::Texture& map) {
+    const auto extent = map.width;
+    auto& bytes = map.bytes;
+    for (unsigned size = extent; size > 1; size /= 2) {
+        const auto first = bytes.size() - size * size * 4;
+        for (unsigned y = 0; y < size; y += 2) {
+            for (unsigned x = 0; x < size; x += 2) {
+                for (unsigned k = 0; k < 4; ++k) {
+                    const auto i = first + 4 * (y * size + x) + k;
+                    const auto j = i + 4 * size;
+                    const auto mean = (bytes[i] + bytes[j] + bytes[i + 4] + bytes[j + 4] + 2) / 4;
+                    bytes.push_back(std::uint8_t(mean));
+                }
+            }
+        }
+    }
+}
+
+inline MeshBuilder::Maps finishMaps(MeshBuilder& builder, engine::render::Texture& color,
+                                    engine::render::Texture& normals, engine::render::Texture& orm) {
+    for (auto* image : {&color,&normals,&orm}) finishLevels(*image);
+    return {.albedo = builder.texture(std::move(color)), .normal = builder.texture(std::move(normals)),
+            .orm = builder.texture(std::move(orm))};
 }
 
 // PBR detail generated once at load. Coarse variation belongs to the geometry,
@@ -66,24 +88,6 @@ inline MeshBuilder::Maps aggregate(MeshBuilder& builder, unsigned extent, bool p
             normals.bytes.insert(normals.bytes.end(), {channel(n.x), channel(n.y), channel(n.z), 255});
         }
     }
-    // Area-average complete mip chains. A normal is normalized after sampling.
-    for (auto* t : {&color, &normals, &orm}) {
-        auto& bytes = t->bytes;
-        for (unsigned size = extent; size > 1; size /= 2) {
-            const auto first = bytes.size() - size * size * 4;
-            for (unsigned y = 0; y < size; y += 2) {
-                for (unsigned x = 0; x < size; x += 2) {
-                    for (unsigned k = 0; k < 4; ++k) {
-                        const auto i = first + 4 * (y * size + x) + k;
-                        const auto j = i + 4 * size;
-                        const auto mean = (bytes[i] + bytes[j] + bytes[i + 4] + bytes[j + 4] + 2) / 4;
-                        bytes.push_back(std::uint8_t(mean));
-                    }
-                }
-            }
-        }
-    }
-    return {.albedo = builder.texture(std::move(color)), .normal = builder.texture(std::move(normals)),
-            .orm = builder.texture(std::move(orm))};
+    return finishMaps(builder, color, normals, orm);
 }
 } // namespace world::detail

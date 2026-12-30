@@ -134,6 +134,20 @@ def guides(mask,count,offset,scale=1,wet=False,region='face',portrait=None):
     rise=length*lift
     halfwidth=rng.uniform(.74,1.43,n)*scale
     side=rng.normal(0,.075,size=n)*length
+    if face and portrait and portrait.get("clumps"):
+        # Fine groups following neighbouring dry roots catch narrow lines
+        # of daylight. A few longer hairs break the silhouette at the cheeks.
+        c=portrait["clumps"]
+        delta=(np.column_stack((ax,y,z))-c["cheek"])/c["spread"]
+        cheek=np.exp(-np.square(delta).sum(axis=1))
+        a,b,d=c["phase"]
+        locks=np.sin(x*a+z*b+np.cos(y*b))*.58+np.sin(z*d-y*a)*.42
+        length*=1+cheek*locks*c["length"]
+        halfwidth*=1+cheek*(c["width"][0]+c["width"][1]*locks)
+        rise*=1+cheek*(c["lift"]-1)
+        selected=(np.arange(n)%c["long_guards"])==0
+        rise[selected]*=1+cheek[selected]*(c["crest"]-1)
+        halfwidth[selected]*=1+cheek[selected]*(c["crest"]-1)
     rows=[]
     for t in (0,.29,.68,1):
         puff=rise*(t*(1.54-.62*t))-.00032*scale

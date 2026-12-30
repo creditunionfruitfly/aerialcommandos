@@ -100,7 +100,9 @@ def plasma():
     flame=n.node("TexNoise",-817,-427,{"Vector":p,"Scale":6.237,"Detail":3.829,
                                          "Roughness":.555,"Distortion":.407})
     flame.noise_dimensions="4D"
-    for f,w in ((LIGHT-3,0),(LIGHT+13,.374),(TITLE-1,1.481),(FILM["end"],1.481)):
+    # Hold the camera and the engine light, but keep the air moving past
+    # the expansion diamonds at a gentler rate under the title.
+    for f,w in ST["thrust_noise"]:
         scalar(flame.inputs["W"],w,f)
     field=n.math("MULTIPLY",flame.outputs["Fac"],.817,-554,-356)
     pulse=n.math("ADD",field,.632,-351,-233)

@@ -13,6 +13,9 @@ namespace world {
 struct Projected {
     double east{}, north{};
 };
+struct Geographic {
+    double latitude{}, longitude{}; // Degrees north and east, signed for placeSky.
+};
 struct Anchor {
     std::string_view id, name, theater;
     Projected point;
@@ -26,6 +29,8 @@ struct Place {
 std::span<const Anchor> theaters();
 std::span<const Anchor> points();
 Projected fort();
+// Use the full projected position. Off-chart flight retains the edge sky.
+Geographic geographic(Projected point);
 glm::dvec3 local(Projected point, Projected origin, double altitude = 0);
 Projected projected(glm::dvec3 position, Projected origin);
 std::span<const Place> places();

@@ -1,0 +1,13 @@
+{
+  "_source": "Design settings for the 1080p WebGPU and Windows delivery in README, The films. 90 seconds below 100 MB with room for the container and AAC track. Convert the full-range Blender sRGB PNG to limited BT.709 as specified in docs/opening-film.md. Two-second keyframe interval for progressive playback. The audio is the 48 kHz opening master made by tools/audio/film.py.",
+  "video_kbps": 7980,
+  "max_kbps": 11200,
+  "buffer_kbits": 15960,
+  "audio_kbps": 256,
+  "audio_rate": 48000,
+  "keyframe_seconds": 2,
+  "profile": "high",
+  "level": "4.1",
+  "maximum_bytes": 100000000,
+  "proof_seconds": 4
+}

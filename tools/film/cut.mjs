@@ -135,7 +135,10 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const output=process.argv[2]
   const {previs,timeline}=edit(json('data/art/previs.json'),json('data/art/opening-tracks.json'))
   const brief=previs.briefing
+  const preparing=json('data/strings.json')['briefing.preparing']
+  assert.ok(typeof preparing==='string'&&preparing.length)
   const text=['#pragma once','#include <engine/render/camera-shots.hpp>','#include <string_view>','#include <span>',
+    'namespace briefing { inline constexpr std::string_view preparing='+JSON.stringify(preparing)+'; }',
     tracks('briefing',brief),tracks('opening',timeline),sets(previs,timeline),
     speech(json('data/audio/briefing.json')),captions(read('film/out/bath-times-over.en.vtt')),''].join('\n')
   if(!existsSync(output)||readFileSync(output,'utf8')!==text)writeFileSync(output,text)

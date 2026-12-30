@@ -1,6 +1,7 @@
 #include "water.hpp"
 #include "detail.hpp"
 #include "coasts.hpp"
+#include "eola.hpp"
 #include "spray_settings.hpp"
 #include "foam_settings.hpp"
 #include "regions.hpp"
@@ -8,7 +9,7 @@
 #include <algorithm>
 #include <array>
 #include "sea_settings.hpp"
-#include "sea_field.hpp"
+#include "sea-frame.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace world {
@@ -24,7 +25,7 @@ engine::render::Scene ocean() {
     const auto vertex = [&](glm::vec2 xz) {
         surface.mesh.vertices.push_back({detail::horizontal(xz), detail::up, xz, {1, 0, 0, -1}, {1, 1, 1, 1}});
     };
-    vertex({});
+    vertex(glm::vec2(0.f));
     for (unsigned j = 1; j <= rings; ++j) {
         const float q = std::max(0.f, (float(j)-w::inner_rings) / (w::rings - w::inner_rings));
         const float t = q * q * q;
@@ -42,7 +43,8 @@ engine::render::Scene ocean() {
     }
     detail::MeshBuilder b;
     surface.submit(b, {.name = "Florida water", .base = {w::deep, 1}, .roughness = w::roughness,
-                       .blend = true, .shader = int(w::shader_slot), .displacement = w::max_displacement_m});
+                       .blend = true, .shader = int(w::shader_slot), .displacement = w::max_displacement_m,
+                       .lobes = {.ior = sea::region::sea_medium_ior}});
     return b.finish();
 }
 } // namespace
@@ -55,10 +57,9 @@ void prepareWater(engine::gpu::Quality& quality, glm::vec3 origin) {
     if (quality.screenReflections) {
         // The list is borrowed during construction and copied into the pipeline.
         static thread_local std::array<ReflectionPlane, 2> planes;
-        const auto lake = sea::region::sea_eola;
         planes[0] = {.center=coasts::spring - origin, .halfExtent=glm::vec2(coasts::spring_m),
                      .maxRoughness=coasts::river_roughness};
-        planes[1] = {.center=glm::vec3(lake.x, 0, lake.y) - origin, .halfExtent=glm::vec2(coasts::lake_eola_m),
+        planes[1] = {.center=eola::center-origin, .halfExtent=glm::vec2(coasts::lake_eola_m),
                      .maxRoughness=coasts::river_roughness};
         quality.reflectionPlanes = planes;
     } else {
@@ -85,7 +86,7 @@ void WaterSurface::load(engine::stage::Stage& stage) {
     model_ = stage.load(ocean(), "Florida water");
     object_ = stage.spawn(model_);
     pipeline_ = nullptr;
-    anchor_ = {};
+    anchor_ = glm::vec3(0.f);
     spray_.clear();
     const auto model = stage.load(detail::spray(), "Splash crown");
     for (unsigned i = 0; i < unsigned(spray_settings::capacity); ++i) {
@@ -152,9 +153,9 @@ void WaterSurface::place(engine::stage::Stage& stage, glm::vec3 position, glm::v
     events_.origin(origin);
     showSpray(stage, position, origin, seconds);
     origin_ = origin;
-    auto midpoint = glm::round(position / w::anchor_step_m) * w::anchor_step_m;
-    midpoint.y = 0;
-    center_ = detail::xz(midpoint);
+    const auto grid = sea::frame(position, seconds, quality, foam_.active() != 0);
+    center_ = grid.center;
+    const auto midpoint = detail::horizontal(center_);
     if (midpoint - origin != anchor_) {
         anchor_ = midpoint - origin;
         (void)stage.move(object_, glm::translate(glm::mat4(1), anchor_), engine::stage::Motion::teleport);
@@ -163,11 +164,6 @@ void WaterSurface::place(engine::stage::Stage& stage, glm::vec3 position, glm::v
     // same regional hue even if they do not evaluate the custom shader.
     auto& material = stage.materials(model_).front();
     material.base = glm::vec4(sea::palette({position.x, position.z}).water.deep, 1);
-    // Surface coordinates and wave phases stay in the world grid on a rebase.
-    // The preset fraction carries a wake flag and a smooth high-eye fade.
-    // This skips quiet-sea wake reads and subpixel vertex work at altitude.
-    const float high = glm::smoothstep(sea_field::level_m, w::displace_below_m, position.y);
-    const float flags = (foam_.active() ? .5f : 0.f) + .25f * high;
-    (void)stage.parameters(object_, glm::vec4(float(seconds), midpoint.x, midpoint.z, float(quality) + flags));
+    (void)stage.parameters(object_, grid.parameters);
 }
 } // namespace world

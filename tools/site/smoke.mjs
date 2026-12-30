@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { hosting, serve } from './serve.mjs'
 
@@ -43,11 +44,39 @@ try {
     console.log('WebGPU explanation', message)
   }
   // Even a browser that stops before the large download must be able to address the payload.
-  for (const file of ['host.js', 'support.js', 'game.js', 'game.wasm', 'game.data']) {
+  for (const file of ['host.js', 'support.js', 'browser.js', 'flight-size.js', 'flight.js', 'game.js', 'game.wasm', 'game.data']) {
     const response = await page.request.head(new URL(file, url).href)
     assert.equal(response.status(), 200, file)
     assert.ok(Number(response.headers()['content-length']) > 0, file + ' is empty')
     if (file === 'game.wasm') assert.match(response.headers()['content-type'], /application\/wasm/)
+  }
+  if (local) {
+    const archive = new URL('game.data',url)
+    const full = await fetch(archive)
+    try {
+      assert.equal(full.status,200)
+      assert.equal(full.headers.get('transfer-encoding'),'chunked')
+    } finally {await full.body?.cancel()}
+    const part = await page.request.get(archive.href,{headers:{Range:'bytes=0-31'}})
+    assert.equal(part.status(),206)
+    assert.equal(part.headers()['content-length'],'32')
+    assert.match(part.headers()['content-range'],/^bytes 0-31\/\d+$/)
+  }
+  if (JSON.parse(readFileSync('data/flags.json')).defaults.opening_film) {
+    // The title does not download the movie. Verify delivery and seeking
+    // separately, including on a runner that cannot create a WebGPU device.
+    const vtt = await page.request.get(new URL('bath-times-over.en.vtt', url).href)
+    assert.equal(vtt.status(), 200)
+    assert.match(vtt.headers()['content-type'], /text\/vtt/)
+    assert.match(await vtt.text(), /^WEBVTT/)
+    const index = await page.request.get(new URL('bath-times-over.mse.json', url).href)
+    assert.equal(index.status(), 200)
+    assert.deepEqual(await index.json(), JSON.parse(readFileSync('film/out/bath-times-over.mse.json')))
+    const movie = await page.request.get(new URL('bath-times-over.mp4', url).href, { headers: { Range: 'bytes=0-31' } })
+    assert.equal(movie.status(), 206)
+    assert.match(movie.headers()['content-type'], /video\/mp4/)
+    assert.match(movie.headers()['content-range'], /^bytes 0-31\/\d+$/)
+    assert.equal((await movie.body()).toString('ascii',4,8),'ftyp')
   }
   if (process.env.EVIDENCE_DIR) await page.screenshot({ path: process.env.EVIDENCE_DIR + '/flight.png' })
   assert.deepEqual(failures, [])

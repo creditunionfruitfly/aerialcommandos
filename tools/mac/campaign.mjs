@@ -1,10 +1,11 @@
 // Drive the installed game with ordinary keys, in a separate empty pilot profile.
 import {strict as assert} from 'node:assert'
-import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdtempSync,readFileSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {_electron} from 'playwright'
-import {controls,events,testWindow} from '../qa/scenario.mjs'
+import {controls,testWindow} from '../qa/scenario.mjs'
+import {campaignEvents} from '../qa/interruptions.mjs'
 
 const milestone=process.argv[2]??'M2'
 const title='Capy Aerial Commandos'
@@ -14,13 +15,14 @@ const dive=drill.find(step=>step.hold?.includes('w')).frames
 const wakeSide=JSON.parse(readFileSync('data/sea/geography.json')).map.wake_pixels
 const contents=resolve('builds',milestone,title+'.app/Contents')
 const executablePath=join(contents,'MacOS',title)
-const film=existsSync(join(contents,'Resources/app/web/bath-times-over.mp4'))
+const movie=join(contents,'Resources/app/web/bath-times-over.mp4')
+const film=existsSync(movie)
 const folder=process.env.EVIDENCE_DIR??resolve('builds',milestone,'campaign')
 const profile=mkdtempSync(join(tmpdir(),'capy-campaign-'))
 const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio'],timeout:90000})
 try {
   const page=await testWindow(app)
-  const errors=events(page)
+  const {errors,interrupt,skipMovie,expectRetry}=campaignEvents(page,film?statSync(movie).size:0)
   page.on('console',msg=>{if(msg.text().includes('so it was skipped'))errors.push(msg.text())})
   // The test profile supplies both answers to the native confirmation. Never
   // leave an interactive dialog behind when a failing test closes the player.
@@ -44,12 +46,12 @@ try {
     await shot('timeout')
     assert.fail(reason)
   }
-  const skip=async mode=>{
+  const skip=reason=>skipMovie(reason,async()=>{
     await page.keyboard.down('q')
-    try {await wait('skip '+mode,s=>s.mode!==mode)}
+    try {await wait(reason,s=>s.mode!=='opening')}
     finally {await page.keyboard.up('q')}
     await frames(2)
-  }
+  })
   const home=async()=>{
     await key('Escape')
     await select('Return to title')
@@ -70,7 +72,7 @@ try {
     assert.ok((await shot('intro')).movie)
     await key('q')
     assert.equal((await state()).mode,'opening')
-    await skip('opening')
+    await skip('campaign skip')
   }
   // Copy the actual presented frames at the cut marks. Independent OS
   // screenshots can take longer than the interval between two short lines.
@@ -201,12 +203,29 @@ try {
     const replay=await wait('Extras screening',s=>s.mode==='opening'&&s.sceneSeconds>1)
     assert.ok(replay.movie)
     await shot('replay')
-    await page.evaluate(()=>document.querySelector('#opening-film').dispatchEvent(new Event('error')))
-    await wait('decoder recovery',s=>s.page==='extras'&&s.mode==='title'&&heard(s,'title'))
+    await interrupt('forced decoder failure',async()=>{
+      await page.evaluate(()=>document.querySelector('#opening-film').dispatchEvent(new Event('error')))
+      await wait('decoder recovery',s=>s.page==='extras'&&s.mode==='title'&&heard(s,'title'))
+    })
     await shot('unavailable')
+    const retry=expectRetry()
     await select('Bath Time’s Over')
     await wait('fresh screening',s=>s.mode==='opening'&&s.movie&&s.sceneSeconds>1)
-    await skip('opening')
+    const decoded=await page.locator('#opening-film').evaluate(movie=>{
+      const q=movie.getVideoPlaybackQuality()
+      const buffered=Array.from({length:movie.buffered.length},(_,i)=>[movie.buffered.start(i),movie.buffered.end(i)])
+      return {currentSrc:movie.currentSrc,seconds:movie.currentTime,buffered,ready:movie.readyState,
+        frameReady:movie.readyState>=movie.HAVE_CURRENT_DATA,network:movie.networkState,error:movie.error?.code,paused:movie.paused,ended:movie.ended,
+        presented:q.totalVideoFrames-q.droppedVideoFrames,size:[movie.videoWidth,movie.videoHeight]}
+    })
+    console.log('Fresh Extras read',retry.range,decoded)
+    assert.deepEqual(errors,[])
+    assert.ok(retry.range,'No new validated range after decoder failure')
+    assert.equal(decoded.currentSrc,retry.url)
+    assert.deepEqual(decoded.size,JSON.parse(readFileSync('data/art/opening.json')).delivery)
+    assert.ok(decoded.frameReady&&!decoded.error&&!decoded.paused&&!decoded.ended&&decoded.presented>0&&decoded.seconds>1)
+    assert.ok(decoded.buffered.some(([a,b])=>a<=decoded.seconds&&decoded.seconds<=b))
+    await skip('Extras skip')
     await wait('Extras return',s=>s.page==='extras'&&heard(s,'title'))
   }else assert.equal(screening.selected,'Credits')
   assert.equal(await page.locator('#opening-film').count(),0)
@@ -219,6 +238,7 @@ try {
   await select('Campaign')
   await select('Continue')
   assert.ok((await airborne()).campaign)
+  assert.deepEqual(errors,[])
   console.log('Campaign, title, pause, save, range and Extras passed. Film enabled:',film)
 } finally {
   await app.evaluate(()=>{globalThis.leaveFlight=1}).catch(()=>{})

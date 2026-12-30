@@ -20,6 +20,51 @@ def local(vector):
     return V((x,-z,y))
 
 
+def handle(g,low,high,end,side):
+    """Continuous exterior from the stair run, around the return, to the deck."""
+    config=EQ["handrail"]
+    paint="Sand paint"
+    frame="Ground crew green"
+    radius,post,bend=config["radius"],config["post"],config["return"]
+    steps,n=config["bend_steps"],config["sides"]
+    rise=Z*EQ["rail"]
+    incline=(high-low).normalized()
+    pitch=math.atan2(incline.z,incline.x)
+    y=Y*side
+    rings=[]
+
+    def section(p,direction,r=radius):
+        across=direction.cross(Y)
+        rings.append([p+r*(Y*cos(i*tau/n)+across*sin(i*tau/n)) for i in range(n)])
+
+    def sweep(center,first,last):
+        for i in range(steps+1):
+            angle=first+(last-first)*(i/steps)
+            section(center+bend*(X*sin(angle)+Z*cos(angle)),X*cos(angle)-Z*sin(angle))
+
+    section(low+rise,incline)
+    sweep(high+rise+X*(bend*math.tan(pitch/2))-Z*bend,-pitch,0)
+    sweep(end+rise-(X+Z)*bend,0,pi/2)
+    offset,width,cuff=config["collar"]
+    bearing=end+rise-Z*(bend+offset)
+    section(bearing,-Z)
+    change=len(rings)-1
+    section(bearing-Z*width/4,-Z,post)
+    section(end,-Z,post)
+    g.rows(lambda i,j:paint if i<change else frame,rings,caps=(paint,frame))
+
+    # The metal collars cover the change of finish. The recessed hex heads
+    # sit on the outside, leaving the inside smooth for an approaching paw.
+    washer,head,depth=config["clip"]
+    corner=end+rise
+    for axis in (X,Z):
+        p=corner-axis*(bend+offset)
+        g.tube("Steel",p-axis*width/2,p+axis*width/2,cuff,n)
+        seat=p+y*cuff
+        g.tube(frame,seat-y*depth,seat+y*depth/3,washer,n)
+        g.tube("Steel",seat,seat+y*depth,head,6,smooth=False)
+
+
 def steelwork():
     for name,params in EQ["materials"].items():
         materials.studio_material(name,*params)
@@ -44,7 +89,8 @@ def steelwork():
             g.box("Tyre",p+X*k*.067,(.042,EQ["tread"]-.07,.009),bevel=.003)
         g.box(warning,p-X*(stride*.5)-Z*.019,(.038,EQ["tread"],.051),bevel=.008)
     for s in (-1,1):
-        edge=s*width*.448
+        side=EQ["handrail"]
+        edge=s*width*side["edge"]
         for station,radius in ((start+.219,EQ["caster"]),(lip-.181,EQ["roller"])):
             center=V((station,edge,radius))
             for offset in (-.04,.04):
@@ -54,7 +100,7 @@ def steelwork():
             g.tube(frame,center-Y*.057,center+Y*.057,radius*.24,8)
         g.box(frame,((start+lip)*.5,edge,.231),(lip-start-.214,.073,.069),bevel=.011)
         low=V((start+.007,edge,lift-.063))
-        high=V((-lip,edge,h-.062))
+        high=V((-lip,edge,h-side["drop"]))
         g.line(frame,[low,high,high+X*length],.057,7)
         g.tube(frame,(lip-.062,edge,.237),(lip-.062,edge,h),.047,8)
         g.tube(frame,(-lip+.056,edge,.237),(-lip+.056,edge,h),.047,8)
@@ -67,13 +113,12 @@ def steelwork():
         rail=EQ["rail"]
         for t in (.056,.534,1):
             p=low.lerp(high,t)
-            g.tube(frame,p,p+Z*rail,.026,8)
+            g.tube(frame,p,p+Z*(rail-.14),.026,8)
             g.tube(pale,p+Z*(rail-.156),p+Z*rail,.029,8)
-        q=high+X*(length*.766)
-        g.tube(frame,q,q+Z*(rail-.041),.031,8)
-        for height in (.481,1):
-            r=Z*rail*height
-            g.line(pale,[low+r,high+r,q+r],.027 if height<1 else .032,8)
+        q=high+X*(length*side["end"])
+        handle(g,low,high,q,s)
+        mid=Z*rail*.481
+        g.line(pale,[low+mid,high+mid,q+mid],.027,8)
         for i in range(7):
             v=high+X*(.081+.171*i)+Y*(s*.072)
             g.box(warning,v,(.054,.011,.103),orient=rot(Y,.558))
@@ -145,14 +190,14 @@ def main(args):
     if args.publish:
         target="art/export/stairs.glb"
         (ROOT/target).write_bytes(path.read_bytes())
-        mesh.sidecar(target,"Original handrail, casters and upper platform in tools/art/cinema/briefing.py")
+        mesh.sidecar(target,"Original folded handrails, collars, casters and upper platform in tools/art/cinema/briefing.py")
         # Assign relative paths only after each linked library has been loaded.
         for library in bpy.data.libraries:
             library.filepath="//../"+Path(library.filepath).relative_to(ROOT).as_posix()
         bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"film/briefing.blend"),compress=True,
                                     check_existing=False,relative_remap=False)
         (ROOT/"film/briefing.blend.prov.yaml").write_text(
-            'source: "Original first briefing, linked cast and aircraft with cameras by tools/art/cinema/briefing.py"\n'
+            'source: "Original first briefing, linked cast, aircraft and boarding stairs with cameras by tools/art/cinema/briefing.py"\n'
             f'tool: "Blender {bpy.app.version_string}"\ndate: "2026-12-29"\nlicense: original\nrole: cinematics\n')
     for f in args.frames:
         scene.frame_set(f)

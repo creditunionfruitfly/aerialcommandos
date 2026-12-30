@@ -4,19 +4,23 @@ import {mkdtempSync,rmSync,writeFileSync,mkdirSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {_electron} from 'playwright'
-import {controls,events,testWindow} from '../qa/scenario.mjs'
+import {aircraft,controls,events,testWindow} from '../qa/scenario.mjs'
 const milestone=process.argv[2]??'M1'
 const appName='Capy Aerial Commandos'
 const executablePath=resolve('builds',milestone,appName+'.app/Contents/MacOS',appName)
 const preset=process.argv[3]??'auto'
 const sweep=process.argv.includes("--transitions")
-const folder=process.env.EVIDENCE_DIR??resolve('builds',milestone,'rig-'+preset)
+const pick=process.argv.find(v=>v.startsWith('--aircraft='))
+const id=pick?.slice('--aircraft='.length)??'tangent'
+const planeName=aircraft.find(([,key])=>key===id)?.[0]
+assert.ok(planeName,'Unknown aircraft '+id)
+const folder=process.env.EVIDENCE_DIR??resolve('builds',milestone,'rig-'+preset+(pick?'-'+id:''))
 const profile=mkdtempSync(join(tmpdir(),'capy-rig-'))
 const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile,'--mute-audio'],timeout:90000})
 try {
   const page=await testWindow(app)
   const failures=events(page)
-  const {key,ready,shot,frames,time,state,select}=controls(page,folder)
+  const {key,ready,shot,frames,time,state,select,chooseAircraft}=controls(page,folder)
   page.on('requestfailed',r=>console.log('failure at',Date.now(),r.url(),r.headers().range,r.failure()))
   page.on('response',r=>{if(r.url().includes('.pages'))console.log('page response',r.status(),r.request().headers().range,r.headers()['content-range'])})
   console.log((await ready()).resolution)
@@ -52,11 +56,18 @@ try {
     await key('Escape')
     assert.equal((await state()).page,'title')
   }
-  await key('Space')
+  if(pick) {
+    await select('Free Flight')
+    await chooseAircraft(planeName)
+    await select('Air start')
+  } else await key('Space')
   await frames(65)
   if(!sweep)await time(180,'depart')
   const departure=await shot('depart')
   assert.equal(departure.mode,'easy')
+  assert.equal(departure.aircraft,planeName)
+  assert.equal(departure.visibleAircraft,1)
+  assert.equal(departure.guesses,0)
   assert.equal(departure.samples,preset==='cinematic'?4:1)
   if(index)assert.equal(departure.tier,Math.min(index-1,2))
   const series=async (name,n,control)=>{

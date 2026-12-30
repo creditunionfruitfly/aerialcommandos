@@ -13,6 +13,14 @@
 #include <cmath>
 #include <numbers>
 
+namespace sim {
+Stock loadout(Jet jet) {
+    const float oranges = jet == Jet::pulpWagon ? orange_stock::pulp_wagon :
+                          jet == Jet::zephyrPeel ? orange_stock::zephyr_peel : orange_stock::tangent;
+    return {int(missile_data::carried), int(oranges), int(flares_data::carried)};
+}
+} // namespace sim
+
 namespace sim::play {
 namespace {
 namespace gun = guns_data;
@@ -103,6 +111,7 @@ void trigger(Encounter& f, const State& player, const CombatInput& in) {
     if (in.missile && stock.missiles > 0 && stock.lockTicks == lockTime) {
         const int i = fire(Shot::missile, forward(player.heading, player.pitch) * msl::speed_mps, f.hud.target);
         if (i >= 0) {
+            slot(f.shots, i).release = {player.jet, loadout(player.jet).oranges + stock.missiles};
             --stock.missiles;
             stock.lockTicks = 0;
             stock.lock = 0;
@@ -113,6 +122,7 @@ void trigger(Encounter& f, const State& player, const CombatInput& in) {
     if (in.orange && stock.oranges > 0) {
         const int i = fire(Shot::orange, player.velocity);
         if (i >= 0) {
+            slot(f.shots, i).release = {player.jet, stock.oranges};
             --stock.oranges;
             emit(f, Cue::droppedOrange, player.position, i);
         }
@@ -259,9 +269,7 @@ int spawn(Encounter& f, Shot kind, glm::vec3 position, glm::vec3 velocity, int t
 }
 
 void supply(Encounter& f, Jet jet) {
-    const float oranges = jet == Jet::pulpWagon ? orange_stock::pulp_wagon :
-                          jet == Jet::zephyrPeel ? orange_stock::zephyr_peel : orange_stock::tangent;
-    f.stock = {static_cast<int>(msl::carried), static_cast<int>(oranges), static_cast<int>(peel::carried)};
+    f.stock = loadout(jet);
 }
 
 void damage(Encounter& f, State& player, Shot cause) {

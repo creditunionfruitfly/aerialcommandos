@@ -619,25 +619,267 @@
       }
     },
     {
-      "id": "tampa",
+      "id": "gulfport",
       "ring": "theater",
-      "grid": "tampa",
-      "west": 543400,
-      "north": 443000,
+      "grid": "gulfport",
+      "west": 524400,
+      "north": 426400,
       "cols": 1601,
       "rows": 1601,
       "step_m": 10,
-      "bytes": 4010882,
-      "sha256": "9b4e2068210569fa439c78c1362c0f15dc837eff5e29f9b832d53e2dcd1449d4",
-      "crc32": 2099187028,
+      "bytes": 3654155,
+      "sha256": "2b05e4d2b4c7af0b5bbf7bd2273619cf116de318c4974cd4c85be4a2d8150e6a",
+      "crc32": 587364255,
       "aerial": true,
-      "waterSamples": 792609,
-      "soundingSamples": 725960,
+      "waterSamples": 1023039,
+      "soundingSamples": 962946,
       "edges": {
-        "west": "b941dd3d1ed0ab1afbd48e5e2b787aefc4b39db5af7724bd558d0c02c45b3072",
-        "east": "fe52b0626d10cc90e6c424489f2ceab08a086a603745c1a7a23f6d9052053403",
-        "north": "b4923ac62f9bb4ffb5a80902d7871ce7f266caaab4bbfb1d0e8272cab5e353db",
-        "south": "1c6751da424d8e39f2a57ffc76cbec2fe1e8b5341412e5dcabb3f70378ac6045"
+        "west": "e41f69d296ab020f312276db7de5004382b67a6c902bc4c8cffa870f927c61d1",
+        "east": "2996895e2fcb75955a67606b86e759452776c422a962854cf35ea25508935105",
+        "north": "bcca0b53acf81ddc616542b00ef5e7834f0a85a4c4cbc12178ce465bbc4388dd",
+        "south": "8d154058279d10496ede2c1efd2004008645f24781f29a58d647459f1ea1cc13"
+      }
+    },
+    {
+      "id": "channel",
+      "ring": "theater",
+      "grid": "channel",
+      "west": 540400,
+      "north": 426400,
+      "cols": 1601,
+      "rows": 1601,
+      "step_m": 10,
+      "bytes": 1904719,
+      "sha256": "307544dd66bbd9077107a245952f6af146ef18170c6fad5235c0b59983449e51",
+      "crc32": 972321342,
+      "aerial": true,
+      "waterSamples": 1962687,
+      "soundingSamples": 1853469,
+      "edges": {
+        "west": "2996895e2fcb75955a67606b86e759452776c422a962854cf35ea25508935105",
+        "east": "fe936194e64c3fa2273bd98775a9f0098264ec604ee5530424616ec1f0347422",
+        "north": "e4ed97865ca98a8f82a7c511ae513201374fd7e1804634fa1f52685b21c312ca",
+        "south": "14643c0e5d86254291ada767b2b64441cf911df526ab8177e47b3a4380bddcd2"
+      }
+    },
+    {
+      "id": "tampa",
+      "ring": "theater",
+      "grid": "tampa",
+      "west": 540400,
+      "north": 442400,
+      "cols": 1601,
+      "rows": 1601,
+      "step_m": 10,
+      "bytes": 3393479,
+      "sha256": "32b46cdc2e7c380ce65916a8f9b2bf7b3d59d9bceb6f8aaf1c5fb84bc6d9a0ed",
+      "crc32": 1421327389,
+      "aerial": true,
+      "waterSamples": 1158365,
+      "soundingSamples": 1107384,
+      "edges": {
+        "west": "125e740f9a7bd6ed6ac8afa0cd8588274ca0601c5ed0efcdd73834d097dcddc3",
+        "east": "8eac29ff0f200d25e7f96fa8625aa1cdb04270fe8ba39db3846ce31f4496207c",
+        "north": "b4d33f747cfbb54b5b051829659362455d813089a84825566fe66dba572eb459",
+        "south": "e4ed97865ca98a8f82a7c511ae513201374fd7e1804634fa1f52685b21c312ca"
+      }
+    },
+    {
+      "id": "lake-eola",
+      "ring": "theater",
+      "grid": "lake-eola",
+      "west": 648500,
+      "north": 515000,
+      "cols": 1601,
+      "rows": 1601,
+      "step_m": 10,
+      "bytes": 5270770,
+      "sha256": "2dd23f1cf7cf55ed6a8ced7bca0b066e054b30e006a550d918b540da0806282a",
+      "crc32": 4274390381,
+      "aerial": true,
+      "waterSamples": 0,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "14738a2da5c31d745d4544e070e93d496a3b4297489b42911936d2d70262888d",
+        "east": "9c4e8efff73d28378247d6d5d72f680eced485cf4f96d0a3c5b9860ceb5040c6",
+        "north": "1c1dae72dc43e0c6f2c66e629fe765d67aa2bea0841ba9174ff7f3089eacc2a6",
+        "south": "6620c5dcf5bc3966c82e9d0767bb9ea1193ba40a4ecec2d48e51da9d83b09cb6"
+      }
+    },
+    {
+      "id": "region-first-coast",
+      "ring": "region",
+      "grid": "region-first-coast",
+      "west": 604000,
+      "north": 718800,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 599898,
+      "sha256": "ed3ace64514ddf2751e7adff3bf12adf02ba10e2f1ea1a73a9dc7b25174024d7",
+      "crc32": 3679471311,
+      "aerial": false,
+      "waterSamples": 77994,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "b4493d36615c45116468af5da0c31be078eb5531440eec5b67842f52b7b92394",
+        "east": "95a6418fab5f807f4c1f49bc529fd769f0de76d5dafded682d927a8eebff0f2c",
+        "north": "d3f67c4caf7c4df8a0606cb8c1830bc9501c506450048d90489e2600536a9fc2",
+        "south": "5cd017f7819896a2a1d8a72e16c64774ce08b0288bb3b11e3780eec3f0c30b3e"
+      }
+    },
+    {
+      "id": "region-mayport",
+      "ring": "region",
+      "grid": "region-mayport",
+      "west": 636000,
+      "north": 718800,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 340220,
+      "sha256": "823c536dc11bb0f5862bcb51c45ab4ecefcc7f76d43ee9a105dbf55b69e50a88",
+      "crc32": 1389742203,
+      "aerial": false,
+      "waterSamples": 370432,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "95a6418fab5f807f4c1f49bc529fd769f0de76d5dafded682d927a8eebff0f2c",
+        "east": "7f26c2c764a12d03dff24cc3be130496daa4765320069ec7d0f4349713bd3f77",
+        "north": "29690740be98240f2ead8a41e5e9ca60b7c4519725916076bffbd67c46c7237a",
+        "south": "b4849e3f7f92822f790299a3ccde30cdbec9eae8ce7f565b469cf36fb4f3406f"
+      }
+    },
+    {
+      "id": "region-space-coast",
+      "ring": "region",
+      "grid": "region-space-coast",
+      "west": 714000,
+      "north": 523000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 322093,
+      "sha256": "08a0e8bb5280b70475bfdbc4ce3b35e40245fd0242232dbfaf2236d19ddb5cc2",
+      "crc32": 2952764074,
+      "aerial": false,
+      "waterSamples": 379391,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "6f99516c73b543bdb6fd0c1be1556cb0563be8e07e299a0dcc4e2e1bfe2e1728",
+        "east": "7f26c2c764a12d03dff24cc3be130496daa4765320069ec7d0f4349713bd3f77",
+        "north": "2d124c700ff7ae71d6f8ffcd92cd8c562f88cb6015ed36c14f81de036632c305",
+        "south": "4c82241d9b6a51032bfcf73ad057e78f514b34187755a7cfb26fc4ff94f893a5"
+      }
+    },
+    {
+      "id": "region-patrick",
+      "ring": "region",
+      "grid": "region-patrick",
+      "west": 714000,
+      "north": 491000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 326173,
+      "sha256": "091bed9d00b8e1003f0b158e8cbf7d4bc1dbb7abaa8d1a1c4708d5529cacb67d",
+      "crc32": 4077039908,
+      "aerial": false,
+      "waterSamples": 368351,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "2680793c936e1b152a131d6f6dd7a21fd4cb9bcc1b2ea86906833efa41ef0aaf",
+        "east": "7f26c2c764a12d03dff24cc3be130496daa4765320069ec7d0f4349713bd3f77",
+        "north": "4c82241d9b6a51032bfcf73ad057e78f514b34187755a7cfb26fc4ff94f893a5",
+        "south": "63059514896755b5d221d0c525280e24426cb69e9a26a0886b3be66fc82ff611"
+      }
+    },
+    {
+      "id": "region-naples",
+      "ring": "region",
+      "grid": "region-naples",
+      "west": 603000,
+      "north": 254000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 375933,
+      "sha256": "7220dea6f78b082835838a6ef66572b49e76e776cb1a703518295318d9652c10",
+      "crc32": 894438333,
+      "aerial": false,
+      "waterSamples": 352699,
+      "soundingSamples": 343025,
+      "edges": {
+        "west": "d8a646e2a1919f2e07f87d3b82c2d89cc59a05288e4ee6c497e20746e3de294b",
+        "east": "d54d9135ecbe11b819f5cdd514da0737c9a2bc5d0573ccfd92b4e353813515f1",
+        "north": "a353ef94373e73a86bb1327b97681452aaa7f62798fdd66f0630c9a18f1df979",
+        "south": "75e29fe29fb457f84d5a068fc28659a3c4b0fe8c40801ac50fc3e7bd0a867757"
+      }
+    },
+    {
+      "id": "region-miami",
+      "ring": "region",
+      "grid": "region-miami",
+      "west": 765000,
+      "north": 217000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 326634,
+      "sha256": "ad6781a067a9bef4781d328f5ab53eb35233906d6b9ac55a60e833e7e3308ce5",
+      "crc32": 3933617173,
+      "aerial": false,
+      "waterSamples": 326060,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "9e6b2215751f23ff373ab0f9b32381dd4b3659ea6ab4ecff1b3bcc97101709b6",
+        "east": "7f26c2c764a12d03dff24cc3be130496daa4765320069ec7d0f4349713bd3f77",
+        "north": "a88977f4fed9cf91184557a7ce22b593c09fdd6dd263d0c84c0cd0e8908baacb",
+        "south": "26346e226dde4c8698b50e6d426090d88a93b21a899f2a16d822a39c96e62da9"
+      }
+    },
+    {
+      "id": "region-middle-keys",
+      "ring": "region",
+      "grid": "region-middle-keys",
+      "west": 672000,
+      "north": 97000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 243174,
+      "sha256": "8589cc5ef3338293a5f3c5e50f42a6613473db2602b78f666a88559d9de33d81",
+      "crc32": 1289643851,
+      "aerial": false,
+      "waterSamples": 625349,
+      "soundingSamples": 623833,
+      "edges": {
+        "west": "3c93b509934a27bc4a2156358d24148d9613e8118984a19f4dc8edd6fe1ab177",
+        "east": "427eca4656d80ad06535c0d781c8d877c4eec3f55012114b9296d46bf24443d3",
+        "north": "dfe0b67a972655c87bd89606437ab19fc9dfa38f68318831cdef433354f14b6d",
+        "south": "02c524f1160debb320f7ad9f6ea6d109112221e7db58d5c55ba357fa347a73be"
+      }
+    },
+    {
+      "id": "region-key-west",
+      "ring": "region",
+      "grid": "region-key-west",
+      "west": 606000,
+      "north": 79000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 243876,
+      "sha256": "26a085796027a2cca3e9095e8e47a2058cb4b1e335c7e9f3c68ad8663348b70d",
+      "crc32": 2375709399,
+      "aerial": false,
+      "waterSamples": 586240,
+      "soundingSamples": 374586,
+      "edges": {
+        "west": "848c6303f8682b5a4a52483a8598f499fbbcb512ef35fb8451d25bb6b7619b27",
+        "east": "be7564900dd04503b99e4f76ad76d65837a5b19a6e57fed6c2e320151eda03e9",
+        "north": "74e0fd0bd20773fd9c1cdfa82b7db5f079b44d906a5b92a181f2c5df1558ed64",
+        "south": "3884446b086972e9285ccca07800e14f2faf0cc9b8a56b9f871340e49dc9ae3c"
       }
     }
   ],
@@ -937,6 +1179,38 @@
       ],
       "excludedNoDatum": []
     },
+    "gulfport": {
+      "inputs": [
+        "nlcd/gulfport.tif",
+        "3dep/13/1x/USGS_13_n28w083.tif",
+        "3dep/13/USGS_13_n28w083.xml",
+        "cudem/index.xml",
+        "cudem/4x/ncei19_n27X75_w082X75_2020v1.tif",
+        "cudem/4x/ncei19_n28X00_w082X75_2020v1.tif",
+        "naip/gulfport-0-0.tif",
+        "naip/gulfport-1-0.tif",
+        "naip/gulfport-0-1.tif",
+        "naip/gulfport-1-1.tif"
+      ],
+      "excludedNoDatum": []
+    },
+    "channel": {
+      "inputs": [
+        "nlcd/channel.tif",
+        "3dep/13/1x/USGS_13_n28w083.tif",
+        "3dep/13/USGS_13_n28w083.xml",
+        "cudem/index.xml",
+        "cudem/4x/ncei19_n27X75_w082X50_2020v1.tif",
+        "cudem/4x/ncei19_n27X75_w082X75_2020v1.tif",
+        "cudem/4x/ncei19_n28X00_w082X50_2020v1.tif",
+        "cudem/4x/ncei19_n28X00_w082X75_2020v1.tif",
+        "naip/channel-0-0.tif",
+        "naip/channel-1-0.tif",
+        "naip/channel-0-1.tif",
+        "naip/channel-1-1.tif"
+      ],
+      "excludedNoDatum": []
+    },
     "tampa": {
       "inputs": [
         "nlcd/tampa.tif",
@@ -945,12 +1219,161 @@
         "cudem/index.xml",
         "cudem/4x/ncei19_n28X00_w082X50_2020v1.tif",
         "cudem/4x/ncei19_n28X00_w082X75_2020v1.tif",
-        "naip/tampa.tif"
+        "naip/tampa-0-0.tif",
+        "naip/tampa-1-0.tif",
+        "naip/tampa-0-1.tif",
+        "naip/tampa-1-1.tif"
+      ],
+      "excludedNoDatum": []
+    },
+    "lake-eola": {
+      "inputs": [
+        "nlcd/lake-eola.tif",
+        "3dep/13/1x/USGS_13_n29w082.tif",
+        "3dep/13/USGS_13_n29w082.xml",
+        "naip/lake-eola.tif"
+      ],
+      "excludedNoDatum": []
+    },
+    "region-first-coast": {
+      "inputs": [
+        "nlcd/region-first-coast.tif",
+        "3dep/1/1x/USGS_1_n31w082.tif",
+        "3dep/1/USGS_1_n31w082.xml",
+        "cudem/index.xml"
+      ],
+      "excludedNoDatum": [
+        "ncei19_n30X25_w081X75_2018v1.tif",
+        "ncei19_n30X25_w082X00_2018v1.tif",
+        "ncei19_n30X50_w081X75_2018v1.tif",
+        "ncei19_n30X50_w082X00_2018v1.tif"
+      ]
+    },
+    "region-mayport": {
+      "inputs": [
+        "nlcd/region-mayport.tif",
+        "3dep/1/1x/USGS_1_n31w082.tif",
+        "3dep/1/USGS_1_n31w082.xml",
+        "cudem/index.xml"
+      ],
+      "excludedNoDatum": [
+        "ncei19_n30X25_w081X50_2018v1.tif",
+        "ncei19_n30X25_w081X75_2018v1.tif",
+        "ncei19_n30X50_w081X50_2018v1.tif",
+        "ncei19_n30X50_w081X75_2018v1.tif"
+      ]
+    },
+    "region-space-coast": {
+      "inputs": [
+        "nlcd/region-space-coast.tif",
+        "3dep/1/1x/USGS_1_n29w081.tif",
+        "3dep/1/USGS_1_n29w081.xml",
+        "cudem/index.xml"
+      ],
+      "excludedNoDatum": [
+        "ncei19_n28X50_w080X75_2018v1.tif",
+        "ncei19_n28X50_w081X00_2018v1.tif",
+        "ncei19_n28X75_w080X75_2018v1.tif",
+        "ncei19_n28X75_w081X00_2018v1.tif"
+      ]
+    },
+    "region-patrick": {
+      "inputs": [
+        "nlcd/region-patrick.tif",
+        "3dep/1/1x/USGS_1_n29w081.tif",
+        "3dep/1/USGS_1_n29w081.xml",
+        "cudem/index.xml"
+      ],
+      "excludedNoDatum": [
+        "ncei19_n28X25_w080X75_2018v1.tif",
+        "ncei19_n28X50_w080X75_2018v1.tif",
+        "ncei19_n28X50_w081X00_2018v1.tif"
+      ]
+    },
+    "region-naples": {
+      "inputs": [
+        "nlcd/region-naples.tif",
+        "3dep/1/1x/USGS_1_n26w082.tif",
+        "3dep/1/USGS_1_n26w082.xml",
+        "3dep/1/1x/USGS_1_n27w082.tif",
+        "3dep/1/USGS_1_n27w082.xml",
+        "cudem/index.xml",
+        "cudem/8x/ncei19_n26x00_w081x75_2022v2.tif",
+        "cudem/8x/ncei19_n26x00_w082x00_2022v2.tif",
+        "cudem/8x/ncei19_n26x25_w081x75_2017v1.tif",
+        "cudem/8x/ncei19_n26x25_w082x00_2017v1.tif",
+        "cudem/8x/ncei19_n26x50_w082x00_2017v1.tif"
+      ],
+      "excludedNoDatum": []
+    },
+    "region-miami": {
+      "inputs": [
+        "nlcd/region-miami.tif",
+        "3dep/1/1x/USGS_1_n26w081.tif",
+        "3dep/1/USGS_1_n26w081.xml",
+        "cudem/index.xml"
+      ],
+      "excludedNoDatum": [
+        "ncei19_n25X75_w080X25_2018v1.tif",
+        "ncei19_n25X75_w080X50_2018v1.tif",
+        "ncei19_n26X00_w080X25_2018v1.tif",
+        "ncei19_n26X00_w080X50_2018v1.tif"
+      ]
+    },
+    "region-middle-keys": {
+      "inputs": [
+        "nlcd/region-middle-keys.tif",
+        "3dep/1/1x/USGS_1_n25w081.tif",
+        "3dep/1/USGS_1_n25w081.xml",
+        "3dep/1/1x/USGS_1_n25w082.tif",
+        "3dep/1/USGS_1_n25w082.xml",
+        "cudem/index.xml",
+        "cudem/8x/ncei19_n24x75_w081x00_2022v2.tif",
+        "cudem/8x/ncei19_n24x75_w081x25_2022v2.tif",
+        "cudem/8x/ncei19_n24x75_w081x50_2022v2.tif",
+        "cudem/8x/ncei19_n25x00_w081x00_2022v2.tif",
+        "cudem/8x/ncei19_n25x00_w081x25_2022v2.tif",
+        "cudem/8x/ncei19_n25x00_w081x50_2022v2.tif"
+      ],
+      "excludedNoDatum": []
+    },
+    "region-key-west": {
+      "inputs": [
+        "nlcd/region-key-west.tif",
+        "3dep/1/1x/USGS_1_n25w082.tif",
+        "3dep/1/USGS_1_n25w082.xml",
+        "cudem/index.xml",
+        "cudem/8x/ncei19_n24x75_w081x75_2022v1.tif",
+        "cudem/8x/ncei19_n24x75_w082x00_2022v1.tif"
       ],
       "excludedNoDatum": []
     }
   },
   "inputs": [
+    {
+      "file": "3dep/1/1x/USGS_1_n25w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w081/USGS_1_n25w081.tif",
+      "prefix_bytes": null,
+      "sha256": "89dc45bbd74bde9efa7daf4ac16f63f82dc6ac336802e391dea5b09b396cd578"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n25w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n25w082/USGS_1_n25w082.tif",
+      "prefix_bytes": null,
+      "sha256": "aad0264893086389faf5d764c2e203bbe2eef6fcb943f8e7b590a965b80f43cd"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n26w081.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n26w081/USGS_1_n26w081.tif",
+      "prefix_bytes": null,
+      "sha256": "49d213fa75291d84ee4e294bfe071bb1ba877df66e4261ad6543d9c92874425e"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n26w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n26w082/USGS_1_n26w082.tif",
+      "prefix_bytes": null,
+      "sha256": "429ac14f476be8566ec4c3a436eda0541c9f3390d66beb7d3622b12eb086d60e"
+    },
     {
       "file": "3dep/1/1x/USGS_1_n27w081.tif",
       "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n27w081/USGS_1_n27w081.tif",
@@ -1004,6 +1427,12 @@
       "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n29w083/USGS_1_n29w083.tif",
       "prefix_bytes": null,
       "sha256": "338be3d3cf249f9b0c31700761ee909aecba832cf9027c1cd58fb34333e27309"
+    },
+    {
+      "file": "3dep/1/1x/USGS_1_n31w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n31w082/USGS_1_n31w082.tif",
+      "prefix_bytes": null,
+      "sha256": "8ff869ef1e0d12cd7d92e266ed97859d2122d56c79d40b2a5bb1e1c5b9e834d6"
     },
     {
       "file": "3dep/1/4x/USGS_1_n25w081.tif",
@@ -1420,10 +1849,22 @@
       "sha256": "41c125802586c9d8a8f5133765c21907d762655f6f5a2ca3741d68c0c295b05d"
     },
     {
+      "file": "3dep/13/1x/USGS_13_n29w082.tif",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n29w082/USGS_13_n29w082.tif",
+      "prefix_bytes": null,
+      "sha256": "ead6e2dccfd9cd2d453bcf71385253a87cb727966e557a5696a90f26183c874b"
+    },
+    {
       "file": "3dep/13/USGS_13_n28w083.xml",
       "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n28w083/USGS_13_n28w083.xml",
       "prefix_bytes": null,
       "sha256": "f747c112badd9eba3fa1c467a47256e0dfce918fcf43159943b35869c469eca7"
+    },
+    {
+      "file": "3dep/13/USGS_13_n29w082.xml",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n29w082/USGS_13_n29w082.xml",
+      "prefix_bytes": null,
+      "sha256": "220ad9bf8c4d93e4aa5c657954987674b98c446be41986919bb375e06d8f077a"
     },
     {
       "file": "cudem/16x/ncei19_n24x75_w081x00_2022v2.tif",
@@ -1948,6 +2389,84 @@
       "sha256": "eb34a87e0dc4d6e529e10777b4dc4282cc6cfb90423491d08d7d33d9cccbd862"
     },
     {
+      "file": "cudem/8x/ncei19_n24x75_w081x00_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w081x00_2022v2.tif",
+      "prefix_bytes": 5346040,
+      "sha256": "557389f0cd9a6ce96570d9e277ca9f82fdf39c45fb8252eafc0382cc853637ec"
+    },
+    {
+      "file": "cudem/8x/ncei19_n24x75_w081x25_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w081x25_2022v2.tif",
+      "prefix_bytes": 5543841,
+      "sha256": "0e9f4555ce23aa410df95eb9fb8c9f111d7120e6127f2f4d6b8226a54bde5142"
+    },
+    {
+      "file": "cudem/8x/ncei19_n24x75_w081x50_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w081x50_2022v2.tif",
+      "prefix_bytes": 5797632,
+      "sha256": "1e8ab7e1f06e19be101c4aec7d27558860ad419b095f87fbf16258e380dd0ae2"
+    },
+    {
+      "file": "cudem/8x/ncei19_n24x75_w081x75_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w081x75_2022v1.tif",
+      "prefix_bytes": 5798935,
+      "sha256": "53421b7b3191cd24fdbe61f0ebff1dfcb7981d750d920ca801b6dc87f9d10a9c"
+    },
+    {
+      "file": "cudem/8x/ncei19_n24x75_w082x00_2022v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n24x75_w082x00_2022v1.tif",
+      "prefix_bytes": 5569568,
+      "sha256": "a4fc3b9ed1b6c446628bc0a4621224da775eba456d9810ad47a02aeec6f358d3"
+    },
+    {
+      "file": "cudem/8x/ncei19_n25x00_w081x00_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x00_w081x00_2022v2.tif",
+      "prefix_bytes": 5558801,
+      "sha256": "59a5b8d3eb6d0ef6d82b2ada9d88194e1be094e5661ff2b2ddd08a9699f2f207"
+    },
+    {
+      "file": "cudem/8x/ncei19_n25x00_w081x25_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x00_w081x25_2022v2.tif",
+      "prefix_bytes": 5358322,
+      "sha256": "f523eb85bb2a4b0f5059120c7b7f6a1cfa3212378dbcd55dcc9afb3507aabce1"
+    },
+    {
+      "file": "cudem/8x/ncei19_n25x00_w081x50_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n25x00_w081x50_2022v2.tif",
+      "prefix_bytes": 5537881,
+      "sha256": "cb34dcb82e08b45784e0fbc9cded14a738802fbca742cfea36ab8a6f05f135e9"
+    },
+    {
+      "file": "cudem/8x/ncei19_n26x00_w081x75_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x00_w081x75_2022v2.tif",
+      "prefix_bytes": 5785601,
+      "sha256": "0caff9fb9ee18b05f8a21f5844966c4df86a050a3625120d5b3859ffd99ab752"
+    },
+    {
+      "file": "cudem/8x/ncei19_n26x00_w082x00_2022v2.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x00_w082x00_2022v2.tif",
+      "prefix_bytes": 5420407,
+      "sha256": "9e4774e2075b92dd3106ef59f665405550ecda981e6fcec11c24f208dc70f6e2"
+    },
+    {
+      "file": "cudem/8x/ncei19_n26x25_w081x75_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x25_w081x75_2017v1.tif",
+      "prefix_bytes": 4043987,
+      "sha256": "e8a1d5e09cee461627eb929332ed01cb163046f41f5b9ba0f823ed1eab7b937b"
+    },
+    {
+      "file": "cudem/8x/ncei19_n26x25_w082x00_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x25_w082x00_2017v1.tif",
+      "prefix_bytes": 3371029,
+      "sha256": "22db0e3484dcbbd930706495fa99f460a6c7771210e4759dc38cc929503b0010"
+    },
+    {
+      "file": "cudem/8x/ncei19_n26x50_w082x00_2017v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n26x50_w082x00_2017v1.tif",
+      "prefix_bytes": 3778640,
+      "sha256": "1799416af1052420242094c86e2aea74319d512c1c9331ad799833588f9f62eb"
+    },
+    {
       "file": "cudem/8x/ncei19_n27X50_w082X00_2020v1.tif",
       "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n27X50_w082X00_2020v1.tif",
       "prefix_bytes": 3533098,
@@ -2068,6 +2587,60 @@
       "sha256": "0ef3aa2e3ffabf5e6c0fa51b70a7666bfcb4a5526102dca1bf89dbeda4903d89"
     },
     {
+      "file": "naip/channel-0-0.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.577,27.677,-82.491,27.763&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "c8cb56f5744abdbcdd65b9fce4232c996f6bf70ad605c37cd960d5c08af76a9a"
+    },
+    {
+      "file": "naip/channel-0-1.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.577,27.763,-82.491,27.849&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "7c1fc5057602ac210d8c8ffb9020c459019c3976a620d489a0eabd306376a598"
+    },
+    {
+      "file": "naip/channel-1-0.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.491,27.677,-82.405,27.763&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "c10d99a7c4f469af0ae379ba781ebbdcb1758064437581e6220a027b13587672"
+    },
+    {
+      "file": "naip/channel-1-1.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.491,27.763,-82.405,27.849&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "acbf2594ddf990561201fa8774959830cd6b0f214b33f8e25c91c660e645124a"
+    },
+    {
+      "file": "naip/gulfport-0-0.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.740,27.679,-82.654,27.765&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "dbe23e8bbf87445ecd8079407aaa358b4f1287fef2c6c47dcb32cba8033b7740"
+    },
+    {
+      "file": "naip/gulfport-0-1.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.740,27.765,-82.654,27.851&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "bd9f1a37b20df43e3960e305ca8cd930b7b6c14a6cdf3ed5fabd26300a1675cb"
+    },
+    {
+      "file": "naip/gulfport-1-0.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.654,27.679,-82.568,27.765&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "0eb3914b1314eeb600a53ea78f7682784c2af35029f43ee2e3c3280d25ba86b7"
+    },
+    {
+      "file": "naip/gulfport-1-1.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.654,27.765,-82.568,27.851&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "03f189e9ff0bdd5d097a0ade608225a3708697d6fb0d6c7453ab981996d3967c"
+    },
+    {
+      "file": "naip/lake-eola.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-81.460,28.458,-81.286,28.632&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image",
+      "prefix_bytes": null,
+      "sha256": "a33825f85e62b68a3aeb7b770d217df487b372bc55d161f16462b088a1ea2fa2"
+    },
+    {
       "file": "naip/lower-bay.tif",
       "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.579,27.533,-82.407,27.705&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image",
       "prefix_bytes": null,
@@ -2080,16 +2653,100 @@
       "sha256": "c3b0c7b32c34328bc34f01c90b76f761955313adcb28a115b9183da9811331fa"
     },
     {
-      "file": "naip/tampa.tif",
-      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.546,27.824,-82.374,27.996&bboxSR=4326&imageSR=4326&format=tiff&size=1640,1640&f=image",
+      "file": "naip/tampa-0-0.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.575,27.821,-82.489,27.907&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
       "prefix_bytes": null,
-      "sha256": "767b93703ac087c792059c9c8855d6076fd6dda91bae507de4f88bdc400d8940"
+      "sha256": "4281cd35bf3c1574bdcfe528b5a471b37951c62a5cff8918dff3d9511cbc2ab6"
+    },
+    {
+      "file": "naip/tampa-0-1.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.575,27.907,-82.489,27.993&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "ab5094d1ba51c5ae036777abb7177795f4a0b0c83c364aeddc3266e192d2206b"
+    },
+    {
+      "file": "naip/tampa-1-0.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.489,27.821,-82.403,27.907&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "a294be4ec459f3159843af69a9bd171774ffb11952829419155d5cad1f0ad886"
+    },
+    {
+      "file": "naip/tampa-1-1.tif",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-82.489,27.907,-82.403,27.993&bboxSR=4326&imageSR=4326&format=tiff&size=820,820&f=image",
+      "prefix_bytes": null,
+      "sha256": "1510bf13347ce8f3e4c142f7f9659682a9efb89252a03e37255f0ac72da245e6"
+    },
+    {
+      "file": "nlcd/channel.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=540295.0,410295.0,556505.0,426505.0&width=1621&height=1621&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "f3e0701f8e730c6a5ca5147cf783c6e5c6c79cbf1239daa4b91f61de71177cfd"
+    },
+    {
+      "file": "nlcd/gulfport.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=524295.0,410295.0,540505.0,426505.0&width=1621&height=1621&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "c06d4a524cd3cce13e6a4817bfc609c406f4491c1076aab19d895e8f946222fb"
+    },
+    {
+      "file": "nlcd/lake-eola.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=648395.0,498895.0,664605.0,515105.0&width=1621&height=1621&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "fa5531e9dcc969cf2ec97b4e021003980c3f2829e16b74200ecc667e9c6dca5e"
     },
     {
       "file": "nlcd/lower-bay.tif",
       "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=540295.0,394295.0,556505.0,410505.0&width=1621&height=1621&format=GeoTIFF",
       "prefix_bytes": null,
       "sha256": "459e8fcdd3d0d04478cbf425f5c0a5fafb7b5ff7b6139a40a44b2d18f0639300"
+    },
+    {
+      "file": "nlcd/region-first-coast.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=603580.0,686380.0,636420.0,719220.0&width=821&height=821&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "5fbe0b0b47cf9360a5516da73331d86918e59eb014277146223dd9fbbda3abe7"
+    },
+    {
+      "file": "nlcd/region-key-west.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=605580.0,46580.0,638420.0,79420.0&width=821&height=821&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "226a5f09681fcecac3a8a8443c43695c8395c116208b234eb2f280905b872f48"
+    },
+    {
+      "file": "nlcd/region-mayport.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=635580.0,686380.0,668420.0,719220.0&width=821&height=821&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "a4135327dd2abdf49620033aec2b6ff6b351819e51ff5b19a341bf79bf2895cd"
+    },
+    {
+      "file": "nlcd/region-miami.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=764580.0,184580.0,797420.0,217420.0&width=821&height=821&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "8fae1b2f4b4d4120e4b7a3cf52ef6864526011732255fb6bde23b189078c3ed7"
+    },
+    {
+      "file": "nlcd/region-middle-keys.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=671580.0,64580.0,704420.0,97420.0&width=821&height=821&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "703893321a0c12f0c16d47795a6dc747d7b46ef6e7ee38600a0f4373105dbdb5"
+    },
+    {
+      "file": "nlcd/region-naples.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=602580.0,221580.0,635420.0,254420.0&width=821&height=821&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "69fa128c7d3b3374c1f0879a736a4c28763d41aab656e6414430a6758d32e60d"
+    },
+    {
+      "file": "nlcd/region-patrick.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=713580.0,458580.0,746420.0,491420.0&width=821&height=821&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "efd60d34435b41c3fdd6eeced7c1aae96695d12fd6a6998c3535a80417e25d33"
+    },
+    {
+      "file": "nlcd/region-space-coast.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=713580.0,490580.0,746420.0,523420.0&width=821&height=821&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "b6ce5abf81cba141c2f2382b0ef16529c6d9fff47559308e57a5e4d4dd51f2e5"
     },
     {
       "file": "nlcd/regions-512000.tif",
@@ -2117,9 +2774,9 @@
     },
     {
       "file": "nlcd/tampa.tif",
-      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=543295.0,426895.0,559505.0,443105.0&width=1621&height=1621&format=GeoTIFF",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=540295.0,426295.0,556505.0,442505.0&width=1621&height=1621&format=GeoTIFF",
       "prefix_bytes": null,
-      "sha256": "86f70daac6aa47e57b82ce8a3ab399e217731a96ded04cf0a021e4c0fa85fd3a"
+      "sha256": "abf562c5473a4551442a8cccf54ecefa757b9715035b80cbba8d2ee1f70dcaa1"
     }
   ]
 }

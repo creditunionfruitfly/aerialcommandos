@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { blankFrames } from './compositor.mjs'
 
 // Keep automation in its own profile and off the pilot's desktop. A visible
 // timing run can opt in with VISIBLE_QA=1. The game itself has no test switches.
@@ -14,14 +15,43 @@ export async function testWindow(instance) {
   return page
 }
 
-export const events = page => {
+export const events = (page,expectedCancellation) => {
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  page.on('requestfailed',req=>errors.push([req.url(),req.failure()?.errorText]))
+  page.on('requestfailed',req=>{
+    if(!expectedCancellation?.(req))errors.push([req.url(),req.failure()?.errorText])
+  })
   page.on('response',r=>{ if(r.status()>=400) errors.push([r.status(),r.url()]) })
   page.on('console',msg=>{if(['warning','error'].includes(msg.type())) console.log(msg.text().slice(0,360))})
   return errors
 }
+
+// The first callback sets both baselines. Count submissions between the
+// same display timestamps used for cadence, including any repeated frames.
+export async function sampleDisplay(count,source=globalThis) {
+  const next=()=>new Promise(resolve=>source.requestAnimationFrame(resolve))
+  const raw=[]
+  let last=await next()
+  const first=last,from=source.game.frames
+  for(let i=0;i<count;i++) {
+    const stamp=await next()
+    raw.push(stamp-last)
+    last=stamp
+  }
+  const frames=source.game.frames-from
+  const sorted=raw.toSorted((a,b)=>a-b)
+  const middle=(sorted[Math.floor((count-1)/2)]+sorted[Math.floor(count/2)])/2
+  const pct=p=>+sorted[Math.ceil(p*count)-1].toFixed(2)
+  const elapsedMs=last-first
+  // fps tracks the display callback. A repeated picture counts there once,
+  // and never counts as another game submission.
+  return {resolution:source.game.resolution,frames,elapsedMs,fps:+(count*1000/elapsedMs).toFixed(2),
+    submitted_fps:+(frames*1000/elapsedMs).toFixed(2),
+    median:+middle.toFixed(2),p95:pct(.95),p99:pct(.99),max:pct(1),
+    overTwice:raw.filter(ms=>ms>2*middle).length,raw}
+}
+
+export const aircraft=[['Tangent','tangent'],['Pulp Wagon','pulp_wagon'],['Zephyr Peel','zephyr_peel']]
 
 export function controls(page,folder) {
   mkdirSync(folder,{recursive:true})
@@ -62,7 +92,16 @@ export function controls(page,folder) {
     const s=await state()
     const path=resolve(folder,name)
     writeFileSync(path+'.json',JSON.stringify(s,null,2))
-    await page.screenshot({path:path+'.png',timeout:45000})
+    const png=await page.screenshot({path:path+'.png',timeout:45000})
+    const empty=await blankFrames(page,[png.toString('base64')],'image/png')
+    if(empty.length) {
+      const view=await page.evaluate(()=>({
+        frames:game.frames,resolution:game.resolution,
+        held:!document.querySelector('#held-view')?.hidden,
+        visibility:document.visibilityState
+      }))
+      assert.fail('Blank picture at '+name+' '+JSON.stringify(view))
+    }
     console.log(name,s.page,s.selected||s.camera,s.position,s.guesses,s.misses)
     return s
   }
@@ -75,30 +114,17 @@ export function controls(page,folder) {
     assert.equal(s.selected,label,'Menu '+s.page)
     await key('Enter')
   }
+  const chooseAircraft=async name=>{
+    for(let i=0;i<aircraft.length&&(await state()).selectedAircraft!==name;++i)await select('Aircraft')
+    assert.equal((await state()).selectedAircraft,name)
+  }
   const time=async (n,tag)=>{
-    const data=await page.evaluate(async count=>{
-      const diffs=[]
-      let last=0,actual=0
-      const from=game.frames
-      for(let i=0;i<=count;i++) {
-        const next=await new Promise(r=>requestAnimationFrame(r))
-        if(last) {
-          const delta=next-last
-          actual+=delta
-          diffs.push(delta)
-        }
-        last=next
-      }
-      const sorted=diffs.toSorted((a,b)=>a-b)
-      const pct=p=>+sorted[Math.min(sorted.length-1,Math.floor(p*sorted.length))].toFixed(2)
-      return {resolution:game.resolution, frames:game.frames-from, fps:+(count*1000/actual).toFixed(2),
-        median:pct(.5),p95:pct(.95),p99:pct(.99),max:pct(1),overTwice:diffs.filter(ms=>ms>2*pct(.5)).length,raw:diffs}
-    },n)
+    const data=await page.evaluate(sampleDisplay,n)
     writeFileSync(resolve(folder,tag+'-frames.json'),JSON.stringify(data))
     console.log(tag,{...data,raw:undefined})
     return data
   }
-  return {state,key,hold,shot,ready,frames,select,time}
+  return {state,key,hold,shot,ready,frames,select,chooseAircraft,time}
 }
 
 export async function fly(page,folder,options={}) {
@@ -145,9 +171,23 @@ export async function fly(page,folder,options={}) {
     await frames(38)
     const frozen=await shot('photo')
     assert.equal(frozen.mode,'photo')
+    assert.equal(frozen.pathPrepared,false)
+    assert.equal(frozen.pathAvailable,false)
+    assert.equal(frozen.pathTechnique,'Raster')
+    assert.match(frozen.pathReason,/^WebGPU/)
+    await key('t')
+    await key('n')
     await hold('d',16)
-    assert.equal((await state()).ticks,frozen.ticks)
+    const moved=await state()
+    assert.equal(moved.ticks,frozen.ticks)
+    assert.notDeepEqual(moved.photoEye,frozen.photoEye)
+    assert.equal(moved.pathPreferred,frozen.pathPreferred)
+    assert.equal(moved.pathDenoise,frozen.pathDenoise)
+    assert.equal(moved.pathRequested,false)
+    assert.equal(moved.pathDrawn,false)
+    assert.equal(moved.pathSamples,0)
     await key('p')
+    assert.equal((await state()).pathRequested,false)
     await key('m')
     assert.equal((await shot('chart')).page,'map')
     const places=JSON.parse(readFileSync('data/pois.json')).pois

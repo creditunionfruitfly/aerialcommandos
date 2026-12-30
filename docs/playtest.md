@@ -1,0 +1,39 @@
+# Florida playtest
+
+Start at **Free Flight → Air start** for a first look. Space on the title screen takes the same shortcut. With a new pilot, the Tangent starts level over Fort Loofah. Leave the controls alone for a moment to see the runway and the edge of the island.
+
+## A short flight
+
+1. Bank with **A** and **D**. Press **S** to raise the nose or **W** to lower it. Hold **Shift** for power and **X** to slow down. Start in Easy.
+2. Tap **Z** to look over Commando’s shoulder, again to face him, and once more to return to the chase camera. Watch the edge of his jaw during a turn.
+3. Press **M**. Choose a destination with the arrow keys or click a marker. **Set waypoint** keeps you where you are. **Fly from here** places you on approach. Try the Sunshine Skyway, downtown Tampa and Lake Eola. The [coverage sheet](references/free-flight.md) shows where to expect buildings and where to expect terrain alone.
+4. Press **P** to stop time for a photograph. Move with **W A S D**, rise with **E**, descend with **Q**, aim with the mouse and hide the controls with **H**. **Enter** saves the picture. Press **P** to fly again. The [photo guide](perf/M3-photo.md) explains the lighting choices.
+5. Use **Esc → Save position**. Use **Esc → Return to title**, which also saves your latest position, then choose **Free Flight → Resume flight**. Check your aircraft, position and heading. **Landing practice** starts a separate approach to Fort Loofah.
+
+Try the same route in the Pulp Wagon and the Zephyr Peel.
+
+## Compare the sea
+
+Use the chart to start off the Skyway, Naples and the Keys, then try Jacksonville. Fly low enough to see the short ripples riding over larger crests. Bank through the reflected sunlight and look back across your path. Watch the swells move through rough and calm patches. Turning the camera should never move the pattern. Check the gradual color change toward Jacksonville from higher up.
+
+## Graphics and first launch
+
+Leave **Options → Graphics → Preset** on **Auto** for the first flight. The browser and Mac app use Performance lighting and adjust scene size while moving. Text at the title can be sharper. Enabling upscaling for the first time can pause the menu briefly while the renderer prepares it. Selecting 4× MSAA switches upscaling off.
+
+When reporting a slow start, give the browser and version. Separate the time to the title, the wait for the first line, any uneven motion while the Colonel speaks and the first few seconds on the runway. Mention whether you skipped the film and whether the next launch felt different.
+
+## Wet Feet
+
+Choose **Campaign → New Campaign** to watch *Bath Time’s Over* before the live training sequence. Watch the orange at the spring and listen for the bottle on the bus. If the browser asks to play the film, press **Enter** or use **Play film**. Hold **Q** for a second to skip. Release the key before skipping another scene.
+
+**Extras → Bath Time’s Over** replays the film without touching the logbook. Use **Options → Sound** to change the master level or turn captions on and off. If the browser cannot decode the movie, New Campaign still goes to the live briefing and a replay returns to Extras.
+
+**Continue** uses the campaign checkpoint. Starting a new campaign replaces that checkpoint after confirmation and keeps earned medals. Your Free Flight position has a separate slot.
+
+Follow the captions and flight markers. Hold **Space** for carrots. In **Practice Range**, press **T** to select a target, wait for a lock and press **V** to fire a missile. **G** drops an orange. Hold **R** for one second to retry.
+
+This playtest ends with the debrief for *Wet Feet*. The rest of Act 1 awaits the owner's review. Squadron Ops and Versus stay offline.
+
+## What to report
+
+For a visual issue, include the build shown at the bottom of the screen, the location, aircraft, view and Graphics preset. A short recording of the approach helps locate a hitch or flicker. For a control issue, include the last key pressed and what you expected the aircraft to do.

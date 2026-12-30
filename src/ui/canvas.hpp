@@ -2,7 +2,7 @@
 #include "host/hud.hpp"
 #include "world/geo.hpp"
 #include "chart_settings.hpp"
-#include "display.hpp"
+#include "ui/layout.hpp"
 #include <engine/render/mesh.hpp>
 #include <cstring>
 #include <numbers>
@@ -59,17 +59,6 @@ struct Art {
         gradient=install(world,"Vignette",ramp,1,std::move(shades));
         chart=install(world,"Chart",unsigned(chart_settings::pixels),unsigned(chart_settings::pixels),::world::chart());
     }
-};
-
-// Virtual points are common to the two hosts, including pointer hit testing.
-struct Layout {
-    float scale=1, w=1280, h=720;
-    void fit(unsigned width, unsigned height) {
-        scale=std::min(float(width)/800.f,float(height)/display::height);
-        w=float(width)/scale;
-        h=float(height)/scale;
-    }
-    V2 center() const {return {w*.5f,h*.5f};}
 };
 
 class Canvas : public Layout {

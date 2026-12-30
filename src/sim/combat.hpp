@@ -32,7 +32,7 @@ struct Stock {
 };
 
 struct Chamber {
-    glm::vec3 offset{}; // Vessel axes, +X right, +Y up, -Z forward.
+    glm::vec3 offset{0.f}; // Vessel axes, +X right, +Y up, -Z forward.
     float radius{}, pressure{1}, leak{};
     bool marked{};
 };
@@ -42,9 +42,9 @@ struct Vessel {
     bool active{}, flat{}, hidden{};
     int chambers{}, path{}, cooldown{};
     std::array<Chamber, int(pool_sizes::chambers)> hull{};
-    glm::vec3 position{}, velocity{};
+    glm::vec3 position{0.f}, velocity{0.f};
     float heading{}, bank{}, pitch{}, fold{}; // fold runs 0..1 after the last marked chamber pops.
-    glm::vec3 anchor{};
+    glm::vec3 anchor{0.f};
     int pilot{-1}; // Index into Encounter::pilots for airframes under pilot control.
 };
 
@@ -57,22 +57,27 @@ struct Pilot {
 
 struct Crew {
     bool active{}, umbrella{};
-    glm::vec3 position{}, velocity{};
+    glm::vec3 position{0.f}, velocity{0.f};
     float seconds{};
 };
 
 struct Projectile {
     bool active{}, glow{}, enemy{};
     Shot kind{};
-    glm::vec3 position{}, velocity{};
+    glm::vec3 position{0.f}, velocity{0.f};
     int target{-1};
     float age{};
     int ticks{}, decoy{-1};
+    // Source socket at the instant of release. No collision or guidance uses this marker.
+    struct Release {
+        Jet jet{};
+        int rack{}; // One-based. Zero for rounds without a socket.
+    } release{};
 };
 
 struct Event {
     Cue cue{};
-    glm::vec3 position{};
+    glm::vec3 position{0.f};
     int subject{-1};
     float speed{}; // Normal speed at the moment fruit hits the surface.
 };
@@ -85,7 +90,7 @@ struct Bottle {
 
 struct Advisory {
     int target{-1}, chamber{-1}, ride{-1}; // Indices. ride is a player missile in the shots pool.
-    glm::vec3 aim{}, lead{}, impact{}, waypoint{};
+    glm::vec3 aim{0.f}, lead{0.f}, impact{0.f}, waypoint{0.f};
     bool hasLead{}, hasImpact{}, incoming{};
     float distance{}, impactSeconds{};
 };
@@ -111,7 +116,7 @@ struct Encounter {
     int provoked{}, respawn{}, impacts{};
     bool returning{};
     bool clean{true}, secret{}, tanker{};
-    glm::vec3 juiceBox{};
+    glm::vec3 juiceBox{0.f};
 };
 
 struct Terrain {
@@ -127,6 +132,7 @@ struct Terrain {
 // Signed distance in metres to the nearest side of the training box. Negative outside.
 float rangeMargin(glm::vec3 absolute);
 Encounter wetFeet(State& player, Beat from = Beat::departure);
+Stock loadout(Jet jet);
 Encounter practice(Jet jet = Jet::tangent, bool sparring = false);
 void combat(Encounter& fight, State& player, const CombatInput& input,
             const Environment& world = {}, const Terrain& terrain = {});

@@ -1,4 +1,5 @@
 #include "sim/fruit.hpp"
+#include "air_data.hpp"
 #include "guns_data.hpp"
 #include "orange_data.hpp"
 #include <cmath>
@@ -21,7 +22,7 @@ bool drop(bool small) {
     // Compare the accelerated HUD path against the simulation at its normal tick.
     auto actual = position, velocity = speed;
     for (int i = 0; i < static_cast<int>(orange::max_fall_s * easy::tick_hz); ++i) {
-        sim::fruit::fall(actual, velocity, {}, sim::tick, small);
+        sim::fruit::fall(actual, velocity, glm::vec3(0.f), sim::tick, small);
         if (actual.y <= 0) return std::abs(actual.z - path.position.z) < 2;
     }
     return false;
@@ -48,5 +49,12 @@ bool aim() {
 int main() {
     const bool small = drop(true), jumbo = drop(false), assist = aim();
     if (!assist) std::fprintf(stderr, "Incorrect inherited velocity, correction or aim cue\n");
+    // Beyond the preview horizon, the HUD still copies the invalid marker.
+    const float height = air_data::gravity_mps2 * orange::max_fall_s * orange::max_fall_s;
+    const auto missed = sim::fruit::preview({0, height, 0}, glm::vec3(0.f), {});
+    if (missed.valid || missed.seconds != 0 || missed.position != glm::vec3(0.f)) {
+        std::fprintf(stderr, "Expired preview retained an impact marker\n");
+        return 1;
+    }
     return small && jumbo && assist ? 0 : 1;
 }

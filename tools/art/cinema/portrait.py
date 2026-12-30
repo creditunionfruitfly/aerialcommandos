@@ -133,7 +133,7 @@ def yuzu():
     return rig
 
 
-def marmalade(point):
+def marmalade(point,finish=None):
     name="Marmalade.Biped"
     rig,c=actor(name,(0,0,0),actions=(name+".walk",))
     face=next(o for o in rig.children if o.type=="MESH" and o.data.shape_keys)
@@ -143,6 +143,9 @@ def marmalade(point):
     offset=(0,.023,1.295)
     scale=.95
     resculpt(rig,face,offset,scale)
-    groom.plant(rig,face,offset,scale,"Marmalade",density=P["officer_density"],portrait=P)
+    if finish:
+        finish(rig,face,offset,scale,"Marmalade",P)
+    else:
+        groom.plant(rig,face,offset,scale,"Marmalade",density=P["officer_density"],portrait=P)
     place(rig,point,angle=(0,0,pi))
     return rig,c

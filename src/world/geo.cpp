@@ -2,12 +2,20 @@
 #include "airfield.hpp"
 #include "chart_palette.hpp"
 #include "chart_settings.hpp"
+#include "regions.hpp"
+#include "cladding.hpp"
 #include "runway.hpp"
 #include "terrain.hpp"
-#include "crossing.hpp"
+#include "boardwalk.hpp"
+#include "bayside.hpp"
+#include "shoretrees.hpp"
+#include "skyline.hpp"
+#include "spring.hpp"
 #include "bridge_details.hpp"
 #include "skyway.hpp"
 #include "ground_palette.hpp"
+#include "grove.hpp"
+#include "park.hpp"
 #include "structures.hpp"
 #include "loofah_cover.hpp"
 #include "loofah_service.hpp"
@@ -35,6 +43,12 @@ std::span<const Anchor> points() { return data::pois; }
 Projected fort() {
     static_assert(data::theaters[0].id == "fort-loofah");
     return data::theaters[0].point;
+}
+
+Geographic geographic(Projected point) {
+    const auto unit = glm::dvec2(point.east,point.north) / double(chart_settings::extent_m);
+    const auto northWest = sea::region::geoNorthWest(glm::clamp(unit,0.0,1.0)*2.0 - 1.0);
+    return {northWest.x,-northWest.y};
 }
 
 glm::dvec3 local(Projected point, Projected origin, double altitude) {
@@ -147,12 +161,18 @@ bool onRunway(float east, float south) {
 
 float height(float east, float south) {
     if (onRunway(east, south)) return runway::center.y;
+    const auto lake = glm::vec2(east,south)-eola::pin;
+    if (eola::within(lake) && eola::offset(lake) <= 0) return eola_site::level_m;
     if (std::abs(east - runway::center.x) <= 2 * airfield::island_east_m &&
         std::abs(south - runway::center.z) <= 2 * airfield::island_south_m) {
         const float r = loofah::radius(east, south);
         if (r <= airfield::water) return loofah::elevation(r);
+        const auto deck = spring::height(glm::vec2(east,south) - detail::xz(coasts::spring));
+        if (deck > 0) return deck;
     }
-    return std::max(0.f, atlas().floor(projected({east, 0, south}, fort())));
+    const auto ground = atlas().floor(projected({east, 0, south}, fort()));
+    const auto coast = tampa::approach::grade({east,south},ground,false);
+    return std::max(0.f, tampa::river::grade({east,south},coast,false));
 }
 
 glm::vec3 normal(float east, float south) {
@@ -259,6 +279,27 @@ const std::vector<Solid>& bridgeParts() {
             const float offset = (b::rail_m - depth) * .5f;
             shapes.push_back(Solid::beam(a.point(0, offset), z.point(0, offset), b::width_m, b::rail_m + depth));
         }
+        for (const auto& path : tampa::boardwalks()) {
+            namespace f = fishing;
+            for (std::size_t i = 0; i < path.size(); ++i) {
+                const auto& stop = path[i];
+                const auto& frame = stop.frame;
+                const auto support = [&](float offset, float width, float low, float high) {
+                    shapes.push_back({frame.site(offset, (low+high)*.5f),
+                                      vec3(width, high-low, f::crosshead_m)*.5f,
+                                      {frame.right, vec3(0,1,0), frame.along}});
+                };
+                const float top = frame.at.y - f::slab_m;
+                const float sill = top - f::crosshead_height_m;
+                support(0, stop.width, sill, top);
+                for (const float side : {-1.f, 1.f}) support(stop.pile(side), f::pile_m, 0, sill);
+                if (!i) continue;
+                const auto& prev = path[i-1];
+                const float offset = .5f * (f::rail_m - f::slab_m);
+                shapes.push_back(Solid::beam(prev.frame.point(0, offset), frame.point(0, offset),
+                                             std::max(prev.width, stop.width), f::rail_m + f::slab_m));
+            }
+        }
         tampa::piers([&](const tampa::Section& f, bool main, bool split) {
             const auto column = [&](float x, float w, float length, float floor, float high) {
                 shapes.push_back({f.site(x, (floor+high)*.5f), vec3(w, high-floor, length)*.5f,
@@ -281,21 +322,199 @@ const std::vector<Solid>& bridgeParts() {
     return parts;
 }
 
+const std::vector<Solid>& riverParts() {
+    namespace h = tampa::river;
+    namespace r = riverfront;
+    static const auto parts=[] {
+        std::vector<Solid> result;
+        const auto block=[&](const h::Frame& frame, float side, float low, float high, float width, float depth) {
+            result.push_back({frame.at(side,(low+high)*.5f),vec3(width,high-low,depth)*.5f,
+                              {frame.across, h::up, frame.along}});
+        };
+        for (const auto& road : urban::crossings) {
+            const h::Span span(road);
+            span.pieces([&](const h::Frame& a,const h::Frame& b,float x) {
+                // A conservative envelope includes the two hanging girders.
+                const auto depth=r::deck_m+r::steel_m;
+                const auto rise=.5f*(r::barrier_m-depth);
+                result.push_back(Solid::beam(a.at(x,rise),b.at(x,rise),span.width,r::barrier_m+depth));
+            });
+            for (unsigned i=1;i<span.bays;++i) {
+                const auto p=span.support(i);
+                for (int j=0; j<road.decks; ++j) {
+                    const float x=span.lane(j);
+                    const float sill=-r::deck_m-r::cap_m;
+                    block(p,x,-p.center.y,sill,r::column_m,r::pillar_m);
+                    block(p,x,sill,-r::deck_m,span.width,r::crosshead_m);
+                }
+            }
+            if (road.house) {
+                const auto hut=span.house();
+                block(hut,0,-hut.center.y,r::hut_m.y+r::roof_m,r::hut_m.x,r::hut_m.z);
+            }
+        }
+        for (const auto& segment : h::walks()) {
+            const float height=segment.covered ? r::height_m+r::arch_m : r::rim_m;
+            const float center=(height-r::walk_m)*.5f;
+            result.push_back(Solid::beam(segment.start.at(segment.center(),center),
+                                         segment.end.at(segment.center(),center),
+                                         segment.width,r::walk_m+height));
+        }
+        return result;
+    }();
+    return parts;
+}
+
+const std::vector<Solid>& landingParts() {
+    static const auto parts = [] {
+        std::vector<Solid> shapes;
+        eola::landing([&](vec3 a, vec3 b, float width) {
+            const auto cover = vec3(0,eola_site::post_height_m*.5f,0);
+            a.y=b.y=0;
+            shapes.push_back(Solid::beam(a+cover,b+cover,width,eola_site::post_height_m));
+        });
+        return shapes;
+    }();
+    return parts;
+}
+
+// The springs have solid shelter, roof and deck rails. Keep the opening
+// above the pool clear, including the shallow passage to the boardwalk.
+const std::vector<Solid>& bathParts() {
+    namespace b = bath;
+    static const auto parts = [] {
+        std::vector<Solid> shapes;
+        const vec3 center = b::gallery + vec3(0,b::span_m.y*.5f,0);
+        const vec3 x(b::span_m.x*.5f,0,0);
+        shapes.push_back(Solid::beam(center-x,center+x,b::span_m.z,b::span_m.y));
+        for (float side : {-1.f,1.f})
+            shapes.push_back(Solid::beam(spring::peak,spring::eave(side),spring::roofWidth,b::roof_m));
+        const auto mid = [](float east) {
+            const auto at = spring::board(east);
+            return vec3(at.x,(at.y + b::handrail_m)*.5f,at.z);
+        };
+        float previous = b::start_m;
+        for (const float east : {b::ramp_end_m,b::pier_end_m,b::end_m}) {
+            const auto a = mid(previous), c = mid(east);
+            shapes.push_back(Solid::beam(a,c,b::width_m,std::max(a.y,c.y)*2));
+            previous = east;
+        }
+        return shapes;
+    }();
+    return parts;
+}
+
+// A bevel, drum or pitched roof needs a convex sweep. Each side is a plane
+// clipped in city coordinates so the same geometry survives an origin shift.
+struct CityPart {
+    struct Face { vec3 outward; float offset; };
+    std::vector<Face> faces;
+    vec3 low, high;
+
+    explicit CityPart(const urban::Tier& tier) {
+        const auto center = tier.building.at(glm::vec2(0.f), tier.high);
+        const auto r = glm::length(tier.foot);
+        low = {center.x - r, tier.low, center.z - r};
+        high = {center.x + r, tier.high, center.z + r};
+        faces.reserve(std::size_t(tier.sides())+2);
+        faces.push_back({{0, 1, 0}, tier.high});
+        faces.push_back({{0,-1, 0}, -tier.low});
+        for (int i = 0; i < tier.sides(); ++i) {
+            const auto p = tier.corner(i, false);
+            const auto n = glm::normalize(glm::cross(tier.corner(i, true)-p, tier.corner(i+1, false)-p));
+            faces.push_back({n, glm::dot(n, p)});
+        }
+    }
+
+    std::optional<Hit> intersect(vec3 start, vec3 direction, float range, float radius) const {
+        if (!segmentBox(start, start + direction*range, low-radius, high+radius)) return std::nullopt;
+        float enter = 0, leave = range;
+        vec3 normal(0,1,0);
+        for (const auto& face : faces) {
+            const float outside = glm::dot(face.outward, start) - face.offset - radius;
+            const float speed = glm::dot(face.outward, direction);
+            if (outside > 0) {
+                if (speed >= 0) return std::nullopt;
+                const float t = -outside / speed;
+                if (t > enter) {
+                    enter = t;
+                    normal = face.outward;
+                }
+            } else if (speed > 0) leave = std::min(leave, -outside/speed);
+            if (enter > leave) return std::nullopt;
+        }
+        return Hit{enter, start + direction*enter, normal};
+    }
+};
+
+template<auto Sites>
+const std::vector<CityPart>& cityParts() {
+    static const auto parts = [] {
+        std::vector<CityPart> result;
+        for (const auto& building : Sites()) {
+            urban::tiers(building, [&](const auto& tier) { result.emplace_back(tier); });
+        }
+        return result;
+    }();
+    return parts;
+}
+
 std::optional<Hit> scenery(vec3 start, vec3 direction, float range, float radius) {
     if (std::min(start.y, start.y + range * direction.y) - radius > ground_palette::safe_height_m)
         return std::nullopt;
     std::optional<Hit> closest;
-    const auto origin = tampa::bridge();
-    const auto p = start - origin;
-    const auto box = vec3(bridge_layout::reserve_m + radius);
-    if (segmentBox(p, p + direction * range, -box, box)) {
-        for (const auto& solid : bridgeParts()) {
+    const auto trace = [&](vec3 origin, float reserve, auto parts) {
+        const auto p = start - origin;
+        const auto box = vec3(reserve + radius);
+        if (!segmentBox(p, p + direction*range, -box, box)) return;
+        for (const auto& solid : parts()) {
             if (auto hit = solid.intersect(p, direction, range, radius)) {
                 hit->position += origin;
                 range = hit->distance;
                 closest = hit;
             }
         }
+    };
+    trace(tampa::bridge(), bridge_layout::reserve_m, bridgeParts);
+    trace(tampa::city(), district::reserve_m, cityParts<urban::downtown>);
+    trace(tampa::city(), river_grid::reserve_m, riverParts);
+    trace(eola::reference,central::reserve_m,cityParts<urban::lakefront>);
+    trace(coasts::spring, bath::end_m+bath::width_m, bathParts);
+    trace(eola::center,eola_site::extent_m,landingParts);
+    const auto riverStart=start-tampa::city();
+    const vec3 cityBox(river_grid::reserve_m+radius);
+    if (segmentBox(riverStart,riverStart+direction*range,-cityBox,cityBox)) {
+        static const woodland::Grid promenade(tampa::river::gardens());
+        if (auto hit = promenade.trace(riverStart,direction,range,radius)) {
+            hit->position += tampa::city();
+            range = hit->distance;
+            closest = hit;
+        }
+    }
+    const auto groveStart = start-tampa::groveCenter();
+    const vec3 shoreBox(bay_grove::reserve_m+radius);
+    if (segmentBox(groveStart,groveStart+direction*range,-shoreBox,shoreBox)) {
+        static const woodland::Grid grove(tampa::shadeTrees());
+        if (auto hit = grove.trace(groveStart,direction,range,radius)) {
+            hit->position += tampa::groveCenter();
+            range = hit->distance;
+            closest = hit;
+        }
+    }
+    const vec3 box(central::reserve_m+radius);
+    const auto districtStart = start-eola::center;
+    if (segmentBox(districtStart,districtStart+direction*range,-box,box)) {
+        static const woodland::Grid parkGrid(eola::trees());
+        if (auto hit = parkGrid.trace(districtStart,direction,range,radius)) {
+            hit->position += eola::center;
+            range = hit->distance;
+            closest = hit;
+        }
+    }
+    const auto half = canopy::occlusion_extent_m + vec3(radius,ground_palette::safe_height_m+radius,radius);
+    if (segmentBox(start, start + direction*range, -half, half)) {
+        static const woodland::Grid grid(woodland::forest());
+        if (auto hit = grid.trace(start,direction,range,radius)) closest = hit;
     }
     return closest;
 }
@@ -312,6 +531,8 @@ bool obstacles(vec3 start, vec3 end, float radius) {
         const vec3 base = foot + vec3(0, runway::center.y - a::apron_drop_m, 0);
         return segmentBox(start, end, base - width - radius, base + width + vec3(0, size.y, 0) + radius);
     };
+    const auto dish = cladding::dish_radius_m;
+    if (solid(cladding::dish, {dish*2, cladding::dish_height_m+dish, dish*2})) return true;
     const float cap = 2 * s::tower_cap_m;
     const float barrel = 2 * s::tank_radius_m;
     namespace yard = loofah_service;
@@ -342,7 +563,25 @@ std::optional<Hit> raycast(vec3 start, vec3 direction, float range) {
         !std::isfinite(range) || range < 0) return std::nullopt;
     direction /= length;
     const auto landmark = scenery(start, direction, range, 0);
-    const auto ground = sweepGround(start, direction, landmark ? landmark->distance : range, 0);
+    const auto limit = landmark ? landmark->distance : range;
+#if CAPY_WORLD_PAGES
+    // Keep analytic queries near the island, causeways and elevated park lake.
+    // Elsewhere the engine walks the exact cells of all resident levels.
+    const vec3 half(airfield::island_east_m * 2, ground_palette::safe_height_m, airfield::island_south_m * 2);
+    const auto end = start+direction*limit;
+    if (atlas().size() && !segmentBox(start,end,-half,half) &&
+        !segmentBox(start,end,eola::center-central::reserve_m,eola::center+central::reserve_m) &&
+        !segmentBox(start,end,tampa::bridge()-bridge_layout::reserve_m,tampa::bridge()+bridge_layout::reserve_m) &&
+        !segmentBox(start,end,tampa::city()-river_grid::reserve_m,tampa::city()+river_grid::reserve_m) &&
+        start.y > height(start.x, start.z)) {
+        const auto crosses = direction.y < 0 && -direction.y * limit >= start.y;
+        const float dryRange = crosses ? -start.y / direction.y : limit;
+        if (const auto terrain = atlas().raycast(start, direction, dryRange)) return terrain;
+        if (crosses) return Hit{dryRange, start + dryRange * direction, {0, 1, 0}};
+        return landmark;
+    }
+#endif
+    const auto ground = sweepGround(start, direction, limit, 0);
     return ground ? ground : landmark;
 }
 

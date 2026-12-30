@@ -5,7 +5,7 @@
     "_source": "Design alignment follows a transverse scan of USGS National Map NAIP, skyway.tif in theaters/florida/manifest.json. The 10 m box, 41.15 m approach modules and fan pattern follow FIP 1986 p.34. Width, box depth and pier spacing from the FDOT field instrumentation report Fig.2 and p.6. Stay count per side follows the cable maintenance paper. The main span, clearance and height are imported directly from data/pois.json. All other deck dimensions, low viaduct layout, surface profiles and visual distances are original design values.",
     "axis": [0.548, 0, 0.836], "width_m": 28.78, "box_m": 10,
     "deck_depth_m": 4.4704, "skin_m": 0.745, "low_deck_m": 7.64, "low_box_m": 1.79, "grade_m": 2.7,
-    "transition_m": 1820, "ramp_m": 450, "north_bank_m": 4170, "south_bank_m": 3870,
+    "transition_m": 1820, "ramp_m": 450, "north_bank_m": 2620, "south_bank_m": 3990,
     "step_m": 24, "seaward_m": 6,
     "reserve_m": 8400, "distance_m": 75000, "detail_m": 14500, "hysteresis_m": 540,
     "stay_span_m": 164.592, "high_step_m": 73.152, "high_bays": 4,
@@ -25,6 +25,71 @@
       [1500, 15], [2000, 25], [2400, 63], [2800, 126], [3200, 212], [3600, 324], [4000, 450],
       [4300, 551], [4600, 669], [4900, 813], [5200, 955], [5500, 1101], [5700, 1218]
     ]
+  },
+  "fishing": {
+    "_source": "Two public fishing pier alignments measured from the National Map NAIP exports described in docs/references/tampa-bay.md. Stations and offsets use the main crossing axes. The last shoreward sections are eased to sit beside the adjusted road. Interpret the public decks in the aerial image, with the secondary strips omitted. Other dimensions, colors, transitions, piling rhythm and low profiles are original design values.",
+    "width_m": 12.4, "bay_m": 22.5, "level_m": 5.85, "ramp_m": 152,
+    "slab_m": 1.12, "kerb_m": 0.46, "kerb_height_m": 0.47, "rail_m": 1.15,
+    "top_rail_m": 0.19, "post_m": 0.24, "pile_m": 1.05, "crosshead_m": 1.45,
+    "crosshead_height_m": 0.71, "pile_inset_m": 2.25, "tide_m": 0.81,
+    "access_m": 211, "merge_m": 145, "curb_offset_m": 17.6, "terminal_m": 3.1,
+    "deck": [0.473, 0.473, 0.431], "rail": [0.646, 0.656, 0.582],
+    "traces": {
+      "_source": "Measurements every 100 m in the projected orthophotos with closer checks at widened bays. The three columns in overlooks give start, finish and extra width on the bay side in metres.",
+      "north": [[-2750,-12],[-2600,-19],[-2400,-43],[-2100,-80],[-1800,-117],[-1622,-140]],
+      "south": [[1674,-487],[1800,-474],[1900,-456],[2000,-434],[2100,-404],[2200,-369],[2300,-325],[2600,-191],[3000,-14],[3500,207],[3800,340],[3900,384],[4000,419],[4075,445]],
+      "overlooks": [[-2349,-2316,11],[-2135,-2120,8],[-1690,-1622,16],[1674,1698,19],[2034,2050,8],[2556,2607,9],[3468,3494,7],[3667,3709,7]]
+    }
+  },
+  "causeway": {
+    "_source": "Shore positions follow transects at 100 m intervals and visible changes of slope on the public National Map NAIP exports recorded in docs/references/tampa-bay.md. Distances in metres. Beach, shoulder, grading, terrain feather, culvert clearance, texture scale and linear tints are original design values. The cut uses the measured interruption in the southern fill.",
+    "strip_m": 18, "base_m": 1.86, "crown_m": 2.1, "foreshore_m": 6.4,
+    "open_m": 10, "wet_m": 2.35, "shelf_m": 8.6, "shelf_deep_m": 1.35,
+    "foundation_m": 3.2, "underlay_m": 162, "fade_m": 233,
+    "edge_m": 2.1, "wobble_m": 56, "bank_grade": 0.74,
+    "north_cut_m": -4994, "north_gap_m": 188, "south_cut_m": 5060, "south_gap_m": 44,
+    "cut_ramp_m": 146, "cut_level_m": 5.27, "watercourse_m": 52,
+    "sand": [0.523,0.427,0.291], "wash": [0.298,0.292,0.204],
+    "dry": [0.238,0.218,0.109], "scrub": [0.119,0.159,0.065], "edge": [0.275,0.299,0.198],
+    "gravel": [0.332,0.338,0.315], "parking": [0.282,0.278,0.251],
+    "grove": {
+      "_source": "Design values in metres. Tree locations follow groups of canopies visible in the north approach photograph. Species, heights and densities are illustrative. The wider substrate margin replaces coarse dry cells observed up to about 100 m east of the sampled northern shore.",
+      "anchor_m": -3940, "anchor_offset_m": 151, "reserve_m": 1560, "distance_m": 7400,
+      "seed": 4826, "stems": 33, "stem_min_m": 4.4, "stem_max_m": 10.8,
+      "radius_min_m": 2.1, "radius_max_m": 5.1, "height_factor": 2.17,
+      "safe_m": 42, "palm_period": 17, "margin_m": 9.5, "inset_m": 0.22,
+      "plots": {
+        "_source": "Approximate cluster station, lateral offset and radius on the surveyed north shoulder.",
+        "group": [[-4612,492,31],[-4470,408,48],[-4360,331,56],[-4250,372,51],
+                [-4180,170,62],[-4080,122,39],[-4000,230,48],[-3870,62,32],
+                [-3780,44,37],[-3680,33,43],[-3590,123,37],[-3506,117,28]]
+      }
+    },
+    "traces": {
+      "_source": "Rows are station, Gulf edge and Bay edge in the bridge frame. Slender offshore shoals stay in the regional terrain.",
+      "inlet": [
+        [-6400,1394,1556],[-6300,1362,1552],[-6200,1316,1484],[-6100,1260,1407],
+        [-6000,1196,1347],[-5900,1110,1284],[-5800,1062,1215],[-5700,1020,1158],
+        [-5600,965,1103],[-5500,908,1049],[-5400,845,968],[-5300,789,906],
+        [-5200,765,851],[-5182,767,828]
+      ],
+      "north": [
+        [-4806,535,600],[-4770,512,607],[-4700,465,571],[-4600,405,535],[-4500,331,461],[-4400,243,449],
+        [-4330,142,462],[-4280,120,482],[-4220,98,469],[-4160,90,417],[-4100,82,327],
+        [-4040,71,290],[-3940,44,234],[-3860,31,214],[-3820,-23,213],[-3800,-61,215],
+        [-3730,-36,199],[-3620,-5,185],[-3510,12,170],[-3440,19,153],[-3380,22,139],
+        [-3300,18,130],[-3200,15,117],[-3100,5,101],[-3000,-8,89],[-2900,-17,74],
+        [-2800,-29,65],[-2700,-36,53],[-2640,-37,44],[-2618,-21,30]
+      ],
+      "south": [
+        [3984,415,482],[4010,403,499],[4090,435,535],[4180,470,561],[4290,500,607],
+        [4410,526,655],[4490,568,698],[4590,628,728],[4640,659,767],[4710,690,798],
+        [4780,710,828],[4890,774,872],[4990,812,914],[5016,839,907]
+      ],
+      "coast": [
+        [5104,880,960],[5170,908,1019],[5240,943,1074],[5320,979,1135],[5390,1016,1209],[5450,1036,1298]
+      ]
+    }
   },
   "details": {
     "_source": "Original game geometry based on the FDOT photograph and elevation drawing in docs/references/tampa-bay.md. Weathering, thin-line readability, markings, fixtures and silhouettes follow a clear morning lighting test.",

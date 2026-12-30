@@ -20,8 +20,19 @@ const dir = join(work, 'player')
 mkdirSync(dir)
 const iconset = join(work, 'Capy.iconset')
 mkdirSync(iconset)
+// Render the fur and whiskers once at the largest Retina size. Sampling
+// the embedded portrait directly at 16 or 32 px leaves isolated bright pixels.
+const portrait = join(work, 'portrait.png')
+writeFileSync(portrait, drawIcon(1024))
+const sizes = new Map([[1024, portrait]])
 for (const size of [16,32,128,256,512]) for (const scale of [1,2]) {
-  writeFileSync(join(iconset, 'icon_' + size + 'x' + size + (scale === 2 ? '@2x' : '') + '.png'), drawIcon(size*scale))
+  const pixels = size * scale
+  const file = join(iconset, 'icon_' + size + 'x' + size + (scale === 2 ? '@2x' : '') + '.png')
+  if (sizes.has(pixels)) cpSync(sizes.get(pixels), file)
+  else {
+    execFileSync('sips', ['--resampleHeightWidth', String(pixels), String(pixels), portrait, '--out', file])
+    sizes.set(pixels, file)
+  }
 }
 const icon = join(work, 'Capy.icns')
 execFileSync('iconutil', ['-c','icns',iconset,'-o',icon])

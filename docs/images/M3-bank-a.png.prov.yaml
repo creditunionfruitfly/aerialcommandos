@@ -1,0 +1,5 @@
+source: "Original in-game northwest capture at 90896f9727f108c655db87c84b5fd70d62367d11, using the steps in tests/flights/skyway-bank.json"
+tool: "RaySynapse WebGPU on Apple M5, Medium at 960 × 540 with dev shot"
+date: "2026-12-29"
+license: original
+role: rendering

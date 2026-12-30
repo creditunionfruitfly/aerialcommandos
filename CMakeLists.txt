@@ -30,6 +30,11 @@ include(src/sim/settings.cmake)
 include(src/world/settings.cmake)
 capy_settings(wire data/network.json)
 capy_settings(play_data data/play.json simulation)
+capy_settings(photo_settings data/presets.json photo)
+capy_settings(sun_data data/presets.json sun)
+capy_settings(display data/hud.json)
+capy_settings(cinema_data data/cinema.json screen)
+capy_settings(brief_survey data/art/briefing.json web_visibility)
 capy_strict(${core_sources})
 option(CAPY_CPU_ONLY "Build the portable flight and protocol tests only" OFF)
 if(CAPY_CPU_ONLY)
@@ -44,6 +49,8 @@ if(CAPY_CPU_ONLY)
         SYSTEM)
     FetchContent_MakeAvailable(glm)
     enable_testing()
+    add_test(NAME sound-list COMMAND "${CMAKE_COMMAND}" -P tests/film/sounds.cmake
+             WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
     add_library(capy_cpu STATIC ${core_sources})
     target_compile_features(capy_cpu PUBLIC cxx_std_23)
     target_include_directories(capy_cpu PUBLIC src "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -170,6 +177,7 @@ capy_settings(loofah data/loofah.json)
 capy_settings(rig_settings data/art/rig.json)
 capy_settings(hull_art data/art/sortie.json hulls)
 capy_settings(fruit_art data/art/sortie.json fruit)
+include(src/art/stations.cmake)
 capy_settings(choices data/play.json options)
 capy_settings(controls_data data/platform.json controls)
 capy_settings(features data/flags.json defaults)
@@ -177,11 +185,9 @@ capy_settings(rig_view data/play.json camera)
 foreach(rig chase cockpit free_look target carrot film photo pilot)
     capy_settings(cam_${rig} data/cameras.json ${rig})
 endforeach()
-capy_settings(site_center data/pois.json theaters 0 center)
-capy_settings(display data/hud.json)
+capy_settings(morning_settings data/skies/wet-feet.json)
 capy_settings(clipping data/cameras.json range)
 capy_settings(title_mix data/mix.json title)
-capy_settings(sun_data data/presets.json sun)
 find_package(Git REQUIRED)
 execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --verify HEAD
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE commit OUTPUT_STRIP_TRAILING_WHITESPACE)
@@ -204,7 +210,10 @@ if(paths)
     file(GLOB tracked_refs CONFIGURE_DEPENDS LIST_DIRECTORIES FALSE ${paths})
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${tracked_refs})
 endif()
-target_compile_definitions(game PRIVATE GAME_COMMIT="${commit}")
+# A commit changes three labels. Keep the simulation, imported scenery and
+# host translation units reusable when only those labels have changed.
+set_property(SOURCE main.cpp src/ui/flight.cpp src/ui/menu_draw.cpp APPEND
+    PROPERTY COMPILE_DEFINITIONS GAME_COMMIT="${commit}")
 if(NOT GAME_ID)
     set(GAME_ID "${GAME_TITLE}")
 endif()
@@ -232,6 +241,19 @@ engine_stage_photometric(game)
 engine_stage_lobes(game) # Glass, cloth, brushed metal, car paint, skin, eyes and hair. See raster.hpp.
 engine_stage_scatter(game) # Light that spreads under skin at Medium and High.
 engine_stage_contact_shadows(game) # Fine shadows where things touch, at Medium and High. See raster.hpp.
+# The still uses the same vertex and material data as raster. A checkout
+# with the previous renderer keeps the existing camera and PNG capture.
+if(COMMAND engine_stage_path_tracing)
+    file(READ "data/presets.json" presets)
+    string(JSON photo_bounces GET "${presets}" profiles 4 photo_bounces)
+    target_compile_definitions(game PRIVATE CAPY_PHOTO_BOUNCES=${photo_bounces})
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/shaders/path-medium.slang")
+        engine_stage_path_tracing(game MEDIUM "${CMAKE_CURRENT_SOURCE_DIR}/shaders/path-medium.slang")
+        target_compile_definitions(game PRIVATE CAPY_PHOTO_MEDIUM=1)
+    else()
+        engine_stage_path_tracing(game)
+    endif()
+endif()
 engine_stage_ray_shadows(game) # Shadows from rays at High, on Windows cards that can trace.
 engine_stage_reflections(game) # Glossy surfaces at High. See raster.hpp.
 engine_stage_fog(game)
@@ -342,6 +364,11 @@ foreach(model IN LISTS models)
         # clusters of the streamed barracks fail the pinned v2 reader.
         list(REMOVE_ITEM pack_options --stream)
         list(APPEND pack_options --no-virtual-geometry)
+    elseif(model MATCHES "^(tangent|pulp_wagon|zephyr_peel)[.]glb$")
+        # A camera cut can cancel a finer mip while a pilot is still on screen.
+        # These three rigs share identical material maps. Loading them whole lets
+        # Stage share one set and keeps cockpit and chase detail ready together.
+        list(REMOVE_ITEM pack_options --stream)
     endif()
     # Replacing a GLB from an archive can move its modification time backwards.
     file(SHA256 "${source}" digest)
@@ -395,8 +422,13 @@ foreach(font IN LISTS fonts)
         DEPENDS "${font}" COMMENT "Copying fonts/${name}" VERBATIM)
     list(APPEND files "${content}/fonts/${name}")
 endforeach()
-# Every .wav, .ogg and .mp3 in sounds/ and its folders. main.cpp plays them by name. See docs/sound.md.
+# Stage only runtime sounds. The film carries its own mix.
 file(GLOB_RECURSE sounds CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "sounds/*.wav" "sounds/*.ogg" "sounds/*.mp3")
+include(src/sound/content.cmake)
+foreach(sound IN LISTS film_sources)
+    # Clear copies from a previous Windows package in this build tree.
+    file(REMOVE "${content}/${sound}")
+endforeach()
 foreach(sound IN LISTS sounds)
     add_custom_command(OUTPUT "${content}/${sound}"
         COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/${sound}" "${content}/${sound}"
@@ -405,7 +437,6 @@ foreach(sound IN LISTS sounds)
 endforeach()
 include(src/world/content.cmake)
 include(src/ui/content.cmake)
-include(src/sound/content.cmake)
 include(src/film/content.cmake)
 add_custom_target(content DEPENDS ${files})
 add_dependencies(game content)

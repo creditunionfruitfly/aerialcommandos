@@ -1,0 +1,5 @@
+source: USDA National Agriculture Imagery Program via USGS, source and class palette in data/world/lakefront.json
+tool: tools/map/eola.py using GDAL and PROJ
+date: "2026-12-29"
+license: US-public-data
+role: world

@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { strict as assert } from 'node:assert'
+import { checkPhoto } from './photo.mjs'
 import { fileURLToPath } from 'node:url'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
@@ -26,7 +27,9 @@ const check=dev('check','check',windows?'--all':'--web','--out',join(folder,'che
 for(const target of targets) {
   console.log(target,check.players[target].screenshot)
   const flights=['tests/flights/loofah.json','tests/flights/shoulder.json','tests/flights/skyway.json']
-  if(JSON.parse(readFileSync('data/flags.json')).defaults.campaign)flights.push(
+  const flags=JSON.parse(readFileSync('data/flags.json')).defaults
+  if(flags.photo&&flags.path_tracing)flights.push('tests/flights/photo.json')
+  if(flags.campaign)flights.push(
     'tests/flights/opening.json','tests/flights/briefing.json','tests/flights/briefing-skip.json',
     'tests/flights/vitamins.json','tests/flights/retry.json','tests/flights/wakes.json','tests/replay/wet-feet.json')
   for(const flight of flights) {
@@ -39,6 +42,7 @@ for(const target of targets) {
       const name=shot.name??shot.shot??basename(shot.screenshot,'.png')
       const image=shot.screenshot??shot.png
       console.log(name,image)
+      assert.equal(shot.game?.viewReady,true,'Captured before rendering was ready at '+id+'/'+name)
       assert.equal(shot.game?.guesses,0,'Camera discontinuity at '+name)
       assert.equal(shot.game?.misses,0,'Streaming failure at '+name)
       const master=resolve('tests','approved',target,id,name+'.png')
@@ -46,6 +50,26 @@ for(const target of targets) {
       else console.log('Pending visual approval',master)
     }
     const moments=Object.fromEntries(list.map(s=>[s.name,s.game]))
+    if(id==='loofah')assert.equal(moments.level.visibleTankers,0)
+    if(['briefing','briefing-skip','wakes','retry','wet-feet'].includes(id)) {
+      for(const {game,name} of list)assert.equal(game.visibleTankers,1,'Juice Box at '+id+'/'+name)
+    }
+    if(id==='photo')checkPhoto(moments,target)
+    if(id==='skyway') {
+      const map=JSON.parse(readFileSync('data/pois.json'))
+      const limit=JSON.parse(readFileSync('data/measurement.json')).route_tolerance_m
+      const home=map.theaters.find(t=>t.id==='fort-loofah').center
+      const bridge=map.pois.find(p=>p.id==='sunshine-skyway')
+      for(const [name,point] of [['skyway',bridge],['loofah',home]]) {
+        const {position:[x,,z],range,acceptedTile}=moments[name]
+        const offset=Math.hypot(x-(point.east_m-home.east_m),z+(point.north_m-home.north_m))
+        console.log(name,offset.toFixed(1)+' m from pin, last accepted tile',acceptedTile)
+        assert.equal(range,false)
+        assert.ok(offset<=limit,'Missed '+name+' by '+offset.toFixed(1)+' m')
+        assert.ok(acceptedTile,'Missing verified grid at '+name)
+      }
+      assert.ok(moments.loofah.tileRevision>moments.skyway.tileRevision,'No tiles accepted on return leg')
+    }
     if(id==='shoulder') {
       for(const name of ['shoulder','return','jaw','clear','bank']) assert.match(moments[name].camera,/Cockpit/)
       for(const name of ['before','chin','after','portrait']) assert.match(moments[name].camera,/Pilot/)
@@ -70,6 +94,13 @@ for(const target of targets) {
       assert.equal(moments.answer.cheeks,1)
       assert.equal(moments.salute.scene,'B03_Name')
       assert.equal(moments.runway.mode,'easy')
+      // Marmalade adds a smaller span than Tangent and the Juice Box.
+      // The distant reserve pool stays out of both poses.
+      if(moments.runway.aircraft==='Tangent')for(const shot of ['steps','answer','salute']) {
+        const flight=moments.runway.poseSpanBytes
+        const colonel=moments[shot].poseSpanBytes-flight
+        assert.ok(colonel>0&&colonel<flight,'Unexpected pose range at '+shot)
+      }
     }
     if(id==='briefing-skip') {
       assert.equal(moments.short.mode,'briefing')
@@ -84,6 +115,7 @@ for(const target of targets) {
       assert.ok(moments.clear.ticks>moments.across.ticks)
     }
     if(id==='wet-feet') {
+      assert.ok(moments.runway.grounded&&moments.runway.speed_mps>0)
       assert.equal(moments.debrief.result,1,'The mission did not complete')
       assert.equal(moments.debrief.pops,3)
       assert.equal(moments.debrief.medals,3)

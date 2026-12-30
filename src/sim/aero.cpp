@@ -147,7 +147,7 @@ Trim trim(Jet jet, double speed, double height) {
     for (int i = 0; i < 48; ++i) {
         const double a = (low + high) * .5;
         const double e = elevatorFor(a, 0, 0);
-        auto c = fit(a, 0, {}, {e});
+        auto c = fit(a, 0, glm::dvec3(0.), {e});
         c.drag += dragRise(speed / outside.soundSpeed);
         const double thrust = qS * c.drag / std::cos(a);
         result = {a, e / model.controlScale, thrust / model.weight(), c};

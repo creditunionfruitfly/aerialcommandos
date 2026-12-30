@@ -2,6 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+import {runInNewContext} from 'node:vm'
+import {record,report,checkFilm} from '../tools/qa/briefing.mjs'
 import {FilmScreen} from '../src/film/video.mjs'
 import {sets,tracks,captions,speech,edit} from '../tools/film/cut.mjs'
 
@@ -10,6 +12,26 @@ const json=path=>JSON.parse(read(path))
 const timeline=json('data/art/opening-tracks.json')
 const stage=json('data/art/previs.json')
 const screen=json('data/cinema.json').screen
+
+test('The full film fits the playtest transfer budget at the delivery bitrate',()=>{
+  const plan=json('data/art/opening.json')
+  const delivery=json('data/delivery.json')
+  assert.deepEqual(plan.delivery,[screen.width,screen.height])
+  assert.equal(plan.end/plan.fps,screen.seconds)
+  assert.ok(delivery.video_kbps<=delivery.max_kbps)
+  assert.ok((delivery.video_kbps+delivery.audio_kbps)*1000*screen.seconds/8<delivery.maximum_bytes)
+  assert.ok(screen.seconds-screen.title_s<=delivery.proof_seconds)
+  assert.equal(json('data/audio/opening.json').seconds,screen.seconds)
+})
+
+// CPU CI reads LFS pointers. Packaging also verifies the downloaded bytes.
+function assetDigest(filename) {
+  const payload=readFileSync(filename)
+  const pointer=/^version https:\/\/git-lfs\.github\.com\/spec\/v1\r?\noid sha256:([a-f0-9]{64})\r?\nsize \d+\s*$/.exec(payload.subarray(0,256).toString())
+  if(pointer)return pointer[1]
+  if(filename.endsWith('.mp4'))assert.equal(payload.toString('ascii',4,8),'ftyp')
+  return createHash('sha256').update(payload).digest('hex')
+}
 
 test('Only the reviewed cut can ship in a production build',()=>{
   const release=json('data/film-release.json')
@@ -24,6 +46,25 @@ test('Only the reviewed cut can ship in a production build',()=>{
   assert.equal(master.frameCount,plan.end)
   assert.equal(master.frames.length,plan.end)
   assert.equal(master.fps,plan.fps)
+  assert.deepEqual(master.shots,plan.markers)
+  assert.equal(master.render.engine,'CYCLES')
+  assert.equal(master.render.denoise,true)
+  assert.ok(master.render.samples>=plan.render.samples)
+  assert.deepEqual(master.master.target,plan.master)
+  assert.equal(master.sceneSha256,assetDigest('film/bath-times-over.blend'))
+  assert.deepEqual(master.lenses,json('data/art/lenses.json').cuts)
+  let next=1
+  for(const unit of master.renderUnits){
+    const name=Object.keys(timeline.sets).find(key=>unit.scene==='opening-'+key+'.blend')
+    assert.ok(name,unit.scene)
+    assert.equal(unit.first,next)
+    assert.ok(Number.isInteger(unit.last)&&unit.last>=unit.first)
+    const {first,last}=timeline.sets[name]
+    assert.ok(first<=unit.first&&unit.last<=last)
+    assert.match(unit.sha256,/^[a-f0-9]{64}$/)
+    next=unit.last+1
+  }
+  assert.equal(next,plan.end+1)
   assert.equal(master.frameCount,screen.seconds*master.fps)
   assert.deepEqual(master.delivery.size,[screen.width,screen.height])
   for(const [i,[frame,linear,graded]] of master.frames.entries()) {
@@ -31,10 +72,14 @@ test('Only the reviewed cut can ship in a production build',()=>{
     assert.match(linear,/^[a-f0-9]{64}$/)
     assert.match(graded,/^[a-f0-9]{64}$/)
   }
-  const movie=readFileSync('film/out/bath-times-over.mp4')
-  const pointer=/^version https:\/\/git-lfs.github.com\/spec\/v1\r?\noid sha256:([a-f0-9]{64})\r?\nsize \d+\s*$/.exec(movie.subarray(0,256).toString())
-  if(!pointer)assert.equal(movie.toString('ascii',4,8),'ftyp')
-  assert.equal(release.sha256,pointer?.[1]??createHash('sha256').update(movie).digest('hex'))
+  const stills=json('data/art/screening.json').stills
+  assert.deepEqual(Object.keys(stills),Object.keys(plan.markers))
+  for(const [name,f] of Object.entries(stills)){
+    const [start,end]=plan.markers[name]
+    assert.ok(f>=start&&f<=end,name)
+    assert.equal(assetDigest('film/storyboard/'+name+'.png'),master.frames[f-1][2],name)
+  }
+  assert.equal(release.sha256,assetDigest('film/out/bath-times-over.mp4'))
 })
 
 test('Ten camera moves and all visible sets occupy one 24 fps cut',()=>{
@@ -104,14 +149,73 @@ class Element extends EventTarget {
   remove(){this.removed=true}
   removeAttribute(name){delete this[name]}
   play(){return Promise.resolve()}
+  focus(){this.focused=true}
   pause(){this.paused=true}
   load(){this.reset=true}
   emit(type){this.dispatchEvent(new Event(type))}
 }
 
+const labels=json('data/strings.json')
+class Document extends EventTarget {
+  body=new Element()
+  createElement(kind) {
+    const element=new Element()
+    if(kind==='video'&&this.play)element.play=this.play
+    return element
+  }
+  get leader(){return this.body.children.find(row=>row.id==='film-leader'&&!row.removed)}
+  press(key,repeat=false) {
+    return this.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key,repeat}))
+  }
+}
+
+test('Unsupported streaming falls back before playback and never replays a line on a late error',async t=>{
+  const dom=new Document()
+  let source
+  const revoked=[]
+  dom.defaultView={
+    location:{protocol:'https:'},ManagedMediaSource:class {},
+    MediaSource:class extends EventTarget{constructor(){super();source=this}},
+    URL:{createObjectURL:()=> 'blob:local',revokeObjectURL:s=>revoked.push(s)}
+  }
+  t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}))
+  t.mock.method(console,'warn',()=>{})
+  const film=new FilmScreen(dom,labels,{sha256:'reviewed'})
+  film.play(.6,true)
+  assert.equal(film.movie.src,'blob:local')
+  source.dispatchEvent(new Event('sourceopen'))
+  await new Promise(done=>setImmediate(done))
+  assert.equal(film.movie.src,'./bath-times-over.mp4')
+  assert.equal(film.movie.volume,.6)
+  assert.equal(film.movie.children[0].track.mode,'showing')
+  assert.deepEqual(revoked,['blob:local'])
+  dom.play=async()=>{throw new DOMException('Click to play','NotAllowedError')}
+  film.play(.6,true)
+  await new Promise(done=>setImmediate(done))
+  assert.equal(film.state,'blocked')
+  const prompt=dom.leader
+  source.dispatchEvent(new Event('sourceopen'))
+  await new Promise(done=>setImmediate(done))
+  assert.ok(prompt.removed)
+  assert.equal(film.movie.src,'./bath-times-over.mp4')
+  assert.equal(film.state,'blocked')
+  assert.ok(dom.leader)
+  delete dom.play
+  film.play(.6,true)
+  const shown=film.movie
+  shown.emit('playing')
+  shown.currentTime=1
+  source.dispatchEvent(new Event('sourceopen'))
+  await new Promise(done=>setImmediate(done))
+  assert.equal(film.state,'error')
+  assert.equal(film.movie,shown)
+  film.stop()
+  assert.deepEqual(revoked,['blob:local','blob:local','blob:local'])
+})
+
 test('A failed decoder releases the screen and cannot stop a fresh showing',async()=>{
-  const body=new Element()
-  const film=new FilmScreen({body,createElement:()=>new Element()})
+  const dom=new Document(),body=dom.body
+  const film=new FilmScreen(dom,labels)
   assert.equal(body.children.length,0)
   film.play(.8,true)
   const first=film.movie
@@ -119,6 +223,8 @@ test('A failed decoder releases the screen and cannot stop a fresh showing',asyn
   assert.equal(first.children[0].track.mode,'showing')
   first.currentTime=38
   first.emit('playing')
+  assert.equal(dom.leader,undefined)
+  assert.ok(dom.press('Enter'))
   assert.equal(film.time(),38)
   film.skip(.6)
   assert.match(film.notch.textContent,/60%/)
@@ -139,4 +245,181 @@ test('A failed decoder releases the screen and cannot stop a fresh showing',asyn
   assert.equal(film.movie,null)
   assert.equal(film.notch,null)
   assert.equal(film.state,'idle')
+})
+
+test('A failed packaged decoder gets one fresh read on selection, with no automatic download',()=>{
+  for(const protocol of ['capy:','https:','http:']){
+    const dom=new Document()
+    dom.location={protocol}
+    const screen=new FilmScreen(dom,labels)
+    const src='./bath-times-over.mp4'
+    screen.play(.6,true)
+    const first=screen.movie
+    assert.equal(first.src,src)
+    first.emit('error')
+    assert.equal(screen.movie,first)
+    for(const n of [1,2]){
+      screen.stop()
+      assert.equal(screen.movie,null)
+      screen.play(.6,true)
+      assert.equal(screen.movie.src,protocol==='capy:'?src+'?retry='+n:src)
+      assert.equal(screen.movie.children[0].src,'./bath-times-over.en.vtt')
+      if(n===1)screen.movie.emit('error')
+    }
+    first.emit('error') // Late signal from the old decoder.
+    screen.movie.emit('ended')
+    screen.play(.6,true)
+    assert.equal(screen.movie.src,src)
+    screen.stop() // Ordinary skip.
+    screen.play(.6,true)
+    assert.equal(screen.movie.src,src)
+    screen.movie.children[0].emit('error')
+    screen.play(.6,true)
+    assert.equal(screen.movie.src,src)
+    screen.stop()
+  }
+})
+
+test('Autoplay retries in a gesture, keeps captions and leaves other keys for skip',async()=>{
+  const dom=new Document()
+  const denied=new DOMException('Needs a gesture','NotAllowedError')
+  let attempts=0
+  dom.play=()=>++attempts<3?Promise.reject(denied):Promise.resolve()
+  const film=new FilmScreen(dom,labels)
+  film.play(.6,true)
+  const movie=film.movie
+  const [,status,button]=dom.leader.children
+  assert.equal(status.textContent,labels['opening.loading'])
+  assert.ok(button.hidden&&dom.press('Enter'))
+  await Promise.resolve()
+  assert.equal(film.time(),-3)
+  assert.equal(status.textContent,labels['opening.retry'])
+  assert.equal(button['aria-describedby'],status.id)
+  assert.ok(button.focused&&!button.hidden)
+  assert.ok(dom.press('q'))
+  film.skip(.35)
+  assert.match(film.notch.textContent,/35%/)
+  dom.press('Enter',true)
+  assert.equal(attempts,1)
+  assert.equal(dom.press('Enter'),false)
+  assert.equal(attempts,2)
+  await Promise.resolve()
+  assert.equal(film.time(),-3)
+  button.emit('click')
+  assert.equal(attempts,3)
+  assert.equal(film.movie,movie)
+  assert.equal(movie.volume,.6)
+  assert.equal(movie.children[0].track.mode,'showing')
+  assert.ok(button.hidden&&dom.press('Enter'))
+  movie.emit('playing')
+  assert.equal(dom.leader,undefined)
+  assert.equal(film.time(),0)
+  assert.ok(dom.press('Enter'))
+  film.stop()
+})
+
+test('Skip during the permission prompt cleans up and real decoder errors still exit',async()=>{
+  const dom=new Document(),film=new FilmScreen(dom,labels)
+  dom.play=()=>{throw new DOMException('Needs a gesture','NotAllowedError')}
+  film.play(0,false)
+  assert.ok(film.movie.muted)
+  assert.equal(dom.leader.children[1].textContent,labels['opening.muted'])
+  assert.equal(film.time(),-3)
+  film.stop()
+  assert.equal(dom.leader,undefined)
+  assert.ok(dom.press('Enter'))
+  dom.play=()=>Promise.reject(new DOMException('No decoder','NotSupportedError'))
+  film.play(.5,true)
+  await Promise.resolve()
+  assert.equal(film.time(),-1)
+  assert.equal(dom.leader,undefined)
+  assert.ok(dom.press('Enter'))
+  film.stop()
+})
+
+
+test('Screening clocks include startup, repeated waits and the actual end before motion',()=>{
+  const media=[
+    {kind:'attached',at:10,codec:'probably'},
+    {kind:'waiting',at:15,seconds:0},{kind:'playing',at:155},
+    {kind:'waiting',at:2000,seconds:1.8},{kind:'waiting',at:2110,seconds:1.8},
+    {kind:'playing',at:4800},{kind:'ended',at:93000},{kind:'removed',at:93030,progress:0}
+  ]
+  const states=[{label:'preflight',seconds:0,at:93040},{label:'B01_Step',seconds:0,at:93110},
+    {label:'B01_Step',seconds:.01,at:93420}]
+  const {film}=report({rows:[],states,media})
+  checkFilm(film,'ended')
+  assert.throws(()=>checkFilm(film,'skipped'))
+  assert.equal(film.firstB01Ms,93420)
+  assert.equal(film.handoffMs,420)
+  assert.equal(film.playingMs,155)
+  assert.equal(film.endedMs,93000)
+  assert.equal(film.skippedMs,null)
+  assert.equal(film.waitingMs,2940)
+  assert.deepEqual(film.waits.map(w=>w.durationMs),[140,2800])
+})
+
+test('The skip probe only accepts explicit lack of codec support or a completed hold',()=>{
+  const states=[{label:'B01_Step',at:1500,seconds:.01}]
+  const result=(...media)=>report({rows:[],states,media}).film
+  const attach={kind:'attached',at:0,codec:''},failed={kind:'error',at:2,code:4}
+  const removed={kind:'removed',at:1000,progress:96},hold={kind:'holding',at:15}
+  const unsupported=result(attach,failed,removed)
+  assert.equal(unsupported.outcome,'no-codec')
+  checkFilm(unsupported,'skipped')
+  assert.throws(()=>checkFilm(unsupported,'ended'))
+  checkFilm(result(),'absent')
+  for(const bad of [result(),result(attach,removed),result(attach,hold,{...removed,progress:4}),
+    result(attach,{kind:'playing',at:1},failed,removed),result({...attach,codec:'probably'},failed,removed),
+    result(attach,hold,{...failed,code:3},removed),result(attach,{...failed,code:2},removed),
+    result(attach,{kind:'caption-error',at:2},removed)]){
+    assert.throws(()=>checkFilm(bad,'skipped'))
+    assert.throws(()=>checkFilm(bad,'ended'))
+  }
+})
+
+test('The standalone browser probe sees the skip even when the movie leaves between snapshots',async()=>{
+  let clock=0,changes,done=false
+  const subscriptions=new Map(),body={}
+  const document={body,addEventListener:(kind,f)=>subscriptions.set(kind,f),
+    removeEventListener:(kind,f)=>{if(subscriptions.get(kind)===f)subscriptions.delete(kind)}}
+  class Observer {
+    constructor(f){changes=f}
+    observe(){}
+    disconnect(){done=true}
+  }
+  const movie={id:'opening-film',currentTime:0,canPlayType:()=>'probably'}
+  const badge={id:'film-skip',textContent:'Hold a key to skip'}
+  const game={frames:0,state:'playing',resolution:{},async snapshot(){
+    return {game:clock<1100?{mode:'opening'}:clock===1100?
+      {mode:'briefing',scene:'B01_Step',sceneSeconds:.02}:{mode:'easy',viewReady:true}}
+  }}
+  const ticks=[0,10,20,1000,1020,1100,2200,2210]
+  const requestAnimationFrame=callback=>queueMicrotask(()=>{
+    clock=ticks.shift()
+    assert.notEqual(clock,undefined)
+    game.frames++
+    if(clock===10){
+      changes([{target:body,addedNodes:[movie,badge],removedNodes:[]}])
+      subscriptions.get('waiting')({type:'waiting',target:movie})
+    }
+    if(clock===20||clock===1000){
+      badge.textContent=clock===20?'Skip   2%':'Skip   98%'
+      changes([{target:badge}])
+    }
+    if(clock===1020)changes([{target:body,addedNodes:[],removedNodes:[badge,movie]}])
+    callback(clock)
+  })
+  // Safari receives just the source of each function, without module imports.
+  const probe=runInNewContext('('+record.toString()+')',{document,MutationObserver:Observer,
+    game,requestAnimationFrame,performance:{now:()=>clock},navigator:{},innerWidth:1440,innerHeight:900,devicePixelRatio:2})
+  const samples=await probe({probeMs:1100,flightMs:10})
+  const {film}=runInNewContext('('+report.toString()+')')(samples)
+  checkFilm(film,'skipped')
+  assert.equal(film.holdingMs,20)
+  assert.equal(film.skippedMs,1020)
+  assert.equal(film.waitingMs,1010)
+  assert.equal(film.handoffMs,80)
+  assert.equal(subscriptions.size,0)
+  assert.ok(done)
 })

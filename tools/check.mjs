@@ -47,11 +47,12 @@ export function checkContent(names) {
 
 if (import.meta.main) {
   const names = files()
+  let rendererFiles
   const checks = [
     ['JSON and data sources', () => checkJson(names)],
     ['Provenance and licenses', () => checkAssets(names)],
-    ['Fork patch log', checkPatches],
-    ['Markdown files and anchors', () => checkLinks(names, JSON.parse(read('raysynapse.json')).renderer.revision)],
+    ['Fork patch log', () => { rendererFiles = checkPatches() }],
+    ['Markdown files and anchors', () => checkLinks(names, rendererFiles)],
     ['Product text and filenames', () => checkContent(names)],
     ['Role sign-offs', () => {
       if (read(templatePath).replaceAll('\r\n', '\n') !== template()) throw Error('Run pnpm pr:template and commit the result')

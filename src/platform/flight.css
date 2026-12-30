@@ -33,6 +33,32 @@ body[data-phase="flight"] #view { cursor:none; }
   color: #fff7e4;
   font-family: sans-serif;
 }
+#film-leader {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 5vw;
+  color: #fff7e4;
+  background: radial-gradient(ellipse at 50% 45%, #102d41, #030b12 80%);
+  font: 500 1rem/1.5 system-ui, sans-serif;
+}
+#film-leader strong {
+  font: italic 800 clamp(1.4rem, 4.5vw, 3rem)/1.2 system-ui, sans-serif;
+}
+#film-leader button {
+  padding: .65em 2em;
+  background: #ffb340;
+  color: #06182e;
+  border: 0;
+  border-radius: .3em;
+  font: 700 1rem/1.5 system-ui, sans-serif;
+  cursor: pointer;
+}
+#film-leader button:focus { outline: 3px solid #fff7e4; outline-offset: 4px; }
 #film-skip {
   position: fixed;
   right: 3vw;

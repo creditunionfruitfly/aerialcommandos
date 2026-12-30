@@ -27,7 +27,37 @@
     "tractor_size": [4.87, 1.36, 2.2], "tractor_hub_m": 0.46, "wheel_thickness_m": 0.31,
     "marker_tall_m": 17, "marker_pitch_m": 93, "marker_radius_m": 0.17,
     "roof_box_m": [5, 1.88, 6.5], "eave_shafts": 4, "aircon_pitch_m": 11.3,
-    "tree_line": [366, 0, 650], "tree_pitch_m": 24, "tree_count": 14,
-    "outer_shore_m": 43, "cluster_spread_m": 31, "cluster_min": 4, "cluster_max": 14
+    "tree_line": [366, 0, 650], "tree_pitch_m": 24, "tree_count": 14
+  },
+  "apron": {
+    "_source": "Original design values in metres. Weathered concrete bays with a clear tow route from each orange door, paired service tracks, numbered turn squares, drainage and standing strips. Design sized for recognition in the 320 m departure view.",
+    "joint_m": 11.6, "pad_shade": 0.122, "weather": 0.21, "weather_span_m": 49,
+    "border_m": 11.2, "curb_shade": 0.38, "tow_lane_m": 9.1, "rubber_mix": 0.24,
+    "turn_radius_m": 37, "skid_width_m": 0.54, "skid_tracks": 4, "tow_spacing_m": 22.8,
+    "drain_width_m": 0.92, "drain_step_m": 44, "drain_length_m": 14.2,
+    "drain_inset_m": 9.7, "center_inset_m": 16, "side_width_m": 0.81,
+    "stand_east_m": 213, "stand_radius_m": 24, "stand_column_m": 41, "stand_swath_m": 48,
+    "box_width_m": 17.5, "box_depth_m": 20.4, "box_mark_m": 1.16, "box_inset_m": 3.8,
+    "turn_square": [187,0,-573], "turn_square_m": 29, "field_id_width_m": 12, "field_id_height_m": 18,
+    "field_id_stroke_m": 2.55, "hatch_interval_m": 4.8, "hatch_width_m": 1.4,
+    "empty_bay": [215,0,309], "landing_square_m": 72, "landing_ring_m": 28, "landing_bar_m": 17,
+    "landing_stroke_m": 2.15, "landing_steps": 52,
+    "turns": 22, "paint_lift_m": 0.008, "seal": [0.132, 0.139, 0.131], "worn": [0.244, 0.232, 0.184],
+    "sun": [0.924,0.681,0.119], "drain": [0.101,0.109,0.112], "dashes_m": 18.8
+  },
+  "cladding": {
+    "_source": "Original hi-vis shutters and pale pressed metal for four aircraft sheds. Design dimensions in metres, material values in linear color. The small radio dish is invented scenery.",
+    "size_px": 256, "sheet_m": 8, "ribs": 23, "crest": 0.34, "edge": 0.16, "slope": 0.61,
+    "screw_pitch": 4, "screw_radius": 0.072, "join_width": 0.018, "screw_tint": 0.38,
+    "spangle": 0.137, "streak": 0.104, "fold_shade": 0.134, "occlusion": 0.71, "fresh": 0.89, "matte": 0.68,
+    "sheet_roughness": 0.57, "metallic": 0.34, "steel_gain": 0.73, "roof_wear": 0.16,
+    "lights": [0.152, 0.299, 0.342], "hoist": [0.798, 0.483, 0.044],
+    "skylight_panel": 3, "skylight_count": 4, "skylight_span_m": 12.7, "skylight_step_m": 16.9,
+    "skylight_lift_m": 0.27, "skylight_band": 0.512,
+    "rail_height_m": 3.1, "stiffener_m": 0.24, "shutter_sill_m": 3.1, "truss_steps": 6,
+    "bollard_m": 1.56, "bollard_radius_m": 0.27, "bollard_count": 4, "bollard_gap_m": 2.15,
+    "dish": [-243, 0, -909], "dish_radius_m": 7.6, "dish_height_m": 10.5, "dish_depth_m": 1.76,
+    "dish_lean": [0.381, 0.652, -0.656], "dish_rings": 6, "dish_sides": 24, "collar_m": 2.22,
+    "feed_m": 5.1, "feed_radius_m": 0.62, "strut_m": 0.118, "struts": 3
   }
 }

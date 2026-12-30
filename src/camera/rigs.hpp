@@ -1,5 +1,6 @@
 #pragma once
 #include "moves.hpp"
+#include "art/round.hpp"
 #include "clipping.hpp"
 #include "rig_view.hpp"
 #include "loofah.hpp"
@@ -19,32 +20,54 @@
 namespace flight_camera {
 namespace cam = engine::camera;
 enum class View { chase, cockpit, portrait, free, target, carrot, film, photo };
+// The director sees the same point and the same time as the drawn model.
+// Set these after placing any local camera in the aircraft's world frame.
+inline void followJet(cam::State& state,const sim::State& jet) {
+    state.sight=jet.position;
+    state.jumps=jet.discontinuities;
+#ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
+    state.sightVelocity=jet.velocity;
+#endif
+}
 inline cam::State pilot(const sim::State& jet) {
     const auto lens=cam::Lens{.focal=cam_pilot::lens_mm}.fov(glm::radians(rig_view::pilot_fov));
     auto s=cam::within(jetPose(jet),cam::look(rig_view::pilot,rig_view::pilot_aim,lens));
-    s.sight=jet.position;
+    followJet(s,jet);
     return s;
 }
 
 class Rigs {
     float bank{};
+    struct Steering {
+        int slot{-1}, ticks{};
+        glm::vec3 velocity{0.f};
+    } last;
   public:
     cam::Director cameras;
     View view=View::chase;
-    glm::vec2 glance{};
+    glm::vec2 glance{0.f};
     bool track{}, ride{}, looking{};
     unsigned guesses{};
+    float lag{}; // Time between the displayed pose and the last completed tick.
+
+    void beforeTick(const sim::Encounter& fight) {
+        last.slot=fight.hud.ride;
+        if(last.slot<0)return;
+        const auto& round=fight.shots[std::size_t(last.slot)];
+        last.ticks=round.ticks;
+        last.velocity=round.velocity;
+    }
 
     Rigs() {
         cameras.nearClip=clipping::near_m;
         cameras.farClip=clipping::far_m;
     }
     void reset() {
-        bank=0; glance={}; track=ride=looking=false; cameras.cut();
+        bank=lag=0; last={}; glance=glm::vec2(0.f); track=ride=looking=false; cameras.cut();
     }
     void cycle() {
         view=view==View::chase?View::cockpit:view==View::cockpit?View::portrait:View::chase;
-        glance={};
+        glance=glm::vec2(0.f);
     }
     void offer(const sim::State& jet,const sim::Encounter& fight,float dt,float fov,bool steady,bool cinema) {
         using namespace rig_view;
@@ -57,7 +80,7 @@ class Rigs {
         const auto eye=jet.position-line*(chase_back_m+speed*chase_extra_m)+up*(chase_up_m+chase_up_speed_m*speed);
         bank=std::lerp(bank,std::sin(jet.bank)*chase_bank,1-std::exp(-chase_response*dt));
         auto chase=cam::look(eye,jet.position+up*chase_aim_m,lens.fov(glm::radians(lookAngle)),steady?0.f:bank);
-        chase.sight=jet.position;
+        followJet(chase,jet);
         chase.focus=jet.position;
         cam::State base=chase;
         if(view==View::chase) {
@@ -67,7 +90,7 @@ class Rigs {
             if(!steady) seat.y-=lean_m*std::tanh(jet.load-1);
             base=cam::within(jetPose(jet),cam::look(seat,shoulder_aim,lens.fov(glm::radians(fov))));
             if(steady)base.roll=0;
-            base.sight=jet.position;
+            followJet(base,jet);
             base.focus=jet.position+line*high_speed;
             cameras.offer(view,base,{int(cam_cockpit::priority),cam_cockpit::blend_s,cam_cockpit::blend_s,"Cockpit"});
         } else {
@@ -90,15 +113,28 @@ class Rigs {
             const auto sight=glm::normalize(path);
             auto target=cam::look(jet.position-sight*target_back_m+up*target_up_m,
                                   jet.position+path*.5f,chase.lens);
-            target.sight=jet.position;
+            followJet(target,jet);
             cameras.offer(View::target,target,{int(cam_target::priority),cam_target::blend_s,cam_target::blend_s,"Target"});
         }
         if(ride && fight.hud.ride>=0) {
             const auto& m=fight.shots[std::size_t(fight.hud.ride)];
             if(m.active && glm::length(m.velocity)>distance_tolerance_m) {
-                auto carrot=cam::look(m.position-glm::normalize(m.velocity)*ride_back_m+up*ride_up_m,
-                                      m.position+up*ride_up_m,chase.lens);
-                carrot.sight=m.position;
+                const auto pose=art::roundAt(m,jetPose(jet),lag);
+                // A held Z can precede launch. Stay on the aircraft until the
+                // store has cleared its sling and is following its own path.
+                if(pose.age<fruit_art::launch_s)return;
+                const auto at=pose.position+up*ride_up_m;
+                auto carrot=cam::look(at-glm::normalize(m.velocity)*ride_back_m,at,chase.lens);
+                carrot.sight=pose.position;
+                carrot.jumps=std::uint64_t(fight.hud.ride)+1;
+#ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
+                // Each steering velocity covers one whole tick. Estimate the
+                // tangent at the displayed fraction from the two midpoints.
+                auto tangent=m.velocity;
+                if(last.slot==fight.hud.ride&&m.ticks==last.ticks+1)
+                    tangent+=(m.velocity-last.velocity)*(.5f-lag/sim::tick);
+                carrot.sightVelocity=tangent;
+#endif
                 cameras.offer(View::carrot,carrot,{int(cam_carrot::priority),cam_carrot::enter_s,
                                                   cam_carrot::leave_s,"Carrot"});
             }

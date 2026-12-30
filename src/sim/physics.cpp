@@ -159,14 +159,16 @@ bool onStrip(const State& s, const Environment& env) {
 }
 
 void rescue(State& s) {
+    ++s.discontinuities;
     s.bailed = true;
     s.grounded = s.landing = s.stall = false;
     s.speed = s.load = s.mach = 0;
-    s.velocity = {};
-    s.body.velocity = s.body.rates = {};
+    s.velocity = glm::vec3(0.f);
+    s.body.velocity = s.body.rates = glm::dvec3(0.);
 }
 
 void rebound(State& s, float surface) {
+    ++s.discontinuities;
     s.position.y = surface + easy::clearance_m;
     s.body.remainder.y = 0;
     s.bank = 0;
@@ -191,7 +193,7 @@ void contact(State& s, const Environment& env) {
         s.body.remainder.y = 0;
         s.velocity.y = 0;
         s.body.velocity.y = 0;
-        s.body.rates = {};
+        s.body.rates = glm::dvec3(0.);
         s.grounded = s.landed = true;
         s.body.departing = s.landing = false;
         s.climb = 0;
@@ -283,6 +285,7 @@ void turnAway(State& s, glm::vec3 previous, const Environment& env) {
     const auto offset = runway::center - env.runwayCenter;
     const auto end = s.position + offset + forward(s.heading, s.pitch) * h::obstacle_nose_m;
     if (!env.obstacle(previous + offset, end, h::obstacle_radius_m)) return;
+    ++s.discontinuities;
     s.position = previous;
     s.heading = std::remainder(s.heading + std::numbers::pi_v<float>, 2 * std::numbers::pi_v<float>);
     s.climb = static_cast<float>(h::easy_recovery_pitch_deg * rad);
@@ -348,7 +351,7 @@ void initialize(State& s) {
     body.flapTarget = s.flaps;
     if (s.grounded) {
         body.attitude = frames::attitude(s.heading, 0, 0);
-        s.velocity = {};
+        s.velocity = glm::vec3(0.f);
         return;
     }
     s.speed = std::max(s.speed, h::minimum_airflow_mps);
@@ -360,7 +363,7 @@ void initialize(State& s) {
         for (int i = 0; i < 4; ++i) {
             alpha = incidence(std::cos(s.climb), std::cos(s.climb), area, thrust, s.speed, jet,
                               s.flaps, h::limit_alpha_deg * rad);
-            const auto fit = aero::fit(alpha, 0, {}, {aero::elevatorFor(alpha, 0, 0)});
+            const auto fit = aero::fit(alpha, 0, glm::dvec3(0.), {aero::elevatorFor(alpha, 0, 0)});
             thrust = (area * (fit.drag + s.gear * h::gear_drag + s.flaps * h::flap_drag)
                       + jet.weight() * std::sin(s.climb)) / std::cos(alpha);
         }
@@ -370,7 +373,7 @@ void initialize(State& s) {
     s.elevator = static_cast<float>(aero::elevatorFor(alpha, 0, 0) / jet.controlScale);
     body.velocity = frames::toWorld(frames::attitude(s.heading, s.climb, 0), {s.speed, 0, 0});
     body.attitude = frames::attitude(s.heading, s.climb + alpha, s.bank);
-    observe(s, sample(body, jet, air, {}));
+    observe(s, sample(body, jet, air, glm::dvec3(0.)));
 }
 
 void integrate(State& s, const Input& input, const Environment& env, int subdivisions) {

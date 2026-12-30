@@ -3,7 +3,7 @@
 
 namespace sim::fruit {
 struct Landing {
-    glm::vec3 position{};
+    glm::vec3 position{0.f};
     float seconds{};
     bool valid{};
 };

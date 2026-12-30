@@ -132,7 +132,7 @@ Target guide(State& s, const Input& input, const Environment& env,
             // Leave lift in reserve to arrest a descent. At high altitude or
             // low speed a full bank could otherwise become a descending spiral.
             constexpr double alpha = h::easy_alpha_deg * rad;
-            const double liftLimit = aero::fit(alpha, 0, {}, {aero::elevatorFor(alpha, 0, 0)}).lift;
+            const double liftLimit = aero::fit(alpha, 0, glm::dvec3(0.), {aero::elevatorFor(alpha, 0, 0)}).lift;
             const double available = (liftLimit + h::flap_lift * s.flaps) * pressureArea / jet.weight();
             const double safeBank = std::acos(std::min(1.0, h::turn_reserve_g / std::max(available, 1.0)));
             const double fade = std::clamp((std::abs(s.climb) / rad - h::climb_bank_fade_deg) /

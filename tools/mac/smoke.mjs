@@ -25,9 +25,13 @@ try {
   assert.ok(startup.secure)
   assert.ok(startup.paths.every(url=>/^(?:capy|data|blob):/.test(url)))
   assert.equal(startup.status,'playing')
-  await page.waitForFunction(()=>game.frames>5)
+  // The loading cover can outlive the first few submissions while clouds
+  // finish. Capture the actual menu after the GPU has presented it.
+  await page.locator('#cover').waitFor({state:'hidden',timeout:90000})
   const title = await page.evaluate(()=>game.snapshot())
   assert.equal(title.game.mode,'title')
+  assert.equal(title.game.page,'title')
+  assert.equal(await page.locator('#quality').isVisible(),false)
   const version=await page.evaluate(async()=>(await fetch('./version.json')).json())
   assert.equal(version.commit,title.game.commit,'The app and HUD must agree on the build')
   assert.equal(version.milestone,process.env.EXPECTED_MILESTONE??milestone)

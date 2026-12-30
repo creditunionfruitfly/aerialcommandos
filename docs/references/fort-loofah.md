@@ -41,10 +41,28 @@ Proposed for sound review. A bed of wind on grass and water, the high buzz of in
 | --- | --- | --- | --- |
 | [Aerial view of Lake Okeechobee](https://www.usgs.gov/media/images/aerial-view-lake-okeechobee) | The bank forms a strip of tan and pale vegetation against deep olive open water | Nicholas Aumen, USGS, federal photograph. Reference only | Marsh and water palette. Omit the photographed bloom. |
 | [Lake Okeechobee from above](https://www.usgs.gov/media/images/lake-okeechobee-fl-algal-bloom-july-2016) | Color transitions along the shore | USGS, public domain | Compare light and dark values only |
+| [Hardwood hammock](https://www.nps.gov/ever/learn/nature/hardwoodhammock.htm) | Deep shade under overlapping leaves | National Park Service photo, viewed only | Check the contrast from the base of the trees to the top |
+| [Mahogany Hammock boardwalk](https://www.nps.gov/places/mahogany-hammock.htm) | Layers of leaves and a pale boardwalk meeting a dense green stand | National Park Service photo, viewed only | Compare the varied silhouette of the canopy and legibility of the walkway |
+
+The [field apron](../../src/world/apron.hpp) shows poured concrete bays, numbered stands, a round landing pad and weathered tow lines. The roof and shutter [material](../../src/world/sheet.hpp) shades the folded metal, fasteners and overlaps separately. No logos or real unit identifiers are used.
+
+The [foliage plan](../../data/world/foliage.json) concentrates broadleaf trees in damper soil. An [original leaf atlas](../../src/world/leaf.hpp) supplies the branches, palm leaflets, cropped grass and reed silhouettes. The [sweep grid](../../src/world/grove.hpp) uses the same plan for stems and crowns. A portable test sweeps from the southern approach through the entire runway to the northern approach, including margins beyond the wings.
 
 ## Map data
 
 The island, runway and training apron use the project's original analytic terrain. The surrounding lake and shore use the state map's land cover. Real elevation samples at the training island yield to the runway profile so the airplane and picture share a contact surface.
+
+### Shoreline
+
+The M1 departure view showed one pale ring around the island. Its [profile](../../src/world/bank.hpp) now uses the wind-facing edge, headlands and shelter to vary the breadth of shell banks, darker peat and reed cover. The grass and the lake bed read the same profile. Outside this narrow margin the regional tile supplies the depth again. The [route test](../../tests/world/route.cpp) samples each degree around the island, compares rendered and queried floor heights and checks for variation at the shore and 50 m into the lake.
+
+The shape and sediments here are [original design values](../../data/world/littoral.json). The USGS photographs guide the contrast. The lake has no simulated tides, sediment transport or seasonal plant changes. For review, approach from the south at 165 m, then depart at 320 m and look across both banks. Compare the broken wet margin with the tan vegetation in the first reference.
+
+### Sheltered spring
+
+A timber walk leads across the inlet to a second bath, 632 m west and 1,380 m south of runway center. The opening film takes place before the bus trip. This separate [Fort set](../../data/world/bath.json) echoes its dark basalt, wet gray stone, broad leaves, paper lanterns and warm cedar gallery. The basin is 0.56 m deep. Its surface belongs to the main water grid. The reflection plane follows the same [spring position](../../data/sea/geography.json) during origin shifts.
+
+Look from 4.85 m south of the pool, 1.63 m above the water, toward the middle lantern. Check the shadow on the wet coping, the lanterns in the water and slow steam above it. The jet and trees use solid sweeps. The shelter and boardwalk use simplified solid bounds. Individual plants, lanterns and stones are decorative. Steam is a small group of translucent wisps tied to the match clock. It pauses in Photo mode.
 
 ## Exclusions
 

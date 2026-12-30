@@ -15,6 +15,7 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
     const auto& p=saves.pilot;
     const auto& o=options;
     const auto mode=[&] {adjust(Action::mode,"Flight model",o.controlName());};
+    const auto aircraft=[&] {adjust(Action::aircraft,"Aircraft",Options::plane(o.aircraft));};
     const auto backRow=[&] {add(Action::back,"Back");};
     switch(page) {
         case Page::none: return;
@@ -44,9 +45,10 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             else {
                 if(p.campaign) {
                     add(Action::continueGame,"Continue",p.medals[0]?"Replay Wet Feet":"Wet Feet");
+                    hint=std::string("Continue in the ")+Options::plane(p.campaignJet)+". Settings below apply to New Campaign.";
                     next(Page::confirm,"New Campaign");
                 } else add(Action::newGame,"New Campaign");
-                mode();
+                aircraft(); mode();
                 adjust(Action::difficulty,"Difficulty",Options::challenges[std::size_t(o.difficulty)]);
                 if(p.medals[0]) add(Action::locked,"02    Swan Song","Next playtest");
             }
@@ -61,18 +63,19 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
         case Page::free:
             header="FREE FLIGHT";
             hint="Choose where to start. There are no enemies in Free Flight.";
-            if(saves.ready && p.freeFlight) add(Action::resumeFree,"Resume flight",p.freeMode?"Sim":"Easy");
+            if(saves.ready && p.freeFlight) add(Action::resumeFree,"Resume flight",
+                std::string(Options::plane(p.freeJet))+(p.freeMode?"  /  Sim":"  /  Easy"));
             next(Page::chart,"Florida chart",std::string(::world::places()[std::size_t(destination)].name));
             add(Action::launch,"Air start");
             add(Action::runway,"Take off","Fort Loofah");
             add(Action::approach,"Landing practice","Fort Loofah");
-            mode(); backRow();
+            aircraft(); mode(); backRow();
             break;
         case Page::range:
             header="PRACTICE RANGE";
             hint="The squad waits for your first shot. T selects a target.";
             add(Action::range,"Begin practice","Fort Loofah");
-            mode(); adjust(Action::difficulty,"Difficulty",Options::challenges[std::size_t(o.difficulty)]); backRow();
+            aircraft(); mode(); adjust(Action::difficulty,"Difficulty",Options::challenges[std::size_t(o.difficulty)]); backRow();
             break;
         case Page::chart:
             header="FLORIDA";
@@ -124,9 +127,14 @@ void Menu::populate(const ::game::Saves& saves,const engine::input::Actions& pil
             adjust(Action::fov,"Field of view",integer(o.fov)+" deg");
             adjust(Action::steady,"Reduced effects",toggle(o.steady));
             for(std::size_t i=0;i<o.comfort.size();++i) adjust(Action::comfort,Options::sliders[i],percent(o.comfort[i]),int(i));
-            add(Action::locked,"Path Traced","Requires DXR 1.1");
+            if(photo.canChoose(o.samples(),o.upscale)) {
+                adjust(Action::photoLight,"Path Traced",o.photos.trace?"On in Photo":"Off in Photo");
+                hint="Path Traced works in Photo mode only. 4x MSAA turns off upscaling.";
+            } else {
+                add(Action::locked,"Path Traced",photo.prepared?"Settings conflict":"Unavailable");
+                hint=photo.restriction(o.samples(),o.upscale);
+            }
             backRow();
-            hint="4x MSAA uses full resolution. Enabling it turns off upscaling.";
             break;
         case Page::controls:
             header="CONTROLS";
@@ -186,6 +194,7 @@ void Menu::change(const Row& r,int by,Command& request,engine::input::Actions& p
         case Action::back: request.action=back();return;
         case Action::locked: return;
         case Action::mode: o.mode=o.mode==sim::Mode::easy?sim::Mode::sim:sim::Mode::easy; break;
+        case Action::aircraft: o.aircraft=sim::Jet(cycle(int(o.aircraft),by,int(Options::planes.size())));break;
         case Action::difficulty: o.difficulty=cycle(o.difficulty,by,3);break;
         case Action::metric: o.metric=!o.metric;break;
         case Action::captions: o.captions=!o.captions;break;
@@ -195,6 +204,9 @@ void Menu::change(const Row& r,int by,Command& request,engine::input::Actions& p
         case Action::fov: o.fov=std::clamp(o.fov+choices::zoom_step*float(by),clipping::fov_min_deg,clipping::fov_max_deg);break;
         case Action::slider: slider(o.gains[std::size_t(r.arg)]);break;
         case Action::comfort: slider(o.comfort[std::size_t(r.arg)]);break;
+        case Action::photoLight:
+            if(!photo.toggle(o.photos,true,false,o.samples(),o.upscale))return;
+            break;
         case Action::quality:
             o.quality=cycle(o.quality,by,int(Options::profiles.size()));
             if(o.quality==4) o.upscale=0;

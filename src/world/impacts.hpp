@@ -21,7 +21,7 @@ class Impacts {
     struct Pool;
     std::unique_ptr<Pool> pool_;
     std::vector<Splash> splashes_;
-    glm::vec3 origin_{};
+    glm::vec3 origin_{0.f};
     double seconds_{};
 };
 } // namespace world::sea

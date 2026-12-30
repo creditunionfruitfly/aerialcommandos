@@ -13,7 +13,7 @@
     "gun_radius": 0.158, "gun_length": 1.85, "missile_length": 4.1, "missile_radius": 0.255,
     "peel_length": 3.1, "peel_strip": 0.11, "glob_radius": 0.67,
     "petals": 5, "segments": 12, "spin": 4.3, "shimmer": 0.17, "fruit_roughness": 0.52,
-    "orange_underside": 1.42, "peel_underside": 0.41, "missile_sling": [2.6, -0.76, 0.28], "launch_s": 0.23,
+    "peel_underside": 0.41, "launch_s": 0.23,
     "steam_radius": 1.5, "steam_out": [0.92, -0.26, -2.32], "steam_trail": 20,
     "steam_lift": 2.1, "steam_puffs": 9, "steam_cycle": 0.26, "steam_opacity": 0.25,
     "burst_duration": 1.45, "burst_start": 0.21, "burst_variants": 3, "bits": 74,

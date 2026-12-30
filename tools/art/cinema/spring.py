@@ -372,6 +372,38 @@ def balance(rig):
     return sphere
 
 
+def round_crown(ob):
+    """Round the film of water and its lip without changing the splash motion."""
+    import bmesh
+    config=ST["crown"]
+    count,tracks,radial=config["stations"],config["tracks"],config["radial"]
+    mesh=ob.data
+    points=[v.co.copy() for v in mesh.vertices]
+    assert len(points)==count*tracks+(count+1)*radial
+    for track in range(1,tracks):
+        base=track*count
+        for i in range(count):
+            left=points[base+(i-1)%count]
+            right=points[base+(i+1)%count]
+            mesh.vertices[base+i].co=points[base+i].lerp((left+right)/2,config["surface_tension"])
+    for i in range(count+1):
+        top=count*(tracks-1)+i%count
+        for j in range(radial):
+            index=count*tracks+i*radial+j
+            offset=points[index]-points[top]
+            mesh.vertices[index].co=mesh.vertices[top].co+offset*(config["rim_m"]/config["tube_m"])
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=config["weld_m"])
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    smooth=ob.modifiers.new("Surface tension",'SUBSURF')
+    smooth.levels=smooth.render_levels=config["levels"]
+    smooth.subdivision_type='CATMULL_CLARK'
+    smooth.boundary_smooth='ALL'
+
+
 def spray():
     rng=Random(7611)
     crest=materials.studio_material("Thin water","a8c7d6",.123)
@@ -382,10 +414,11 @@ def spray():
     surf.inputs['Coat Weight'].default_value=.337
     g=Mesh("First ring")
     rows=[]
+    crown=ST["crown"]
     for h,w in ((0,.056),(.028,.079),(.053,.098),(.074,.117)):
         ring=[]
-        for i in range(66):
-            a=i*tau/66
+        for i in range(crown['stations']):
+            a=i*tau/crown['stations']
             p=(X*sin(a)+Y*cos(a))*w+Z*h
             p.z+=h*(sin(a*9)+.21*sin(18*a)+.43*cos(23*a)+.51*cos(5*a)+rng.uniform(-.31,.47))*.211
             p.x+=h*.069*sin(16*a)
@@ -393,8 +426,9 @@ def spray():
             ring.append(p)
         rows.append(ring)
     g.rows(crest.name,rows,flip=True)
-    g.line(crest.name,rows[-1],.002,n=5,loop=True)
+    g.line(crest.name,rows[-1],crown["tube_m"],n=crown["radial"],loop=True)
     ob=place(g.build(),O)
+    round_crown(ob)
     onset=frame(CUES['orange'])
     for i,d in ((-2,.0001),(0,.146),(2,.91),(4,1.284),(7,1.598),(10,1.87)):
         place(ob,None,onset+i,scale=(d,d,max(.0001,1.21-abs(i-3)*.25) if i>=0 else .0001))

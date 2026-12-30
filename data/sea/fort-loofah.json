@@ -18,11 +18,32 @@
   ],
   "waves": [
     {
+      "length_m": 231.150652614,
+      "height_m": 0.026,
+      "heading_deg": 343.610459666,
+      "steepness": 0.61,
+      "phase_rad": 4.52
+    },
+    {
+      "length_m": 149.167521941,
+      "height_m": 0.041,
+      "heading_deg": 79.508522988,
+      "steepness": 0.59,
+      "phase_rad": 2.11
+    },
+    {
       "length_m": 96.490055154,
       "height_m": 0.073,
       "heading_deg": 46.909152433,
       "steepness": 0.75,
       "phase_rad": 0.58
+    },
+    {
+      "length_m": 85.296320392,
+      "height_m": 0.052,
+      "heading_deg": 301.37300514,
+      "steepness": 0.67,
+      "phase_rad": 5.97
     },
     {
       "length_m": 69.354031255,

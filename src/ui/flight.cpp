@@ -14,8 +14,39 @@ void strip(Canvas& c,float y,std::string_view text,Color color=white) {
     c.rect((c.w-w)*.5f,y-6,w,35,fade(ink,.85f),5);
     c.centerText(text,c.w*.5f,y,16,color);
 }
-void photo(Canvas& c,const Views& views) {
+void photoLight(Canvas& c,const Menu& menu) {
+    const auto& p=menu.photo;
+    const auto& options=menu.options;
+    const bool enabled=p.canChoose(options.samples(),options.upscale);
+    const float width=std::clamp(c.w*.38f,390.f,475.f);
+    const float x=c.w-width-24;
+    c.rect(x,22,width,92,fade(ink,.88f),6);
+    c.label(p.drawn?"DXR 1.1":"RASTER",x+15,32,15,amber,Canvas::Align::left,2);
+    const auto legend=enabled?(options.photos.trace?"T    Path Traced    On":"T    Path Traced    Off"):
+                               "Path Traced unavailable";
+    c.right(legend,c.w-39,32,15,enabled?white:fog);
+    if(!enabled) {
+        std::string explanation(p.restriction(options.samples(),options.upscale));
+        // Keep the device limitation and the suggested action on separate lines.
+        const auto sentence=explanation.find(". ");
+        if(sentence!=std::string::npos)explanation[sentence+1]='\n';
+        c.label(explanation,x+15,58,15,fog,Canvas::Align::left,0,false,width-30);
+    } else if(!p.failure.empty()) {
+        c.label(p.failure,x+15,58,15,amber,Canvas::Align::left,0,false,width-30);
+    } else if(!options.photos.trace) {
+        c.label("Press T to trace the light in this still.",x+15,62,16,white);
+    } else if(!p.drawn) {
+        c.label(p.requested.enabled?p.reason:"Preparing the first sample",x+15,62,16,aqua);
+    } else {
+        c.label(std::to_string(p.samples)+" samples    /    "+std::to_string(p.bounces)+" bounces",x+15,61,16,white);
+        c.right(options.photos.denoise?"N   Filter on":"N   Filter off",c.w-39,61,15,aqua);
+        c.rect(x+15,94,width-30,4,ash,2);
+        c.rect(x+15,94,(width-30)*p.progress(),4,aqua,2);
+    }
+}
+void photo(Canvas& c,const Views& views,const Menu& menu) {
     if(views.hide||views.snap)return;
+    photoLight(c,menu);
     const auto& lens=views.glass();
     c.rect(24,22,288,92,fade(ink,.88f),6);
     c.label("PHOTO MODE",39,32,15,amber,Canvas::Align::left,2);
@@ -23,7 +54,8 @@ void photo(Canvas& c,const Views& views) {
     c.label("Focus   "+decimal(views.focus)+" m",39,83,15,aqua);
     c.rect(0,c.h-75,c.w,75,fade(ink,.85f));
     c.centerText("WASD   Move     Q E   Height     Mouse   Aim     [ ]   Roll     - +   Zoom     H   Hide",c.w*.5f,c.h-65,16);
-    c.centerText("J L   Focus     I K   Iris     U O   Shutter     Enter   Take photo     P   Fly",c.w*.5f,c.h-37,16,amber);
+    const auto take=menu.photo.captureReady()?"Enter   Take photo":"Preparing light";
+    c.centerText(std::string("J L   Focus     I K   Iris     U O   Shutter     ")+take+"     P   Fly",c.w*.5f,c.h-37,16,amber);
 }
 std::string_view tip(const sim::State& jet,const sim::Encounter& f) {
     if(jet.bailed)return "Rescue boat on the way";
@@ -184,7 +216,7 @@ void FlightHud::sights(Canvas& c,const engine::render::Perspective& camera,const
 void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const sim::State& jet,
                      const sim::Encounter& f,glm::vec3 origin,const Menu& menu,const Views& views,
                      const ::game::Saves& saves,std::string_view actions) {
-    if(views.photo){photo(c,views);return;}
+    if(views.photo){photo(c,views,menu);return;}
     const bool armed=f.campaign||f.sparring;
     if(armed&&jet.canopy>0&&!menu.options.steady) {
         // Keep the horizon, gun sight, captions and instruments readable.

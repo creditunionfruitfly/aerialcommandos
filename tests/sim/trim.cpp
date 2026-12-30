@@ -31,7 +31,7 @@ int main() {
         for (const auto jet : {Jet::tangent, Jet::pulpWagon, Jet::zephyrPeel}) {
             const auto& model = aero::airframe(jet);
             const auto row = aero::trim(jet, sample.speed_mps, sample.height_m);
-            const auto c = aero::fit(row.alpha, 0, {}, {row.elevator * model.controlScale});
+            const auto c = aero::fit(row.alpha, 0, glm::dvec3(0.), {row.elevator * model.controlScale});
             const double qS = .5 * sea.density * sample.speed_mps * sample.speed_mps * model.area;
             close(c.drag * qS / model.weight(), row.thrustRatio * std::cos(row.alpha), 1e-8, "axial");
             close(c.lift * qS / model.weight() + row.thrustRatio * std::sin(row.alpha), 1, 1e-8, "vertical");

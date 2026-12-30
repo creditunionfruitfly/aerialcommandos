@@ -1,5 +1,7 @@
 dev text eol=lf
 dev.cmd text eol=crlf
+# The streaming index is verified byte for byte on all players.
+film/out/*.mse.json text eol=lf
 
 *.blend filter=lfs diff=lfs merge=lfs -text
 *.glb filter=lfs diff=lfs merge=lfs -text

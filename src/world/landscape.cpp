@@ -1,8 +1,10 @@
 #include "landscape.hpp"
+#include "approach.hpp"
+#include "harbor.hpp"
 #include "chart_settings.hpp"
 #include "detail.hpp"
-#include "ground_palette.hpp"
-#include "materials.hpp"
+#include "district_cover.hpp"
+#include "eola.hpp"
 #include "tile_lod.hpp"
 
 #include <algorithm>
@@ -11,7 +13,6 @@
 
 namespace world {
 namespace {
-namespace ink = ground_palette;
 namespace lod = tile_lod;
 using namespace engine::render;
 using glm::vec2, glm::vec3;
@@ -56,36 +57,52 @@ void triangles(Geometry& shape, unsigned first) {
     }
 }
 
-Ground surfaceAt(Patch p, int i, int j) {
+cover::Surface surfaceAt(Patch p, int i, int j) {
     const int x = p.x + i * p.step, z = p.z + j * p.step;
-    const auto get = [](int east, int south) { return atlas().sample({double(east), double(north - south)}); };
+    static const auto base = fort();
+    const auto get = [](int east, int south) {
+        const Projected at{double(east),double(north-south)};
+        const auto sample = atlas().sample(at);
+        auto finish = cover::paint(sample,east,north-south);
+        const vec2 localAt(float(at.east-base.east),float(base.north-at.north));
+        finish.height = tampa::approach::grade(localAt,finish.height,true);
+        finish.height = tampa::river::grade(localAt,finish.height,true);
+        if (finish.height<0) cover::channel(finish,tampa::river::margin(tampa::river::relative(localAt)));
+        const auto delta = localAt.x-eola::pin.x;
+        if (std::abs(delta)<-urban_tint::west_m) {
+            const vec2 place(delta,float(base.north-at.north)-eola::pin.y);
+            const float edge=eola::cityEdge(place);
+            if (edge>0) {
+                finish.height-=central::substrate_m*glm::smoothstep(0.f,central::feather_m,edge);
+                if (eola::within(place)) finish.height=eola::underlay(eola::offset(place),finish.height);
+            }
+        }
+        return finish;
+    };
     const int vertical = i == 0 ? p.edges[0] : i == int(cells) ? p.edges[1] : p.step;
     const int horizontal = j == 0 ? p.edges[2] : j == int(cells) ? p.edges[3] : p.step;
     const int large = std::max(vertical, horizontal);
     if (large <= p.step) return get(x, z);
-    // Every hanging vertex lies on the exact segment of its coarser neighbor.
+    // Interpolate the finished material as well as the geometry. A field
+    // sampled independently at a hanging vertex would open a color seam.
     const int dx = horizontal == large ? x % large : 0;
     const int dz = vertical == large ? z % large : 0;
     if (!dx && !dz) return get(x, z);
     const auto a = get(x - dx, z - dz);
     const auto b = get(x - dx + (dx ? large : 0), z - dz + (dz ? large : 0));
     const float w = float(dx + dz) / float(large);
-    return {std::lerp(a.elevation, b.elevation, w), std::lerp(a.shore, b.shore, w), glm::mix(a.tint, b.tint, w)};
+    return {std::lerp(a.height,b.height,w),glm::mix(a.uv,b.uv,w),glm::mix(a.tint,b.tint,w),
+            std::lerp(a.developed,b.developed,w)};
 }
 
 void fill(std::span<Vertex> vertices, Patch p) {
     const auto home = fort();
     for (unsigned j = 0; j < across; ++j) {
         for (unsigned i = 0; i < across; ++i) {
-            const Ground terra = surfaceAt(p, int(i), int(j));
-            const auto site = p.point(int(i), int(j));
-            const auto at = vec3(local(site, home, terra.elevation));
-            const auto noise = detail::noise(int(site.east), int(site.north));
-            const float shade = 1 + ink::land_variation * noise;
-            const auto soil = glm::clamp(terra.tint * shade, vec3(0), vec3(1));
-            const vec2 planar{float(site.east), float(site.north)};
-            const vec2 uv = planar / ink::ground_repeat_m + vec2(noise, -noise) * ink::land_variation;
-            vertices[j * across + i] = {at, detail::up, uv, {1, 0, 0, 1}, {soil, 1}};
+            const auto surface = surfaceAt(p,int(i),int(j));
+            const auto site = p.point(int(i),int(j));
+            const auto at = vec3(local(site,home,surface.height));
+            vertices[j*across+i] = {at,detail::up,surface.uv,{1,0,0,-1},{surface.tint,surface.developed}};
         }
     }
     for (unsigned j = 0; j < across; ++j) {
@@ -97,7 +114,7 @@ void fill(std::span<Vertex> vertices, Patch p) {
             const auto bottom = vertices[j < cells ? k+across : k].position;
             const auto axis = glm::normalize(right - left);
             vertices[k].normal = glm::normalize(glm::cross(bottom - top, axis));
-            vertices[k].tangent = {axis, 1};
+            vertices[k].tangent = {axis, -1};
         }
     }
     for (unsigned side = 0; side < 4; ++side) {
@@ -111,8 +128,8 @@ void fill(std::span<Vertex> vertices, Patch p) {
 
 Scene build(std::span<const Patch> patches) {
     MeshBuilder builder;
-    const auto maps = detail::aggregate(builder, unsigned(lod::surface_pixels), false);
-    const auto material = builder.material({.name = "Florida coast and cover", .normalScale = lod::surface_relief}, maps);
+    const auto maps = detail::groundMaps(builder);
+    const auto material = builder.material(detail::groundMaterial("Florida coast and cover",ground_detail::roughness),maps);
     Geometry shape;
     std::vector<std::uint32_t> sections;
     std::vector<MeshBuilder::MaterialId> finishes;
@@ -140,7 +157,8 @@ void TerrainSurface::load(engine::stage::Stage& stage, const std::filesystem::pa
     model = stage.load(build(patches), "Florida terrain");
     object = stage.spawn(model);
     displayed.assign(patches.begin(), patches.end());
-    revisions.assign(patches.size(), atlas().revision());
+    publication.reset(patches.size());
+    ++displayedRevision;
     scratch.resize(count);
     for (std::size_t i = 0; i < patches.size(); ++i)
         if (!patches[i].step) (void)stage.show(object, unsigned(i), false);
@@ -149,26 +167,40 @@ void TerrainSurface::load(engine::stage::Stage& stage, const std::filesystem::pa
 void TerrainSurface::place(engine::stage::Stage& stage, vec3 position, vec3 origin) {
     const auto eye = projected(position, fort());
     stream.update(eye);
-    if (origin != shift) {
+    publish(stage, eye, position.y, origin);
+}
+
+bool TerrainSurface::warm(engine::stage::Stage& stage, vec3 position) {
+    const auto eye = projected(position, fort());
+    // Give a frame to either the decoder or a batch of reshapes. A completed
+    // read can leave several batches, so stop only when publication is quiet.
+    if (stream.drain(eye)) return true;
+    return publish(stage, eye, position.y, shift);
+}
+
+bool TerrainSurface::publish(engine::stage::Stage& stage, Projected eye, float height, vec3 origin) {
+    bool dirty = origin != shift;
+    if (dirty) {
         (void)stage.move(object, glm::translate(glm::mat4(1), -origin), engine::stage::Motion::teleport);
         shift = origin;
     }
-    const bool moving = rings.advance(eye, position.y);
+    const bool moving = rings.advance(eye, height);
     const auto patches = rings.patches();
-    unsigned left = unsigned(lod::uploads_per_frame);
-    for (std::size_t i = 0; i < patches.size(); ++i) {
+    for (auto i : publication.updates(displayed, patches, moving, eye)) {
         const auto& next = patches[i];
-        const bool changed = moving && displayed[i] != next;
-        if (!changed && (!left || revisions[i] == atlas().revision() || !next.step)) continue;
         if (next.step) {
             fill(scratch, next);
             if (!stage.reshape(model, std::uint32_t(i * count), scratch))
                 throw std::runtime_error("Terrain pool is no longer on stage");
-            revisions[i] = atlas().revision();
-            if (left) --left;
+            dirty = true;
         }
-        if (bool(displayed[i].step) != bool(next.step)) (void)stage.show(object, unsigned(i), bool(next.step));
+        if (bool(displayed[i].step) != bool(next.step)) {
+            (void)stage.show(object, unsigned(i), bool(next.step));
+            dirty = true;
+        }
         displayed[i] = next;
     }
+    if (dirty) ++displayedRevision;
+    return dirty;
 }
 } // namespace world

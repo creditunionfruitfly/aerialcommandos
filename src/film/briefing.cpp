@@ -1,7 +1,7 @@
 #include "briefing.hpp"
 #include "art/library.hpp"
 #include "brief_data.hpp"
-#include "cinema_data.hpp"
+#include "film/framing.hpp"
 #include "film_cut.hpp"
 #include "gag_data.hpp"
 #include "officer.hpp"
@@ -72,10 +72,15 @@ void Briefing::begin(host::World& world,const sim::State& jet) {
     };
     place(actor,officer::position,officer::yawDeg);
     place(stairs,stairs_data::position,stairs_data::yawDeg);
-    place(cover,{},0);
+    place(cover,vec3(0.f),0);
     if(!stage.play(actor,"idle",true,0))throw std::runtime_error("Missing officer's idle");
     skip.reset(); speaker=-1;
     cut.play();
+}
+
+void Briefing::showOfficer(engine::stage::Stage& stage,bool visible) const {
+    if(stage.visible(actor)==visible)return;
+    for(auto object:{actor,stairs})(void)stage.show(object,visible);
 }
 
 void Briefing::end(host::World& world,art::Controls& pilot) {
@@ -85,9 +90,10 @@ void Briefing::end(host::World& world,art::Controls& pilot) {
     pilot.action=::game::gestureAt({});
 }
 
-bool Briefing::update(float seconds,host::World& world,art::Controls& pilot,audio::Deck& deck,
+bool Briefing::update(FirstPose::Step step,host::World& world,art::Controls& pilot,audio::Deck& deck,
                       flight_camera::Rigs& views,const ui::Options& options) {
-    skip.update(seconds);
+    skip.update(step.input);
+    const float seconds=step.scene;
     cut.update(seconds);
     if(!cut.playing()||skip.amount>=1) {
         end(world,pilot);
@@ -101,7 +107,7 @@ bool Briefing::update(float seconds,host::World& world,art::Controls& pilot,audi
     const float t=cut.time();
     if(cut.passed(b::rattle_s))deck.vitamin("vitamins_rattle_full");
     if(cut.passed(b::bottle_s+gag_data::preflight_seconds*gesture::fly_from))deck.vitamin("vitamins_pour");
-    if(cut.passed(b::gulp_s))deck.vitamin("vitamins_gulp");
+    if(cut.passed(b::gulp_s))deck.briefingGulp();
     if(cut.passed(b::pencil_s))deck.pencil();
     if(cut.passed(b::salute_s))(void)world.stage.play(actor,"salute",false);
     const float pouring=t-b::bottle_s;
@@ -146,25 +152,26 @@ bool Briefing::update(float seconds,host::World& world,art::Controls& pilot,audi
     return true;
 }
 
-void letterbox(ui::Canvas& c,std::string_view line,float skip) {
+void letterbox(ui::Canvas& c,std::string_view line,float skip,bool decoded) {
     using namespace cinema_data;
     using namespace ui;
-    const float top=std::max(0.f,(c.h-c.w*height/width)*.5f);
-    const float side=std::max(0.f,(c.w-c.h*width/height)*.5f);
+    const auto frame=framing(c.w,c.h,decoded);
+    const float top=frame.top,side=frame.side;
     c.rect(0,0,c.w,top,ink);c.rect(0,c.h-top,c.w,top,ink);
     c.rect(0,0,side,c.h,ink);c.rect(c.w-side,0,side,c.h,ink);
     if(!line.empty()) {
         const float w=std::min(c.w-2*caption_gutter,caption_size*(float(line.size())*.59f+2));
-        const float cap=c.h-top-caption_y;
+        const float cap=frame.captionTop;
         c.rect((c.w-w)*.5f,cap,w,plate_h,fade(ink,.87f),4);
         c.centerText(line,c.w*.5f,cap+(plate_h-caption_size)*.44f,caption_size,white);
     }
     const float x=c.w-badge_x-badge_w-side;
-    c.rect(x,top+badge_y,badge_w,badge_h,fade(ink,.7f),4);
-    c.centerText("Hold a key to skip",x+badge_w*.5f,top+badge_y+(badge_h-key_label)*.42f,key_label,white);
-    if(skip>0)c.rect(x,top+badge_y+badge_h-2,badge_w*skip,2,amber);
+    c.rect(x,frame.badgeTop,badge_w,badge_h,fade(ink,.7f),4);
+    c.centerText("Hold a key to skip",x+badge_w*.5f,frame.badgeTop+(badge_h-key_label)*.42f,key_label,white);
+    if(skip>0)c.rect(x,frame.badgeTop+badge_h-2,badge_w*skip,2,amber);
 }
-void Briefing::paint(ui::Canvas& c,const audio::Deck& deck,bool captionsOn) const {
+void Briefing::paint(ui::Canvas& c,const audio::Deck& deck,bool captionsOn,bool delayed) const {
+    if(delayed)return letterbox(c,briefing::preparing,skip.amount);
     std::string_view line=deck.caption();
     std::string simultaneous;
     if(cut.time()>=b::rattle_s&&cut.time()<b::rattle_s+b::rattle_caption_s) {

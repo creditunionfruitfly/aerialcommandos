@@ -1,7 +1,8 @@
 #pragma once
-#include "rings.hpp"
+#include "publication.hpp"
 #include "stream.hpp"
 #include <engine/stage/stage.hpp>
+#include <cstdint>
 
 namespace world {
 struct TerrainSurface {
@@ -10,10 +11,15 @@ struct TerrainSurface {
     engine::stage::Model model;
     engine::stage::Object object;
     std::vector<Patch> displayed;
-    std::vector<std::uint32_t> revisions;
+    Publication publication;
     std::vector<engine::render::Vertex> scratch;
-    glm::vec3 shift{};
+    std::uint64_t displayedRevision = 0;
+    glm::vec3 shift{0.f};
     void load(engine::stage::Stage& stage, const std::filesystem::path& content);
     void place(engine::stage::Stage& stage, glm::vec3 position, glm::vec3 origin);
+    bool warm(engine::stage::Stage& stage, glm::vec3 position);
+
+  private:
+    bool publish(engine::stage::Stage& stage, Projected eye, float height, glm::vec3 origin);
 };
 } // namespace world

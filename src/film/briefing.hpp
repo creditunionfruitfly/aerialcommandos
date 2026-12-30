@@ -2,6 +2,7 @@
 #include "art/controls.hpp"
 #include "sound/mix.hpp"
 #include "film/skip.hpp"
+#include "film/first-pose.hpp"
 #include "camera/rigs.hpp"
 #include "ui/canvas.hpp"
 
@@ -19,11 +20,12 @@ class Briefing {
     std::string_view shot() const;
     void load(host::World& world);
     void begin(host::World& world,const sim::State& jet);
+    void showOfficer(engine::stage::Stage& stage,bool visible) const;
     void end(host::World& world,art::Controls& pilot);
-    bool update(float seconds,host::World& world,art::Controls& pilot,audio::Deck& deck,
+    bool update(FirstPose::Step step,host::World& world,art::Controls& pilot,audio::Deck& deck,
                 flight_camera::Rigs& views,const ui::Options& options);
-    void paint(ui::Canvas& c,const audio::Deck& deck,bool captions) const;
+    void paint(ui::Canvas& c,const audio::Deck& deck,bool captions,bool delayed) const;
 };
 
-void letterbox(ui::Canvas& c,std::string_view line,float skip);
+void letterbox(ui::Canvas& c,std::string_view line,float skip,bool decoded=false);
 } // namespace film

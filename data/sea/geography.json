@@ -7,7 +7,7 @@
     "west_start_deg": 83.15, "west_end_deg": 85.21,
     "bend_start_deg": 28.5, "bend_end_deg": 29.91,
     "spring": [-632, 0, 1380], "spring_m": 19, "spring_edge_m": 28,
-    "lake_eola_m": 245, "lake_edge_m": 435, "still_roughness": 0.076,
+    "lake_eola_m": 275, "lake_edge_m": 435, "still_roughness": 0.076,
     "river_roughness": 0.39, "wake_pixels": 1024, "wake_width_m": 2048
   },
   "atlantic": {

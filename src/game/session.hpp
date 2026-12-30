@@ -9,7 +9,7 @@ namespace game {
 struct Snapshot {
     sim::State current=sim::airStart(sim::Mode::easy,{0,easy::start_height_m,0});
     sim::Encounter fight=sim::practice();
-    glm::vec3 origin{};
+    glm::vec3 origin{0.f};
 };
 
 class Session : public Snapshot {
@@ -28,31 +28,36 @@ class Session : public Snapshot {
     unsigned shifts{};
     bool rescued{};
 
-    void start(ui::Action action,ui::Menu& menu,Saves& saves) {
+    void start(ui::Action action,ui::Menu& menu,Saves& saves,bool airborne) {
         using A=ui::Action;
-        const auto mode=menu.options.mode;
+        // Relocating on the chart preserves the active aircraft, including a
+        // resumed flight whose aircraft differs from the new-flight menu.
+        const bool relocate=airborne&&action==A::flyTo;
+        const auto mode=relocate?current.mode:menu.options.mode;
+        const auto selected=relocate?current.jet:menu.options.aircraft;
         auto& pilot=saves.pilot;
         if(action==ui::Action::checkpoint) {
             static_cast<Snapshot&>(*this)=this->checkpoint;
         } else {
-            origin={};
-            fight=sim::practice(sim::Jet::tangent,action==A::range);
+            origin=glm::vec3(0.f);
+            fight=sim::practice(selected,action==A::range);
             const auto spawn=glm::vec3(0,easy::start_height_m,0);
             if(action==A::newGame||action==A::continueGame||action==A::finish) {
-                if(action==A::newGame)pilot.start(mode,menu.options.difficulty);
+                if(action==A::newGame)pilot.start(mode,menu.options.difficulty,selected);
                 if(action==A::finish)pilot.beat=0;
-                current=sim::onRunway(sim::Mode(pilot.mode));
+                current=sim::onRunway(sim::Mode(pilot.mode),pilot.campaignJet);
                 fight=sim::wetFeet(current,sim::Beat(pilot.beat));
                 saves.request();
-            } else if(action==ui::Action::runway)current=sim::onRunway(mode);
-            else if(action==A::approach)current=sim::approach(mode);
+            } else if(action==ui::Action::runway)current=sim::onRunway(mode,selected);
+            else if(action==A::approach)current=sim::approach(mode,selected);
             else if(action==A::resumeFree) {
                 current=pilot.resume(); menu.destination=pilot.destination;
             } else if(action==A::flyTo) {
                 const auto point=::world::places()[std::size_t(menu.destination)].position;
                 const auto from=point+glm::vec3(0,play_data::arrival_height_m,play_data::approach_offset_m);
-                current=sim::airStart(mode,menu.destination==0?spawn:from);
-            } else current=sim::airStart(mode,spawn);
+                current=sim::airStart(mode,menu.destination==0?spawn:from,0,easy::cruise_mps,selected);
+            } else current=sim::airStart(mode,spawn,0,easy::cruise_mps,selected);
+            if(!fight.campaign&&!fight.sparring)fight.stock={};
             fight.difficulty=sim::Difficulty(fight.campaign?pilot.difficulty:menu.options.difficulty);
             (void)rebase();
             this->checkpoint=*this;
@@ -95,7 +100,7 @@ class Session : public Snapshot {
             sim::combat(fight,current,buttons,env,{.height=::world::height,.blocked=::world::blocked,.wave=::world::sea::height});
         } else {
             // Free Flight is unarmed. Keep rescue and the ramp idle without predicting fruit.
-            fight.stock.oranges=0;
+            fight.stock={};
             sim::combat(fight,current,{},env);
         }
         if(fight.campaign&&beat!=fight.beat) {
@@ -114,7 +119,7 @@ class Session : public Snapshot {
     }
     glm::vec3 rebase() {
         const glm::vec3 flat{current.position.x,0,current.position.z};
-        if(glm::length(flat)<play_data::step_m)return {};
+        if(glm::length(flat)<play_data::step_m)return glm::vec3(0.f);
         const glm::vec3 delta=glm::round(flat);
         origin+=delta; current.position-=delta;
         previous.position-=delta;shown.position-=delta;
@@ -124,12 +129,16 @@ class Session : public Snapshot {
     }
     float interpolate(double remainder) {
         if(!current.ticks)return 0;
-        const double instant=double(previous.ticks)*sim::tick+remainder;
+        // A forced recovery changes velocity in one tick. Present the corrected
+        // pose at that tick to avoid blending through the surface, then wait
+        // until the normal interpolation clock catches up.
+        const bool jump=previous.discontinuities!=current.discontinuities;
+        const double instant=jump?double(current.ticks)*sim::tick:double(previous.ticks)*sim::tick+remainder;
         const float elapsed=float(std::max(0.,instant-shownTime));
         // The first tick after launch or a resume can leave a fraction of a millisecond.
         // Keep both poses until the view advances far enough for the director to measure a pace.
         if (elapsed<play_data::min_pose_s)return 0;
-        shown=sim::interpolate(previous,current,float(remainder/sim::tick));
+        shown=jump?current:sim::interpolate(previous,current,float(remainder/sim::tick));
         shownTime=instant;
         return elapsed;
     }

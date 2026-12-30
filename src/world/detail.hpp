@@ -1,36 +1,15 @@
 #pragma once
 // Build each static material as a single indexed draw. All colours are linear.
+#include "scatter.hpp"
 #include <engine/render/mesh.hpp>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <numbers>
 
+namespace world::woodland { struct Forest; }
 namespace world::detail {
-using glm::vec2, glm::vec3, glm::vec4;
+using glm::vec4;
 using engine::render::Geometry, engine::render::MeshBuilder, engine::render::Scene, engine::render::Vertex;
-constexpr float turn = 2.f * std::numbers::pi_v<float>;
-constexpr vec3 up{0, 1, 0};
-
-inline vec2 circle(float t) { return {std::cos(t), std::sin(t)}; }
-inline vec3 horizontal(vec2 v, float y = 0) { return {v.x, y, v.y}; }
-inline vec2 xz(vec3 v) { return {v.x, v.z}; }
-
-// Integer-only mixing, identical on the two targets, for repeatable prop placement.
-inline std::uint32_t mixBits(std::uint32_t value) {
-    value ^= value >> 16;
-    value *= 0x7feb352du;
-    value ^= value >> 15;
-    value *= 0x846ca68bu;
-    return value ^ (value >> 16);
-}
-
-struct Random {
-    std::uint32_t index;
-    float unit() { return float(mixBits(++index) >> 8) / float(1 << 24); }
-    float range(float low, float high) { return std::lerp(low, high, unit()); }
-};
-
 struct Batch {
     Geometry mesh;
     float repeat = 1.f;
@@ -124,8 +103,19 @@ struct Batch {
 
 Scene island();
 Scene buildings();
+float canopyShade(vec2 position);
 Scene vegetation();
+Scene vegetation(const woodland::Forest& cover);
+Scene eolaPark();
+Scene lakefront();
+Scene lakefrontRoofs();
+Scene bathhouse();
+Scene garden();
+Scene steam();
 Scene spray();
 Scene bridge();
 Scene bridgeFinish();
+Scene waterfront();
+Scene downtown();
+Scene rooftops();
 } // namespace world::detail

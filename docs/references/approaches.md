@@ -1,0 +1,49 @@
+# Florida approach review
+
+Match the weather, time, view angle and output size when comparing shots. Take a wide view on arrival and a second pass near 100 m above local ground or water. Wait for the terrain queue to settle. Keep a separate capture of the arrival in motion to catch late tiles, displaced foam and objects appearing all at once.
+
+## Comparisons in the player
+
+| Place | First comparison | Closer inspection |
+| --- | --- | --- |
+| [Fort Loofah](fort-loofah.md) | Compare the runway view with the easy air start. The same paint, taxi joins and apron should be visible both times. | Look south across the sheltered spring. Check the two shores for a solid pale ring, repeating grass squares, gaps underneath the bath and steam clipping through the canopy. |
+| [Skyway](tampa-bay.md#low-approaches) | Compare the approach from Fort Loofah with the opposite direction. Keep the frames clear of UI and the bridge clear of action. | Check the fishing piers where they touch each bank. Narrow spits can disappear in the coarser grid. The tidal openings should stay clear of land and the road should remain above the channel. |
+| [Downtown Tampa](tampa-bay.md#hillsborough-waterfront) | Look north along the river. The expressway should cross in front of the central cluster. Compare the round tower and peaked roof against the reference skyline. | Follow the bend toward the covered walk. The west bank has a small inlet and broad areas of low-detail grass. Check the waterline against the stone wall, the clearance under each white roof, and the change to the regional ground outside downtown. |
+| [Lake Eola](orlando.md) | The measured oval and east cove should hold as the shoreline fills the frame. Compare the landing and side streets against the aerial view. | Look across the water toward the low path. A dark brown inland surface should remain above sea level with no open-coast swell. Check the western transition to the coarser city and the edges of the elevated water in reflection. |
+
+The eight CPU projections of downtown showed a clear skyline from the southern approach. A separate clearance check found that a covered section overlapped a low bridge by 0.85 m. Moving that canopy one surveyed segment downstream gives clearance on both sides. The west shore and distant blocks are less detailed than the east promenade. The [remaining chart pins](free-flight.md) need their own surveys before similar low passes can be judged against real landmarks.
+
+Compare the same shots in each shipping player. The [round-trip test](../../tests/world/route.cpp) measures tile continuity. A frame-time trace and live footage of the route are still needed to judge smoothness.
+
+## Detail in motion
+
+For each scenery class, record a continuous descent and climb through all three distances in [Addendum C](../canon.md#addendum-c-scenery-at-flight-altitude). Use the same time, weather, speed and route on each comparison. Cross a detail boundary, bank while looking back at it, then cross it again. Pair each clip with the preset, frame times and the active and accepted tile keys. In the [stream report](../../src/world/stream.hpp), a change in `tileRevision` identifies an accepted tile even if an eviction leaves the resident count unchanged. A late read after a chart jump must keep the destination’s base visible until the finer terrain has loaded.
+
+| View | Inspect on both passes |
+| --- | --- |
+| High over the district | Compare the silhouette and color against the aerial reference. Distinguish roof masses, open ground and clusters of trees. Check the texture maps at shallow angles and through mist. Watch for a visible grid, shimmer in the distance and whole groups appearing together. |
+| Middle distance on approach | Look for separate crowns, varied roof heights, terraces, piers and edges of roads. Watch the material maps for a change in scale, roughness or color as the finer geometry arrives. Check the opposite bank in reflections. |
+| Near ground or water | Inspect trunks, branches, foliage, façade depth and trim, roof edges, bridge cables, contact shadows and joins to the ground. Track the same features on departure to check that shapes, light and motion remain continuous. |
+
+The preliminary M3 player uses [distance thresholds with hysteresis](../../src/world/florida.cpp) for groups of meshes. For example, the [downtown towers](../../data/world/downtown.json) enter at 93 km and their roof fittings at 11.2 km. [Waterfront geometry](../../data/world/riverfront.json) enters at 12.4 km and its trees at 7.5 km. Those distances measure slant range to the group origin. Groups can still appear in one frame. Much of the city ground beyond the modeled blocks uses color from above. Trees use cutout foliage, and buildings share families of materials. The owner’s later scenery review needs detailed meshes and material maps at all three distances, including for ordinary streets, buildings and trees. These static exports alone cannot establish that standard.
+
+For the cloud and mist review, study the skydive and space station drop only in the owner’s [HoldMyHand Git repository](https://github.com/creditunionfruitfly/holdmyhand). Keep the repository read-only. Compare the depth, light and motion of each layer during descent. Use the sequences for visual reference only and build the game’s effects with original assets.
+
+## Static geometry in Blender
+
+The optional [review tool](../../tools/map/review.cpp) calls the same mesh builders as the player. The [packer](../../tools/map/review.py) preserves positions, normals, UVs, tangent frames, vertex colors, lamp emission and material maps in [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) with [emission strength](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md) for bright lamps.
+
+Use the pinned renderer, the [map Python environment](tampa-bay.md#map-build-and-review) and a local copy of `theaters/florida/florida.tile` from Git LFS. The exporter loads the initial terrain before placing the scenery. From the repository root, run
+
+```sh
+cmake --preset cpu
+cmake -S tools/map -B art/map/raw/review-build -DCMAKE_BUILD_TYPE=Release
+cmake --build art/map/raw/review-build --config Release --parallel 1
+python -B tools/map/review.py tampa
+```
+
+If using a separate renderer checkout, pass its pinned source folder with `-DRENDERER=...` on the second line. Choose `fort`, `skyway`, `tampa` or `eola` on the last line. Import the resulting `.glb` in Blender at metre scale in an empty scene. Open Material Preview and inspect the imported groups individually before comparing their contact points together.
+
+A Blender 5.3.1 background import of the four files retained 16 mesh groups, 555,158 triangles and all 69 embedded images. Mesh validation, UVs, vertex colors, material slots and unpacked image pixels passed inspection. This checks the handoff. The in-game comparisons above still require moving footage.
+
+The origins are the runway, bridge, downtown and lake reference points. The review includes static district geometry. Streamed land outside those groups, sky, atmospheric perspective, moving water, wakes, steam and live distance changes belong to the player comparison. Leave review files in the ignored `art/map/raw/` directory.

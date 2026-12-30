@@ -6,6 +6,12 @@ static const float sea_outer_m = 24000.0;
 static const float sea_detail_m = 36.0;
 static const float sea_level_m = 192.0;
 static const float sea_iterations = 4.0;
+static const float3 sea_front_east = float3(0.0168, 0.0142, 0.052);
+static const float3 sea_front_south = float3(-0.0236, 0.0111, -0.061);
+static const float3 sea_front_wide = float3(0.0032, -0.0047, 0.017);
+static const float3 sea_bend_m = float3(13.5, 10.0, 31.0);
+static const float3 sea_envelope = float3(0.82, 0.21, 0.19);
+static const float sea_anchor_step_m = 24.0;
 static const float sea_index = 1.333;
 static const float sea_refraction_m = 13.5;
 static const float sea_roughness = 0.097;
@@ -13,20 +19,31 @@ static const float sea_foam_roughness = 0.71;
 static const float3 sea_foam = float3(0.605, 0.677, 0.624);
 static const float sea_foam_m = 0.063;
 static const float sea_spray_m = 0.71;
-static const float sea_foam_gain = 0.64;
+static const float sea_foam_gain = 0.51;
 static const float sea_ripple_speed = 1.31;
 static const float sea_ripple_frequency = 4.82;
-static const float sea_ripple_strength = 0.072;
+static const float sea_ripple_strength = 0.084;
 static const float sea_detail_cutoff = 0.124;
 static const float sea_shore_color_m = 2.7;
 static const float sea_facet_gain = 1.74;
 static const float sea_shelf_grain = 0.21;
-static const float3 sea_cells = float3(17.0, 93.0, 465.0);
+static const float3 sea_broad = float3(1.0, 1.0, 13.0);
+static const float3 sea_gust = float3(2.0, -1.0, 43.0);
+static const float3 sea_fleck = float3(1.0, 2.0, 211.0);
+static const float3 sea_chop = float3(0.028, 0.068, 0.099);
 static const float sea_gust_gain = 0.42;
 static const float sea_mosaic = 0.24;
+static const float sea_wind_shear = 1.23;
+static const float sea_distant_facets = 0.82;
+static const float sea_trace_taper = 0.79;
+static const float sea_strand_froth = 0.36;
+static const float3 sea_choplets = float3(3.0, 1.0, 821.0);
+static const float3 sea_grain = float3(-2.0, 5.0, 969.0);
+static const float3 sea_fine_gain = float3(1.12, 0.78, 0.35);
+static const float3 sea_micro_drift = float3(1.51, 0.57, 1.14);
 static const float3 sea_ripple_cross = float3(0.867, 1.491, 0.747);
 static const float sea_sun_glint = 0.37;
-static const float sea_breakup = 1.84;
+static const float sea_breakup = 3.12;
 static const float sea_reflection_gain = 0.78;
 static const float sea_trace_start_m = 360.0;
 static const float sea_trace_end_m = 850.0;
@@ -37,9 +54,9 @@ static const float sea_patch_fade = 0.63;
 static const float3 sea_wind = float3(0.821, -0.571, 0.332);
 static const float sea_glancing = 0.63;
 static const float sea_mottle = 0.22;
-static const float sea_crest = 0.124;
-static const float sea_crest_width = 0.081;
-static const float sea_crest_gain = 0.34;
+static const float sea_crest = 0.071;
+static const float sea_crest_width = 0.069;
+static const float sea_crest_gain = 0.48;
 static const float sea_spray_capacity = 28.0;
 static const float sea_spray_spokes = 43.0;
 static const float sea_spray_drops = 57.0;
@@ -66,9 +83,12 @@ static const float sea_spray_roughness = 0.31;
 static const float sea_spray_foam_gain = 0.82;
 static const float sea_spray_slope_gain = 0.49;
 static const float sea_spray_wake_lace = 0.47;
-static const int sea_count = 8;
-static const SeaWave sea_waves[8] = {
+static const int sea_count = 11;
+static const SeaWave sea_waves[11] = {
+    {-0.28216632399, -0.95936550157, 0.027182208815, 4.52, 0.61, 0.013, 0.122, 0.18209433816, 0.37786404273},
+    {0.98328200498, -0.18208926018, 0.042121671161, 2.11, 0.59, 0.0205, 0.0855, 0.28115833553, 0.54876831851},
     {0.73027141352, -0.68315712878, 0.065117439276, 0.58, 0.75, 0.0365, 0.17, 0.43099747957, 0.75481209631},
+    {-0.85379617579, -0.52060742426, 0.073663028819, 5.97, 0.67, 0.026, 0.067, 0.4856167339, 0.81731172784},
     {-0.47409982304, -0.88047109992, 0.090595819644, 3.91, 0.72, 0.0315, 0.1275, 0.59178281351, 0.92522787187},
     {0.83799808471, -0.54567317144, 0.15742559579, 0.13, 0.73, 0.0585, 0.1225, 0.97793725047, 1.2412860575},
     {-0.26362433935, -0.96462542352, 0.25602778118, 1.9, 0.68, 0.0485, 0.0925, 1.4407436895, 1.5845221712},

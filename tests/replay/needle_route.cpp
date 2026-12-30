@@ -3,42 +3,6 @@
 namespace {
 using namespace route_rehearsal;
 
-// The keyboard student reads the current turn, release and height prompts.
-// The stick pilot can take the low opening by sight without a compass change.
-class Pilot {
-    std::deque<Hands> queue;
-    bool low,switched{};
-    float cruise;
-  public:
-    Pilot(const Sortie& r,bool water,int delay):queue(std::size_t(delay)),low(water),cruise(r.jet.throttle) {}
-
-    Hands inputs(const Sortie& r) {
-        const auto& jet=r.jet;
-        const auto& f=r.f;
-        const bool easyPilot=jet.mode==Mode::easy;
-        Hands next{};
-        auto mark=f.hud.waypoint;
-        auto height=Height::hold;
-        const bool overCoast=outbound::active(f);
-        if(overCoast) {
-            const auto cue=game::outboundGuide(jet,f);
-            mark=cue.mark;
-            if(cue.task==Task::choose&&low&&f.route.high) {
-                if(!easyPilot)mark=f.route.alternate;
-                else if(!switched) {next.press.lock=true; switched=true;}
-            }
-            next.axis.roll=float(cue.turn==Guide::Turn::right)-float(cue.turn==Guide::Turn::left);
-            if(cue.turn==Guide::Turn::hold)height=cue.height;
-        } else height=game::guidance(jet,f).height;
-        next.axis.pitch=float(height==Height::climb)-float(height==Height::descend);
-        queue.push_back(next);
-        auto delayed=queue.front();
-        queue.pop_front();
-        if(!easyPilot)delayed.axis=overCoast?analog(jet,mark,cruise):follow(r);
-        return delayed;
-    }
-};
-
 bool safe(const Sortie& r) {
     const auto& f=r.f;
     if(!f.campaign||route::armed(f)||!route::survey(f)||f.hud.target>=0||r.jet.bailed||
@@ -54,7 +18,7 @@ bool retry(const Profile& p,bool low) {
     Sortie r(p,true);
     const auto& f=r.f;
     if(Fix(f)!=start||f.clean||f.score!=p.points||f.secret!=p.found||!safe(r))return false;
-    Pilot pilot(r,low,usual);
+    RoutePilot pilot(r,low,usual);
     for(int i=0;i<play::ticks(160)&&start==Fix(f)&&f.result==Result::flying;++i) {
         const auto hands=pilot.inputs(r);
         r.advance(hands.axis,hands.press);
@@ -74,7 +38,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay) {
     Sortie r(p,true);
     const auto& f=r.f;
     if(f.route.phase!=Phase::form||!safe(r))return false;
-    Pilot pilot(r,low,delay);
+    RoutePilot pilot(r,low,delay);
     bool panorama=false,weave=false,protectedSpan=false;
     int calls=0,bonuses=0;
     std::vector<Profile> saved;
@@ -116,6 +80,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay) {
                 low?"water":"inland",int(mode),int(type),delay,seconds,saved.size(),bonuses,f.medals,int(f.result));
     if(r.finish().result!=Result::won||r.log.checkpoints!=2||r.log.salvos||!protectedSpan||
        weave!=low||panorama==low||!bonuses||calls!=6||seconds<12*60||seconds>18*60)return false;
+    if(f.medals!=3||r.log.discoveries)return false;
     if(!p.award(f,false,route::last)||p.mission!=route::submarine||p.stores||!p.briefPending)return false;
     auto last=saved.back();
     last.medals[3]=1;
@@ -197,7 +162,7 @@ bool edge(bool right,int delay) {
         if(std::abs(glm::dot(r.jet.position-f.hud.waypoint,side))>=needle_data::approach_radius_m*.5f)break;
     }
     if(std::abs(glm::dot(r.jet.position-f.hud.waypoint,side))<needle_data::approach_radius_m*.5f)return false;
-    Pilot pilot(r,false,delay);
+    RoutePilot pilot(r,false,delay);
     for(int i=0;i<play::ticks(260)&&f.result==Result::flying;++i) {
         const auto hands=pilot.inputs(r);
         r.advance(hands.axis,hands.press);

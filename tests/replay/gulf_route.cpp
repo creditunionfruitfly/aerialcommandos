@@ -2,60 +2,6 @@
 
 namespace {
 using namespace route_rehearsal;
-using Cue=game::Guidance::Cue;
-
-// Only use the live route marker, aircraft instruments and the displayed
-// lock, launch and incoming-fruit instructions. The stick pilot can turn
-// onto the southern track without changing the selected contact.
-class Pilot {
-    std::deque<Hands> queue;
-    bool south,switched{},launching{},defending{};
-    float cruise;
-  public:
-    Pilot(const Sortie& r,bool low,int delay):
-        queue(std::size_t(delay)),south(low),cruise(r.jet.throttle) {}
-
-    Hands inputs(const Sortie& r) {
-        const auto& jet=r.jet;
-        const auto& f=r.f;
-        const bool easyPilot=jet.mode==Mode::easy;
-        Hands next{};
-        glm::vec3 mark;
-        bool steady=false,launch=false,flare=false;
-        if(outbound::guided(f)) {
-            const auto cue=game::outboundGuide(jet,f);
-            mark=cue.mark;
-            if(cue.task==Task::choose&&south&&f.route.high) {
-                if(!easyPilot)mark=f.route.alternate;
-                else if(!switched) {next.press.lock=true; switched=true;}
-            }
-            next.axis.roll=float(cue.turn==Guide::Turn::right)-float(cue.turn==Guide::Turn::left);
-            if(cue.turn==Guide::Turn::hold)
-                next.axis.pitch=float(cue.height==Height::climb)-float(cue.height==Height::descend);
-            next.press.guns=cue.task==Task::gun;
-            launch=cue.task==Task::launch;
-            flare=cue.task==Task::flare;
-            steady=launch||flare||cue.task==Task::wait||cue.task==Task::extend;
-        } else {
-            const auto h=game::guidance(jet,f);
-            mark=h.mark;
-            mark.y=jet.position.y;
-            launch=h.cue==Cue::launch;
-            flare=game::flareWindow(jet,f);
-            steady=launch||h.cue==Cue::travel;
-            if(!steady&&std::abs(h.angle)>swan_data::turn_hold_deg)next.axis.roll=h.angle>0?1.f:-1.f;
-        }
-        next.press.missile=launch&&!launching;
-        next.press.flares=flare&&!defending;
-        launching=launch;
-        defending=flare;
-        queue.push_back(next);
-        auto delayed=queue.front();
-        queue.pop_front();
-        if(!easyPilot)delayed.axis=analog(jet,mark,cruise,steady);
-        return delayed;
-    }
-};
 
 bool retry(const Profile& p,bool south) {
     Sortie r(p,true);
@@ -63,7 +9,7 @@ bool retry(const Profile& p,bool south) {
     const Fix initial(p);
     if(initial!=Fix(f)||f.clean||f.score!=p.points||f.hits!=p.hits||f.popped!=p.pops||f.secret!=p.found||
        (p.section&&f.stock.missiles!=p.stores))return false;
-    Pilot pilot(r,south,usual);
+    RoutePilot pilot(r,south,usual);
     for(int i=0;i<play::ticks(450)&&initial==Fix(f)&&f.result==Result::flying;++i) {
         const auto hands=pilot.inputs(r);
         r.advance(hands.axis,hands.press);
@@ -82,7 +28,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool south,int delay,bool miss
     Sortie r(p,true);
     const auto& f=r.f;
     if(f.route.phase!=Phase::search)return false;
-    Pilot pilot(r,south,delay);
+    RoutePilot pilot(r,south,delay);
     bool high=false,low=false,recovered=false;
     int calls=0,pulseTicks=0,leaders=0,shots=0,scouts=0,interruption=0;
     std::vector<Profile> saved;
@@ -143,6 +89,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool south,int delay,bool miss
        f.popped!=3||shots<5||f.hits<9||r.log.reveals!=1||
        r.log.rearmed<2||!r.log.salvos||high==south||low!=south||leaders<hz||pulseTicks<hz||calls!=7||
        interruption!=play::ticks(peel_data::reveal_s+gag_data::boss_seconds)||seconds<12*60||seconds>18*60)return false;
+    if(f.medals!=3||r.log.discoveries)return false;
     if(!p.award(f,false,route::last)||!p.actComplete||p.continuing()||p.briefPending||!p.valid(15)||
        p.mission!=route::last||p.section||p.station||p.stores||p.entry(route::last)!=game::LogEntry::replay)return false;
     if(p.award(f,true,route::last)||!p.actComplete||p.briefPending)return false;
@@ -181,7 +128,7 @@ bool recover() {
     }
     p.stores=0;
     Sortie empty(p,true);
-    Pilot pilot(empty,true,usual);
+    RoutePilot pilot(empty,true,usual);
     const auto& f=empty.f;
     for(int i=0;i<play::ticks(230)&&f.result==Result::flying&&!empty.log.rearmed;++i) {
         const auto hands=pilot.inputs(empty);

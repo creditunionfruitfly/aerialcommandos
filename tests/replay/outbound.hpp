@@ -53,4 +53,101 @@ inline Input analog(const State& jet,glm::vec3 mark,float cruise,bool steady=fal
             .roll=clip((bank-jet.bank)*3/float(aero::airframe(jet.jet).rollRate)),
             .throttle=clip(((easy::cruise_mps-jet.speed)*.014f+cruise-jet.throttle)*3)};
 }
+
+// Normal flights and duck detours must start from the same controls. Easy
+// reacts to the displayed commands after a fixed delay. Sim holds airspeed
+// and load on the stick and waits the same interval on the buttons.
+class RoutePilot {
+    using Cue=game::Guidance::Cue;
+    std::deque<Hands> queue;
+    float cruise;
+    bool alternate,skipDrop,switched{},dropping{},launching{},defending{};
+    Cue previous=Cue::close;
+
+    void attack(CombatInput& press,bool launch,bool flare) {
+        press.missile=launch&&!launching;
+        press.flares=flare&&!defending;
+        launching=launch;
+        defending=flare;
+    }
+
+    // On Easy use the branch selector. On Sim fly directly into the
+    // alternate opening without touching the selector.
+    void course(const Sortie& r,Hands& next,glm::vec3& mark,bool& steady) {
+        using Turn=Guide::Turn;
+        const auto& jet=r.jet;
+        const auto& f=r.f;
+        const auto cue=game::outboundGuide(jet,f);
+        mark=cue.mark;
+        if(cue.task==Task::choose&&alternate&&f.route.high) {
+            if(jet.mode==Mode::sim)mark=f.route.alternate;
+            else if(!switched) {next.press.lock=true; switched=true;}
+        }
+        next.axis.roll=float(cue.turn==Turn::right)-float(cue.turn==Turn::left);
+        if(f.mission==route::swans||cue.turn==Turn::hold)
+            next.axis.pitch=float(cue.height==Height::climb)-float(cue.height==Height::descend);
+        if(f.mission==route::barges) {
+            if(cue.task==Task::drop&&!dropping) {
+                next.press.orange=!skipDrop;
+                skipDrop=false;
+            }
+            dropping=cue.task==Task::drop;
+            steady=dropping||cue.task==Task::extend||cue.task==Task::fall;
+        } else if(f.mission==route::swans||f.mission==route::submarine) {
+            next.press.guns=cue.task==Task::gun;
+            attack(next.press,cue.task==Task::launch,cue.task==Task::flare);
+            if(f.mission==route::swans)
+                next.press.flares=f.hud.incoming&&f.stock.flares>0&&f.ticks%hz==0;
+            else steady=launching||defending||cue.task==Task::wait||cue.task==Task::extend;
+        }
+    }
+
+    void arrival(const Sortie& r,Hands& next,glm::vec3& mark,bool& steady) {
+        const auto& f=r.f;
+        const auto h=game::guidance(r.jet,f);
+        mark=h.mark;
+        mark.y=r.jet.position.y;
+        if(f.mission==route::precision) {
+            next.axis.pitch=float(h.height==Height::climb)-float(h.height==Height::descend);
+        } else if(f.mission==route::swans) {
+            if(h.cue!=previous) {
+                next.press.missile=h.cue==Cue::launch;
+                next.press.lock=h.cue==Cue::pair;
+                previous=h.cue;
+            }
+            if((h.cue==Cue::turn||h.cue==Cue::align||h.cue==Cue::close)&&std::abs(h.angle)>2)
+                next.axis.roll=h.angle>0?1.f:-1.f;
+        } else if(f.mission==route::submarine) {
+            attack(next.press,h.cue==Cue::launch,game::flareWindow(r.jet,f));
+            steady=launching||h.cue==Cue::travel;
+            if(!steady&&std::abs(h.angle)>swan_data::turn_hold_deg)next.axis.roll=h.angle>0?1.f:-1.f;
+        }
+    }
+
+  public:
+    int drops{};
+    RoutePilot(const Sortie& r,bool low,int delay,bool miss=false):
+        queue(std::size_t(delay)),cruise(r.jet.throttle),alternate(low),skipDrop(miss) {}
+
+    Hands inputs(const Sortie& r) {
+        Hands next{};
+        glm::vec3 mark{};
+        bool steady=false;
+        const bool courseActive=outbound::guided(r.f);
+        if(courseActive)course(r,next,mark,steady);
+        else arrival(r,next,mark,steady);
+        queue.push_back(next);
+        auto delayed=queue.front();
+        queue.pop_front();
+        if(r.jet.mode==Mode::sim)
+            delayed.axis=r.f.mission==route::precision&&!courseActive?follow(r):analog(r.jet,mark,cruise,steady);
+        drops+=int(delayed.press.orange);
+        return delayed;
+    }
+
+    void fly(Sortie& r) {
+        const auto hands=inputs(r);
+        r.advance(hands.axis,hands.press);
+    }
+};
 } // namespace route_rehearsal

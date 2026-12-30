@@ -2,59 +2,6 @@
 
 namespace {
 using namespace route_rehearsal;
-using Cue=game::Guidance::Cue;
-
-// A keyboard pilot reacts only to the current HUD commands. Sim's analog
-// pilot also watches the instruments to hold power and load in a turn.
-class Pilot {
-    std::deque<Hands> queue;
-    bool low,switched{},launching{};
-    float cruise;
-    Cue previous=Cue::close;
-
-  public:
-    Pilot(const Sortie& s,bool lakes,int delay):queue(std::size_t(delay)),low(lakes),cruise(s.jet.throttle) {}
-
-    void fly(Sortie& s) {
-        const auto& f=s.f;
-        const auto& jet=s.jet;
-        const bool easyPilot=jet.mode==Mode::easy;
-        Hands input{};
-        auto& press=input.press;
-        glm::vec3 mark;
-        if(outbound::active(f)) {
-            const auto cue=game::outboundGuide(jet,f);
-            mark=cue.mark;
-            // Easy changes the compass. Sim deliberately steers to the
-            // other opening without selecting it.
-            if(cue.task==Task::choose&&low&&f.route.high) {
-                if(!easyPilot)mark=f.route.alternate;
-                else if(!switched) {press.lock=true; switched=true;}
-            }
-            input.axis.roll=float(cue.turn==Guide::Turn::right)-float(cue.turn==Guide::Turn::left);
-            input.axis.pitch=float(cue.height==Height::climb)-float(cue.height==Height::descend);
-            press.missile=!launching&&cue.task==Task::launch;
-            launching=cue.task==Task::launch;
-            press.guns=cue.task==Task::gun;
-            press.flares=f.hud.incoming&&f.stock.flares>0&&f.ticks%hz==0;
-        } else {
-            const auto h=game::guidance(jet,f);
-            mark=h.mark;
-            mark.y=jet.position.y;
-            if(h.cue!=previous) {
-                press.missile=h.cue==Cue::launch;
-                press.lock=h.cue==Cue::pair;
-                previous=h.cue;
-            }
-            if((h.cue==Cue::turn||h.cue==Cue::align||h.cue==Cue::close)&&std::abs(h.angle)>2)
-                input.axis.roll=h.angle>0?1.f:-1.f;
-        }
-        queue.push_back(input);
-        const auto delayed=queue.front();
-        queue.pop_front();
-        s.advance(easyPilot?delayed.axis:analog(jet,mark,cruise),delayed.press);
-    }
-};
 
 Profile firstFlight(Mode mode,Jet type) {
     Profile p;
@@ -82,7 +29,7 @@ bool retried(const Profile& p,bool low) {
         if(lost.f.reason!=Reason::leftCourse||lost.f.result!=Result::lost||
            retry.award(lost.f,false,route::last)||Fix(retry)!=start)return false;
     }
-    Pilot pilot(r,low,usual);
+    RoutePilot pilot(r,low,usual);
     for(int i=0;i<play::ticks(450)&&f.result==Result::flying&&start==Fix(f);++i)pilot.fly(r);
     if(f.result==Result::won)return (f.medals&2)==0;
     if(f.result==Result::flying&&Fix(f)!=start)return true;
@@ -99,7 +46,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool retrie
     if(outbound::active(shortRun.f))return false;
     Sortie r(p,true);
     if(r.f.route.phase!=Phase::trail)return false;
-    Pilot pilot(r,low,delay);
+    RoutePilot pilot(r,low,delay);
     const auto& f=r.f;
     int calls=0,previews=0;
     bool tookLow=false,tookHigh=false;
@@ -135,6 +82,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool retrie
                 low?"lakes":"marsh",int(mode),int(type),delay,seconds,saved.size(),f.hits,f.medals,int(f.result));
     if(f.result!=Result::won||f.popped!=4||r.log.rearmed<1||r.log.shifts<2||!r.recording.ready()||
        tookLow!=low||tookHigh==low||calls!=7||previews<hz||seconds<12*60||seconds>18*60)return false;
+    if(f.medals!=3||r.log.discoveries)return false;
     if(!p.award(f,false,route::last)||p.mission!=3||p.section||p.station||!p.briefPending)return false;
     // A replay can improve medals while Continue still belongs to an
     // unfinished campaign on the same city approach.
@@ -156,7 +104,7 @@ bool recover() {
     auto p=firstFlight(Mode::easy,Jet::tangent);
     p.briefPending=false;
     Sortie r(p,true);
-    Pilot pilot(r,false,usual);
+    RoutePilot pilot(r,false,usual);
     const auto& f=r.f;
     // Ignore the first turn and pull away. Before patrol even held
     // triggers must leave the caller safe and the racks full.

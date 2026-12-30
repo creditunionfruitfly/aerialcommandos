@@ -1,6 +1,11 @@
 {
-  "_source": "docs/opening-film.md, docs/meanwhile-in-the-keys.md, docs/sound-bible.md, data/missions/wet-feet.json and docs/canon.md for exact lines. HUD and button labels are design values.",
+  "_source": "docs/opening-film.md, docs/meanwhile-in-the-keys.md, docs/sound-bible.md, data/missions and docs/canon.md for exact lines. HUD and button labels are design values.",
   "language": "en",
+  "bottle.cap": "[cap clicks four times]",
+  "bottle.rush": "[pellets pour]",
+  "bottle.cheeks": "[cheeks clatter, strap creaks]",
+  "bottle.gulp": "[GULP]",
+  "bottle.eyes": "[low purr]",
   "captions_default": true,
   "call.vitamins.01": {
     "speaker": "Satsuma",
@@ -149,5 +154,222 @@
     "caption": "…on every major television network until further notice.",
     "duration_s": 4.67,
     "file": "audio/film/vo_keys_network"
+  },
+  "m02.brief.01": {
+    "speaker": "Marmalade",
+    "caption": "Swans have closed Lake Eola.",
+    "file": "vo/vo_marmalade_m02_brief_01",
+    "duration_s": 2.16
+  },
+  "m02.brief.02": {
+    "speaker": "Marmalade",
+    "caption": "Real ones?",
+    "file": "vo/vo_marmalade_m02_brief_02",
+    "duration_s": 0.83
+  },
+  "m02.brief.03": {
+    "speaker": "Commando",
+    "caption": "Full of air.",
+    "file": "vo/vo_commando_m02_brief_03",
+    "duration_s": 1.2
+  },
+  "m02.brief.04": {
+    "speaker": "Marmalade",
+    "caption": "Then let it out.",
+    "file": "vo/vo_marmalade_m02_brief_04",
+    "duration_s": 1.41
+  },
+  "m02.swans.01": {
+    "speaker": "Satsuma",
+    "caption": "Swans. Inflatable. Hostile. Elegant, though.",
+    "file": "vo/vo_satsuma_m02_swans_01",
+    "duration_s": 2.937
+  },
+  "m02.pair": {
+    "speaker": "Satsuma",
+    "caption": "Two more, side by side.",
+    "file": "vo/vo_satsuma_m02_pair",
+    "duration_s": 2.21,
+    "theater": "orlando"
+  },
+  "m02.gold": {
+    "speaker": "Satsuma",
+    "caption": "Gold swan. Last one.",
+    "file": "vo/vo_satsuma_m02_gold",
+    "duration_s": 2.36,
+    "theater": "orlando"
+  },
+  "m02.finish": {
+    "speaker": "Marmalade",
+    "caption": "Lake open. Nicely done.",
+    "file": "vo/vo_marmalade_m02_finish",
+    "duration_s": 2.53,
+    "theater": "orlando"
+  },
+  "m03.brief.01": {
+    "speaker": "Marmalade",
+    "caption": "Clear the shipping channel.",
+    "file": "vo/vo_marmalade_m03_brief_01",
+    "duration_s": 1.91
+  },
+  "m03.brief.02": {
+    "speaker": "Marmalade",
+    "caption": "Cargo?",
+    "file": "vo/vo_marmalade_m03_brief_02",
+    "duration_s": 0.76
+  },
+  "m03.brief.03": {
+    "speaker": "Commando",
+    "caption": "Oranges.",
+    "file": "vo/vo_commando_m03_brief_03",
+    "duration_s": 1.462
+  },
+  "m03.brief.04": {
+    "speaker": "Marmalade",
+    "caption": "Deliver them.",
+    "file": "vo/vo_marmalade_m03_brief_04",
+    "duration_s": 1.23
+  },
+  "m03.bombs.01": {
+    "speaker": "Tangelo",
+    "caption": "Everybody gets an orange! Everybody!",
+    "file": "vo/vo_tangelo_m03_bombs_01",
+    "duration_s": 2.96
+  },
+  "m03.convoy": {
+    "speaker": "Tangelo",
+    "caption": "Two barges, both moving!",
+    "file": "vo/vo_tangelo_m03_convoy",
+    "duration_s": 2.67,
+    "theater": "tampa-bay"
+  },
+  "m03.flagship": {
+    "speaker": "Honeybell",
+    "caption": "One last barge. Lead the drop.",
+    "file": "vo/vo_honeybell_m03_flagship",
+    "duration_s": 2.86,
+    "theater": "tampa-bay"
+  },
+  "m03.finish": {
+    "speaker": "Marmalade",
+    "caption": "Channel clear.",
+    "file": "vo/vo_marmalade_m03_finish",
+    "duration_s": 1.46,
+    "theater": "tampa-bay"
+  },
+  "m04.brief.01": {
+    "speaker": "Marmalade",
+    "caption": "Follow the lead through the gates.",
+    "file": "vo/vo_marmalade_m04_brief_01",
+    "duration_s": 2.31
+  },
+  "m04.brief.02": {
+    "speaker": "Marmalade",
+    "caption": "Weapons?",
+    "file": "vo/vo_marmalade_m04_brief_02",
+    "duration_s": 0.8
+  },
+  "m04.brief.03": {
+    "speaker": "Commando",
+    "caption": "Off.",
+    "file": "vo/vo_commando_m04_brief_03",
+    "duration_s": 0.797
+  },
+  "m04.brief.04": {
+    "speaker": "Marmalade",
+    "caption": "Keep them off.",
+    "file": "vo/vo_marmalade_m04_brief_04",
+    "duration_s": 1.11
+  },
+  "m04.bridge.01": {
+    "speaker": "Honeybell",
+    "caption": "Under the bridge, Cadet. Under.",
+    "file": "vo/vo_honeybell_m04_bridge_01",
+    "duration_s": 2.96
+  },
+  "m04.bridge.02": {
+    "speaker": "Honeybell",
+    "caption": "The bridge is not involved.",
+    "file": "vo/vo_honeybell_m04_bridge_02",
+    "duration_s": 2.14,
+    "theater": "tampa-bay"
+  },
+  "m04.line": {
+    "speaker": "Satsuma",
+    "caption": "Wings level. Hold the line.",
+    "file": "vo/vo_satsuma_m04_line",
+    "duration_s": 2.42,
+    "theater": "tampa-bay"
+  },
+  "m04.climb": {
+    "speaker": "Satsuma",
+    "caption": "Through. Climb with me.",
+    "file": "vo/vo_satsuma_m04_climb",
+    "duration_s": 2.1,
+    "theater": "tampa-bay"
+  },
+  "m04.finish": {
+    "speaker": "Marmalade",
+    "caption": "Textbook flying.",
+    "file": "vo/vo_marmalade_m04_finish",
+    "duration_s": 1.61,
+    "theater": "tampa-bay"
+  },
+  "m05.brief.01": {
+    "speaker": "Marmalade",
+    "caption": "Something's stirring in the Gulf.",
+    "file": "vo/vo_marmalade_m05_brief_01",
+    "duration_s": 2.15
+  },
+  "m05.brief.02": {
+    "speaker": "Marmalade",
+    "caption": "Hungry?",
+    "file": "vo/vo_marmalade_m05_brief_02",
+    "duration_s": 0.7
+  },
+  "m05.brief.03": {
+    "speaker": "Commando",
+    "caption": "Always.",
+    "file": "vo/vo_commando_m05_brief_03",
+    "duration_s": 1.046
+  },
+  "m05.brief.04": {
+    "speaker": "Marmalade",
+    "caption": "Save room.",
+    "file": "vo/vo_marmalade_m05_brief_04",
+    "duration_s": 1.17
+  },
+  "m05.escort": {
+    "speaker": "Honeybell",
+    "caption": "Peelboats on the surface!",
+    "file": "vo/vo_honeybell_m05_escort",
+    "duration_s": 2.34
+  },
+  "m05.ring": {
+    "speaker": "Honeybell",
+    "caption": "Green glow. Follow the bubbles.",
+    "file": "vo/vo_honeybell_m05_ring",
+    "duration_s": 2.79,
+    "theater": "green-banana"
+  },
+  "m05.peel.01": {
+    "speaker": "Rind",
+    "caption": "Behold! The Big Peel! Unsinkable, because it is already underneath!",
+    "file": "vo/vo_rind_m05_peel_01",
+    "duration_s": 4.84,
+    "theater": "green-banana"
+  },
+  "m05.finish": {
+    "speaker": "Rind",
+    "caption": "My magnificent inflatable!",
+    "file": "vo/vo_rind_m05_finish",
+    "duration_s": 2.92,
+    "theater": "green-banana"
+  },
+  "call.missile": {
+    "speaker": "Tangelo",
+    "caption": "Carrot away!",
+    "file": "vo/vo_tangelo_call_missile",
+    "duration_s": 1.85
   }
 }

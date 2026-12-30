@@ -3,6 +3,7 @@
 #include "brief_data.hpp"
 #include "film/framing.hpp"
 #include "film_cut.hpp"
+#include "sim/campaign.hpp"
 #include "gag_data.hpp"
 #include "officer.hpp"
 #include "stairs_data.hpp"
@@ -14,8 +15,8 @@ namespace b=brief_data;
 using glm::vec3,glm::mat4;
 constexpr vec3 up{0,1,0},right{1,0,0};
 constexpr std::array starts{b::introduce_s,b::call_sign_s,b::reply_s,b::name_s};
-constexpr std::array lines{"m01.brief.01","m01.brief.02","m01.brief.03","m01.brief.04"};
-static_assert(std::size(speech::opening)==lines.size());
+static_assert(std::size(speech::ids)==starts.size()*sim::campaign::last);
+static_assert(std::size(speech::opening)==std::size(speech::ids));
 
 struct Briefing::Officer final : engine::animation::Finish {
     int jaw{}, head{};
@@ -63,7 +64,8 @@ void Briefing::load(host::World& world) {
     for(auto object:{actor,stairs,cover})(void)stage.show(object,false);
 }
 
-void Briefing::begin(host::World& world,const sim::State& jet) {
+void Briefing::begin(host::World& world,const sim::State& jet,int mission) {
+    base=std::size_t(std::clamp(mission,1,sim::campaign::last)-1)*starts.size();
     auto& stage=world.stage;
     const auto place=[&](auto object,vec3 at,float degrees) {
         const auto matrix=glm::rotate(glm::translate(jetPose(jet),at),glm::radians(degrees),up);
@@ -100,9 +102,9 @@ bool Briefing::update(FirstPose::Step step,host::World& world,art::Controls& pil
         return false;
     }
     deck.time(seconds);
-    for(std::size_t i=0;i<lines.size();++i)if(cut.passed(starts[i])) {
+    for(std::size_t i=0;i<starts.size();++i)if(cut.passed(starts[i])) {
         speaker=int(i);
-        deck.say(lines[i],true);
+        deck.say(speech::ids[base+i],true);
     }
     const float t=cut.time();
     if(cut.passed(b::rattle_s))deck.vitamin("vitamins_rattle_full");
@@ -129,7 +131,7 @@ bool Briefing::update(FirstPose::Step step,host::World& world,art::Controls& pil
     if(speaker>=0) {
         const auto i=std::size_t(speaker);
         const auto frame=std::size_t((t-starts[i])*speech::fps);
-        const auto& levels=speech::opening[i];
+        const auto& levels=speech::opening[base+i];
         if(frame<std::size(levels)) {
             auto viseme=host::quiet?std::array<float,15>{}:deck.mouth();
             const float envelope=levels[frame];

@@ -1,0 +1,54 @@
+author_role: sound
+caption_id: m05.ring
+character: Honeybell
+date: '2026-12-30'
+edits: Mono cuts at [12.03, 14.58] s, bandpass, soft saturation and level match, radio contacts
+license: generated-sound
+prompt: '{"caption":{"description":"Continue the same bright quick controller, same dry studio mic and same natural pitch.
+  Conversational airfield directions. First an enthusiastic call to line up the next orange drop, then two deliberate, reassuring
+  phrases guiding the cadet to a safe passage under a bridge. A gentle, precise correction, calm and respectful. Finish
+  in bright wonder at a curious sight out in the open sea. Three sets with a quiet gap between lines.","language":"en"},"seconds":45,"transcript":[{"start":0.4,"end":2.61,"text":"One
+  last barge. Lead the drop."},{"start":3.45,"end":5.21,"text":"[calmly] Under the bridge, Cadet."},{"start":5.55,"end":8.22,"text":"[deliberate]
+  Under. The bridge is not involved."},{"start":9.22,"end":11.16,"text":"Peelboats on the surface!"},{"start":12.18,"end":14.51,"text":"Green
+  glow. Follow the bubbles."},{"start":15.4,"end":17.61,"text":"One last barge. Lead the drop."},{"start":18.45,"end":20.21,"text":"[calmly]
+  Under the bridge, Cadet."},{"start":20.55,"end":23.22,"text":"[deliberate] Under. The bridge is not involved."},{"start":24.22,"end":26.16,"text":"Peelboats
+  on the surface!"},{"start":27.18,"end":29.51,"text":"Green glow. Follow the bubbles."},{"start":30.4,"end":32.61,"text":"One
+  last barge. Lead the drop."},{"start":33.45,"end":35.21,"text":"[calmly] Under the bridge, Cadet."},{"start":35.55,"end":38.22,"text":"[deliberate]
+  Under. The bridge is not involved."},{"start":39.22,"end":41.16,"text":"Peelboats on the surface!"},{"start":42.18,"end":44.51,"text":"Green
+  glow. Follow the bubbles."}]}
+
+  {"caption":{"description":"A clean, unscored professional stereo sound effects reel for an original comedy adventure.
+  Each source is isolated and alone with no other sounds. Three clearly separated variations per cue, reset the perspective
+  with each change in the timed list. No voice, no music, no clapper."},"seconds":41,"sections":[{"start":0,"end":2,"label":"half
+  1","description":"Hard round pellets shaken three times in a small half empty plastic bottle, short short long. Loose
+  and countable."},{"start":2,"end":4,"label":"half 2","description":"Hard round pellets shaken three times in a small half
+  empty plastic bottle, short short long. Loose and countable."},{"start":4,"end":6,"label":"half 3","description":"Hard
+  round pellets shaken three times in a small half empty plastic bottle, short short long. Loose and countable."},{"start":6,"end":7.45,"label":"cap
+  1","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":7.45,"end":8.9,"label":"cap
+  2","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":8.9,"end":10.35,"label":"cap
+  3","description":"Plastic screw cap turning, four quick clicks, then coming off."},{"start":10.35,"end":12.35,"label":"rush
+  1","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":12.35,"end":14.35,"label":"rush
+  2","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":14.35,"end":16.35,"label":"rush
+  3","description":"Two hundred hard pellets pouring out onto a soft surface, ending with a single late final pellet."},{"start":16.35,"end":18.05,"label":"cheeks
+  1","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":18.05,"end":19.75,"label":"cheeks
+  2","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":19.75,"end":21.45,"label":"cheeks
+  3","description":"Hard pellets shifting inside stuffed cheeks, muffled, a leather strap creaking."},{"start":21.45,"end":23.05,"label":"fabric
+  1","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":23.05,"end":24.65,"label":"fabric
+  2","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":24.65,"end":26.25,"label":"fabric
+  3","description":"Rustle of a flight jacket and a dry squeak from a leather strap, very close."},{"start":26.25,"end":27.55,"label":"card
+  1","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":27.55,"end":28.85,"label":"card
+  2","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":28.85,"end":30.15,"label":"card
+  3","description":"A quick satisfying metallic pawl click, like a control stick being moved one notch. Short, dry, distinct."},{"start":30.15,"end":31.75,"label":"confirm
+  1","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":31.75,"end":33.35,"label":"confirm
+  2","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":33.35,"end":34.95,"label":"confirm
+  3","description":"Two distinct upward tuneful pips made from a wooden chime, very gentle, bright and pleasant, then silence."},{"start":34.95,"end":36.95,"label":"pencil
+  1","description":"Sharp pencil quickly writing one word on paper, then tapping the page."},{"start":36.95,"end":38.95,"label":"pencil
+  2","description":"Sharp pencil quickly writing one word on paper, then tapping the page."},{"start":38.95,"end":40.95,"label":"pencil
+  3","description":"Sharp pencil quickly writing one word on paper, then tapping the page."}]}'
+role: sound
+sha256: 56fbb1262c6f1e514838cc66a3dc15c1bb3ea85d2603570e8a362b553b03ef0a
+source: chatgpt-sound-generator
+take:
+- act1_honeybell
+- pilot
+tool: Sound by OpenAI

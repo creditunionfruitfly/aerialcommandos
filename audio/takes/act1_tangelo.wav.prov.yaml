@@ -1,0 +1,18 @@
+author_role: sound
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Solo actor in a dry studio, steady close microphone. Three sets of short radio calls for an
+  original airborne cartoon comedy. Play the absolute delight of finding out all your friends get a present, then look out the
+  cockpit and call the moving targets to your friend, then joyfully announce the launch. A smile you can hear, quick and well projected,
+  clear words and energy all the way through. Finish each call cleanly before the next, keeping the same distance, clean unprocessed
+  sound and the same speaker. Read only the words.","language":"English"},"seconds":32.4,"transcript":[{"start":0.44,"end":3.05,"text":"[bursting
+  with delight] Everybody gets an orange! Everybody!"},{"start":4.06,"end":6.34,"text":"[quick, precise sighting] Two barges, both
+  moving!"},{"start":7.59,"end":9.11,"text":"[punch it out] Carrot away!"},{"start":11.24,"end":13.85,"text":"[an enormous delighted
+  grin] Everybody gets an orange! Everybody!"},{"start":14.86,"end":17.14,"text":"[a little thrilled] Two barges, both moving!"},{"start":18.39,"end":19.91,"text":"[excited]
+  Carrot away!"},{"start":22.04,"end":24.65,"text":"[practically laughing] Everybody gets an orange! Everybody!"},{"start":25.66,"end":27.94,"text":"[calling
+  across the flight] Two barges, both moving!"},{"start":29.19,"end":30.71,"text":"[triumphant] Carrot away!"}]}'
+role: sound
+sha256: 29d838e15c6d9a7f30dcaed7435c39777f597e26c72db4b9165c3cd4d754072a
+source: chatgpt-sound-generator
+take: act1_tangelo
+tool: Sound by OpenAI

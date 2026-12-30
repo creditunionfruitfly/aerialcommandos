@@ -1,0 +1,15 @@
+author_role: sound
+continues: audio/takes/marmalade_radio.wav
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Same colonel continues his solo radio session at the same pitch, projection and microphone
+  position. He''s quietly proud of his student and keeps the praise short. Underplayed and utterly sincere. Three readings with
+  clean silence between separate lines.","language":"en"},"seconds":22.799999999999997,"transcript":[{"start":0.43,"end":2.55,"text":"Lake
+  open. Nicely done."},{"start":3.61,"end":4.75,"text":"Channel clear."},{"start":5.92,"end":7.06,"text":"Textbook flying."},{"start":8.03,"end":10.15,"text":"Lake
+  open. Nicely done."},{"start":11.21,"end":12.35,"text":"Channel clear."},{"start":13.52,"end":14.66,"text":"Textbook flying."},{"start":15.63,"end":17.75,"text":"Lake
+  open. Nicely done."},{"start":18.81,"end":19.95,"text":"Channel clear."},{"start":21.12,"end":22.26,"text":"Textbook flying."}]}'
+role: sound
+sha256: 285f80e079df5134956ea61891b5e3a2c4a85e7b9c6aedd58155d0116936c275
+source: chatgpt-sound-generator
+take: act1_marmalade_radio
+tool: Sound by OpenAI

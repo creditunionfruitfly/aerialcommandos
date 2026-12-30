@@ -44,7 +44,8 @@ function wave(bytes) {
   return {sampleRate:hz,channelData}
 }
 
-const files = readdirSync('sounds',{recursive:true}).map(file=> 'sounds/'+file.replaceAll('\\','/'))
+const soundDirs=['sounds',...readdirSync('theaters').map(t=>'theaters/'+t+'/sounds').filter(path=>existsSync(path))]
+const files = soundDirs.flatMap(dir=>readdirSync(dir,{recursive:true}).map(file=> dir+'/'+file.replaceAll('\\','/')))
   .filter(file=>/\.(ogg|wav|mp3)$/i.test(file)).sort()
 const voices = new Set()
 const cues = new Map()
@@ -54,7 +55,7 @@ for (const file of files) {
     const record=parse(read(file+'.prov.yaml'))
     checkRecord(record,credits)
     if(record.sha256) assert.equal(hash(bytes),record.sha256,'content differs from sidecar')
-    assert.match(file,/^sounds\/(?:title\.ogg|film\/bath_times_over\.ogg|(?:fx\/fx_[a-z0-9_]+_\d\d\.wav|loops\/loop_[a-z0-9_]+\.ogg|vo\/vo_[a-z0-9_]+\.ogg|music\/mus_[a-z0-9_]+\.ogg))$/)
+    assert.match(file,/^(?:theaters\/[a-z0-9-]+\/)?sounds\/(?:title\.ogg|film\/bath_times_over\.ogg|(?:fx\/fx_[a-z0-9_]+_\d\d\.wav|loops\/loop_[a-z0-9_]+\.ogg|vo\/vo_[a-z0-9_]+\.ogg|music\/mus_[a-z0-9_]+\.ogg))$/)
     const {sampleRate,channelData,errors}=file.endsWith('.wav')?wave(bytes):await decoder.decodeFile(bytes)
     assert.equal(sampleRate,48000)
     assert.equal(errors?.length??0,0,'Vorbis errors')
@@ -101,6 +102,21 @@ for (const file of files) {
       const after=cue.subarray(Math.round((boarding.name_s-at)*sampleRate))
       assert.ok(after.every(sample=>Math.abs(sample)<.01),'Foley covers the call sign')
     }
+    if(file.endsWith('/fx_whole_bottle_01.wav')) {
+      const {boss:b}=JSON.parse(read('data/flight/act-one.json'))
+      const length=JSON.parse(read('data/gags.json')).vitamin_c.beats.boss.seconds
+      assert.equal(n,length*sampleRate)
+      const audible=(from,to)=>channelData[0].subarray(Math.round(from*sampleRate),Math.round(to*sampleRate))
+        .some(value=>Math.abs(value)>.01)
+      const end=[0,b.cap_s,b.pour_s,b.cheeks_s,b.hush_s,b.gulp_s,b.eyes_s,length]
+      for(let i=0;i<end.length-1;i++)assert.equal(audible(end[i],end[i+1]),end[i]!==b.hush_s)
+      const {bottle}=JSON.parse(read('data/audio/act.json'))
+      assert.equal(bottle.cap.length,4)
+      for(const i of bottle.cap.keys()) {
+        const strike=b.cap_s+i*bottle.click_gap_s
+        assert.ok(audible(strike,strike+bottle.click_gap_s))
+      }
+    }
     if(file.includes('rattle_')) {
       let at=0
       for (const [i,s] of pattern.entries()) {
@@ -114,7 +130,8 @@ for (const file of files) {
     if(file.includes('/vo/')) {
       const line=strings[record.caption_id]
       assert.ok(line?.caption&&line.speaker)
-      assert.equal(file,'sounds/'+line.file+'.ogg')
+      const base=line.theater?'theaters/'+line.theater+'/sounds/':'sounds/'
+      assert.equal(file,base+line.file+'.ogg')
       assert.ok(Math.abs(duration-line.duration_s)<.01)
       assert.ok(!voices.has(record.caption_id))
       voices.add(record.caption_id)

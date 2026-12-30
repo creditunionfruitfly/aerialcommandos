@@ -1,0 +1,19 @@
+author_role: sound
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"seconds":23.4,"caption":{"description":"Foley for the grand entrance of an enormous inflatable submarine in a bright
+  original comedy. Three different takes, each rising from the deep with bubbling air, a big rolling watery splash, sheets of water
+  running off the curved hull, and a deep rubbery rubber squeal of vinyl inflating. Isolated cinematic effects with rich low end,
+  no music or speech."},"sections":[{"start":0.1,"end":2.15,"description":"Deep bubbles rising rapidly to the surface, resonance
+  growing fuller."},{"start":2.25,"end":4.36,"description":"A huge rolling surge of spray, sheets of water cascading."},{"start":4.48,"end":6.8,"description":"A
+  resonant fat rubbery creak as a giant inflatable fills, a hiss and water dripping."},{"start":7.9,"end":9.95,"description":"Deep
+  bubbles rising rapidly to the surface, resonance growing fuller."},{"start":10.05,"end":12.16,"description":"A huge rolling surge
+  of spray, sheets of water cascading."},{"start":12.28,"end":14.6,"description":"A resonant fat rubbery creak as a giant inflatable
+  fills, a hiss and water dripping."},{"start":15.7,"end":17.75,"description":"Deep bubbles rising rapidly to the surface, resonance
+  growing fuller."},{"start":17.85,"end":19.96,"description":"A huge rolling surge of spray, sheets of water cascading."},{"start":20.08,"end":22.4,"description":"A
+  resonant fat rubbery creak as a giant inflatable fills, a hiss and water dripping."}]}'
+role: sound
+sha256: 47fe74b16251a042191a2b011e93e51d2e533e3561a5028cb0f06eae9ace395f
+source: chatgpt-sound-generator
+take: act1_surface
+tool: Sound by OpenAI

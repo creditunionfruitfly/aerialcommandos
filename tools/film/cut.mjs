@@ -125,9 +125,16 @@ export function captions(source) {
 }
 
 export function speech(data) {
-  const rows=Object.values(data.lines)
+  const ids=Object.keys(data.lines).sort()
+  const rows=ids.map((id,i)=>{
+    const number=String(1+Math.floor(i/4)).padStart(2,'0')
+    assert.equal(id,'m'+number+'.brief.0'+(i%4+1))
+    return data.lines[id]
+  })
+  assert.equal(rows.length%4,0)
   const width=Math.max(...rows.map(v=>v.length))+1
   return ['namespace speech {','inline constexpr float fps='+real(data.fps)+';',
+    'inline constexpr std::string_view ids[]{'+ids.map(id=>JSON.stringify(id)).join(',')+'};',
     'inline constexpr float opening[]['+width+']{'+rows.map(r=>'{'+r.map(real).join(',')+'}').join(',\n')+'};','}'].join('\n')
 }
 

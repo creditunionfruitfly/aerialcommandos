@@ -1,5 +1,5 @@
 {
-  "_source": "README Sound and docs/canon.md Addendum A. Title gain and fade are design values. Radio and engine ducking follow docs/sound-bible.md. Other levels, transition times, distance thresholds and filters are mix design values. Tempo from data/audio/cuts.json. Briefing-only offsets measured at 48 kHz in fx_vitamins_gulp_01.wav and fx_pencil_01.wav. Their contacts at 0.16 and 0.55 seconds play during the throat motion and pencil stroke in data/cinema.json. Short fades and relative levels are editorial design values.",
+  "_source": "README Sound and docs/canon.md Addendum A. Title gain and fade are design values. Radio and engine ducking follow docs/sound-bible.md. Other levels, transition times, distance thresholds and filters are mix design values. Tempos from data/audio/cuts.json and data/audio/act.json. Big Peel effects, crossfades and levels are editorial choices. Briefing-only offsets measured at 48 kHz in fx_vitamins_gulp_01.wav and fx_pencil_01.wav. Their contacts at 0.16 and 0.55 seconds play during the throat motion and pencil stroke in data/cinema.json. Short fades and relative levels are editorial design values.",
   "rate_hz": 48000,
   "sliders": [
     "master",
@@ -52,6 +52,11 @@
     "menu_music": 0.6,
     "music_volume": 0.49,
     "tempo": 104,
+    "act1_bpm": 126,
+    "banana_bpm": 92,
+    "boss_dip": 0.11,
+    "reveal_gain": 0.7,
+    "boss_fade_s": 0.08,
     "music_fade_s": 1,
     "fade_s": 0.2,
     "attack_s": 0.04,

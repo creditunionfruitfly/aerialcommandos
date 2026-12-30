@@ -62,11 +62,12 @@ def loop(x, overlap):
 
 
 def log(file, reels, edits, **metadata):
-    prompts = []
+    prompts, dates = [], []
     for take in reels:
         record = yaml.safe_load((takes/(take+'.wav.prov.yaml')).read_text())
         prompts.append(record['prompt'])
-    note = dict(source='chatgpt-sound-generator', tool='Sound by OpenAI', date='2026-12-29',
+        dates.append(str(record['date']))
+    note = dict(source='chatgpt-sound-generator', tool='Sound by OpenAI', date=max(dates),
                 license='generated-sound', role='sound', author_role='sound', take=reels,
                 prompt='\n'.join(prompts), edits=edits, sha256=hashlib.sha256(file.read_bytes()).hexdigest(),
                 **metadata)
@@ -128,7 +129,6 @@ def bottle():
 def speech():
     record = data/'strings.json'
     lines = json.loads(record.read_text())
-    lines['_source'] = 'docs/opening-film.md, docs/sound-bible.md, data/missions/wet-feet.json and docs/canon.md for exact lines. HUD and button labels are design values.'
     for name, speaker, a, b, line in cfg['voice']:
         reel = speaker
         x = cut(reel, a, b)

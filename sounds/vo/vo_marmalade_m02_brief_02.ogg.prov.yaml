@@ -1,0 +1,33 @@
+author_role: sound
+caption_id: m02.brief.02
+character: Marmalade
+date: '2026-12-30'
+edits: Mono cuts at [3.05, 3.88] s, bandpass, soft saturation and level match
+license: generated-sound
+prompt: '{"caption":{"description":"Continue the same actor''s solo briefing recording in the same close dry booth. Carry
+  his natural gravel, pitch and vocal weight across all these new lines. Serious, conversational but precise, brief commands
+  to a sleepy pilot at an airfield. He pauses for the answer to each short question. Three clean sets with clear space between
+  each line.","language":"en"},"seconds":72,"transcript":[{"start":0.32,"end":2.36,"text":"Swans have closed Lake Eola."},{"start":3.16,"end":3.94,"text":"[skeptical]
+  Real ones?"},{"start":4.92,"end":6.1,"text":"[firm] Then let it out."},{"start":6.86,"end":8.65,"text":"Clear the shipping
+  channel."},{"start":9.58,"end":10.18,"text":"[question] Cargo?"},{"start":10.96,"end":12.11,"text":"Deliver them."},{"start":12.96,"end":15.08,"text":"Follow
+  the lead through the gates."},{"start":15.99,"end":16.67,"text":"[question] Weapons?"},{"start":17.36,"end":18.47,"text":"[solemn]
+  Keep them off."},{"start":19.02,"end":20.98,"text":"Something''s stirring in the Gulf."},{"start":21.53,"end":22.12,"text":"[question]
+  Hungry?"},{"start":22.74,"end":23.71,"text":"[very firm] Save room."},{"start":24.32,"end":26.36,"text":"Swans have closed
+  Lake Eola."},{"start":27.16,"end":27.94,"text":"[skeptical] Real ones?"},{"start":28.92,"end":30.1,"text":"[firm] Then
+  let it out."},{"start":30.86,"end":32.65,"text":"Clear the shipping channel."},{"start":33.58,"end":34.18,"text":"[question]
+  Cargo?"},{"start":34.96,"end":36.11,"text":"Deliver them."},{"start":36.96,"end":39.08,"text":"Follow the lead through
+  the gates."},{"start":39.99,"end":40.67,"text":"[question] Weapons?"},{"start":41.36,"end":42.47,"text":"[solemn] Keep
+  them off."},{"start":43.02,"end":44.98,"text":"Something''s stirring in the Gulf."},{"start":45.53,"end":46.12,"text":"[question]
+  Hungry?"},{"start":46.74,"end":47.71,"text":"[very firm] Save room."},{"start":48.32,"end":50.36,"text":"Swans have closed
+  Lake Eola."},{"start":51.16,"end":51.94,"text":"[skeptical] Real ones?"},{"start":52.92,"end":54.1,"text":"[firm] Then
+  let it out."},{"start":54.86,"end":56.65,"text":"Clear the shipping channel."},{"start":57.58,"end":58.18,"text":"[question]
+  Cargo?"},{"start":58.96,"end":60.11,"text":"Deliver them."},{"start":60.96,"end":63.08,"text":"Follow the lead through
+  the gates."},{"start":63.99,"end":64.67,"text":"[question] Weapons?"},{"start":65.36,"end":66.47,"text":"[solemn] Keep
+  them off."},{"start":67.02,"end":68.98,"text":"Something''s stirring in the Gulf."},{"start":69.53,"end":70.12,"text":"[question]
+  Hungry?"},{"start":70.74,"end":71.71,"text":"[very firm] Save room."}]}'
+role: sound
+sha256: 9c8889089adbe1e345e02c390b137b12c647d7aeade7c207345834a277340c1e
+source: chatgpt-sound-generator
+take:
+- act1_marmalade
+tool: Sound by OpenAI

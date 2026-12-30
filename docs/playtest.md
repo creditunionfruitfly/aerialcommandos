@@ -24,7 +24,11 @@ When reporting a slow start, give the browser and version. Separate the time to 
 
 ## Wet Feet
 
-Choose **Campaign → New Campaign** to meet Colonel Marmalade and Cadet Yuzu. Hold a key for one second to skip a scene. **Continue** uses the campaign checkpoint. Starting a new campaign replaces that checkpoint after confirmation and keeps earned medals. Your Free Flight position has a separate slot.
+Choose **Campaign → New Campaign** to watch *Bath Time’s Over* before the live training sequence. Watch the orange at the spring and listen for the bottle on the bus. If the browser asks to play the film, press **Enter** or use **Play film**. Hold **Q** for a second to skip. Release the key before skipping another scene.
+
+**Extras → Bath Time’s Over** replays the film without touching the logbook. Use **Options → Sound** to change the master level or turn captions on and off. If the browser cannot decode the movie, New Campaign still goes to the live briefing and a replay returns to Extras.
+
+**Continue** uses the campaign checkpoint. Starting a new campaign replaces that checkpoint after confirmation and keeps earned medals. Your Free Flight position has a separate slot.
 
 Follow the captions and flight markers. Hold **Space** for carrots. In **Practice Range**, press **T** to select a target, wait for a lock and press **V** to fire a missile. **G** drops an orange. Hold **R** for one second to retry.
 

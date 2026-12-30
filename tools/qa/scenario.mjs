@@ -53,6 +53,17 @@ export async function sampleDisplay(count,source=globalThis) {
 
 export const aircraft=[['Tangent','tangent'],['Pulp Wagon','pulp_wagon'],['Zephyr Peel','zephyr_peel']]
 
+// A press and release inside one display frame can miss the next
+// fixed input sample. Keep Space down across three game submissions.
+export async function quickFlight(page) {
+  await page.keyboard.down('Space')
+  try {
+    const start=await page.evaluate(()=>game.frames)
+    await page.waitForFunction(from=>game.frames>=from+3||game.state==='failed',start)
+    assert.equal(await page.evaluate(()=>game.state),'playing')
+  } finally {await page.keyboard.up('Space')}
+}
+
 export function controls(page,folder) {
   mkdirSync(folder,{recursive:true})
   const frames=async n=>page.evaluate(async n=>{

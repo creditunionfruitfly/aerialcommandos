@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { resolve, join } from 'node:path'
 import { mkdtempSync,rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { testWindow } from '../qa/scenario.mjs'
+import { quickFlight, testWindow } from '../qa/scenario.mjs'
 import { _electron } from 'playwright'
 
 const milestone = process.argv[2] ?? 'local'
@@ -37,7 +37,7 @@ try {
   assert.equal(version.milestone,process.env.EXPECTED_MILESTONE??milestone)
   console.log('Title playback',title.game.sound)
   if(process.env.EVIDENCE_DIR) await page.screenshot({path:resolve(process.env.EVIDENCE_DIR,'app-title.png')})
-  await page.keyboard.press('Space')
+  await quickFlight(page)
   let flight
   const end=Date.now()+60000
   do {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
+import { quickFlight } from '../qa/scenario.mjs'
 import { hosting, serve } from './serve.mjs'
 import sizes from '../../data/art/icon.json' with { type: 'json' }
 
@@ -41,12 +42,14 @@ try {
   const status = await page.evaluate(() => ({ state: game.state, support: game.support, error: game.error }))
   if (status.state === 'playing') {
     assert.ok(await page.locator('#view').isVisible())
-    await page.keyboard.press('Space')
+    const title = await page.evaluate(() => window.game.snapshot())
+    assert.equal(title.game.page,'title')
+    await quickFlight(page)
     const limit = Date.now()+30000
     let flight
     do {
       flight = await page.evaluate(() => window.game.snapshot())
-      assert.ok(Date.now()<limit,'Easy did not reach flight')
+      assert.ok(Date.now()<limit,'Easy did not reach flight, last page '+flight.game.page+', mode '+flight.game.mode+', tick '+flight.game.ticks)
     } while(flight.game.mode!=='easy'||!flight.game.ticks||!(flight.game.speed_mps>0))
     if (process.env.EXPECT_COMMIT) assert.equal(flight.game.commit, process.env.EXPECT_COMMIT)
     console.log('Easy flight', flight.game.commit, flight.game.position)

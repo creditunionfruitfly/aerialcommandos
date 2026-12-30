@@ -100,7 +100,7 @@ inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
     guide.supply=f.tanker&&!inFlight&&
         (toRing||(!transit&&!guns&&(delivery?f.stock.oranges==0:f.stock.missiles==0))||
          (closeEnough&&jet.juice>0&&onWay));
-    if(guide.supply)guide.mark=f.juiceBox;
+    if(guide.supply)guide.mark=sim::serviceLane(f.juiceBox,jet.heading);
     const auto d=guide.mark-jet.position;
     guide.angle=bearing(guide.mark);
     guide.range=glm::length(d);
@@ -124,7 +124,7 @@ inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
 
     // The general arrow threshold is wider than the lock cone. Give
     // missile and refill approaches the outer course's finer turn cue.
-    const bool correction=(sub||f.mission==route::swans)&&std::abs(guide.angle)>swan_data::turn_hold_deg;
+    const bool correction=(guide.supply||sub||f.mission==route::swans)&&std::abs(guide.angle)>swan_data::turn_hold_deg;
     if(guide.supply) {
         if(f.stock.rearm>0) {
             guide.cue=C::stay;

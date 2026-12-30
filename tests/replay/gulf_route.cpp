@@ -33,6 +33,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool south,int delay,bool miss
     int calls=0,pulseTicks=0,leaders=0,shots=0,scouts=0,interruption=0;
     std::vector<Profile> saved;
     for(int i=0;i<play::ticks(peel_data::route_limit_s)&&f.result==Result::flying;++i) {
+        if(!clearOfTanker(r))return false;
         if(r.cinematic) {
             ++interruption;
             r.advance({},{});
@@ -140,18 +141,19 @@ bool recover() {
 // Rounded pose relative to Juice Box at tick 45093 of the first northern
 // WebGPU flight (5f1f9de). Both escorts are clear. The nose is just five
 // degrees off, enough to miss the entire refill window if we only see ALT.
-bool tanker(Mode mode,bool miss) {
+bool tanker(Mode mode,Jet type,int delay,bool miss) {
     using Cue=game::Guidance::Cue;
-    Sortie r(route::submarine,mode,Jet::tangent,Beat::range);
+    Sortie r(route::submarine,mode,type,Beat::range);
     auto& f=r.f;
-    r.jet=airStart(mode,f.juiceBox+glm::vec3(-32,67.5f,4534),glm::radians(-4.84f),easy::cruise_mps,Jet::tangent);
+    r.jet=airStart(mode,f.juiceBox+glm::vec3(-32,67.5f,4534),glm::radians(-4.84f),easy::cruise_mps,type);
     f.stock.missiles=2;
     r.shiftIfNeeded();
-    RoutePilot pilot(r,false,usual);
+    RoutePilot pilot(r,false,delay);
     const auto initial=game::guidance(r.jet,f);
     if(!initial.supply||initial.cue!=Cue::turn||initial.angle<=0)return false;
     bool emptyTurn=false,attached=false,clearBeforeReveal=false;
     for(int stepIndex=0;stepIndex<play::ticks(230)&&f.result==Result::flying;++stepIndex) {
+        if(!clearOfTanker(r))return false;
         if(r.cinematic) {
             r.advance({},{});
             continue;
@@ -181,7 +183,8 @@ bool tanker(Mode mode,bool miss) {
 int main() {
     if(!recover())return 1;
     for(const auto mode:{Mode::easy,Mode::sim})for(bool miss:{false,true})
-        if(!tanker(mode,miss))return 7;
+        for(auto type:{Jet::tangent,Jet::pulpWagon,Jet::zephyrPeel})for(int delay:{usual,2*usual})
+            if(!tanker(mode,type,delay,miss))return 7;
     world::Stream stream;
     const bool mapped=world::test::available();
     if(mapped)stream.load(world::test::directory());

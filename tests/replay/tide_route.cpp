@@ -49,6 +49,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool miss=f
     int calls=0,looks=0;
     std::vector<Profile> saved;
     for(int i=0;i<play::ticks(tide_data::route_limit_s)&&f.result==Result::flying;++i) {
+        if(!clearOfTanker(r))return false;
         const auto pos=r.jet.position+r.origin;
         if(tiles&&i%(10*hz)==0)world::test::settle(*tiles,world::projected(pos,world::fort()));
         if(!outbound::guided(f)||world::protectedFlight(pos.x,pos.z))return false;
@@ -135,11 +136,19 @@ bool safeguards() {
     Sortie refill(p,true);
     RoutePilot pilot(refill,false,usual);
     for(int i=0;i<play::ticks(120)&&!refill.f.route.station;++i) {
+        if(!clearOfTanker(refill))return false;
         const auto cue=game::outboundGuide(refill.jet,refill.f);
         if(!cue.supply)return false;
         pilot.fly(refill);
     }
     if(!refill.log.rearmed||refill.f.stock.oranges!=loadout(p.campaignJet).oranges)return false;
+    // These bookmarks resume at a prior tanker marker. Neither restore
+    // may put the pilot or the chase camera inside the blimp.
+    for(auto phase:{Phase::lines,Phase::inlet}) {
+        p.record(outbound::launch(state,route::barges,phase,phase==Phase::inlet?1:0));
+        Sortie resumed(p,true);
+        if(!p.valid(15)||Fix(resumed.f)!=Fix(p)||!clearOfTanker(resumed))return false;
+    }
     for(auto phase:{Phase::sweep,Phase::rack,Phase::lines,Phase::wide,Phase::inlet,Phase::bay}) {
         p.record(outbound::launch(state,route::barges,phase));
         Sortie safe(p,true);

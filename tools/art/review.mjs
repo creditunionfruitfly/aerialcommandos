@@ -12,7 +12,7 @@ const { Tangent, palette } = json('data/art/design.json')
 const { pulp_wagon, zephyr_peel } = json('data/art/airframes.json')
 const planes = { tangent: Tangent, pulp_wagon, zephyr_peel }
 const { orange, missile } = json('data/weapons.json')
-const { limits } = json('data/art/fit.json')
+const { limits, tanker } = json('data/art/fit.json')
 const head = json('data/art/head.json')
 const finish = json('data/art/finish.json')
 const pilotKeys = [...head.face, ...Object.keys(head.visemes).map(v => 'viseme_' + v), ...head.special]
@@ -85,6 +85,11 @@ export function review(bytes, type = 'tangent') {
   const expected = planes[type]
   const stores = orange.carried[type] + missile.carried
   const { gltf: g, binary } = parse(bytes)
+  for (const p of g.meshes.flatMap(m => m.primitives)) {
+    const { min, max } = g.accessors[p.attributes.POSITION]
+    const extent = max.map((v, i) => Math.max(v, -min[i]))
+    assert.ok(Math.hypot(...extent) <= tanker.jet_radius_m, type + ' exceeds the refill clearance sphere')
+  }
   assert.ok(bytes.length <= finish.limit.bytes, type + ' transfer budget')
   assert.ok(g.images.length <= finish.limit.textures, type + ' texture budget')
   if (expected.engines) mountPoints(g, expected, type)
@@ -264,6 +269,11 @@ export function reviewVessel(bytes, name) {
   }
   assert.ok(g.animations.some(a => a.name === 'idle' && a.channels.length), name + ' missing idle')
   const primitives = g.meshes.flatMap(m => m.primitives)
+  if (name === 'juicebox') for (const p of primitives) {
+    const { min, max } = g.accessors[p.attributes.POSITION]
+    assert.ok(min.every((v, i) => v >= tanker.low_m[i] && max[i] <= tanker.high_m[i]),
+      'Juice Box exceeds the refill clearance envelope')
+  }
   assert.ok(primitives.length <= fleet.max_draws, name + ' exceeds the draw budget')
   for (const p of primitives) for (const key of ['NORMAL', 'TEXCOORD_0', 'JOINTS_0', 'WEIGHTS_0'])
     assert.ok(p.attributes[key] !== undefined, name + ' missing ' + key)

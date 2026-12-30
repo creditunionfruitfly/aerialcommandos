@@ -186,8 +186,13 @@ Encounter launch(State& jet,Phase phase,int station) {
     f.campaign=true;
     f.clean=phase==Phase::sweep&&!station;
     f.secondsLeft=d::route_limit_s;
-    const auto pos=start(phase,station);
-    const auto aim=destination(phase,station)-pos;
+    auto pos=start(phase,station);
+    const auto target=destination(phase,station);
+    // A checkpoint immediately after either rendezvous uses the prior
+    // marker as its start. Spawn alongside, clear of the departing turn.
+    if(phase==Phase::lines||(phase==Phase::inlet&&station==1))
+        pos=serviceLane(pos,std::atan2(target.x-pos.x,pos.z-target.z));
+    const auto aim=target-pos;
     jet=airStart(jet.mode,local(pos,{}),std::atan2(aim.x,-aim.z),easy::cruise_mps,jet.jet);
     play::supply(f,jet.jet);
     enter(f,phase,{},jet,true,station);

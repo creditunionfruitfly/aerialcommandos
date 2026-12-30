@@ -135,8 +135,10 @@ inline RouteGuide outboundGuide(const sim::State& jet,const sim::Encounter& f) {
     } else if(phase==Phase::tank)cue.supply=true;
     else if(phase==Phase::fork)cue.task=Task::choose;
     else cue.task=f.route.tracking?Task::listen:Task::align;
+    // The first inlet marker also serves as an optional rendezvous.
+    if(cue.supply||(phase==Phase::inlet&&f.route.station==0))
+        cue.mark=serviceLane(f.juiceBox,jet.heading);
     if(cue.supply) {
-        cue.mark=f.juiceBox;
         cue.task=f.stock.rearm>0?Task::stay:Task::rearm;
         cue.progress=f.stock.rearm;
     }

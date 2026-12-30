@@ -23,6 +23,13 @@ Stock loadout(Jet jet) {
                           jet == Jet::zephyrPeel ? orange_stock::zephyr_peel : orange_stock::tangent;
     return {int(missile_data::carried), int(oranges), int(flares_data::carried)};
 }
+
+// Fly left of Juice Box. The jet's heading keeps this point on the same
+// side after passing abeam, when the bearing to the blimp swings aft.
+glm::vec3 serviceLane(glm::vec3 tanker, float heading) {
+    const glm::vec3 right{std::cos(heading), 0, std::sin(heading)};
+    return tanker - right * juice_data::rearm_lane_m;
+}
 } // namespace sim
 
 namespace sim::play {

@@ -2,6 +2,8 @@
 #include "act.hpp"
 #include "lesson.hpp"
 #include "game/outbound.hpp"
+#include "rig_view.hpp"
+#include "tanker_fit.hpp"
 #include "../world/assets.hpp"
 #include <deque>
 
@@ -14,6 +16,27 @@ using Task=Guide::Task;
 using Height=game::Guidance::Height;
 using Profile=game::Logbook;
 constexpr int usual=play::ticks(guidance_data::target_time_s);
+
+// Check the whole sightline and the largest banked jet against the GLB
+// bounds verified by pnpm art --check. Mirror the surface chase offer in
+// src/camera/rigs.hpp without bringing any engine code into the CPU test.
+inline bool clearOfTanker(const Sortie& r) {
+    if(!r.f.tanker)return true;
+    namespace view=rig_view;
+    const auto& jet=r.jet;
+    const auto pos=jet.position-r.f.juiceBox;
+    const auto speed=std::clamp(jet.speed/view::high_speed,0.f,1.f);
+    const auto back=view::chase_back_m+speed*view::chase_extra_m;
+    const auto up=view::chase_up_m+speed*view::chase_up_speed_m+view::surface_eye_m;
+    const auto eye=pos-forward(jet.heading,jet.climb)*back+glm::vec3(0,up,0);
+    const auto low=glm::min(pos-tanker_fit::jet_radius_m,eye);
+    const auto high=glm::max(pos+tanker_fit::jet_radius_m,eye);
+    if(glm::any(glm::greaterThan(low,tanker_fit::high_m))||glm::any(glm::lessThan(high,tanker_fit::low_m)))
+        return true;
+    std::fprintf(stderr,"M%02d tanker clearance at tick %d, jet %.1f %.1f %.1f, eye %.1f %.1f %.1f\n",
+                 r.f.mission,int(r.f.ticks),pos.x,pos.y,pos.z,eye.x,eye.y,eye.z);
+    return false;
+}
 
 // Fly the preceding short exercise to unlock this route. The rest of the
 // campaign is already in the book. Replays cannot grant a first finish.

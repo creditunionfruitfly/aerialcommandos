@@ -153,6 +153,7 @@ struct Terrain {
 float rangeMargin(glm::vec3 absolute);
 Encounter wetFeet(State& player, Beat from = Beat::departure);
 Stock loadout(Jet jet);
+glm::vec3 serviceLane(glm::vec3 tanker, float heading);
 Encounter practice(Jet jet = Jet::tangent, bool sparring = false);
 void combat(Encounter& fight, State& player, const CombatInput& input,
             const Environment& world = {}, const Terrain& terrain = {});

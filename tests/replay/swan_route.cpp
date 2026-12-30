@@ -89,6 +89,7 @@ bool full(world::Stream* tiles,Mode mode,Jet type,bool low,int delay,bool retrie
     bool tookLow=false,tookHigh=false,waitedForPop=false;
     std::vector<Profile> saved;
     for(int i=0;i<play::ticks(swan_data::route_limit_s)&&f.result==Result::flying;++i) {
+        if(!clearOfTanker(r))return false;
         const auto pos=r.jet.position+r.origin;
         if(tiles&&i%(10*hz)==0)world::test::settle(*tiles,world::projected(pos,world::fort()));
         const auto before=Fix(f);

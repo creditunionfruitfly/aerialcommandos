@@ -32,8 +32,9 @@
     "chamber_spacing": 0.8, "points_per_hit": 10, "points_per_pop": 100
   },
   "juice": {
+    "_source": "Design values. The lane is left of Juice Box on the approach heading. At 180 m offset and the indicated 205 m/s approach speed, a level pass through the 370 m service sphere gives 3.15 seconds. Hull and jet clearance are checked in tests/replay/refill.cpp.",
     "glob_mps": 280, "lifetime_s": 6, "hit_radius_m": 9, "hit_juice": 0.2, "missile_juice": 0.4,
     "canopy_s": 3, "intake_s": 5, "flap_s": 4, "intake_loss": 0.22, "jammed_travel": 0.32,
-    "rearm_s": 3, "rearm_distance_m": 370, "rearm_height_m": 135, "respawn_s": 5
+    "rearm_s": 3, "rearm_distance_m": 370, "rearm_height_m": 135, "rearm_lane_m": 180, "respawn_s": 5
   }
 }

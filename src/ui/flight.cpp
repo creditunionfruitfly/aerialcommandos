@@ -250,7 +250,10 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
             c.disc(at-V2(r*.27f,r*.44f),r*.19f,{display::splatter_highlight,alpha});
         }
     }
-    const bool marker=mission?guide.supply:f.campaign?f.beat!=sim::Beat::departure&&f.hud.target<0:waypoint;
+    // During service the marker passes behind us. Keep the progress panel
+    // and radar, without an off-screen turn arrow contradicting "Fly straight".
+    const bool marker=mission?guide.supply&&guide.cue!=::game::Guidance::Cue::stay:
+                      f.campaign?f.beat!=sim::Beat::departure&&f.hud.target<0:waypoint;
     const auto& place=::world::places()[std::size_t(menu.destination)];
     const auto beacon=outbound?::game::outboundGuide(jet,f).mark:
                       mission?guide.mark:f.campaign?f.hud.waypoint:place.position-origin;

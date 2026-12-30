@@ -2,4 +2,4 @@
 static const float2 sea_shore_span_m = float2(850.0, 2500.0);
 static const float2 sea_shore_grade_m = float2(0.5, 4.5);
 static const float3 sea_shore_silt = float3(0.096, 0.173, 0.125);
-static const float sea_shore_roughness = 0.39;
+static const float sea_shore_roughness = 0.28;

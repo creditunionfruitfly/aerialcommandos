@@ -27,6 +27,24 @@ void firstRequest() {
     check(!choose(1,false,true)&&!view.upscalePrepared,"new run does not inherit a previous reservation");
 }
 
+void focusChanges() {
+    using raster::Focus;
+    Sampling view;
+    const auto select=[&](Focus filter,bool initial=false,bool upscale=false) {
+        return view.select(1,upscale,Upscaler::onRequest,initial,filter);
+    };
+    check(view.focus==Focus::layered,"default for captures and native players");
+    check(!select(Focus::compact,true)&&view.focus==Focus::compact,"Auto on browser launch");
+    check(!select(Focus::compact),"unchanged settings reuse the renderer");
+    check(select(Focus::layered)&&view.focus==Focus::layered,"manual lens filter at one sample");
+    check(!select(Focus::layered),"manual levels share the filter");
+    check(select(Focus::layered,false,true),"first upscale request rebuilds");
+    check(select(Focus::compact)&&view.upscalePrepared,"back to Auto keeps the scaler");
+    check(view.select(4,false,Upscaler::onRequest,false,Focus::compact)&&
+          !view.upscalePrepared&&view.focus==Focus::compact,"MSAA and Auto focus");
+    check(!select(Focus::layered,true)&&view.focus==Focus::layered,"manual on restart");
+}
+
 void storedModes() {
     for(const auto policy:{Upscaler::atStartup,Upscaler::onRequest,Upscaler::unavailable}) {
         for(bool saved:{false,true}) {
@@ -47,4 +65,5 @@ void storedModes() {
 int main() {
     firstRequest();
     storedModes();
+    focusChanges();
 }

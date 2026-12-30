@@ -47,6 +47,7 @@ try {
     const current=await readyView()
     assert.equal(current.page,prior.page)
     assert.equal(current.samples,samples)
+    assert.equal(current.compactFocus,expected===0,'Only browser Auto uses compact focus')
     const size=await page.evaluate(()=>game.resolution)
     if(expected) {
       assert.equal(size.mode,'manual')
@@ -83,6 +84,7 @@ try {
     await key('Escape')
   }
   console.log('Starting',start.resolution)
+  assert.equal((await state()).compactFocus,true)
   await verifyScaler(false)
   await enter()
   // Fetch optional camera programs on the first explicit request. Watch
@@ -114,6 +116,7 @@ try {
   const saved=await ready()
   assert.equal(saved.resolution.mode,'manual')
   assert.equal(saved.resolution.tier,'low')
+  assert.equal((await state()).compactFocus,false,'Manual focus survives a reload')
   await enter()
   for(const p of [2,3,4,0])await adjust('Preset','ArrowRight',p,p===4?4:1)
   await back()

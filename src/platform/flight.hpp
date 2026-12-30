@@ -8,6 +8,13 @@
 #endif
 
 namespace platform {
+inline bool browser() {
+#if defined(__EMSCRIPTEN__) && !defined(ENGINE_STUDIO_BENCHMARK)
+    return !host::quiet&&EM_ASM_INT({return location.protocol==='capy:'?0:1;})!=0;
+#else
+    return false;
+#endif
+}
 inline void holdView() {
 #ifdef __EMSCRIPTEN__
     if(!host::quiet)EM_ASM({window.flightDeck?.hold();});

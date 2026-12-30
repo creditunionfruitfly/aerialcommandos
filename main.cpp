@@ -140,7 +140,8 @@ class Commandos final : public host::Game {
 #endif
         // Auto on the web belongs to the host's adapter tuner. The startup
         // tier can be a saved manual choice, including after a page reload.
-        const bool rebuild=raster::sampling.select(o.samples(),o.upscale!=0,raster::upscaler,initial);
+        const auto focus=o.quality==0&&platform::browser()?raster::Focus::compact:raster::Focus::layered;
+        const bool rebuild=raster::sampling.select(o.samples(),o.upscale!=0,raster::upscaler,initial,focus);
         if(initial) {
             controls.active=host::preset;
             return;
@@ -537,6 +538,7 @@ class Commandos final : public host::Game {
         out.text("page",menu.currentPage());out.text("selected",menu.selectedLabel());
         out.text("camera",views.cameras.why());out.integer("guesses",views.guesses);
         out.flag("upscalePrepared",raster::sampling.upscalePrepared);
+        out.flag("compactFocus",raster::sampling.focus==raster::Focus::compact);
         out.integer("samples",raster::sampling.count);out.integer("tier",int(host::preset));
         out.text("actions",hud.inputs(player));
         out.integer("ticks",std::int64_t(session.current.ticks));

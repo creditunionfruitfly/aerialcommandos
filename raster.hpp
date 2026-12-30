@@ -115,7 +115,8 @@ inline engine::gpu::Quality quality(const engine::materials::Environment& sky) {
 #ifdef GAME_UPSCALING
     q.upscale = engine::gpu::Upscale{}; // Prepared, off; the player's menu chooses the mode.
 #endif
-    q.focusBlur = true;  // Takes nothing until a camera has a lens.stop. See docs/game-optics.md.
+    // Both paths honor the same aperture, focal distance and comfort slider.
+    q.focusBlur = sampling.focus==Focus::layered;
     q.temporalScale = level().detail;
     q.temporalHistory = level().history;
     q.bloomPyramid = level().bloom > 0;

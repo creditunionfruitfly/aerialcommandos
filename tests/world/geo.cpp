@@ -7,6 +7,7 @@
 #include "runway.hpp"
 #include "skyway.hpp"
 #include "world/boardwalk.hpp"
+#include "world/box_section.hpp"
 #include "world/bayside.hpp"
 #include "world/skyline.hpp"
 #include "world/shoretrees.hpp"
@@ -293,6 +294,27 @@ int main() {
         const auto p = field.at + bridge;
         check(world::protectedFlight(p.x, p.z), "Unprotected approach");
         check(std::abs(glm::dot(field.right, field.along)) < 1e-5f, "Invalid deck frame");
+        namespace roof=world::tampa::soffit;
+        const auto rim=roof::section(field.s);
+        check(rim.front()==glm::vec2(roof::width,0),"Road edge separated from deck");
+        float underside=field.at.y;
+        for (std::size_t i=0;i<rim.size();++i) {
+            const auto across=rim[i].x,drop=rim[i].y;
+            const auto mirror=rim[rim.size()-1-i];
+            check(across==-mirror.x && drop==mirror.y,"Off-center box section");
+            check(i==0 || (across<=rim[i-1].x && rim[i]!=rim[i-1]),"Folded deck");
+            check(drop<=0 && drop>=-world::tampa::deckDepth(field.s),"Concrete outside the swept deck");
+            underside=std::min(underside,field.at.y+drop);
+        }
+        if (std::abs(field.s)<=world::tampa::halfSpan) {
+            check(std::abs(underside-bridge_facts::clearance_m)<.001f,"Channel clearance changed");
+            check(rim[roof::half-1].y==rim[roof::outerToe].y,"Split high span");
+        }
+        if (std::abs(field.s)>=roof::shoulder+bridge_layout::low_step_m) {
+            check(rim[roof::half-1].y>rim[roof::outerToe].y,"Missing paired approach boxes");
+            check(rim[roof::outerToe].x>bridge_details::lower_offset_m && rim[roof::innerToe].x<bridge_details::lower_offset_m,
+                  "Low boxes detached from supports");
+        }
     }
     fishingPiers(bridge);
     causeways(bridge);

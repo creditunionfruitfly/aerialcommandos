@@ -69,6 +69,12 @@ Bank over a flat roof and look for the lip along the perimeter, pressed seams on
 
 The [same flight](#repeating-the-measurement) drives both groups. Each district shares one set of glazing maps between the entries and upper floors. Four sectors let the stage choose different levels across a district on the same approach.
 
+## The main span
+
+Start at the southwest approach in golden light. Frame the orange-yellow stays against the sky, keep the channel clear of action and approach the center of the 55 m opening. Inspect the shadow under the deck, the lighter shoulder where the web meets the slab and the rhythm of the seams. On the return pass, check the wet stones around the pylon bases, the metal collars at each end of the stays and the change from single to paired boxes toward shore. The [source drawing and photo](tampa-bay.md#reference-photos) are references for the silhouette.
+
+The [three sections of the crossing](../../src/world/deck_finish.hpp) select their own level but retain a full perimeter at the joins. Climb out while looking back at each join. Watch for a thin opening in the deck, and check that the fan of stays reads continuously on a moving camera. The crossing and its fittings together select 112,332 triangles at 3,000 m, 135,746 at 780 m and 151,566 at 55 m on the [CPU flight](#repeating-the-measurement). The distant view at 6,800 m selects 92,018.
+
 ## Static geometry in Blender
 
 The optional [review tool](../../tools/map/review.cpp) calls the same mesh builders as the player. The [packer](../../tools/map/review.py) preserves positions, normals, UVs, tangent frames, vertex colors, lamp emission and material maps in [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) with [emission strength](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md) for bright lamps.

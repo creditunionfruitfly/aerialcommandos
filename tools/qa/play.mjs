@@ -33,6 +33,9 @@ for(const target of targets) {
     'tests/flights/opening.json','tests/flights/briefing.json','tests/flights/briefing-skip.json',
     'tests/flights/vitamins.json','tests/flights/retry.json','tests/flights/wakes.json','tests/replay/wet-feet.json')
   if(flags.act_one)for(const number of [2,3,4,5])flights.push('tests/replay/mission-0'+number+'.json')
+  if(flags.act_one&&flags.peel_route)flights.push('tests/flights/sonar-contact.json')
+  if(flags.act_one&&flags.needle_route&&process.argv.includes('--approaches'))
+    flights.push('tests/flights/display-high.json','tests/flights/display-low.json')
   for(const flight of flights) {
     const id=basename(flight,'.json')
     const run=dev(target+'-'+id,'shot','--'+target,'--input',flight,'--out',join(folder,target+'-'+id),'--timeout','2400')
@@ -51,6 +54,15 @@ for(const target of targets) {
       else console.log('Pending visual approval',master)
     }
     const moments=Object.fromEntries(list.map(s=>[s.name,s.game]))
+    if(id==='sonar-contact') {
+      for(const {game} of list)assert.ok(game.mission===5&&game.routeGuide&&game.safe)
+      assert.equal(moments.crest.guidePrompt,'FOLLOW PING')
+      assert.equal(moments.track.guidePrompt,'SCANNING')
+    }
+    if(id==='display-high'||id==='display-low') {
+      for(const {game} of list)assert.ok(game.mission===4&&game.routeGuide&&game.safe)
+      for(const point of ['satsuma','formation'])assert.equal(moments[point].highRoute,id==='display-high')
+    }
     if(id==='loofah')assert.equal(moments.level.visibleTankers,0)
     if(['briefing','briefing-skip','wakes','retry','wet-feet'].includes(id)) {
       for(const {game,name} of list)assert.equal(game.visibleTankers,1,'Juice Box at '+id+'/'+name)

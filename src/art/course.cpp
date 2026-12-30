@@ -16,8 +16,10 @@ namespace path=sim::campaign;
 
 Scene light(Batch& batch,float opacity) {
     MeshBuilder builder;
+    // Solid markers need to enter the depth pass. Transparent markers behind
+    // the refractive surface pass vanished anywhere the Gulf lay beyond them.
     batch.submit(builder,{.name="Formation",.base={1,1,1,opacity},
-                          .blend=true,.doubleSided=true,.unlit=true});
+                          .blend=opacity<1,.doubleSided=true,.unlit=true});
     return builder.finish();
 }
 

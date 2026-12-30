@@ -26,7 +26,7 @@
   "course": {
     "ink": [0.009, 0.027, 0.061], "white": [0.93, 0.99, 0.94],
     "amber": [1, 0.57, 0.018], "aqua": [0.014, 0.87, 0.95], "sonar": [0.23, 1, 0.17],
-    "alpha": 0.94, "edge": 0.23,
+    "alpha": 1, "edge": 0.23,
     "corner_x": 0.68, "corner_y": 0.29, "chamfer_x": 0.047, "chamfer_y": 0.171,
     "thickness_x": 0.041, "thickness_y": 0.153, "tick": 0.065, "space": 0.047,
     "sonar_sections": 32, "sonar_tick": 0.53, "sonar_pips": 3,

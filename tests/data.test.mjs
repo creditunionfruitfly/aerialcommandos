@@ -8,6 +8,17 @@ const campaign = data('data/campaign.json')
 const gags = data('data/gags.json')
 const world = data('data/pois.json')
 
+test('Formation and sonar markers fit the renderer’s vertex color range', () => {
+  const { course } = data('data/art/sortie.json')
+  for (const name of ['ink', 'white', 'amber', 'aqua', 'sonar', 'echo_tip', 'echo_edge']) {
+    assert.equal(course[name].length, 3, 'course.' + name)
+    for (const channel of course[name])
+      assert.ok(Number.isFinite(channel) && channel >= 0 && channel <= 1, 'course.' + name + ' outside linear RGB')
+  }
+  for (const opacity of [course.alpha, course.trail_alpha])
+    assert.ok(Number.isFinite(opacity) && opacity >= 0 && opacity <= 1, 'Invalid marker opacity')
+})
+
 function index(rows) {
   const byId = new Map(rows.map(row => [row.id, row]))
   assert.equal(byId.size, rows.length, 'Duplicate IDs')

@@ -208,11 +208,11 @@ class Commandos final : public host::Game {
         if(session.fight.mission==1&&session.fight.beat==sim::Beat::departure)deck.say("m01.takeoff.01",true);
         page(Page::none);
     }
-    void screening(bool replay) {
+    void screening(bool fromExtras) {
         deck.silence();
         views.reset();
-        intro.begin(config.window,content.parent_path(),menu.options,replay);
-        platform::active(false,!replay,true);
+        intro.begin(config.window,content.parent_path(),menu.options,fromExtras);
+        platform::active(false,!fromExtras,true);
     }
     void briefing() {
         warmingGround=false;

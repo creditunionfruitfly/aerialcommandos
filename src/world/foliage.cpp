@@ -228,7 +228,7 @@ struct Grove {
             constexpr auto mid = unsigned(w::mid_step), far = unsigned(w::high_step);
             static_assert(steps%mid==0 && steps%far==0 && far>mid);
             const auto first=leaves.next();
-            const auto start=leaves.mark();
+            const auto leafStart=leaves.mark();
             for (unsigned j=0; j<=steps; ++j) {
                 const float t=float(j)/p::frond_steps;
                 const float fold=w::fold_m*std::sin(.5f*turn*t);
@@ -250,7 +250,7 @@ struct Grove {
             const auto flatten = [&](Reduction& level, unsigned step) {
                 const float dt=float(step)/p::frond_steps;
                 const float bound=w::fold_m+length*drop*dt*dt*.25f;
-                level.replace(leaves.mesh.indices,start,bound,[&](auto face) {
+                level.replace(leaves.mesh.indices,leafStart,bound,[&](auto face) {
                     for (unsigned j=step; j<=steps; j+=step) {
                         const auto a=first+3*(j-step), b=first+3*j;
                         face(a,a+2,b);

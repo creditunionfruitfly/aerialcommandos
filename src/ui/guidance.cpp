@@ -138,10 +138,10 @@ void routePanel(Canvas& c,const ::game::Guidance& g,const sim::State& jet,const 
     c.right(distance(g.range),left+width-13,top+9,15,text);
     // The moving bar communicates direction without relying on a hue change.
     const float scale=width*.5f-12;
-    const auto x=center.x+scale*std::clamp(g.angle/dims::turn_cue_deg,-1.f,1.f);
+    const auto cursor=center.x+scale*std::clamp(g.angle/dims::turn_cue_deg,-1.f,1.f);
     c.rect(center.x-scale,top+35,scale*2,1,fade(text,.36f));
     c.rect(center.x-1,top+32,2,7,text);
-    c.rect(x-4,top+32,8,6,ready?ink:amber,1);
+    c.rect(cursor-4,top+32,8,6,ready?ink:amber,1);
     if(g.offCourse||g.cue==C::turn) {
         const float angle=glm::radians(g.angle);
         const V2 dir(std::sin(angle),-std::cos(angle)),wing(dir.y,-dir.x);

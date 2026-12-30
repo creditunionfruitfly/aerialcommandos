@@ -192,6 +192,8 @@ def run(write):
         else:
             # Git may check out these text files with CRLF on Windows.
             stored = INDEX.read_text(encoding='utf-8').encode()
+            require(hashlib.sha256(stored).hexdigest() == approval['index_sha256'],
+                    'Movie index differs from release approval')
             record = sidecar.read_text(encoding='utf-8').encode()
             require(record == provenance(stored, digest), 'Stale index or provenance')
             with path.open('wb') as target:

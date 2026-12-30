@@ -40,7 +40,7 @@ MeshBuilder::Maps windows(MeshBuilder& builder, bool ribbon) {
             const bool glass = gap.x >= 0 && gap.y >= 0;
             const bool shade = blind + .5f < w::blinds_chance && pane.y > blind + w::closed_panels;
             vec3 albedo = ribbon ? w::panel : w::frame;
-            vec2 relief{};
+            vec2 relief(0.f);
             float ao = 1;
             if (glass) {
                 albedo = shade ? w::blinds : glm::mix(w::gray, w::sky, .5f + pane.y);
@@ -186,7 +186,7 @@ void equipment(Batch& metal, Batch& trims, const Tier& tier, Random& random) {
     const auto place = [&](Batch& batch, std::uint32_t start) {
         for (auto index = start; index < batch.next(); ++index) {
             auto& v = batch.mesh.vertices[index];
-            v.position = axis(v.position) + b.at({}, lift);
+            v.position = axis(v.position) + b.at(vec2(0.f), lift);
             v.normal = axis(v.normal);
             v.tangent = {axis(vec3(v.tangent)),v.tangent.w};
         }

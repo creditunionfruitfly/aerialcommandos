@@ -37,7 +37,7 @@ void terrain(Batch& bed) {
         bed.mesh.vertices.push_back({v, up, uv, {1, 0, 0, 1}, {grass::tint(p, r) * canopyShade(p), 1}});
     };
     Random scatter{std::uint32_t(a::seed)};
-    point({}, 0);
+    point(vec2(0.f), 0);
     for (const float r : radii) {
         const auto base = bed.next();
         for (unsigned j = 0; j < spokes; ++j) {

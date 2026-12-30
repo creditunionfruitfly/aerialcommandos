@@ -32,7 +32,7 @@ void basin(Batch& bank) {
     const auto vertex = [&](vec2 xz, float y, vec3 color) {
         bank.mesh.vertices.push_back({horizontal(xz,y),up,xz/g::turf_m,{1,0,0,-1},{color,1}});
     };
-    vertex({},-s::depth_m,g::bed);
+    vertex(vec2(0.f),-s::depth_m,g::bed);
     for (int i=1; i<=int(s::bed_rings); ++i) {
         const auto first = bank.next();
         for (unsigned j=0; j<sectors; ++j) {
@@ -134,7 +134,7 @@ void water(Batch& lake) {
     const auto vertex=[&](vec2 at) {
         lake.mesh.vertices.push_back({horizontal(at),up,at,{1,0,0,-1},{1,1,1,1}});
     };
-    vertex({});
+    vertex(vec2(0.f));
     for (unsigned i=0; i<sectors; ++i) {
         const float a=angle(i);
         vertex(circle(a)*(eola::shore(a)+s::overlap_m));

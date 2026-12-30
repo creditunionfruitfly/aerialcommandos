@@ -412,7 +412,7 @@ struct CityPart {
     vec3 low, high;
 
     explicit CityPart(const urban::Tier& tier) {
-        const auto center = tier.building.at({}, tier.high);
+        const auto center = tier.building.at(glm::vec2(0.f), tier.high);
         const auto r = glm::length(tier.foot);
         low = {center.x - r, tier.low, center.z - r};
         high = {center.x + r, tier.high, center.z + r};

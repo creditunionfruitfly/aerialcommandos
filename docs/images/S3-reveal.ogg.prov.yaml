@@ -1,0 +1,5 @@
+source: "Original gameplay captured at 373eb00f in Mission 5. An unbroken 30 seconds starting 74 seconds after launch of this chapter. The score, voices and effects are listed in data/audio/act.json and data/audio/cuts.json."
+tool: "RaySynapse stereo mixer, tools/qa/act.mjs, Web Audio and FFmpeg. Trim and encode only."
+date: "2026-12-30"
+license: original
+role: sound

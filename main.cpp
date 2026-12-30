@@ -506,10 +506,11 @@ class Commandos final : public host::Game {
             effects.continuousProbes=continuousProbes;
         }
 #endif
+        const int skyMission=features::act_one&&flying&&!brief.active()?session.fight.mission:0;
         if(!intro.active()) {
             const auto tier=host::preset==host::Preset::low?render::SkyTier::low:
                             host::preset==host::Preset::medium?render::SkyTier::medium:render::SkyTier::high;
-            morning=daylight_sky::morning(jet.position,session.origin,session.shownTime,tier);
+            morning=daylight_sky::morning(jet.position,session.origin,session.shownTime,tier,skyMission);
             effects.openSky=morning;
         }
         effects.packedMotion=true;
@@ -527,6 +528,7 @@ class Commandos final : public host::Game {
         } else {
             scenery.paintWater(*pipeline);
             auto light=raster::lighting(world);
+            daylight_sky::expose(effects,light,skyMission);
             photoExposure.apply(still.enabled,light.exposure,[&]{return pipeline->exposure();});
             if(portrait)inset.draw(*pipeline,world.stage,jet,time,light,effects);
             observed.draw(*pipeline,view,light,effects,world.stage.policy(),raster::level().cascades);

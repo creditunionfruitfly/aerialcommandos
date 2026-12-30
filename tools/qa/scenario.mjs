@@ -15,10 +15,12 @@ export async function testWindow(instance) {
   return page
 }
 
-export const events = page => {
+export const events = (page,expectedCancellation) => {
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  page.on('requestfailed',req=>errors.push([req.url(),req.failure()?.errorText]))
+  page.on('requestfailed',req=>{
+    if(!expectedCancellation?.(req))errors.push([req.url(),req.failure()?.errorText])
+  })
   page.on('response',r=>{ if(r.status()>=400) errors.push([r.status(),r.url()]) })
   page.on('console',msg=>{if(['warning','error'].includes(msg.type())) console.log(msg.text().slice(0,360))})
   return errors

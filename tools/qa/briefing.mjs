@@ -134,17 +134,19 @@ export function report({rows,states,media=[]}){
     [Math.round(at),r.mode,r.tier,r.width,r.height,r.reason])}
 }
 
+export function checkMovieHold(lastProgress){
+  // Opening::update closes the element before painting the final 100%.
+  // The previous badge must be within one clamped input step of the end.
+  const {simulation:{skip_hold_s}}=JSON.parse(readFileSync('data/play.json'))
+  const {screen:{brief_frame_limit_s}}=JSON.parse(readFileSync('data/cinema.json'))
+  assert.ok(lastProgress>=100*(1-brief_frame_limit_s/skip_hold_s),'Movie vanished during a partial hold')
+}
+
 export function checkFilm(film,expected){
   // Only the skip probe can pass without a decoder. A decoded screening
   // must be seen playing and reach the browser's own ended event.
   if(!(expected==='skipped'&&film.outcome==='no-codec'))assert.equal(film.outcome,expected)
-  if(film.outcome==='skipped'){
-    // Opening::update closes the element before painting the final 100%.
-    // The previous badge must be within one clamped input step of the end.
-    const {simulation:{skip_hold_s}}=JSON.parse(readFileSync('data/play.json'))
-    const {screen:{brief_frame_limit_s}}=JSON.parse(readFileSync('data/cinema.json'))
-    assert.ok(film.lastProgress>=100*(1-brief_frame_limit_s/skip_hold_s),'Movie vanished during a partial hold')
-  }
+  if(film.outcome==='skipped')checkMovieHold(film.lastProgress)
   assert.notEqual(film.firstB01Ms,null,'No moving shot on the steps')
   if(expected!=='absent')assert.ok(film.removedMs!==null&&film.handoffMs>=0,'Missing handoff to the briefing')
 }

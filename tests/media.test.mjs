@@ -2,7 +2,9 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {media,interval} from '../tools/mac/range.cjs'
-import {sampleDisplay} from '../tools/qa/scenario.mjs'
+import {EventEmitter} from 'node:events'
+import {events,sampleDisplay} from '../tools/qa/scenario.mjs'
+import {campaignEvents} from '../tools/mac/interruptions.mjs'
 import {report} from '../tools/qa/briefing.mjs'
 
 test('Briefing report retains preparation cost and time from the initial command',()=>{
@@ -58,4 +60,40 @@ test('The Mac player streams exactly the requested texture pages and film seeks'
   assert.equal(response.headers.get('Content-Length'),String(data.length))
   assert.equal(response.body,null)
   assert.deepEqual(Buffer.from(await (await request()).arrayBuffer()),data)
+})
+
+test('Only the exact Mac movie read interrupted by the current skip or decoder exercise may abort',async()=>{
+  const page=new EventEmitter()
+  const movie='capy://game/aerialcommandos/bath-times-over.mp4'
+  const aborted='net::ERR_ABORTED'
+  const strict=events(page) // Full playback uses this unqualified observer.
+  const {errors,interrupt}=campaignEvents(page,100)
+  function read({url=movie,status=206,range='bytes=5-',type='media',error=aborted}={}) {
+    const request={url:()=>url,method:()=>'GET',resourceType:()=>type,headers:()=>({range}),
+      failure:()=>({errorText:error})}
+    page.emit('response',{request:()=>request,url:()=>url,status:()=>status,
+      headers:()=>({'content-range':'bytes 5-99/100'})})
+    return ()=>page.emit('requestfailed',request)
+  }
+  for(const reason of ['campaign skip','forced decoder failure','Extras skip']){
+    const abort=read()
+    await interrupt(reason,abort)
+  }
+  assert.deepEqual(errors,[])
+  assert.deepEqual(strict,Array(3).fill([movie,aborted]))
+  read()() // Abort during ordinary playback.
+  const duplicate=read()
+  await interrupt('skip',()=>{duplicate();duplicate()})
+  await interrupt('skip',()=>read()()) // New request during teardown.
+  const late=read()
+  await interrupt('skip',()=>{})
+  late()
+  assert.deepEqual(errors,Array(4).fill([movie,aborted]))
+  for(const options of [{status:200},{range:'bytes=6-'},{type:'fetch'},
+    {url:movie+'.other'},{error:'net::ERR_FAILED'},{status:416}]){
+    const before=errors.length
+    await interrupt('skip',read(options))
+    const failure=[options.url??movie,options.error??aborted]
+    assert.deepEqual(errors.slice(before),options.status===416?[[416,movie],failure]:[failure])
+  }
 })

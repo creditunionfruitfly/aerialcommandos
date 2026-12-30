@@ -51,6 +51,13 @@ bool testStations() {
         const auto pairs=art::stationPairs(plane);
         const int stores=full.oranges+full.missiles;
         if(int(pairs.size())*2!=stores)return false;
+        // Flares release straight below the fuselage with no offset along either other axis.
+        sim::Projectile flare;
+        flare.kind=sim::Shot::peel;
+        flare.position=jet.position;
+        const auto underside=glm::vec3(body*glm::vec4(0,-fruit_art::peel_underside,0,1));
+        if(!(glm::distance(art::roundAt(flare,body,0).position,underside)<=.0001f) ||
+           art::station({plane,stores+1})!=glm::vec3(0.f))return false;
         for(int i=0;i<stores;++i) {
             const bool missile=i>=full.oranges;
             sim::Projectile shot;

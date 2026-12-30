@@ -21,7 +21,7 @@ inline std::span<const glm::vec3> stationPairs(sim::Jet jet) {
 
 inline glm::vec3 station(sim::Projectile::Release release) {
     const auto pairs=stationPairs(release.jet);
-    if(release.rack<=0||std::size_t(release.rack)>pairs.size()*2)return {};
+    if(release.rack<=0||std::size_t(release.rack)>pairs.size()*2)return glm::vec3(0.f);
     auto p=pairs[std::size_t(release.rack-1)/2];
     if(release.rack%2)p.x=-p.x;
     return p;
@@ -41,7 +41,7 @@ inline RoundPose roundAt(const sim::Projectile& s,const glm::mat4& body,float la
     const float released=glm::smoothstep(0.f,a::launch_s,age);
     auto p=s.position-s.velocity*std::min(s.age,lag);
     if(!s.enemy&&released<1.f) {
-        vec3 offset{};
+        vec3 offset(0.f);
         if(s.kind==sim::Shot::carrot)offset=a::muzzle;
         if(s.kind==sim::Shot::peel)offset.y=-a::peel_underside;
         if(s.release.rack) {

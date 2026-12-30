@@ -59,6 +59,7 @@ Encounter launch(State& jet, int number, Beat from = Beat::departure);
 float margin(const Encounter& f, glm::vec3 absolute);
 glm::vec3 courseVector(int mission, glm::vec3 offset);
 const Gate& gate(const Encounter& f);
+void discover(Encounter& f, const State& player);
 void progress(Encounter& f, const State& player, const Environment& world);
 void patrol(Encounter& f, Vessel& vessel, int slot);
 void defend(Encounter& f, const State& player);

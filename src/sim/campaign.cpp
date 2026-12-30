@@ -236,6 +236,18 @@ void patrol(Encounter& f, Vessel& v, int index) {
     }
 }
 
+// Every mission can be completed with all three medals without shooting
+// the optional duck. This includes the entirely unarmed bridge flight.
+void discover(Encounter& f, const State& player) {
+    auto& toy = slot(f.vessels, duckSlot);
+    if (f.secret || !toy.active || !toy.hidden || toy.kind != Kind::duck ||
+        glm::length(toy.position - player.position) >= tuning::discovery_m) return;
+    f.secret = true;
+    f.score += int(tuning::duck_points);
+    toy.active = false;
+    emit(f, Cue::medal, player.position, 4);
+}
+
 void progress(Encounter& f, const State& player, const Environment& world) {
     const auto origin = runway::center - world.runwayCenter;
     const auto absolute = player.position + origin;
@@ -246,13 +258,7 @@ void progress(Encounter& f, const State& player, const Environment& world) {
     if (player.bailed) return lose(f, player, player.juice >= 1 ? Reason::juiced : Reason::splash);
     if (f.ticks >= std::uint64_t(ticks(sheet.limit))) return lose(f, player, Reason::timeout);
     if (margin(f,absolute) < 0) return lose(f, player, Reason::leftCourse);
-    auto& toy = slot(f.vessels, duckSlot);
-    if (!f.secret && toy.active && glm::length(toy.position-player.position) < tuning::discovery_m) {
-        f.secret = true;
-        f.score += int(tuning::duck_points);
-        toy.active = false;
-        emit(f, Cue::medal, player.position, 4);
-    }
+    discover(f, player);
     if (survey(f)) return transit(f, player, origin);
     if (f.hud.target >= 0) f.hud.waypoint = f.hud.aim;
     // Hidden rubber ducks are fly-by finds, independent of required waves.

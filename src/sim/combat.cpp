@@ -6,6 +6,7 @@
 #include "gag_limits.hpp"
 #include "handling.hpp"
 #include "juice_data.hpp"
+#include "sortie_data.hpp"
 #include "wet_flight.hpp"
 #include <algorithm>
 #include <cmath>
@@ -36,8 +37,9 @@ void begin(Encounter& f, Beat beat, glm::vec3 origin) {
         f.vessels[2].path = 2;
         f.hud.waypoint = f.vessels[1].position;
     }
-    if ((beat == Beat::range || beat == Beat::parade) && !f.secret && !f.vessels[3].active)
-        f.vessels[3] = inflatable(Kind::duck, duck::secret - origin, duck::body_m * duck::secret_scale, true);
+    auto& toy = slot(f.vessels, int(sortie_data::duck_slot));
+    if (beat != Beat::departure && !f.secret && !toy.active)
+        toy = inflatable(Kind::duck, duck::secret - origin, duck::body_m * duck::secret_scale, true);
     f.hud.target = f.hud.chamber = -1;
     f.hud.hasLead = false;
     f.stock.lock = 0;
@@ -94,6 +96,7 @@ void mission(Encounter& f, const State& player, const Environment& world) {
         fail(f, Reason::timeout, player.position);
         return;
     }
+    campaign::discover(f, player);
     ++f.beatTicks;
     if (f.beat == Beat::departure && player.liftedOff)
         checkpoint(f, Beat::range, player.position, origin);

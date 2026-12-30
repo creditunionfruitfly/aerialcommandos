@@ -59,7 +59,12 @@ void pressure(Encounter& f, Vessel& v, int index) {
     ++f.popped;
     f.score += static_cast<int>(p::points_per_pop);
     emit(f, Cue::pop, v.position, index);
-    if (v.hidden) f.secret = true;
+    if (v.hidden && !f.secret) {
+        // Wet Feet also accepts a free-aim carrot hit. Its normal pop and
+        // score remain intact, and the recorder sees the same discovery.
+        f.secret = true;
+        if (f.campaign) emit(f, Cue::medal, v.position, 4);
+    }
     if (v.kind != Kind::duck) escape(f, v);
 }
 

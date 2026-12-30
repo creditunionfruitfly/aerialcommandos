@@ -27,7 +27,9 @@ struct Guidance {
 enum class DuckHint { quiet, left, right, ahead, behind, found };
 inline DuckHint duckHint(const sim::State& jet,const sim::Encounter& f) {
     using D=DuckHint;
-    if(!f.campaign)return D::quiet;
+    // High Tide keeps its drop panel after the approach. Once in the
+    // channel the optional duck and its recovery badge are available.
+    if(!f.campaign||sim::outbound::active(f))return D::quiet;
     if(f.secret)return D::found;
     const auto& toy=f.vessels[std::size_t(sortie_data::duck_slot)];
     if(!toy.active||!toy.hidden||toy.flat)return D::quiet;

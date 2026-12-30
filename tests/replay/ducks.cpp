@@ -176,7 +176,11 @@ bool collect(game::Logbook& saved, int number, int reaction, world::Stream* tile
         }
         if (tiles && i%(10*hz)==0) world::test::settle(*tiles,world::projected(r.jet.position+r.origin,world::fort()));
         auto hands = pilot.inputs(r);
-        if (seen < 0 && game::duckHint(r.jet,f) != game::DuckHint::quiet) seen = i;
+        if (seen < 0 && game::duckHint(r.jet,f) != game::DuckHint::quiet) {
+            if (outbound::active(f)) return false;
+            if (number==route::barges&&!outbound::guided(f)) return false;
+            seen = i;
+        }
         if (seen >= 0) detour(r,hands.axis,i-seen-reaction);
         const auto before = Fix(f);
         r.advance(hands.axis,hands.press);
@@ -184,6 +188,7 @@ bool collect(game::Logbook& saved, int number, int reaction, world::Stream* tile
             const auto& duck = play::slot(f.vessels,int(sortie_data::duck_slot));
             if (seen < 0 || i-seen < reaction || duck.active || duck.flat ||
                 glm::distance(duck.position,r.jet.position) >= sortie_data::discovery_m) return false;
+            if (game::duckHint(r.jet,f)!=game::DuckHint::found) return false;
             found = i;
         }
         if (number == route::precision && (route::armed(f) || r.jet.bailed || f.hits || f.popped)) return false;

@@ -275,7 +275,7 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     instruments(c,jet,menu.options.metric);
     if(armed||mission||waypoint)radar(c,jet,f,beacon);
     if(!outbound&&mission)routePanel(c,guide,jet,f,menu.options.metric,controls);
-    if(!outbound&&menu.options.hints&&f.campaign)duckSign(c,::game::duckHint(jet,f));
+    if(menu.options.hints&&f.campaign)duckSign(c,::game::duckHint(jet,f));
     if(outbound)outboundPanel(c,camera,jet,f,menu.options,controls);
     else if(f.mission==sim::campaign::swans||f.mission==sim::campaign::barges) {
         const bool missiles=f.mission==sim::campaign::swans;

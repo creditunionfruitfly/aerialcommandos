@@ -69,7 +69,8 @@ def socket_uv(j,i,point):
 def face(character="Commando", helmet=False, dense=False, flight_cage=False):
     g=Mesh("Capybara.Face","head")
     patches = {}
-    pelt = face_finish(character,dense)
+    pilot = H["pilot"] if helmet and not dense else None
+    pelt = face_finish(character,dense,pilot)
     coat = "Tanned" if character=="Marmalade" else "Ginger"
     flight=(helmet or flight_cage) and not dense
     n = 48 if dense else H["flight"]["sections"]
@@ -159,9 +160,12 @@ def face(character="Commando", helmet=False, dense=False, flight_cage=False):
         g.bone="eye_"+s
         orient=Matrix((across*side,out,up)).transposed().to_quaternion()
         g.oval("Obsidian",eye,(.031 if flight else .035,.020,.019),18,9,orient=orient)
-        g.oval("Iris",eye+out*.015,(.017,.006,.013),14,8,orient=orient)
+        # The Zephyr's paint chart already has a completely different Iris.
+        g.oval("PilotIris" if pilot else "Iris",eye+out*.015,
+               pilot["iris_radii"] if pilot else (.017,.006,.013),14,8,orient=orient)
         g.oval("Obsidian",eye+out*.019,(.011,.004,.010),14,6,orient=orient)
-        g.oval("Glint",eye+out*.022+up*.003-across*.006,(.0027,.0014,.0018),8,4,orient=orient)
+        g.oval("Glint",eye+out*.022+up*.003-across*.006,
+               pilot["glint_radii"] if pilot else (.0027,.0014,.0018),8,4,orient=orient)
         patches["eye_"+s]=(first,len(g.verts))
         g.bone="head"
         for sign, name in ((1,"upper"),(-1,"lower")):
@@ -199,12 +203,34 @@ def face(character="Commando", helmet=False, dense=False, flight_cage=False):
             rim=[p+q@V((.036*cos(tau*j/24),.017,.045*sin(tau*j/24))) for j in range(24)]
             g.line("Scruff" if flight else "Tanned",rim,.004 if flight else .005,n=6,loop=True)
             g.line("Tanned",[p+q@V((x,.025,z)) for x,z in ((-.019,-.018),(.011,-.012),(.019,.002))],.004,6,steps=3)
+        if pilot:
+            # A folded tip peeks out of the pad. Its lower edge stays tucked
+            # under the cup when the ear joint flicks during the silent hold.
+            g.bone="ear_"+s
+            outer=V(pilot["ear_center"])
+            outer.x*=side
+            fold=V(pilot["ear_fold"])
+            fold.x*=side
+            tilt=rot(Z,-side*pilot["ear_flare_rad"])
+            g.oval("Tanned",outer,pilot["ear_outer"],12,6,orient=tilt)
+            g.oval("Lid",outer+tilt@fold,pilot["ear_inner"],10,5,orient=tilt)
         patches["ear_"+s]=(first,len(g.verts))
         g.bone="cheek_"+s
         first=len(g.verts)
         # Each whisker starts in a follicle and tapers past the outer cheek.
         rng=Random(DESIGN['seed']+side)
         for j in range(21 if dense else H["flight"]["whiskers"]):
+            if pilot:
+                # Anchor both ends of the arc to the same comb direction.
+                # A continuous taper survives the close-up at web resolution.
+                t,angle,x,y,z=pilot["whiskers"][j]
+                p=surface(t,side*angle,flight=True)-X*(side*pilot["whisker_root"])
+                bow=V(pilot["whisker_bow"])
+                bow.x*=side
+                end=p+V((side*x,y,z))
+                g.line("Ginger" if j%2 else "Tanned",[p,p.lerp(end,.5)+bow,end],
+                       pilot["whisker_radii"],6,steps=3,caps=True)
+                continue
             t=.615+.194*rng.random()
             a=side*(1.422+.71*rng.random())
             p=surface(t,a,flight=flight)

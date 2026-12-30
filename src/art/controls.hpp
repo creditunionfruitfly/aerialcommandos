@@ -105,8 +105,8 @@ class Controls final : public engine::animation::Finish {
                 head.rotation=action.head;
             } else head.rotation=glm::normalize(head.rotation*action.head);
             change("jaw",x,-action.jaw);
-            change("ear_L",z,glm::radians(gesture::ear_fold_deg)*action.fold+action.ear);
-            change("ear_R",z,-glm::radians(gesture::ear_fold_deg)*action.fold);
+            change("ear_L",z,glm::radians(gesture::ear_fold_deg)*action.fold);
+            change("ear_R",z,-glm::radians(gesture::ear_fold_deg)*action.fold-action.ear);
             change("head", x, glm::radians(nod_deg)*std::sin(time*breaths_rad_s)*free);
             change("head", y, glm::radians(scan_deg)*std::sin(time*scan_rad_s)*free);
             change("head", z, jet.bank * look_bank*free);

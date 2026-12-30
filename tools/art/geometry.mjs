@@ -3,6 +3,8 @@ import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 
 const { limits, aircraft, local } = JSON.parse(readFileSync('data/art/fit.json', 'utf8'))
+const { boss } = JSON.parse(readFileSync('data/flight/act-one.json'))
+const gesture = JSON.parse(readFileSync('data/art/gesture.json'))
 
 const { camera } = JSON.parse(readFileSync('data/play.json'))
 const { range } = JSON.parse(readFileSync('data/cameras.json'))
@@ -77,6 +79,8 @@ function dot (a, b) {
 export function inspectFlight ({ gltf: g, binary }, officer = false) {
   const read = i => decode(g, binary, i)
   const seen = new Set()
+  const contact = { head: Infinity, jaw: Infinity }
+  let rim = 0
   let count = 0
   for (const skin of g.skins) {
     const bind = read(skin.inverseBindMatrices)
@@ -94,7 +98,8 @@ export function inspectFlight ({ gltf: g, binary }, officer = false) {
   for (const node of g.nodes.filter(n => n.mesh !== undefined)) {
     const mesh = g.meshes[node.mesh]
     assert.notEqual(mesh.name, 'Tangent.Groom', 'Cockpit fur belongs in the surface bake')
-    const bones = g.skins[node.skin].joints.length
+    const names = g.skins[node.skin].joints.map(i => g.nodes[i].name)
+    const bones = names.length
     for (const primitive of mesh.primitives) {
       const { POSITION, NORMAL, TEXCOORD_0, JOINTS_0, WEIGHTS_0 } = primitive.attributes
       const p = read(POSITION), n = read(NORMAL), uv = read(TEXCOORD_0)
@@ -111,6 +116,18 @@ export function inspectFlight ({ gltf: g, binary }, officer = false) {
         assert.ok(weights[i].every(w => w >= 0 && w <= 1), info + ' weight ' + i)
         assert.ok(Math.abs(weights[i].reduce((a, b) => a + b) - 1) < limits.weight_sum, info + ' weight sum ' + i)
         if (rigid) assert.equal(weights[i][0], 1, info + ' rigid binding ' + i)
+        // Check the two independent lip anchors and outer thread against
+        // the actual weighted vertices used by the boss gesture.
+        const joint = names[joints[i][0]]
+        if (!officer && (joint === 'head' || joint === 'jaw')) {
+          const lip = joint === 'head' ? boss.raised_lip : boss.lower_lip
+          const gap = Math.hypot(...minus(minus(p[i], aircraft.head), lip))
+          contact[joint] = Math.min(contact[joint], gap)
+        }
+        if (!officer && joint === 'bottle') {
+          const [x, y, z] = minus(minus(p[i], aircraft.bottle), gesture.bottle_spout)
+          if (Math.abs(y) <= gesture.pellet_diameter) rim = Math.max(rim, Math.hypot(x, z))
+        }
         key.push(p[i].map(v => Math.round(v / limits.duplicate_quantization_m)).join(':'))
       }
       for (const target of primitive.targets ?? []) {
@@ -149,6 +166,11 @@ export function inspectFlight ({ gltf: g, binary }, officer = false) {
         seen.add(outline)
       }
     }
+  }
+  if (!officer) {
+    assert.ok(contact.head < gesture.sip_slack_m, 'Upper lip moved off its pouring contact')
+    assert.ok(contact.jaw < gesture.sip_slack_m, 'Lower lip moved off its pouring contact')
+    assert.ok(Math.abs(rim - boss.rim_m) < gesture.sip_slack_m, 'Bottle thread changed radius')
   }
   return count
 }

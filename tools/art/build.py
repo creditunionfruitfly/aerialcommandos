@@ -58,15 +58,17 @@ def publish(first=False, stem="tangent"):
     share_views.pack(glb)
     print("Flight geometry",sum(len(o.data.vertices) for o in bpy.data.objects if o.type=="MESH"))
     if first:
+        from flight_finish import F
         scene=f"art/jets/{stem}.blend"
         export=f"art/export/{stem}.glb"
         original=stem=="tangent"
         script="tools/art/"+("build" if original else "airframes")+".py"
         design="data/art/"+("design" if original else "airframes")+".json"
         mesh.save(scene)
-        mesh.sidecar(scene,f"Original flight assembly from {script}. See {design}")
+        mesh.sidecar(scene,f"Original flight assembly from {script}. See {design} and data/art/head.json",
+                     date=F["export_date"])
         shutil.copyfile(glb,mesh.ROOT/export)
-        mesh.sidecar(export,f"Original export from {scene} via {script}")
+        mesh.sidecar(export,f"Original export from {scene} via {script}",date=F["export_date"])
 
 
 def main(argv):

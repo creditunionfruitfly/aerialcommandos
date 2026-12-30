@@ -179,7 +179,7 @@ def studio_material(name, color, roughness=.7, metal=0, emission=0):
     return mat
 
 
-def face_finish(character,hero):
+def face_finish(character,hero,pilot=None):
     """Paint the muzzle in the loft's own UVs, including a soft transition to the pelt."""
     name=character+".Hide"
     if bpy.data.materials.get(name):
@@ -238,6 +238,14 @@ def face_finish(character,hero):
     detail=(.16*shafts+.048*grain+.05*fleck)*(1-nose)
     color*=np.maximum(.28,1+.071*coarse+.082*grain+.13*fleck+detail+.145*(pores-.5))[...,None]
     height=(.035*coarse+.053*grain+.082*fleck+.18*(pores-.5)+.11*shafts*(1-nose))*(.9 if hero else .55)
+    if pilot:
+        # Keep individual guard hairs directional through the first mip.
+        # A warmer crown fades to the pore field on the leathery nose.
+        bundle=(np.roll(shafts,1,axis=1)+np.roll(shafts,-1,axis=1)+2*shafts)*.25
+        fibre=(1-nose)*(.55*shafts+.45*bundle)
+        gain=1+(np.array(pilot["pelt_gain"])-1)*(1-nose[...,None])
+        color*=gain*np.maximum(.58,1+pilot["comb"]*fibre-.074*fleck*(1-nose))[...,None]
+        height+=pilot["guard_bump"]*fibre
     norm=np.stack((np.roll(height,1,axis=1)-np.roll(height,-1,axis=1),
                    np.roll(height,1,axis=0)-np.roll(height,-1,axis=0), np.ones_like(height)),axis=-1)
     norm/=np.linalg.norm(norm,axis=-1,keepdims=True)

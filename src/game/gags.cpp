@@ -179,7 +179,7 @@ Gesture bossGesture(float seconds) {
         pose.loose[i]=true;
     }
     // Settle before the pause. The only moving control in the gap is the
-    // left ear. Four successive shape keys then carry one lump downward.
+    // near ear. Four successive shape keys then carry one lump downward.
     pose.cheeks=beat(t,a::cheeks_s-a::flow_s,a::bulge_s,a::gulp_s,a::relax_s);
     const float twitch=std::clamp((t-a::hush_s)/(a::gulp_s-a::hush_s),0.f,1.f);
     pose.ear=glm::radians(a::ear_deg)*std::sin(tau*twitch)*(1-twitch);

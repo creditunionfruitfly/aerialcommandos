@@ -91,7 +91,7 @@ export function review(bytes, type = 'tangent') {
   const vertices = inspectFlight({ gltf: g, binary })
   inspectInstruments({ gltf: g, binary }, finish.instruments)
   const joints = g.skins[0].joints.map(i => g.nodes[i].name)
-  const paired = ['elevon', 'rudder', 'flap', 'eye', 'cheek', 'upperarm', 'forearm', 'hand', 'thigh', 'shin', 'foot']
+  const paired = ['elevon', 'rudder', 'flap', 'eye', 'ear', 'cheek', 'upperarm', 'forearm', 'hand', 'thigh', 'shin', 'foot']
   const names = ['root', 'gear', 'gear_doors', 'nozzle', 'airbrake', 'belt', 'canopy', 'stick', 'pedals',
     'throttle', 'needle_height', 'needle_speed', 'needle_rpm', 'needle_heading', 'head', 'jaw',
     'bottle', 'cap', 'fill', ...paired.flatMap(name => [name + '_L', name + '_R'])]
@@ -104,6 +104,9 @@ export function review(bytes, type = 'tangent') {
   const face = g.meshes[node.mesh]
   assert.deepEqual(new Set(face.extras.targetNames), new Set(pilotKeys))
   assert.ok(face.weights.every(n => n === 0), 'The face must be neutral in the bind pose')
+  for (const name of ['PilotIris', 'Glint']) {
+    assert.ok(face.primitives.some(p => g.materials[p.material].name === name), type + ' missing ' + name)
+  }
   face.extras.targetNames.forEach((key, i) => {
     const deltas = face.primitives.map(p => g.accessors[p.targets[i].POSITION])
     assert.ok(deltas.some(a => a.max.some((v, j) => v !== 0 || a.min[j] !== 0)), 'Empty shape ' + key)

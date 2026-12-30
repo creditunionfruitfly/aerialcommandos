@@ -295,7 +295,8 @@ void FlightHud::draw(Canvas& c,const engine::render::Perspective& camera,const s
     if(tipOn&&!outbound) {
         const bool inverted=menu.options.invert;
         const auto advice=mission?ui::direction(guide,jet,f,inverted,controls):
-                          f.campaign?trainingAdvice(jet,f,origin,inverted,controls):flightAdvice(jet,f,inverted,controls);
+                          f.campaign?trainingAdvice(jet,f,origin,menu.options.metric,inverted,controls):
+                                     flightAdvice(jet,f,menu.options.metric,inverted,controls);
         messageLine(c,c.h-44,advice,f.hud.incoming?amber:white);
     }
     if(menu.options.captions)messageLine(c,c.h-100,caption,aqua);

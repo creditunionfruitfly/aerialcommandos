@@ -703,8 +703,8 @@ class Commandos final : public host::Game {
             out.number("waypointHeight_m",guide.altitude);
         } else if(playing()&&!replay.active()&&f.result==sim::Result::flying&&
                   (menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)) {
-            out.text("advice",f.campaign?ui::trainingAdvice(jet,f,session.origin,menu.options.invert,player):
-                                          ui::flightAdvice(jet,f,menu.options.invert,player));
+            out.text("advice",f.campaign?ui::trainingAdvice(jet,f,session.origin,menu.options.metric,menu.options.invert,player):
+                                          ui::flightAdvice(jet,f,menu.options.metric,menu.options.invert,player));
         }
         out.number("bank_rad",jet.bank); out.number("throttle",jet.throttle);
         out.number("gear",jet.gear);out.number("gearTarget",jet.body.gearTarget);

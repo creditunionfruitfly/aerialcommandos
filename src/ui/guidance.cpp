@@ -1,6 +1,7 @@
 #include "ui/guidance.hpp"
 #include "flares_data.hpp"
 #include "game/training.hpp"
+#include "ui/landing.hpp"
 #include "wet_copy.hpp"
 
 namespace ui {
@@ -87,7 +88,7 @@ std::string objective(const ::game::Guidance& g,const sim::Encounter& f) {
 }
 } // namespace
 
-std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool inverted,const Controls& controls) {
+std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool metric,bool inverted,const Controls& controls) {
     const auto tell=[&](std::string_view text){return instruction(text,inverted,controls);};
     if(jet.bailed)return "Rescue boat on the way.";
     if(f.hud.incoming)return tell("Incoming fruit. Drop flares with {flare}.");
@@ -110,7 +111,7 @@ std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool inve
                     case moving:return "Gear or flaps moving. Hold steady.";
                     case gear:return "Press "+key(controls,Do::gear)+" to lower the gear.";
                     case flaps:return "Tap "+pairKey(controls,Do::flaps,true)+" until the flaps reach 100%.";
-                    case ready:return "Gear and flaps down. Track the runway and ease the nose up to land.";
+                    case ready:return simFinal(jet.speed,metric,pairKey(controls,Do::throttle,false),key(controls,Do::brakes));
                 }
         }
     }
@@ -122,12 +123,12 @@ std::string flightAdvice(const sim::State& jet,const sim::Encounter& f,bool inve
 }
 
 std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::vec3 origin,
-                           bool inverted,const Controls& controls) {
+                           bool metric,bool inverted,const Controls& controls) {
     using L=::game::Lesson;
-    if(jet.mode==sim::Mode::sim)return flightAdvice(jet,f,inverted,controls);
+    if(jet.mode==sim::Mode::sim)return flightAdvice(jet,f,metric,inverted,controls);
     if(jet.stall)return "Stall. Ease the nose down and add power.";
     const auto clue=::game::lesson(jet,f,origin);
-    const auto turn=clue==L::right||clue==L::circleRight;
+    const auto turn=clue==L::right||clue==L::circleRight||clue==L::aimRight;
     switch(clue) {
         case L::power:return "Hold "+pairKey(controls,Do::throttle,true)+" for take-off power.";
         case L::rotate:return "Keep power on. Hold "+pitch(controls,true,inverted)+" to climb.";
@@ -140,6 +141,8 @@ std::string trainingAdvice(const sim::State& jet,const sim::Encounter& f,glm::ve
         case L::steam:return "Release the trigger to cool the guns.";
         case L::climb:return "Climb with "+pitch(controls,true,inverted)+" to get clear.";
         case L::descend:return "Descend with "+pitch(controls,false,inverted)+" toward the water.";
+        case L::aimRight: case L::aimLeft:
+            return "Hold "+bankKey(controls,turn)+" to center the marked duck.";
         case L::circleRight: case L::circleLeft:
             return "Hold "+bankKey(controls,turn)+" to turn back to the ducks.";
         case L::extend:return "Fly straight to make room for a turn.";

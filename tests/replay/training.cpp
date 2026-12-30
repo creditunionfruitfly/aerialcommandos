@@ -6,22 +6,58 @@ namespace {
 using namespace act_rehearsal;
 using L=game::Lesson;
 
+// These bearings used to ask for gunfire outside the duck, or a
+// steady hold just outside the missile lock cone. Mirror both cases.
+bool aiming(Beat beat,float distance,float angle) {
+    Sortie run(1,Mode::easy,Jet::tangent,beat);
+    run.advance({},{});
+    auto& h=run.f.hud;
+    if(h.target<0)return false;
+    h.hasLead=true;
+    h.distance=distance;
+    run.f.stock.lock=0;
+    run.f.stock.overheated=beat==Beat::parade;
+    for(float side:{-1.f,1.f}) {
+        const float yaw=run.jet.heading+side*glm::radians(angle);
+        h.aim=run.jet.position+glm::vec3(std::sin(yaw),0,-std::cos(yaw))*distance;
+        if(game::trainingRange(run.jet,run.f)!=(side<0?L::aimLeft:L::aimRight))return false;
+    }
+    return true;
+}
+
 // Follow only what the training HUD asks. No access to the scoring,
 // the replay's key times or the positions of the ducks and runway.
-bool fly(Jet type,Beat from,int reaction) {
+bool fly(Jet type,Beat from,int reaction,int nudge=0) {
     Sortie run(1,Mode::easy,type,from);
     std::deque<L> queued(std::size_t(reaction),L::level);
     auto previous=L::level;
     const auto limit=play::ticks(wet_flight::limit_s);
     bool carrots=false,turned=false,landed=false;
+    bool corrected=false;
+    int since=0;
+    auto seen=L::power;
     for(int i=0;i<limit&&run.f.result==Result::flying;++i) {
-        queued.push_back(game::lesson(run.jet,run.f,run.origin));
+        const auto advice=game::lesson(run.jet,run.f,run.origin);
+        if(nudge&&advice!=seen&&run.f.beat!=Beat::approach) {
+            // No one-frame prompts or conflicting banks during recovery.
+            if(i-since<play::ticks(guidance_data::target_time_s))return false;
+            if(advice==L::aimRight||advice==L::aimLeft) {
+                if(seen!=L::level||(!corrected&&((advice==L::aimLeft)!=(nudge>0))))return false;
+                corrected=true;
+            }
+            since=i;
+            seen=advice;
+        }
+        queued.push_back(advice);
         const auto cue=queued.front();
         queued.pop_front();
         Input in;
         in.throttle=cue==L::power||cue==L::rotate?1.f:0.f;
         in.pitch=float(cue==L::rotate||cue==L::climb)-float(cue==L::descend);
-        in.roll=float(cue==L::right||cue==L::circleRight)-float(cue==L::left||cue==L::circleLeft);
+        in.roll=float(cue==L::right||cue==L::circleRight||cue==L::aimRight)
+               -float(cue==L::left||cue==L::circleLeft||cue==L::aimLeft);
+        // Replay a brief accidental bank three seconds after climb-out.
+        if(nudge&&i>=1040&&i<1040+play::ticks(.75f))in.roll=float(nudge);
         carrots|=cue==L::fire;
         turned|=in.roll!=0;
         landed|=cue==L::final;
@@ -29,7 +65,7 @@ bool fly(Jet type,Beat from,int reaction) {
                         .lock=cue!=previous&&cue==L::switchTarget});
         previous=cue;
     }
-    if(run.f.result==Result::won&&run.jet.landed&&landed&&
+    if(run.f.result==Result::won&&run.jet.landed&&landed&&(!nudge||corrected)&&
        (from==Beat::approach||turned)&&(from>=Beat::parade||carrots)&&
        run.f.medals==(from==Beat::departure?3:1))return true;
     std::fprintf(stderr,"Training jet %d, start %d, lag %d, beat %d, hits %d, result %d, medals %d\n",
@@ -39,7 +75,9 @@ bool fly(Jet type,Beat from,int reaction) {
 } // namespace
 
 int main() {
-    bool ok=true;
+    bool ok=aiming(Beat::range,1400,10)&&aiming(Beat::parade,2500,21);
+    for(int delay:{play::ticks(guidance_data::target_time_s),play::ticks(.6f)})
+        for(int side:{-1,1})ok&=fly(Jet::tangent,Beat::departure,delay,side);
     for(auto type:{Jet::tangent,Jet::pulpWagon,Jet::zephyrPeel})
         for(auto start:{Beat::departure,Beat::range,Beat::parade,Beat::approach})
             for(int delay:{0,play::ticks(guidance_data::target_time_s),play::ticks(.6f),play::ticks(1.f)})

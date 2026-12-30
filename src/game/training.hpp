@@ -1,8 +1,13 @@
 #pragma once
 #include "sim/combat.hpp"
+#include "air_data.hpp"
+#include "duck_data.hpp"
 #include "guidance_data.hpp"
+#include "guns_data.hpp"
 #include "handling.hpp"
+#include "missile_data.hpp"
 #include "replay_data.hpp"
+#include "swan_data.hpp"
 #include "wet_flight.hpp"
 #include <algorithm>
 #include <cmath>
@@ -23,14 +28,17 @@ inline LandingCue landingCue(const sim::State& jet) {
 // reads only current flight data, never a clock or a recorded input.
 enum class Lesson {
     power, rotate, level, holdFire, fire, missile, switchTarget, crossing, steam, climb, descend,
-    right, left, south, release, final, brakes, rescue, circleRight, circleLeft, extend, goAround
+    right, left, south, release, final, brakes, rescue, circleRight, circleLeft, extend, goAround,
+    aimRight, aimLeft
 };
 
 inline Lesson trainingRange(const sim::State& jet,const sim::Encounter& f) {
     using L=Lesson;
     const auto& h=f.hud;
     const bool pair=f.beat==sim::Beat::parade;
-    if(h.target<0)return pair?L::holdFire:L::level;
+    const bool missiles=pair&&f.stock.missiles>0;
+    const bool banked=std::abs(glm::degrees(jet.bank))>wet_flight::roll_out_deg;
+    if(h.target<0)return missiles&&!banked?L::holdFire:L::level;
     // A missile can still be travelling when another lock is ready.
     // A punctured duck needs no more fruit, even if it hasn't folded yet.
     const auto covered=[&](int target) {
@@ -44,8 +52,8 @@ inline Lesson trainingRange(const sim::State& jet,const sim::Encounter& f) {
         for(int i:{1,2})if(i!=h.target&&!covered(i))return L::switchTarget;
         return L::crossing;
     }
-    if(pair&&f.stock.missiles>0&&f.stock.lock>=1)return L::missile;
-    if(f.stock.overheated)return L::steam;
+    if(missiles&&f.stock.lock>=1)return L::missile;
+    if(!missiles&&f.stock.overheated)return L::steam;
     const auto d=h.aim-jet.position;
     const auto error=std::remainder(glm::degrees(std::atan2(d.x,-d.z)-jet.heading),360.f);
     // Straight out past a missed target, then back in with room for a turn.
@@ -57,7 +65,23 @@ inline Lesson trainingRange(const sim::State& jet,const sim::Encounter& f) {
             return jet.bank<0?L::circleLeft:L::circleRight;
         return error<0?L::circleLeft:L::circleRight;
     }
-    if(pair&&f.stock.missiles>0)return L::holdFire;
+    // Use the duck's angular size, reserving half the Easy gun assist
+    // for small drift. Once turning, aim inside the body before release.
+    const bool steering=jet.body.stick.y*error>0;
+    const float margin=replay_data::gun_start_m*std::tan(glm::radians(guns_data::assist_deg)*.5f);
+    const float radius=duck_data::body_m+(steering?0.f:margin);
+    const auto tolerance=missiles?missile_data::cone_deg*guidance_data::gate_tolerance:
+        glm::degrees(std::atan2(radius,h.distance));
+    // Use Swan Song's turn lead. Let the wings settle before calling
+    // the opposite direction or asking the player to fire.
+    const float rate=air_data::gravity_mps2*std::abs(std::tan(jet.bank))/std::max(jet.speed,easy::slow_mps);
+    const float lead=jet.bank*error>0?glm::degrees(rate)*swan_data::turn_rate_lead_s:0.f;
+    if(std::abs(error)>tolerance+lead&&(!banked||steering)) {
+        if(!pair&&covered(h.target))return L::level;
+        return error>0?L::aimRight:L::aimLeft;
+    }
+    if(banked||std::abs(jet.body.stick.y)>guidance_data::pitch_deadband)return L::level;
+    if(missiles)return L::holdFire;
     if(h.hasLead&&h.distance<replay_data::gun_start_m)return L::fire;
     return L::level;
 }

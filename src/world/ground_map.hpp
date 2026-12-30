@@ -108,7 +108,7 @@ struct Parcels {
                 ink(x+u,y+v,d::leaf,tone+d::leaf_light.y*(float(u)*inverse-edge+noise));
             }
         }
-        return {glm::vec2(x,y)+.5f,glm::vec2(r),tone,Kind::crown,false};
+        return {glm::vec2(x,y)+.5f,glm::vec2(float(r)),tone,Kind::crown,false};
     }
     void lane(int left,int top,int right,int bottom,int across,int down) {
         const bool main=across>=int(d::lane_px.z);

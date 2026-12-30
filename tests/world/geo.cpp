@@ -297,17 +297,17 @@ int main() {
         namespace roof=world::tampa::soffit;
         const auto rim=roof::section(field.s);
         check(rim.front()==glm::vec2(roof::width,0),"Road edge separated from deck");
-        float underside=field.at.y;
+        float lowest=field.at.y;
         for (std::size_t i=0;i<rim.size();++i) {
-            const auto across=rim[i].x,drop=rim[i].y;
+            const auto offset=rim[i].x,drop=rim[i].y;
             const auto mirror=rim[rim.size()-1-i];
-            check(across==-mirror.x && drop==mirror.y,"Off-center box section");
-            check(i==0 || (across<=rim[i-1].x && rim[i]!=rim[i-1]),"Folded deck");
+            check(offset==-mirror.x && drop==mirror.y,"Off-center box section");
+            check(i==0 || (offset<=rim[i-1].x && rim[i]!=rim[i-1]),"Folded deck");
             check(drop<=0 && drop>=-world::tampa::deckDepth(field.s),"Concrete outside the swept deck");
-            underside=std::min(underside,field.at.y+drop);
+            lowest=std::min(lowest,field.at.y+drop);
         }
         if (std::abs(field.s)<=world::tampa::halfSpan) {
-            check(std::abs(underside-bridge_facts::clearance_m)<.001f,"Channel clearance changed");
+            check(std::abs(lowest-bridge_facts::clearance_m)<.001f,"Channel clearance changed");
             check(rim[roof::half-1].y==rim[roof::outerToe].y,"Split high span");
         }
         if (std::abs(field.s)>=roof::shoulder+bridge_layout::low_step_m) {

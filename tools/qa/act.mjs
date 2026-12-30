@@ -70,10 +70,17 @@ function observeMixer() {
 
 // Run next to the display callbacks, so input never waits for a round trip
 // to the test process. Never set a score, pilot position or checkpoint.
-async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,maxSeconds}) {
+async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,maxSeconds,missTanker}) {
   // Follow the same on-screen instructions that a pilot sees, using
   // the factory bindings and the reaction time in data/flight/act-one.json.
   function controlFor(s) {
+    if(missTanker&&!s.routeGuide&&s.beat===1) {
+      // Reproduce a pilot who misses the blimp, then obey only the HUD.
+      divertedAt??=s.ticks
+      const elapsed=(s.ticks-divertedAt)/rate
+      if(elapsed<missTanker.left_s)return 'a'
+      if(elapsed<missTanker.left_s+missTanker.level_s)return ''
+    }
     const advice=s.advice??''
     if(s.mission===1) {
       if(advice.endsWith('for take-off power.'))return 'shift'
@@ -94,7 +101,14 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,max
       if(cue==='DESCEND')return 'w'
       if(cue==='USE GUNS')return 'space'
       if(cue==='FLARES')return 'f'
-    } else if((s.mission===2||s.mission===5)&&/^(CLOSE IN|TURN|LOCK|NO LOCK)/.test(cue)) {
+    } else if(s.mission===5) {
+      // Follow the displayed turn through the tanker approach. At REARM,
+      // leave the wings level even when Juice Box passes behind the pilot.
+      if(cue==='TURN RIGHT')return 'd'
+      if(cue==='TURN LEFT')return 'a'
+      if(cue.endsWith('LAUNCH'))return 'v'
+      if(cue.endsWith('GUNS'))return 'space'
+    } else if(s.mission===2&&/^(CLOSE IN|TURN|LOCK|NO LOCK)/.test(cue)) {
       const offset=s.targetBearingOffset_deg
       if(Math.abs(offset)>turnLimit)return offset>0?'d':'a'
     }
@@ -129,7 +143,7 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,max
     for(const key of keys)change(key,true)
   }
   let signature='',choice='',since=0,lastBeat=-1
-  let first,firstBoss,stop,skips=0,lastLeg='',nextReport=0
+  let first,firstBoss,stop,divertedAt,skips=0,lastLeg='',nextReport=0
   let release=0,command='',pressed=false
   const cues=[]
   let limited=0,mixPeak=0
@@ -142,7 +156,8 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,max
     const leg=s.outbound+'-'+s.station
     const mark=[s.mode,s.scene,s.beat,s.result,s.hits,s.gate,s.caption,s.actions,
       s.guidePrompt?.split(' ')[0],leg,s.highRoute].join('|')
-    const observation={tick:s.ticks,mark,alt:s.position[1],advice:s.advice}
+    const observation={tick:s.ticks,mark,alt:s.position[1],advice:s.advice,
+      bearing:s.targetBearingOffset_deg,missiles:s.missiles}
     if(mark!==signature){log.push(observation);signature=mark}
     for(const v of s.sound.voices)if(v.heard)heard.add(v.sound)
     if(s.caption)words.add(s.caption)
@@ -184,6 +199,7 @@ async function flyChapter({mission,rate,ticks,checkpoint,alternate,turnLimit,max
     }
     if(s.routeGuide&&!has('approach-'+s.outbound))capture('approach-'+s.outbound,s)
     if(mission===5&&s.routeGuide&&s.sound.music==='music/mus_banana_fight'&&!has('scouts'))capture('scouts',s)
+    if(mission===5&&!s.routeGuide&&s.guidePrompt?.startsWith('REARM')&&!has('hose'))capture('hose',s)
     if(s.duckHint&&!has('duck'))capture('duck',s)
     if(s.routeChoice&&!has('fork-'+s.highRoute))capture('fork-'+s.highRoute,s)
     if(s.beat!==lastBeat) {
@@ -340,10 +356,33 @@ async function play(page,url) {
       }
       if(mission!==1&&mission!==3)assert.ok(stop.fleetLoaded>0)
       assert.ok(!heard.some(v=>mission!==1&&v.includes('m01_first_hit')))
-      if(mission===5)assert.ok(report.firstBoss&&photos.some(p=>p.name==='cheeks'))
+      if(mission===5) {
+        assert.ok(report.firstBoss&&photos.some(p=>p.name==='cheeks'))
+        assert.ok(photos.some(p=>p.name==='hose'),'Flew past Juice Box after the escorts')
+        assert.equal(report.firstBoss.missiles,json('data/weapons.json').missile.carried,
+          'Enter the reveal with a fresh rack')
+      }
       audit.push({mission,requests:[...requests],lines,skips})
     }
     toDisk('requests',audit)
+    if(process.env.CHECK_RECOVERY==='1') {
+      console.log('Replay Going Bananas with a missed refill',new Date().toISOString())
+      await select('Replay Going Bananas')
+      await wait(s=>s.mode==='briefing'&&s.mission===5,'Missing logbook replay')
+      const {photos,...again}=await page.evaluate(flyChapter,{
+        mission:5,rate,ticks,alternate:false,turnLimit:swan.turn_hold_deg,
+        missTanker:json('data/measurement.json').missed_tanker,maxSeconds:2*swan.route_limit_s
+      })
+      toDisk('recovery',again)
+      for(const {name,png} of photos)writeFileSync(join(folder,'recovery-'+name+'.png'),Buffer.from(png,'base64'))
+      await shot('recovery-debrief')
+      assert.ok(again.first.replayMission&&again.stop.actComplete)
+      assert.ok(again.firstBoss.missiles<json('data/weapons.json').missile.carried,'Missed-refill test took on fuel')
+      assert.ok(again.log.some(s=>!s.missiles&&s.mark.split('|')[8]==='REARM'),'No empty-rack recovery')
+      assert.equal(again.stop.result,1,'Could not recover from the missed refill')
+      checkVoices(again)
+      console.log('Recovered with',again.stop.hits,'hits at tick',again.stop.ticks)
+    }
     await select('Return to title')
     await frames(30)
     await page.reload()

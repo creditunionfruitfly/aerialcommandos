@@ -6,6 +6,10 @@
   "briefing_probe_ms": 150,
   "runway_sample_ms": 6000,
   "coastal_frames": 360,
+  "missed_tanker": {
+    "_source": "Northern Going Bananas arrival on the 5f1f9de WebGPU run, tick 45093. Brief left input then wings level places the Tangent outside refueling range. The CPU replay with 16 to 22 ticks of reaction delay reached no closer than 563 m on that pass.",
+    "left_s": 1, "level_s": 20
+  },
   "radio": {
     "_source": "Listening notes from the 5f1f9de WebGPU flight. These are review settings for finding overlaps with the burner and the second gulp. Use the original voice as the reference, omit its pauses and compare the same speech band in both recordings. Include the ramp and reveal when searching from the sim tick. A 6 dB lead is the mixer's design target for these orders, not a measure of intelligibility.",
     "lines": ["m01.takeoff.01", "m02.brief.04", "m03.brief.04", "m04.brief.04", "m04.line", "m04.climb", "m05.brief.04"],

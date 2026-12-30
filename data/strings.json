@@ -496,5 +496,60 @@
     "file": "vo/vo_satsuma_m04_trim",
     "duration_s": 2.75,
     "theater": "tampa-bay"
+  },
+  "m05.sonar": {
+    "speaker": "Satsuma",
+    "caption": "Sweep the water. Find the pulse.",
+    "file": "vo/vo_satsuma_m05_sonar",
+    "duration_s": 2.49
+  },
+  "m05.fork": {
+    "speaker": "Satsuma",
+    "caption": "Two contacts. Pick a bearing.",
+    "file": "vo/vo_satsuma_m05_fork",
+    "duration_s": 2.75,
+    "theater": "green-banana"
+  },
+  "m05.north": {
+    "speaker": "Tangelo",
+    "caption": "Look at that spray!",
+    "file": "vo/vo_tangelo_m05_north",
+    "duration_s": 2.68,
+    "theater": "green-banana"
+  },
+  "m05.south": {
+    "speaker": "Satsuma",
+    "caption": "Low contact. Close in.",
+    "file": "vo/vo_satsuma_m05_south",
+    "duration_s": 2.51,
+    "theater": "green-banana"
+  },
+  "m05.boats": {
+    "speaker": "Tangelo",
+    "caption": "Peelboats! They're racing us!",
+    "file": "vo/vo_tangelo_m05_boats",
+    "duration_s": 2.84,
+    "theater": "green-banana"
+  },
+  "m05.refill": {
+    "speaker": "Tangelo",
+    "caption": "Full load, please. Extra carrots!",
+    "file": "vo/vo_tangelo_m05_refill",
+    "duration_s": 2.58,
+    "theater": "green-banana"
+  },
+  "m05.wake": {
+    "speaker": "Satsuma",
+    "caption": "Deep contact. Follow that wake.",
+    "file": "vo/vo_satsuma_m05_wake",
+    "duration_s": 2.79,
+    "theater": "green-banana"
+  },
+  "m05.deep": {
+    "speaker": "Commando",
+    "caption": "That's a big banana.",
+    "file": "vo/vo_commando_m05_deep",
+    "duration_s": 2.154,
+    "theater": "green-banana"
   }
 }

@@ -1,0 +1,17 @@
+author_role: sound
+continues: audio/takes/act1_tangelo.wav
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Continue this delighted pilot in the dry studio with the same energy and distance, an audible
+  smile and a quick huff of laughter. Watch the splash from the inflatable boats, notice they want to race, then order a snack
+  for the trip, all in a bright conversational tone. Peelboats sounds like peel boats. A clean pause between lines in all three
+  readings.","language":"en"},"seconds":28.8,"transcript":[{"start":0.5,"end":2.57,"text":"Look at that spray!"},{"start":3.3,"end":5.8,"text":"[delighted]
+  Peelboats! They''re racing us!"},{"start":6.59,"end":9,"text":"Full load, please. Extra carrots!"},{"start":10.1,"end":12.17,"text":"Look
+  at that spray!"},{"start":12.9,"end":15.4,"text":"[delighted] Peelboats! They''re racing us!"},{"start":16.19,"end":18.6,"text":"Full
+  load, please. Extra carrots!"},{"start":19.7,"end":21.77,"text":"Look at that spray!"},{"start":22.5,"end":25,"text":"[delighted]
+  Peelboats! They''re racing us!"},{"start":25.79,"end":28.2,"text":"Full load, please. Extra carrots!"}]}'
+role: sound
+sha256: 638d3e47a193b1710ebafd4d0cbc46c174bb4d9227ca7bea6ad35e97da4a98ec
+source: chatgpt-sound-generator
+take: act1_tangelo_gulf
+tool: Sound by OpenAI

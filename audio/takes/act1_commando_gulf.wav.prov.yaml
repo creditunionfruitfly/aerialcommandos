@@ -1,0 +1,14 @@
+author_role: sound
+continues: audio/takes/act1_commando.wav
+date: '2026-12-30'
+license: generated-sound
+prompt: '{"caption":{"description":"Continue this same young adult pilot''s recording, alone in the same quiet studio. The sleepy
+  pilot has spotted a hilariously oversized inflatable toy in the ocean. Keep the deadpan, soft voice and full, dry close microphone
+  tone. Three isolated readings with a little air between them.","language":"en"},"seconds":11.4,"transcript":[{"start":0.55,"end":3.12,"text":"[quietly
+  impressed] That''s a big banana."},{"start":4.35,"end":6.92,"text":"[quietly impressed] That''s a big banana."},{"start":8.15,"end":10.72,"text":"[quietly
+  impressed] That''s a big banana."}]}'
+role: sound
+sha256: 93d3d6249e042431c06e2e7e6cc2c07d79b5c4ddca594f01ea464cc15a6d5b17
+source: chatgpt-sound-generator
+take: act1_commando_gulf
+tool: Sound by OpenAI

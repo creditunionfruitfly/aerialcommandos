@@ -1,9 +1,17 @@
 {
   "_source": "Edit decisions measured in seconds on the original 48 kHz Sound by OpenAI sessions on 30 December 2026. Missions and wording follow the four named files in data/missions and docs/sound-bible.md. Cue and cut points, gains, filter choices and pitch are editorial design values. Score tempos and 16-bar switches follow the sound bible.",
   "missions": ["swan-song", "high-tide", "thread-the-needle", "going-bananas"],
-  "departure_radio": ["m02.trail", "m04.form"],
+  "departure_radio": ["m02.trail", "m04.form", "m05.sonar"],
   "mission_score": ["act1", "act1", "act1", "banana"],
   "voice": {
+    "m05.sonar": ["satsuma_gulf", 0.36, 2.61],
+    "m05.fork": ["satsuma_gulf", 15.77, 18.28],
+    "m05.north": ["tangelo_gulf", 0.19, 2.63],
+    "m05.south": ["satsuma_gulf", 31.2, 33.47],
+    "m05.boats": ["tangelo_gulf", 12.78, 15.38],
+    "m05.refill": ["tangelo_gulf", 6.54, 8.88],
+    "m05.wake": ["satsuma_gulf", 9.41, 11.96],
+    "m05.deep": ["commando_gulf", 0.47, 3.15],
     "m04.form": ["satsuma_span", 0.3, 2.71],
     "m04.bank": ["satsuma_span", 24.96, 27.35],
     "m04.display": ["satsuma_span", 6.4, 8.97],
@@ -58,7 +66,7 @@
     "call.missile": ["tangelo", 29.16, 30.77]
   },
   "call": {"id": "call.missile", "speaker": "Tangelo", "caption": "Carrot away!"},
-  "pilot_ratio": {"commando": [6, 7], "commando_pickup": [5, 4], "commando_eola": [5, 7]},
+  "pilot_ratio": {"commando": [6, 7], "commando_pickup": [5, 4], "commando_eola": [5, 7], "commando_gulf": [5, 7]},
   "coasts": {
     "eola": ["orlando", 0.68, 13.68],
     "harbor": ["tampa-bay", 0.71, 15.21],

@@ -26,6 +26,22 @@
     "gulp_peak_s": 0.112, "gulp_length_s": 0.42, "relax_s": 4.04,
     "joy_s": 4.18, "stow_s": 4.76
   },
+  "recorder": {
+    "sample_hz": 30, "duration_s": 4.8, "highlight_s": 2.5,
+    "playback_rate": 0.65, "rail_clearance_m": 2.2, "ground_clearance_m": 3,
+    "maximum_path_deviation_m": 25, "minimum_s": 0.6
+  },
+  "edit": {
+    "fps": 24, "sensor_height_mm": 24, "aspect": [1920,1080], "keys": 11,
+    "curves": [
+      {"name":"loofah","lens_mm":110,"height_m":[0,180],"points":[[104,17,146],[92,10,66],[88,6,0],[96,8,-75],[113,11,-149]]},
+      {"name":"eola","lens_mm":112,"height_m":[185,1700],"points":[[128,39,159],[109,42,82],[96,51,0],[99,54,-77],[116,59,-154]]},
+      {"name":"channel","lens_mm":119,"height_m":[100,1500],"points":[[131,-11,166],[122,-17,77],[106,-26,0],[98,-23,-76],[115,-9,-157]]},
+      {"name":"needle","lens_mm":95,"height_m":[16,44],"points":[[86,3,117],[77,1,56],[69,2,0],[72,3,-54],[85,6,-112]]},
+      {"name":"peel","lens_mm":102,"height_m":[100,1800],"points":[[112,28,164],[97,26,82],[91,15,0],[95,4,-75],[108,-7,-167]]}
+    ],
+    "fallback":{"name":"wide","lens_mm":85,"points":[[112,18,134],[104,14,66],[94,10,0],[96,9,-72],[106,9,-141]]}
+  },
   "reveal": {
     "rise_start_s": 0.25, "rise_end_s": 3.81,
     "camera_in": [177,48,159], "camera_out": [231,34,-52],

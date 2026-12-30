@@ -9,35 +9,36 @@
 #include <algorithm>
 
 namespace game {
+namespace reveal_edit {
+#include "reveal.inc"
+static_assert(shots[0].seconds==peel_data::reveal_s&&shots[1].seconds==gag_data::boss_seconds);
+static_assert(camera1[0].focal==cam_pilot::lens_mm);
+}
+
 // A separate presentation copy lets the live sub rise without moving a
 // simulation chamber, changing aim, or advancing the pilot's checkpoint.
 class Reveal {
     ::film::Skip skip;
+    engine::camera::Film cut{reveal_edit::shots};
     double clock{};
     glm::vec3 centre{};
     bool running{},start{};
     void offer(flight_camera::Rigs& views,const sim::State& jet,bool steady) const {
-        using namespace reveal_data;
         namespace camera=engine::camera;
-        camera::State shot;
+        const auto& move=reveal_edit::shots[cut.shot()];
+        auto shot=steady?camera::sample(move.keys,move.seconds*.5f):cut.state();
+        shot.lens.sensor=reveal_edit::sensors[cut.shot()];
+        if(steady)shot.lens.shutter=shot.lens.stop=0;
         if(portrait()) {
-            const float sensor=2*cam_pilot::lens_mm*std::tan(glm::radians(portrait_fov_deg)*.5f);
-            const auto lens=camera::Lens{.focal=cam_pilot::lens_mm,.sensor=sensor};
-            shot=camera::within(jetPose(jet),camera::look(portrait_eye,portrait_aim,lens));
+            shot=camera::within(jetPose(jet),shot);
             shot.sight=jet.position;
-            shot.focus=glm::vec3(jetPose(jet)*glm::vec4(portrait_aim,1));
         } else {
-            const auto lens=camera::Lens{}.fov(glm::radians(fov_deg));
             const float heading=staged.vessels[2].heading;
             const auto forward=sim::forward(heading,0);
             const auto side=glm::vec3(-forward.z,0,forward.x);
-            const float t=steady?.5f:glm::smoothstep(0.f,peel_data::reveal_s,float(clock));
-            const auto offset=glm::mix(camera_in,camera_out,t);
-            const auto eye=centre+side*offset.x+glm::vec3(0,offset.y,0)+forward*offset.z;
-            const auto target=centre+glm::vec3(0,aim_y_m,0);
-            shot=camera::look(eye,target,lens);
-            shot.sight=target;
-            shot.focus=target;
+            const glm::mat4 hull{glm::vec4(side,0),glm::vec4(0,1,0,0),glm::vec4(-forward,0),glm::vec4(centre,1)};
+            shot=camera::within(hull,shot);
+            shot.sight=centre;
         }
 #ifdef RAYSYNAPSE_CAMERA_SIGHT_VELOCITY
         shot.sightVelocity=glm::vec3(0);
@@ -58,7 +59,7 @@ class Reveal {
         return jet;
     }
     float time() const {return portrait()?float(clock-peel_data::reveal_s):float(clock);}
-    std::string_view shot() const {return portrait()?"Whole bottle":"Big Peel";}
+    std::string_view shot() const {return reveal_edit::names[cut.shot()];}
     void begin(const sim::Encounter& f,flight_camera::Rigs& views,audio::Deck& deck) {
         clock=0; delta=0; spray=false;
         staged=f;
@@ -68,6 +69,7 @@ class Reveal {
         centre.y=0;
         running=start=true;
         skip.reset();
+        cut.play();
         views.reset();
         deck.reveal();
     }
@@ -91,11 +93,13 @@ class Reveal {
         }
         if(skip.amount>=1||clock>=length) {
             deck.endBoss();
+            cut.stop();
             views.reset();
             running=false;
             return false;
         }
-        if(before<reveal&&portrait())views.cameras.cut();
+        cut.update(after-cut.time());
+        if(cut.passed(reveal))views.cameras.cut();
         staged.reveal=glm::smoothstep(rise_start_s,rise_end_s,after);
         staged.vessels[2].position.y=sim::campaign::scene(staged).wave.front().anchor.y-
                                      peel_data::rise_m*(1-staged.reveal);

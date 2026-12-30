@@ -1,0 +1,5 @@
+source: "Original flight paths and live reveal timeline authored with tools/art/flight_cameras/rig.py from data/flight/act-one.json"
+tool: "Blender 5.3.1"
+date: "2026-12-30"
+license: original
+role: gameplay

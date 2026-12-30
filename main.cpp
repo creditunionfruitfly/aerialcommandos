@@ -682,12 +682,15 @@ class Commandos final : public host::Game {
             if(menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)
                 out.text("advice",ui::direction(guide,jet,f,menu.options.invert,player));
             out.number("waypointHeight_m",guide.altitude);
-        } else if(playing()&&f.mission==1&&jet.mode==sim::Mode::easy&&f.result==sim::Result::flying&&
-                  (menu.options.hints||jet.stall||jet.bailed)) {
-            out.text("advice",ui::trainingAdvice(jet,f,session.origin,menu.options.invert,player));
+        } else if(playing()&&!replay.active()&&f.result==sim::Result::flying&&
+                  (menu.options.hints||jet.stall||jet.bailed||f.hud.incoming)) {
+            out.text("advice",f.campaign?ui::trainingAdvice(jet,f,session.origin,menu.options.invert,player):
+                                          ui::flightAdvice(jet,f,menu.options.invert,player));
         }
         out.number("bank_rad",jet.bank); out.number("throttle",jet.throttle);
-        out.number("gear",jet.gear); out.flag("grounded",jet.grounded);
+        out.number("gear",jet.gear);out.number("gearTarget",jet.body.gearTarget);
+        out.number("flaps",jet.flaps);out.number("flapTarget",jet.body.flapTarget);
+        out.flag("returning",f.returning);out.flag("grounded",jet.grounded);
         out.flag("landed",jet.landed);out.flag("bailed",jet.bailed);
         out.integer("destination",menu.destination);
         if(menu.chart()) {

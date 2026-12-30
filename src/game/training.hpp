@@ -8,6 +8,17 @@
 #include <cmath>
 
 namespace game {
+// The pilot can reverse a lever on the tick before its animation moves.
+// Both the command and the actual extension must agree for the landing cue.
+enum class LandingCue { moving, gear, flaps, ready };
+inline LandingCue landingCue(const sim::State& jet) {
+    if(jet.gear!=float(jet.body.gearTarget)||jet.flaps!=float(jet.body.flapTarget))
+        return LandingCue::moving;
+    if(jet.gear<1)return LandingCue::gear;
+    if(jet.flaps<1)return LandingCue::flaps;
+    return LandingCue::ready;
+}
+
 // Wet Feet is the player's introduction to the instruments. The lesson
 // reads only current flight data, never a clock or a recorded input.
 enum class Lesson {

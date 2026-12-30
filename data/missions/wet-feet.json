@@ -26,12 +26,12 @@
     "secret": [570, 240, -3840], "secret_scale": 0.46
   },
   "instructions": {
-    "departure": "Shift for power. Pull S at 156 kt / 80 m/s.",
-    "range": "Pop the giant duck. Hold Space for carrots.",
-    "parade": "Here come the twins. T switches targets.",
+    "departure": "{power} for power. Raise the nose with {up} at 156 kt / 80 m/s.",
+    "range": "Pop the giant duck. Hold {guns} for carrots.",
+    "parade": "{lock} switches ducks. {missile} fires after lock.",
     "approach": "Fly south, then turn north through the landing gate.",
     "easy_final": "Easy landing assist. Release the controls to land and stop.",
-    "sim_final": "Lower gear and flaps. At touchdown, hold B and X until stopped."
+    "sim_final": "Wheels down. Hold {brakes} and {idle} to stop."
   },
   "beats": [
     {"id": "departure", "speaker": "Marmalade", "caption": "Power up, Commando. Let's see those wheels leave the ground."},

@@ -241,10 +241,10 @@ def pack(data, grid):
     return header + stream
 
 
-def sidecar(file, source, license_name):
+def sidecar(file, source, license_name, date=DATE):
     file.with_suffix(file.suffix + ".prov.yaml").write_text(
         f"source: {source}\ntool: tools/map/tiles.py using GDAL, PROJ and zlib\n"
-        f'date: "{DATE}"\nlicense: {license_name}\nrole: world\n')
+        f'date: "{date}"\nlicense: {license_name}\nrole: world\n')
 
 
 def urban_relief(grid, data, target):
@@ -309,17 +309,18 @@ class Catalog:
             names.append(record["file"])
         self.grids[key] = dict(inputs=names, excludedNoDatum=rejected)
 
-    def write(self, name, kind, group, grid, data, raised_lakes=False):
+    def write(self, name, kind, group, grid, data, raised_lakes=False, *, extension=None):
         rows, cols = data["height"].shape
         file = self.target / (name+".tile")
         blob = pack(data, grid)
         file.write_bytes(blob)
         depth = "" if raised_lakes else ", NOAA CUDEM"
-        if kind == "region" and group == name and not data["measured"].any():
+        if kind == "region" and (group == name or extension) and not data["measured"].any():
             depth = ", no validated NOAA CUDEM depths used"
         sidecar(file, "USGS 3DEP, USGS Annual NLCD 2024" + depth +
                 (", USDA NAIP" if "aerial" in data else "") +
-                f" and original waterline design. Grid {group} in theaters/florida/manifest.json", "US-public-data")
+                f" and original waterline design. Grid {group} in theaters/florida/manifest.json", "US-public-data",
+                extension["date"] if extension else DATE)
         record = dict(id=name, ring=kind, grid=group, west=grid["west"], north=grid["north"],
                       cols=cols, rows=rows, step_m=grid["step_m"], bytes=len(blob),
                       sha256=digest(blob), crc32=zlib.crc32(blob[HEADER.size:]), aerial="aerial" in data,
@@ -345,7 +346,8 @@ class Catalog:
         index.write_text(json.dumps(dict(_source=info, version=ENC["format_version"], tiles=self.tiles,
                                          grids=self.grids, inputs=[self.sources[k] for k in sorted(self.sources)]),
                                     indent=2)+"\n")
-        sidecar(index, "Original index and checksums from the public data sources named in this file", "original")
+        sidecar(index, "Original index and checksums from the public data sources named in this file", "original",
+                max((row["date"] for row in STREAM["regions"]["extensions"]), default=DATE))
         sheet = Image.new("RGB", (5*256, ((len(self.previews)+4)//5)*256))
         for i, image in enumerate(self.previews):
             sheet.paste(image, (256*(i%5),256*(i//5)))
@@ -363,33 +365,85 @@ def state(catalog):
     catalog.write(key, "base", key, grid, trim(data, grid))
 
 
+def inland_bed(cut, guarded, margin):
+    """Round the fictional bed beneath inland openings. Preserve the source mask.
+
+    The 40 m terrain interpolates from elevated dry banks to a sea-level
+    surface. A very shallow first wet cell makes a cove appear too small.
+    Vary the extra submerged depth with surrounding mapped water coverage.
+    """
+    wet = (guarded == 11).astype(np.float32)
+    support = ndimage.gaussian_filter(wet, margin["sigma_cells"], truncate=margin["truncate"])
+    rows, cols = cut["height"].shape
+    guard = (len(support)-rows)//2
+    if (guard < round(margin["truncate"]*margin["sigma_cells"]) or
+            support.shape != (rows+2*guard, cols+2*guard)):
+        raise ValueError("Missing the adjacent cells for an inland shore")
+    fraction = support[guard:guard+rows, guard:guard+cols]
+    t = np.clip((fraction-margin["fraction_min"])/(margin["fraction_max"]-margin["fraction_min"]), 0, 1)
+    blend = t*t*(3-2*t)
+    grade = cut["height"].astype(np.float32)/ENC["height_scale"]
+    change = np.clip(margin["blend"]*(ENC["inland_depth_m"]+grade), 0, margin["bound_m"])
+    bed = np.rint((grade-blend*change)*ENC["height_scale"]).astype("<i2")
+    keep = (grade >= 0) | cut["measured"] | (cut["cover"] != 11)
+    return np.where(keep, cut["height"], bed)
+
+
 def regions(catalog):
     group = STREAM["regions"]
     edge, step = group["edge_m"], group["step_m"]
     cells = edge // step
-    tiles = sorted(tuple(k) for k in group["tiles"])
-    # A full 4×4 block fits a single WCS response. Warp neighbouring blocks
-    # separately, then take the shared column from the western block exactly.
+    # Keep the original WCS windows fixed. Changing their size or origin
+    # changes resampling, even on a previously reviewed shore.
+    tiles = [tuple(k) for k in group["tiles"]]
     north = max(y for _, y in tiles) + 1
-    blocks = sorted({x//4*4 for x, _ in tiles})
-    previous = None
-    for left in blocks:
-        key = f"regions-{left*edge}"
-        grid = footprint(group, left*edge, north*edge, 4*edge)
+    additions, extensions = [], {}
+    for row in group["extensions"]:
+        extra = [tuple(k) for k in row["tiles"]]
+        reuse = [tuple(k) for k in row["reuse"]]
+        tiles.extend(reuse)
+        extensions.update((k, row) for k in extra + reuse)
+        additions.append((row["id"], min(x for x, _ in extra), max(y for _, y in extra)+1, extra))
+    blocks = []
+    for left in sorted({x//4*4 for x, _ in tiles}):
+        block = sorted((x, y) for x, y in tiles if left <= x < left+4)
+        blocks.append((f"regions-{left*edge}", left, north, block))
+
+    shared = {}
+    done = set()
+    edges = {(-1, 0): np.s_[:, 0], (1, 0): np.s_[:, -1], (0, -1): np.s_[-1, :], (0, 1): np.s_[0, :]}
+    for key, left, top, block in blocks + additions:
+        width = max(x for x, _ in block)-left+1
+        height = top-min(y for _, y in block)
+        grid = footprint(group, left*edge, top*edge, max(width,height)*edge)
         land, sources = cover_grid(grid, key)
-        data, more, skipped = classify(grid, land, group)
+        # WCS requests are square. Process only the needed rectangle.
+        grid.update(rows=height*cells+1, cols=width*cells+1)
+        rows, cols = lattice(grid)[0]
+        data, more, skipped = classify(grid, land[:rows,:cols], group)
         catalog.record(key, sources + more, skipped)
-        if previous is not None:
-            for name, column in previous.items():
-                data[name][:,grid["guard"]] = column
-        previous = {k:v[:,grid["guard"]+cells*4].copy() for k,v in data.items()}
-        for x,y in tiles:
-            if not left <= x < left+4:
-                continue
-            cut = trim(data, grid, (x-left)*cells, (north-y-1)*cells, cells+1, cells+1)
+        for x, y in block:
+            if (x, y) in done:
+                raise ValueError(f"Duplicate streaming region {x}, {y}")
+            done.add((x, y))
+            i, j = (x-left)*cells, (top-y-1)*cells
+            cut = trim(data, grid, i, j, cells+1, cells+1)
+            extension = extensions.get((x, y))
+            if extension and "margin" in extension:
+                span = cells + 1 + 2*grid["guard"]
+                cut["height"] = inland_bed(cut, data["cover"][j:j+span, i:i+span], extension["margin"])
+            # The first surveyed neighbor owns every shared sample. Copy
+            # all encoded channels, including the signed shore distance.
+            for band, layer in cut.items():
+                for xy, index in edges.items():
+                    inherited = shared.get((x, y, xy, band))
+                    if inherited is not None:
+                        layer[index] = inherited
+                for (dx, dy), index in edges.items():
+                    shared[x+dx, y+dy, (-dx, -dy), band] = layer[index].copy()
             tile = footprint(group, x*edge, (y+1)*edge)
-            catalog.write(f"region-{x}-{y}", "region", key, tile, cut)
-        del data
+            catalog.write(f"region-{x}-{y}", "region", key, tile, cut, extension=extension)
+        del data, cut, layer
 
 
 def coastal_regions(catalog):

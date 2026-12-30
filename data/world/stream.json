@@ -3,6 +3,19 @@
   "base": "florida",
   "regions": {
     "step_m": 40, "edge_m": 32000, "guard": 10, "dem_resolution": 1, "dem_factor": 1, "depth_factor": 8,
+    "extensions": [
+      {
+        "_source": "World Artist design coverage in EPSG 3086 for the dusk flight from the Kissimmee lakes to Orlando. Each pair gives the west and south indices in 32 km cells. The southern row reuses the original corridor's Annual NLCD 2024 block. The six northern regions share a new block. All retain the existing USGS 3DEP datum, sample spacing, decoder, flight cache and blend.",
+        "id": "kissimmee-north", "date": "2026-12-30",
+        "margin": {
+          "_source": "Design adaptation to the illustrative inland bed, tested against the signed shore field as recorded in docs/references/orlando.md. The Gaussian width and its truncation are in cells and standard deviations respectively. A smooth transition between the water fractions lets broad coves approach the fallback depth sooner. All mapped dry elevations and measured soundings retain their original values.",
+          "sigma_cells": 0.95, "truncate": 3, "fraction_min": 0.06, "fraction_max": 0.55,
+          "blend": 0.73, "bound_m": 2.7
+        },
+        "reuse": [[20, 13], [21, 13]],
+        "tiles": [[20, 14], [20, 15], [20, 16], [21, 14], [21, 15], [21, 16]]
+      }
+    ],
     "coasts": {
       "_source": "Original 32 km design footprints in EPSG 3086 around data/pois.json pins and their southern approaches outside the Fort-to-Bay corridor. Same samples, encoding, guards and blend as the 40 m corridor. Retain sand above the modeled waterline unless valid 3DEP and CUDEM samples are both below the minimum depth in encoding. This reconciles offshore sand with neighboring soundings on the Naples approach. Tile metadata and accepted source records live in theaters/florida/manifest.json.",
       "tiles": [

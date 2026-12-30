@@ -75,6 +75,18 @@ A [permanent relief field](../../data/world/orlando.relief) keeps 280 by 280 sam
 
 The same comparisons now show zero change. The permanent regression checks 70,756 fixed interior positions and 870 planting positions before and after the Orlando arrival. A second check compares all 78,400 heights and water flags against the unpacked flight tile. Run `ctest --preset cpu -R 'destinations|tiles' -V` with the LFS payloads present.
 
+## Southern approach
+
+Fly north from the Kissimmee lakes. The low branch follows the open pools, while the higher eastern branch looks down over marsh. The [review stations](../../data/world/review.json) exercise both paths into the photographed city without depending on any mission triggers.
+
+Eight 32 km regions carry 40 m relief from 640 to 704 km east and 416 to 544 km north in EPSG 3086. The two southern cells share the original USGS Annual NLCD 2024 request. Two independent downloads of the northern block on 30 December agreed byte for byte. The [manifest](../../theaters/florida/manifest.json) records these inputs under `regions-640000` and `kissimmee-north`, including 3DEP checksums and rejected depth sources. All eight tiles together add 4,107,245 bytes on demand. The closest six regions can stay resident. When arriving over an overlapping pair of grids, the first request goes to the 10 m theater.
+
+Outside the photographed city, open water uses the regional mean plane at zero. There are no verified depth soundings on this inland extension. A shallow first wet sample against an elevated bank shrank the visible coves to square corners. The [offline bake](../../tools/map/tiles.py) uses neighboring open-water coverage to deepen only the illustrative bed by up to 2.7 m, within its existing 4.6 m depth. Dry grades, mapped wet cells, cover and signed shore distances stay fixed. Terrain and collision read the same relief.
+
+Across the eight grids, 118,041 horizontal and vertical sample pairs cross a shore. For each pair compare the interpolated zero of signed distance with the interpolated zero of height. The mean absolute gap fell from 16.33 m to 13.89 m at the 40 m spacing. This measures agreement within the game map. Actual shoreline accuracy varies, and distant coarse terrain can still step across narrow inlets.
+
+Run `pnpm map` for the byte and seam checks, `ctest --preset cpu -R 'destinations|tiles'` for the loaded approaches and `python tests/world/map_cache.py` in the artist environment for the bed limits. A fresh statewide bake uses `pnpm map --rebuild`.
+
 ## Exclusions
 
 The city identifies the central fountain as a memorial. Omit it, other memorials, public artworks, real signs, insignia, schools, hospitals, places of worship and cemeteries. Leave real birds, visitors, boats and buildings out of all target selection. Stage no real incident. The campaign blockade uses fictional inflatables only.

@@ -399,6 +399,28 @@
       }
     },
     {
+      "id": "region-20-13",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 640000,
+      "north": 448000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 498980,
+      "sha256": "152db7888f9c1dbea345b709463e9d913928fb414fcaf11ef92813d382a6816e",
+      "crc32": 4202388732,
+      "aerial": false,
+      "waterSamples": 130137,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "33e77387e8b9fef2b325bef0cbf4a8f4522558eafea58e63c3deb9f675cfe57f",
+        "east": "c0b1c546dd3660e561be9444a24c515bb363688b7280d6b304a284881cab729e",
+        "north": "ea1dc6c16d73f13e039c68ea719d4a16a906cab1c151afd6ef1356b6108307cc",
+        "south": "6895b9a29583573aa3add0a0d5610197700a2ee17b6b5f1e215509d3317d7429"
+      }
+    },
+    {
       "id": "region-21-10",
       "ring": "region",
       "grid": "regions-640000",
@@ -462,6 +484,28 @@
         "east": "697b23eb51b33084a4b9c3aaba2a98bcb932aa206aa20e4129626039a9fc21e4",
         "north": "0dbb2aacf4c68969540d588a1ae6e6683bdca1095b86280567c3a99302cc09a0",
         "south": "33b8bf86b5a9b3504f78e33f23521b878b9ad7057fb8acc5ff8aebf7a91a4560"
+      }
+    },
+    {
+      "id": "region-21-13",
+      "ring": "region",
+      "grid": "regions-640000",
+      "west": 672000,
+      "north": 448000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 397514,
+      "sha256": "52209e92172834c7cf122ad4b4d7e4acd6488025f6019c95206ed15b3cbf0b22",
+      "crc32": 3918147131,
+      "aerial": false,
+      "waterSamples": 27120,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "c0b1c546dd3660e561be9444a24c515bb363688b7280d6b304a284881cab729e",
+        "east": "3590193ce793312be4063b8f4cea0af5f09db05c9b5dbe2757a32f001c400440",
+        "north": "2f65729c2d6272324e1d78bbbe6f449ff406b5b77ce73abaa4bc5b9108c5ce3e",
+        "south": "0dbb2aacf4c68969540d588a1ae6e6683bdca1095b86280567c3a99302cc09a0"
       }
     },
     {
@@ -572,6 +616,138 @@
         "east": "e2b6d074dd9ff6d391755b3aaf518abcda0b9a13b380f164dbd1a2b8cf690c27",
         "north": "beec6f57e1ff8e6aa6a2cf52bb159f018f2fec247f9ce899b9555cd234ca19fc",
         "south": "e4bade246751f9a7b0c8ff0a160e6bb71d4992e96a326329860f02952cb1acf1"
+      }
+    },
+    {
+      "id": "region-20-14",
+      "ring": "region",
+      "grid": "kissimmee-north",
+      "west": 640000,
+      "north": 480000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 485264,
+      "sha256": "4fd3f7daaa44752f1b4b2d24d8f7e54363810ddac1a0bfb77fea136325b54779",
+      "crc32": 803260934,
+      "aerial": false,
+      "waterSamples": 84808,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "c5b9c3a462de9ef2a9253eca3be4925b6101abe23f873291e6ad71dfad2c0680",
+        "east": "1f50bd940118e9c003c2d488e4ca5d20f6f3a1f0ba5b82e859a43279a3bdcef5",
+        "north": "afff436127cbaaa82f25e963c43f183cda9442bc7ec1295aeb5e1edf937f6164",
+        "south": "ea1dc6c16d73f13e039c68ea719d4a16a906cab1c151afd6ef1356b6108307cc"
+      }
+    },
+    {
+      "id": "region-20-15",
+      "ring": "region",
+      "grid": "kissimmee-north",
+      "west": 640000,
+      "north": 512000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 690154,
+      "sha256": "ab0de08eff50f8629a6c35f4783d6c21ce918729e4d13aec682eded197df472f",
+      "crc32": 3528221735,
+      "aerial": false,
+      "waterSamples": 58107,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "9cc9ee0e6b6c209ceb283ab59df3a4fa0d8f1b81c3af47740473accc142b5e2b",
+        "east": "91b144d00ec6bf828cac428972500c7056b30b75b5a2a2eb8dcf02e29f33e652",
+        "north": "2051d998d39b8a23ba93a2a23c0fa419199dee93dceb3d216911fc4fd34b208d",
+        "south": "afff436127cbaaa82f25e963c43f183cda9442bc7ec1295aeb5e1edf937f6164"
+      }
+    },
+    {
+      "id": "region-20-16",
+      "ring": "region",
+      "grid": "kissimmee-north",
+      "west": 640000,
+      "north": 544000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 633687,
+      "sha256": "02b55cd1916d174757ad7a3b2a86c515ffd232e68f682c94e73556982243187c",
+      "crc32": 1062820141,
+      "aerial": false,
+      "waterSamples": 58614,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "2ceb2fb0daf2ef655ba170c620a1dade755b665049a0e1c9021b1020d09addc0",
+        "east": "e459ca4fcff8b5e59b451e17013c53faf731c30410e162f45d7e5b8de1fb3f05",
+        "north": "88a69f8703ce90c8f71bb698d862b4692bf0943cc249fa24abd93b82dd7ddcba",
+        "south": "2051d998d39b8a23ba93a2a23c0fa419199dee93dceb3d216911fc4fd34b208d"
+      }
+    },
+    {
+      "id": "region-21-14",
+      "ring": "region",
+      "grid": "kissimmee-north",
+      "west": 672000,
+      "north": 480000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 420610,
+      "sha256": "4c2382438db4a8ebfeba2b065f08bf2c62e5ab24e31df370a8bce2741973f862",
+      "crc32": 526454402,
+      "aerial": false,
+      "waterSamples": 19396,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "1f50bd940118e9c003c2d488e4ca5d20f6f3a1f0ba5b82e859a43279a3bdcef5",
+        "east": "79f677dd8b0e2a6ab6c1d2a7dbbf6bffce35ab7ec41d01dd9b62304077ae7905",
+        "north": "3506cd4be5eba5d36e8eeb5b5d9df7947cd48d5e01f3a03c2bdf1730ba9a20bd",
+        "south": "2f65729c2d6272324e1d78bbbe6f449ff406b5b77ce73abaa4bc5b9108c5ce3e"
+      }
+    },
+    {
+      "id": "region-21-15",
+      "ring": "region",
+      "grid": "kissimmee-north",
+      "west": 672000,
+      "north": 512000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 475338,
+      "sha256": "1feeead8bc58e3891af4214db9fb835c1e9831428d5d5906af2112eb60adf869",
+      "crc32": 3595250004,
+      "aerial": false,
+      "waterSamples": 19219,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "91b144d00ec6bf828cac428972500c7056b30b75b5a2a2eb8dcf02e29f33e652",
+        "east": "61af81c8c2f4ada88ac0cf1e38797356c605af4458363202a5fd6445a61ad27f",
+        "north": "befa250b52919d3bc5cb84752140eab1df39a16f4cc8d361466e224031cc42dd",
+        "south": "3506cd4be5eba5d36e8eeb5b5d9df7947cd48d5e01f3a03c2bdf1730ba9a20bd"
+      }
+    },
+    {
+      "id": "region-21-16",
+      "ring": "region",
+      "grid": "kissimmee-north",
+      "west": 672000,
+      "north": 544000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 505698,
+      "sha256": "5dbc59b556b1061acf1616cdf031573b98b4ba8b7427ed006e4977d95c143822",
+      "crc32": 314439379,
+      "aerial": false,
+      "waterSamples": 41200,
+      "soundingSamples": 0,
+      "edges": {
+        "west": "e459ca4fcff8b5e59b451e17013c53faf731c30410e162f45d7e5b8de1fb3f05",
+        "east": "71be487eb08f12a488206f874683cb8f0ff710473ddf9ba7cb0c313d8ab8c089",
+        "north": "cc3205c05d4c666541ad84dd2f65fbed0c8b6d018b52a129aee612d377d0a265",
+        "south": "befa250b52919d3bc5cb84752140eab1df39a16f4cc8d361466e224031cc42dd"
       }
     },
     {
@@ -1154,6 +1330,23 @@
         "ncei19_n28X00_w080X50_2018v1.tif",
         "ncei19_n28X00_w080X75_2018v1.tif",
         "ncei19_n28X25_w080X75_2018v1.tif"
+      ]
+    },
+    "kissimmee-north": {
+      "inputs": [
+        "nlcd/kissimmee-north.tif",
+        "3dep/1/1x/USGS_1_n28w081.tif",
+        "3dep/1/USGS_1_n28w081.xml",
+        "3dep/1/1x/USGS_1_n29w081.tif",
+        "3dep/1/USGS_1_n29w081.xml",
+        "3dep/1/1x/USGS_1_n29w082.tif",
+        "3dep/1/USGS_1_n29w082.xml",
+        "cudem/index.xml"
+      ],
+      "excludedNoDatum": [
+        "ncei19_n28X50_w081X00_2018v1.tif",
+        "ncei19_n28X75_w081X00_2018v1.tif",
+        "ncei19_n29X00_w081X00_2018v1.tif"
       ]
     },
     "skyway": {
@@ -2687,6 +2880,12 @@
       "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=524295.0,410295.0,540505.0,426505.0&width=1621&height=1621&format=GeoTIFF",
       "prefix_bytes": null,
       "sha256": "c06d4a524cd3cce13e6a4817bfc609c406f4491c1076aab19d895e8f946222fb"
+    },
+    {
+      "file": "nlcd/kissimmee-north.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=639580.0,447580.0,736420.0,544420.0&width=2421&height=2421&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "fc79e5ea59ae87137031e8b722e21d37789041613a46d7339c0be13ef38ad18c"
     },
     {
       "file": "nlcd/lake-eola.tif",

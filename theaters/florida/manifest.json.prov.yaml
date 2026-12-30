@@ -1,5 +1,5 @@
 source: Original index and checksums from the public data sources named in this file
 tool: tools/map/tiles.py using GDAL, PROJ and zlib
-date: "2026-12-29"
+date: "2026-12-30"
 license: original
 role: world

@@ -250,7 +250,7 @@ class Commandos final : public host::Game {
 #ifdef __EMSCRIPTEN__
         if(!host::quiet&&EM_ASM_INT({return navigator.platform.startsWith('Win')?1:0;})&&
            !host::settings().get("tips.shift",false)) {
-            hud.message("Hold Shift for power. Five taps may open Sticky Keys.");
+            hud.message("Hold "+ui::pairKey(player,Do::throttle,true)+" for power. Five Shift taps may open Sticky Keys.");
             host::settings().set("tips.shift",true);
         }
 #endif

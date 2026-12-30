@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 
 namespace ui {
 #ifdef _WIN32
@@ -20,11 +21,11 @@ inline void loadFlightBindings(engine::input::Actions& pilot,std::string_view sa
     const auto problems=pilot.load(saved);
     const auto defaults=::actions();
     auto loaded=std::vector(pilot.list().begin(),pilot.list().end());
-    std::vector<FlightKey> keys;
+    std::vector<FlightKey> savedKeys;
     std::vector<Control*> parts;
     const auto remember=[&](Control& part,Control original) {
         if(part.kind!=Kind::key)return;
-        keys.push_back({name(part),original.kind==Kind::key?name(original):""});
+        savedKeys.push_back({name(part),original.kind==Kind::key?name(original):""});
         parts.push_back(&part);
     };
     for(auto& action:loaded) {
@@ -36,9 +37,9 @@ inline void loadFlightBindings(engine::input::Actions& pilot,std::string_view sa
             for(unsigned j=0;j<now.held();++j)remember(now.with[j],before.with[j]);
         }
     }
-    if(!repairFlightKeys(keys,fullscreenKey))return;
+    if(!repairFlightKeys(savedKeys,fullscreenKey))return;
     for(std::size_t i=0;i<parts.size();++i)
-        if(const auto key=controlFromName(keys[i].code))*parts[i]=*key;
+        if(const auto key=controlFromName(savedKeys[i].code))*parts[i]=*key;
     for(auto& action:loaded)if(action.bindings!=pilot.list()[action.id.value].bindings)
         pilot.bind(action.id,std::move(action.bindings));
     if(problems.empty())host::settings().set("controls",pilot.save());

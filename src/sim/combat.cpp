@@ -1,4 +1,5 @@
 #include "encounter.hpp"
+#include "campaign.hpp"
 #include "ai_training.hpp"
 #include "duck_data.hpp"
 #include "gag_data.hpp"
@@ -167,6 +168,7 @@ void bottle(Encounter& f, const State& player, bool order) {
 
 Encounter wetFeet(State& player, Beat from) {
     Encounter f;
+    f.mission = 1;
     f.campaign = f.tanker = true;
     f.juiceBox = ai_training::juice_box;
     f.secondsLeft = wet_flight::limit_s;
@@ -205,6 +207,29 @@ void combat(Encounter& f, State& player, const CombatInput& input, const Environ
     if (f.result != Result::flying) return;
     ++f.ticks;
     if (f.sinceHit < play::ticks(gag_limits::since_hit_s)) ++f.sinceHit;
+    if (f.mission >= campaign::swans) {
+        // A precision chase is entirely quiet, including outside the bridge
+        // protection radius. The gate checks still run inside it.
+        const bool quiet = campaign::survey(f) || world.noBail;
+        if (world.noBail) {
+            for (auto& shot : f.shots) shot.active = false;
+            f.stock.lock = 0;
+            f.stock.lockTicks = 0;
+            f.hud.incoming = false;
+        } else if (!quiet) {
+            play::inflatables(f, world, terrain);
+            campaign::defend(f, player);
+            play::fire(f, player, input, world, terrain);
+            campaign::releaseGuide(f, player);
+        } else if (f.mission == campaign::submarine) {
+            play::inflatables(f, world, terrain);
+            play::service(f, player);
+        }
+        const auto before = f.beat;
+        campaign::progress(f, player, world);
+        play::bottle(f, player, quiet || input.order || before != f.beat);
+        return;
+    }
     const bool out = (f.sparring || f.campaign) &&
                      rangeMargin(player.position + (runway::center - world.runwayCenter)) < 0;
     if (world.noBail || out) {

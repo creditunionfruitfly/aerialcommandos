@@ -1,0 +1,15 @@
+{
+  "_source": "README The campaign sets the mission order, medals and checkpoints. Numeric assists, optional duck flyby distance, action camera moves and durations are original flight test design values. Boss bottle beats come from docs/canon.md. All lengths in metres, angles in degrees and times in seconds.",
+  "flight": {
+    "discovery_m": 180, "duck_scale": 0.34, "duck_slot": 3,
+    "patrol_turn": 0.25, "minimum_track_mps": 8,
+    "aim_clearance_m": 2, "tank_hint_m": 5500,
+    "gate_reverse_m": 26, "gate_grace_m": 8,
+    "clean_points": 300, "duck_points": 250, "gate_points": 120
+  },
+  "boss": {
+    "cap_s": 0.9, "pour_s": 1.5, "cheeks_s": 2.4,
+    "hush_s": 3.3, "gulp_s": 3.7, "eyes_s": 4.3,
+    "twist_deg": 360, "lift_m": 0.046, "ear_deg": 12, "tilt_deg": 30
+  }
+}

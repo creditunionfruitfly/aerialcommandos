@@ -1,0 +1,29 @@
+{
+  "fps": 60,
+  "size": [1280, 720],
+  "steps": [
+    {"press": ["enter", "digit2"]},
+    {"wait": true, "frames": 1600},
+    {"shot": "channel"},
+    {"wait": true, "frames": 608},
+    {"shot": "solution"},
+    {"wait": true, "frames": 20},
+    {"press": "down"},
+    {"wait": true, "frames": 95},
+    {"shot": "delivery"},
+    {"wait": true, "frames": 1205},
+    {"press": "down"},
+    {"wait": true, "frames": 670},
+    {"shot": "crossing"},
+    {"wait": true, "frames": 268},
+    {"press": "down"},
+    {"wait": true, "frames": 1195},
+    {"press": "down"},
+    {"wait": true, "frames": 335},
+    {"shot": "flagship"},
+    {"wait": true, "frames": 420},
+    {"shot": "pass"},
+    {"wait": true, "frames": 400},
+    {"shot": "debrief"}
+  ]
+}

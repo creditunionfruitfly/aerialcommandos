@@ -7,8 +7,8 @@
 namespace sim {
 enum class Beat { departure, range, parade, approach };
 enum class Result { flying, won, lost };
-enum class Reason { none, splash, juiced, timeout, leftCourse };
-enum class Kind { duck, rindcraft, pith, peelboat, barge };
+enum class Reason { none, splash, juiced, timeout, leftCourse, missedGate };
+enum class Kind { duck, rindcraft, pith, peelboat, barge, swan, guide, bigPeel };
 enum class Shot { carrot, missile, orange, peel, juice };
 enum class Maneuver { patrol, intercept, evade, bombingRun, showingOff };
 enum class Difficulty { mellow, regular, tangy };
@@ -93,10 +93,15 @@ struct Advisory {
     glm::vec3 aim{0.f}, lead{0.f}, impact{0.f}, waypoint{0.f};
     bool hasLead{}, hasImpact{}, incoming{};
     float distance{}, impactSeconds{};
+    int gate{};
+    float releaseIn{}, crossTrack{}; // Seconds to the release point and metres right of track.
+    bool dropSolution{}, inBasket{}, obstructed{};
 };
 
 struct Encounter {
     bool campaign{}, sparring{};
+    int mission{}; // One-based campaign number, zero in Free Flight and the Practice Range.
+    float reveal{}; // Big Peel is fully surfaced at 1.
     Beat beat{};
     Result result{};
     Reason reason{};

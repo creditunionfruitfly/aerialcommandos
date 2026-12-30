@@ -1,4 +1,5 @@
 #include "encounter.hpp"
+#include "campaign.hpp"
 #include "fruit.hpp"
 #include "physics.hpp"
 #include "ai_pilot.hpp"
@@ -9,6 +10,8 @@
 #include "missile_data.hpp"
 #include "orange_data.hpp"
 #include "orange_stock.hpp"
+#include "sortie_data.hpp"
+#include "tide_data.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -48,7 +51,7 @@ int nextTarget(const Encounter& f) {
     return -1;
 }
 
-void lock(Encounter& f, const State& player, bool cycle) {
+void lock(Encounter& f, const State& player, bool cycle, const Environment& world) {
     auto& hud = f.hud;
     auto& stock = f.stock;
     const int old = hud.target;
@@ -57,6 +60,7 @@ void lock(Encounter& f, const State& player, bool cycle) {
     hud.hasLead = false;
     hud.distance = 0;
     hud.chamber = -1;
+    hud.obstructed = false;
     bool inside = false;
     if (hud.target >= 0) {
         const auto& v = slot(f.vessels, hud.target);
@@ -72,9 +76,16 @@ void lock(Encounter& f, const State& player, bool cycle) {
         const auto to = hud.aim - player.position;
         hud.distance = glm::length(to);
         hud.lead = fruit::lead(player, hud.aim, v.velocity);
-        hud.hasLead = glm::length(hud.lead - player.position) <= gun::muzzle_mps * gun::lifetime_s;
+        hud.hasLead = f.mission != campaign::swans && f.mission != campaign::barges &&
+                      glm::length(hud.lead - player.position) <= gun::muzzle_mps * gun::lifetime_s;
         inside = hud.distance > 0 && hud.distance <= msl::range_m &&
                  glm::dot(forward(player.heading, player.pitch), to) >= std::cos(msl::cone_deg * rad) * hud.distance;
+        if (f.mission == campaign::barges) inside = false;
+        if (inside && f.mission == campaign::swans && world.obstacle) {
+            const auto origin = runway::center - world.runwayCenter;
+            hud.obstructed = world.obstacle(player.position + origin, hud.aim + origin, sortie_data::aim_clearance_m);
+            inside = !hud.obstructed;
+        }
     }
     if (!inside) stock.lockTicks = 0;
     else if (stock.lockTicks < lockTime && ++stock.lockTicks == lockTime)
@@ -88,7 +99,7 @@ void trigger(Encounter& f, const State& player, const CombatInput& in) {
         return spawn(f, kind, player.position, velocity, target);
     };
     if (stock.gunWait > 0) --stock.gunWait;
-    if (!in.guns || stock.overheated) {
+    if (!in.guns || stock.overheated || f.mission == campaign::swans || f.mission == campaign::barges) {
         const float delay = stock.overheated ? gun::steam_s : gun::cool_s;
         stock.heatUnits = std::max(0.f, stock.heatUnits - gun::burst_rounds * tick / delay);
         stock.heat = stock.heatUnits / gun::burst_rounds;
@@ -210,8 +221,15 @@ void advance(Encounter& f, Projectile& shot, State& player, const Environment& w
         break;
     }
     // A round fired on the very last metre of the range cannot spill out.
-    if ((f.sparring || f.campaign) &&
-        rangeMargin(shot.position + (runway::center - world.runwayCenter)) < 0) {
+    const auto origin = runway::center - world.runwayCenter;
+    if ((f.sparring || f.campaign) && campaign::margin(f,shot.position + origin) < 0) {
+        shot.active = false;
+        return;
+    }
+    // Real scenery cannot be hit or used as a target. Dissolve a missile
+    // quietly if a building comes between the jet and a moving swan.
+    if ((f.mission == campaign::swans || f.mission == campaign::barges) && world.obstacle &&
+        world.obstacle(start + origin, shot.position + origin, reach)) {
         shot.active = false;
         return;
     }
@@ -232,10 +250,16 @@ void advance(Encounter& f, Projectile& shot, State& player, const Environment& w
     }
     if (shot.active && shot.position.y <= fruit::surface(shot.position, world, terrain)) {
         shot.active = false;
-        emit(f, Cue::splash, shot.position, static_cast<int>(shot.kind), std::abs(shot.velocity.y));
+        if (f.mission == campaign::barges && shot.kind == Shot::orange) {
+            (void)hit(f, shot.kind, start, shot.position, tide_data::burst_m);
+        }
+        if (f.mission < campaign::swans || shot.position.y <= 0)
+            emit(f, Cue::splash, shot.position, static_cast<int>(shot.kind), std::abs(shot.velocity.y));
     }
     if (shot.ticks >= ticks(life)) shot.active = false;
 }
+
+} // namespace
 
 void service(Encounter& f, State& player) {
     auto& stock = f.stock;
@@ -254,8 +278,6 @@ void service(Encounter& f, State& player) {
     }
     stock.rearm = static_cast<float>(stock.rearmTicks) / hoseTime;
 }
-} // namespace
-
 int spawn(Encounter& f, Shot kind, glm::vec3 position, glm::vec3 velocity, int target, bool enemy) {
     for (int i = 0; i < count(f.shots); ++i) {
         auto& shot = slot(f.shots, i);
@@ -270,6 +292,7 @@ int spawn(Encounter& f, Shot kind, glm::vec3 position, glm::vec3 velocity, int t
 
 void supply(Encounter& f, Jet jet) {
     f.stock = loadout(jet);
+    campaign::equip(f);
 }
 
 void damage(Encounter& f, State& player, Shot cause) {
@@ -309,7 +332,7 @@ void fire(Encounter& f, State& player, const CombatInput& input,
         f.hud.hasLead = false;
         return;
     }
-    lock(f, player, input.lock);
+    lock(f, player, input.lock, world);
     trigger(f, player, input);
     if (f.stock.oranges > 0) {
         const auto mark = fruit::preview(player.position, player.velocity, world, terrain);

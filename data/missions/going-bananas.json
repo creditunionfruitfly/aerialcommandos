@@ -1,0 +1,71 @@
+{
+  "_source": "README The campaign and Florida set the submarine off Green Banana Hole. The announcement is from docs/sound-bible.md and the five-second whole-bottle gag from docs/canon.md. All points in metres east, up and south of green-banana-hole from data/pois.json. Submarine dimensions, defense timing, sonar gate, responses and dialogue are design values.",
+  "id": "going-bananas",
+  "theater": "green-banana",
+  "anchor": "green-banana-hole",
+  "flight": {
+    "limit_s": 1080,
+    "extent_m": 21000,
+    "edge_warning_m": 3100,
+    "secret": [197,337,5620],
+    "juice_box": [120,336,5000],
+    "reveal_s": 5,
+    "rise_m": 90,
+    "return_fire_s": 7,
+    "return_range_m": 3120,
+    "first_salvo_s": 4.6,
+    "salvo_count": 3,
+    "burst_m": 52,
+    "deflection": 0.28
+  },
+  "briefing": [
+    {"id":"m05.brief.01","speaker":"Marmalade","caption":"Something's stirring in the Gulf."},
+    {"id":"m05.brief.02","speaker":"Marmalade","caption":"Hungry?"},
+    {"id":"m05.brief.03","speaker":"Commando","caption":"Always."},
+    {"id":"m05.brief.04","speaker":"Marmalade","caption":"Save room."}
+  ],
+  "beats": [
+    {
+      "id": "m05.escort",
+      "speaker": "Honeybell",
+      "caption": "Peelboats on the surface!",
+      "instruction": "Clear both escorts. Press F when chased by a missile.",
+      "checkpoint": [0,355,15750],
+      "heading_deg": 0,
+      "wave": [
+        {"slot":0,"kind":"peelboat","anchor":[225,9,8420],"radius_m":14,"drift":[190,0,-196],"period_s":72},
+        {"slot":1,"kind":"peelboat","anchor":[-250,9,7240],"radius_m":14,"drift":[153,0,245],"period_s":74}
+      ],
+      "gates": []
+    },
+    {
+      "id": "m05.ring",
+      "speaker": "Honeybell",
+      "caption": "Green glow. Follow the bubbles.",
+      "instruction": "Rearm beside Juice Box. Cross the green sonar gate.",
+      "checkpoint": [0,310,6030],
+      "heading_deg": 0,
+      "wave": [],
+      "gates": [
+        {"at":[0,241,3260],"half_width_m":754,"half_height_m":203}
+      ]
+    },
+    {
+      "id": "m05.peel.01",
+      "speaker": "Rind",
+      "caption": "Behold! The Big Peel! Unsinkable, because it is already underneath!",
+      "instruction": "Deflate the three marked chambers. Press F for flares.",
+      "checkpoint": [0,306,3220],
+      "heading_deg": 0,
+      "wave": [
+        {"slot":2,"kind":"bigPeel","anchor":[0,20,0],"radius_m":50,"drift":[288,0,82],"period_s":205}
+      ],
+      "gates": []
+    }
+  ],
+  "finish": {
+    "id": "m05.finish",
+    "speaker": "Rind",
+    "caption": "My magnificent inflatable!"
+  }
+}

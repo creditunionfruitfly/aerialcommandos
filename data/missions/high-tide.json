@@ -1,0 +1,65 @@
+{
+  "_source": "README The campaign and docs/sound-bible.md set the moving barges, noon and the first call. Game course measured over water on the shipped channel and lower-bay map grids. Coordinates are design offsets in metres east, up and south of tampa from data/pois.json. Dimensions use the barge in data/ai.json. Dialogue, blast envelope and tuning are design values.",
+  "id": "high-tide",
+  "theater": "tampa-bay",
+  "anchor": "tampa",
+  "flight": {
+    "limit_s": 1080,
+    "extent_m": 29000,
+    "edge_warning_m": 3500,
+    "secret": [216,342,15100],
+    "juice_box": [-1604,288,15725],
+    "burst_m": 57,
+    "lead_s": 0.42
+  },
+  "briefing": [
+    {"id":"m03.brief.01","speaker":"Marmalade","caption":"Clear the shipping channel."},
+    {"id":"m03.brief.02","speaker":"Marmalade","caption":"Cargo?"},
+    {"id":"m03.brief.03","speaker":"Commando","caption":"Oranges."},
+    {"id":"m03.brief.04","speaker":"Marmalade","caption":"Deliver them."}
+  ],
+  "beats": [
+    {
+      "id": "m03.bombs.01",
+      "speaker": "Tangelo",
+      "caption": "Everybody gets an orange! Everybody!",
+      "instruction": "Follow the drop guide. Press G when it reads DROP.",
+      "checkpoint": [0,350,25240],
+      "heading_deg": 0,
+      "wave": [
+        {"slot":0,"kind":"barge","anchor":[0,18,17700],"radius_m":27,"drift":[13,0,-223],"period_s":208}
+      ],
+      "gates": []
+    },
+    {
+      "id": "m03.convoy",
+      "speaker": "Tangelo",
+      "caption": "Two barges, both moving!",
+      "instruction": "Lead both barges. Use G for each delivery.",
+      "checkpoint": [0,350,16800],
+      "heading_deg": 0,
+      "wave": [
+        {"slot":1,"kind":"barge","anchor":[0,18,13420],"radius_m":27,"drift":[-24,0,196],"period_s":171},
+        {"slot":2,"kind":"barge","anchor":[17,18,10950],"radius_m":27,"drift":[23,0,-188],"period_s":158}
+      ],
+      "gates": []
+    },
+    {
+      "id": "m03.flagship",
+      "speaker": "Honeybell",
+      "caption": "One last barge. Lead the drop.",
+      "instruction": "Line up the crossing barge. Drop ahead of its bow.",
+      "checkpoint": [0,350,9990],
+      "heading_deg": 0,
+      "wave": [
+        {"slot":0,"kind":"barge","anchor":[-60,18,7160],"radius_m":27,"drift":[145,0,0],"period_s":139}
+      ],
+      "gates": []
+    }
+  ],
+  "finish": {
+    "id": "m03.finish",
+    "speaker": "Marmalade",
+    "caption": "Channel clear."
+  }
+}

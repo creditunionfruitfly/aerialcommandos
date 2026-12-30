@@ -1,5 +1,5 @@
-source: Original Blender portrait from art/review/commando-icon.png over a dark blue instrument face
-tool: tools/mac/icon.mjs and resvg
-date: 2026-12-29
+source: Original Tangent browser tab artwork from art/ui/tangent.svg
+tool: tools/mac/icon.mjs --favicon with resvg
+date: 2026-12-30
 license: original
-role: master
+role: character

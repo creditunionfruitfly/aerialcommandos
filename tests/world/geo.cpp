@@ -300,6 +300,16 @@ int main() {
     waterfront(city);
     planted(world::urban::bay::crowns,world::tampa::river::gardens());
     planted(world::urban::inland::crowns,world::eola::trees());
+    const auto& reeds=world::eola::trees().reeds;
+    check(!reeds.empty(),"Missing lakeside reeds");
+    for (const auto& reed : reeds) {
+        const auto edge=world::eola::offset(world::detail::xz(reed));
+        check(edge>0 && edge<eola_garden::vine_m,"Reeds left the damp margin");
+        check(reed.y<world::eola::profile(edge),"Reeds are suspended above the bank");
+        const auto bearing=std::atan2(reed.z,reed.x)-glm::radians(eola_site::quay_deg);
+        check(std::abs(std::remainder(bearing,world::detail::turn))>=lake_walk::skip_rad,
+              "Reeds encroach on the western landing");
+    }
     const auto& lots = world::urban::downtown();
     skyline(city,lots,district::reserve_m,tampa_facts::tallest_ft);
     const auto& lake = world::urban::lakefront();

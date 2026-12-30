@@ -2,6 +2,7 @@
 #include "eola.hpp"
 #include "eola_garden.hpp"
 #include "woodland.hpp"
+#include "lake_walk.hpp"
 #include "boulevards.hpp"
 #include "skyline.hpp"
 #include "terrain.hpp"
@@ -76,7 +77,19 @@ inline const woodland::Forest& trees() {
             }
         }
         avenues(group);
-        return woodland::Forest(std::move(group));
+        woodland::Forest park(std::move(group));
+        namespace p=lake_walk;
+        detail::Random wet{std::uint32_t(p::reed_seed)};
+        for (int i=0;i<int(p::clumps);++i) {
+            const auto sector=wet.unit()*turn;
+            for (int j=0;j<int(p::blades);++j) {
+                const auto a=sector+wet.range(-p::clump_rad,p::clump_rad);
+                if (std::abs(std::remainder(a-glm::radians(s::quay_deg),turn))<p::skip_rad) continue;
+                const auto d=wet.range(p::water_min_m,p::water_max_m);
+                park.reeds.push_back(horizontal(circle(a)*(shore(a)+d),profile(d)-p::root_m));
+            }
+        }
+        return park;
     }();
     return vegetation;
 }

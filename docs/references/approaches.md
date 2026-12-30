@@ -41,14 +41,20 @@ The [stage](../../src/world/levels.hpp) chooses the simpler triangle lists for e
 
 Build the review tool as below, then run `python -B tools/map/review.py eola --levels`. Repeat for `tampa`, `skyway` and `fort`. Each run checks UV area, winding and the material boundaries of every alternate index list. The pinned stage then selects the meshes over a [fixed descent and climb](../../data/world/review.json) on the CPU. The tool rejects a reversal in detail on either pass.
 
-| Trees, triangles before culling | 3,000 m | 780 m | 55 m |
+| Plantings, triangles before culling | 3,000 m | 780 m | 55 m |
 | --- | ---: | ---: | ---: |
 | Fort Loofah | 93,986 | 154,178 | 185,336 |
 | Skyway approach | 7,368 | 12,144 | 16,128 |
 | Tampa riverfront | 40,768 | 58,126 | 63,952 |
-| Lake Eola | 41,760 | 54,996 | 57,420 |
+| Lake Eola and reeds | 43,800 | 57,036 | 59,460 |
 
 These are local measurements with a 1,280 × 720 viewport and 60° vertical lens. The camera looks toward each group's origin from the south. The figures include every planting batch admitted to that view by the test. The player's visibility, actual camera, terrain streaming and GPU cost require a separate flight review. The projection used to inspect leaf shapes omits the player's lighting, wind, shadows and reflections.
+
+## Western landing
+
+From the center of Lake Eola look west toward the three slips. A projection along the first timber apron showed a gap of turf between it and the path. A short stone threshold now climbs to the walk between two lamps. The gaps in the reeds keep the lake access clear. The [lanterns](../../src/world/lakeside.hpp) have metal frames and glowing panes. Their warm color costs no separate lights. Check the bench slats and sealed timber from the bank and the run of the paving joints on approach.
+
+The Lake Eola model contains the streets, courts, basin, path, seating, lights and landing. It selects 55,540 triangles at 3,000 m, 57,916 at 780 m and 63,592 at 55 m on the same [CPU flight](#repeating-the-measurement). Buildings and trees are measured separately.
 
 ## Reading the skyline
 

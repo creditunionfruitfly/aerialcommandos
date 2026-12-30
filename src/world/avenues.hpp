@@ -1,5 +1,7 @@
 #pragma once
 #include "bank.hpp"
+#include "lake_walk.hpp"
+#include "levels.hpp"
 #include "central.hpp"
 #include "eola.hpp"
 #include "district_cover.hpp"
@@ -96,15 +98,47 @@ inline void line(Batch& pavement,Road route,float height) {
     }
 }
 
-inline void draw(MeshBuilder& builder) {
-    Batch blocks,roads,divided;
+// Sample short sections of each plaza against the same grade as the roads.
+// Carry the vertical return below the urban surface at every corner.
+inline void courts(Batch& paving) {
+    namespace p=lake_walk;
+    constexpr std::array<vec2,5> corners{{{-1,1},{1,1},{1,-1},{-1,-1},{-1,1}}};
+    for (const auto& site : urban::lakefront()) {
+        const auto& lot=site.lot;
+        const auto outer=lot.form==urban::Form::block ? p::court_margin_m : p::court_m;
+        if (margin(lot.center)<glm::length(lot.size)*.5f+outer) continue;
+        const auto span=lot.size*.5f+outer;
+        for (unsigned j=1;j<corners.size();++j) {
+            const auto from=corners[j-1],to=corners[j];
+            const auto steps=unsigned(std::ceil(glm::length((to-from)*span)/d::artery_pitch_m));
+            const auto at=[&](unsigned i,float offset) {
+                const auto loc=glm::mix(from,to,float(i)/float(steps))*(lot.size*.5f+offset);
+                auto point=site.at(loc,0);
+                point.y=grade(xz(point))+p::curb_m;
+                return point;
+            };
+            auto a=at(0,outer), b=at(0,-p::toe_m);
+            for (unsigned i=1;i<=steps;++i) {
+                const auto next=at(i,outer),inside=at(i,-p::toe_m);
+                paving.quad(a,next,inside,b,p::plaza);
+                paving.quad(a,a-up*p::toe_m,next-up*p::toe_m,next,p::plaza_edge);
+                a=next;
+                b=inside;
+            }
+        }
+    }
+}
+
+inline void draw(Levels& levels) {
+    Layered blocks,roads,divided;
+    auto& builder=levels.mesh;
     district(blocks);
     for (const auto road:traces) {
         const bool wide=road.width>d::street_m*k::frame;
         line(wide?divided:roads,road,d::artery_foot_m+(wide?d::artery_rise_m:0.f));
     }
-    blocks.submit(builder,groundMaterial("Urban cover",k::base_rough),groundMaps(builder));
-    roads.submit(builder,{.name="Neighborhood lanes",.roughness=k::road_rough},street::lanes(builder,false));
-    divided.submit(builder,{.name="Divided roads",.roughness=k::frame_rough},street::lanes(builder,true));
+    levels.add(blocks,groundMaterial("Urban cover",k::base_rough),groundMaps(builder));
+    levels.add(roads,{.name="Neighborhood lanes",.roughness=k::road_rough},street::lanes(builder,false));
+    levels.add(divided,{.name="Divided roads",.roughness=k::frame_rough},street::lanes(builder,true));
 }
 } // namespace world::detail::avenues

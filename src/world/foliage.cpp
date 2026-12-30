@@ -307,6 +307,7 @@ Planting plant(const woodland::Forest& cover, bool undergrowth) {
     Grove grove(cover);
     for (const auto& tree : cover.trees) grove.hardwood(tree);
     for (const auto& palm : cover.palms) grove.palm(palm);
+    for (const auto reed : cover.reeds) grove.reed(reed,false);
     if (undergrowth) grove.understory();
 
     Levels tops, wood;

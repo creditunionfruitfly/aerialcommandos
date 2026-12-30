@@ -156,9 +156,9 @@ export class Scan {
     this.frames++
   }
 
-  report () {
+  report (markers = film.markers) {
     const through = this.first + this.frames - 1
-    const ranges = Object.entries(film.markers).filter(([, [a, b]]) => a <= through && b >= this.first)
+    const ranges = Object.entries(markers).filter(([, [a, b]]) => a <= through && b >= this.first)
     const shots = ranges.map(([name, [a, b]]) => {
       const first = Math.max(this.first, a), last = Math.min(through, b)
       const lo = first - this.first, hi = last - this.first
@@ -206,16 +206,19 @@ export function decodeFilter (bt709) {
 
 async function run () {
   const { values } = parseArgs({ options: {
-    video: { type: 'string' }, sequence: { type: 'string' }, bt709: { type: 'boolean' },
+    keys: { type: 'boolean' }, video: { type: 'string' }, sequence: { type: 'string' }, bt709: { type: 'boolean' },
     from: { type: 'string' }, through: { type: 'string' }
   } })
+  const timeline = values.keys ? data('keys') : film
+  assert.equal(timeline.fps, film.fps, 'Flash windows use the common cinema frame rate')
   const first = Number(values.from ?? 1)
-  const last = Number(values.through ?? film.end)
+  const last = Number(values.through ?? timeline.end)
   const frames = last - first + 1
-  assert.ok(Number.isInteger(first) && Number.isInteger(last) && first >= 1 && frames > 0 && last <= film.end)
+  assert.ok(Number.isInteger(first) && Number.isInteger(last) && first >= 1 && frames > 0 && last <= timeline.end)
   assert.ok(!values.video || (!values.sequence && first === 1), 'Start at frame one for video')
   assert.ok(!values.bt709 || values.video, 'Use --bt709 on a tagged delivery video only')
-  const file = values.video ?? values.sequence ?? 'film/frames/delivery/%05d.png'
+  const sequence = values.keys ? 'film/frames/keys/delivery/%05d.png' : 'film/frames/delivery/%05d.png'
+  const file = values.video ?? values.sequence ?? sequence
   const options = ['-nostdin', '-v', 'error', '-threads', '1', '-filter_threads', '1']
   if (!values.video) options.push('-framerate', String(film.fps), '-start_number', String(first), '-start_number_range', '1')
   options.push('-i', file, '-map', '0:v:0', '-vf', decodeFilter(values.bt709),
@@ -244,7 +247,7 @@ async function run () {
   assert.equal(await exit, 0, 'FFmpeg stopped early')
   assert.equal(offset, 0)
   assert.equal(scan.frames, frames, 'Unexpected number of frames')
-  const report = scan.report()
+  const report = scan.report(timeline.markers)
   console.log(JSON.stringify({ file, bt709: values.bt709, ...report }, null, 2))
   if (!report.ok) process.exitCode = 1
 }

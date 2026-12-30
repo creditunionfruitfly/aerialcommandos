@@ -109,7 +109,7 @@ def encode(raw):
     return b64encode(raw).decode('ascii')
 
 
-def describe(movie, remux, locations, digest, seconds):
+def describe(movie, remux, locations, digest, seconds, source=SOURCE):
     offset, size = media(movie)
     layout = boxes(remux)
     # A file muxer writes a trailing seek table. The streaming player does
@@ -134,7 +134,7 @@ def describe(movie, remux, locations, digest, seconds):
         segments.append(dict(offset=offset, header=encode(header), runs=runs))
         offset = limit
     require(offset == size and not locations, 'Unclaimed audio or video bytes')
-    return dict(_source=SOURCE, sha256=digest, size=size, type=f'video/mp4; codecs="{codecs}"',
+    return dict(_source=source, sha256=digest, size=size, type=f'video/mp4; codecs="{codecs}"',
                 duration=seconds, init=encode(init), segments=segments)
 
 
@@ -156,12 +156,12 @@ def reconstruct(movie, index):
     require(cursor == size, 'Missing movie tail')
 
 
-def provenance(data, digest):
+def provenance(data, digest, path=MOVIE):
     # The release date belongs to the approved movie, independent of rebuild time.
-    source = Path(str(MOVIE) + '.prov.yaml').read_text(encoding='utf-8').splitlines()
+    source = Path(str(path) + '.prov.yaml').read_text(encoding='utf-8').splitlines()
     require('sha256: ' + digest in source, 'Source provenance does not match release')
     date, = [line for line in source if line.startswith('date: ')]
-    return f'''source: "Fragment offsets and MP4 headers from the approved {MOVIE.as_posix()}."
+    return f'''source: "Fragment offsets and MP4 headers from the approved {path.as_posix()}."
 tool: "tools/film/fragments.py, FFmpeg 9.0 stream copy, ffprobe packet verification"
 {date}
 license: original
@@ -171,11 +171,10 @@ sha256: {hashlib.sha256(data).hexdigest()}
 '''.encode()
 
 
-def run(write):
-    approval = json.loads(Path('data/film-release.json').read_bytes())
-    seconds = json.loads(Path('data/cinema.json').read_bytes())['screen']['seconds']
-    sidecar = Path(str(INDEX) + '.prov.yaml')
-    with tempfile.TemporaryDirectory() as folder, MOVIE.open('rb') as movie:
+def verify_index(asset, approval, seconds, write=False):
+    destination = asset.with_suffix('.mse.json')
+    sidecar = Path(str(destination) + '.prov.yaml')
+    with tempfile.TemporaryDirectory() as folder, asset.open('rb') as movie:
         sha = hashlib.sha256()
         for block in iter(lambda: movie.read(1024 * 1024), b''):
             sha.update(block)
@@ -186,33 +185,44 @@ def run(write):
             version = subprocess.check_output(['ffmpeg', '-version']).split()
             require(version[2] == b'9.0', 'Regenerate with the approved FFmpeg 9.0 muxer')
             subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'warning', '-threads', '1',
-                            '-i', MOVIE, '-map', '0:v:0', '-map', '0:a:0', '-codec', 'copy',
+                            '-i', asset, '-map', '0:v:0', '-map', '0:a:0', '-codec', 'copy',
                             '-movflags', '+frag_keyframe+default_base_moof+delay_moov',
                             '-use_editlist', '1', path], check=True)
         else:
             # Git may check out these text files with CRLF on Windows.
-            stored = INDEX.read_text(encoding='utf-8').encode()
+            stored = destination.read_text(encoding='utf-8').encode()
             require(hashlib.sha256(stored).hexdigest() == approval['index_sha256'],
                     'Movie index differs from release approval')
             record = sidecar.read_text(encoding='utf-8').encode()
-            require(record == provenance(stored, digest), 'Stale index or provenance')
+            require(record == provenance(stored, digest, asset), 'Stale index or provenance')
             with path.open('wb') as target:
                 target.writelines(reconstruct(movie, json.loads(stored)))
 
-        mapping = map_packets(probe(MOVIE), probe(path), approval['reviewed_frames'])
+        mapping = map_packets(probe(asset), probe(path), approval['reviewed_frames'])
         with path.open('rb') as remux:
-            index = describe(movie, remux, mapping, digest, seconds)
+            description = SOURCE.replace(MOVIE.as_posix(), asset.as_posix())
+            index = describe(movie, remux, mapping, digest, seconds, description)
             remux.seek(0)
             for block in reconstruct(movie, index):
                 require(block == remux.read(len(block)), 'Reconstruction differs from fragmented MP4')
         data = (json.dumps(index, separators=(',', ':')) + '\n').encode()
         if write:
-            record = provenance(data, digest)
-            INDEX.write_bytes(data)
+            record = provenance(data, digest, asset)
+            destination.write_bytes(data)
             sidecar.write_bytes(record)
         else:
             require(data == stored, 'Index differs from verified packet layout')
-        print(f"{INDEX}: {len(index['segments'])} fragments, {len(data)} bytes, source {digest}")
+        print(f"{destination}: {len(index['segments'])} fragments, {len(data)} bytes, source {digest}")
+    return hashlib.sha256(data).hexdigest()
+
+
+def run(write, keys=False):
+    approval = json.loads(Path('data/film-release.json').read_bytes())
+    if keys:
+        seconds = json.loads(Path('data/audio/keys.json').read_bytes())['seconds']
+        return verify_index(MOVIE.with_name('meanwhile-in-the-keys.mp4'), approval['keys'], seconds, write)
+    seconds = json.loads(Path('data/cinema.json').read_bytes())['screen']['seconds']
+    return verify_index(MOVIE, approval, seconds, write)
 
 
 if __name__ == '__main__':
@@ -220,4 +230,6 @@ if __name__ == '__main__':
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument('--write', action='store_true')
     action.add_argument('--check', action='store_true')
-    run(parser.parse_args().write)
+    parser.add_argument('--keys', action='store_true')
+    args = parser.parse_args()
+    run(args.write, args.keys)

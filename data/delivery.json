@@ -9,5 +9,9 @@
   "profile": "high",
   "level": "4.1",
   "maximum_bytes": 100000000,
-  "proof_seconds": 4
+  "proof_seconds": 4,
+  "keys": {
+    "_source": "Design values for the shorter Keys feature. Same colour, container and player limits as the opener. Constant quality preserves fine hair and glass. Allow half a loudness unit after AAC.",
+    "quality": 17, "lufs_tolerance": 0.5, "max_dbtp": -1, "threads": 2
+  }
 }

@@ -59,7 +59,8 @@ export async function record({probeMs,flightMs}) {
           label=s.mode==='briefing'?(s.briefPreparing?'preflight':s.scene):s.mode
           if(!landed&&s.mode==='easy'&&s.viewReady)landed=performance.now()-start
           states.push({at:performance.now()-start,label,seconds:s.sceneSeconds,ticks:s.ticks,
-            ready:s.viewReady,tier:s.tier,guesses:s.guesses,misses:s.misses,commit:s.commit})
+            ready:s.viewReady,tier:s.tier,guesses:s.guesses,misses:s.misses,commit:s.commit,
+            compactFocus:s.compactFocus,poseSpanBytes:s.poseSpanBytes,visibleTankers:s.visibleTankers})
         }).catch(error=>{failed=String(error)})
       }
       if(width!==r.width||height!==r.height||tier!==r.tier){

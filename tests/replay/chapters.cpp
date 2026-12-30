@@ -38,7 +38,9 @@ int main() {
     for(int n=2;n<=sim::campaign::last;++n) {
         for(int p=1;p<=int(Phase::deep);++p) {
             if(!sim::outbound::valid(n,p,0))continue;
+            const int count=sim::outbound::stations(n,Phase(p));
             const auto label=ui::routeLabel(n,Phase(p),0);
+            if(count>1&&ui::routeLabel(n,Phase(p),count-1)==label)return 10;
             if(label.empty()||label=="Departure"||label=="Route checkpoint"||label.ends_with("/0"))return 9;
         }
     }

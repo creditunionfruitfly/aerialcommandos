@@ -23,7 +23,7 @@ inline std::string routeLabel(int mission,sim::outbound::Phase phase,int station
     case Phase::outer:return "OUTER PAIR";
     case Phase::breakAway:return "RUNNER";
     case Phase::lines:return "PICK LINE";
-    case Phase::wide:return "WIDE";
+    case Phase::wide:return here("WIDE");
     case Phase::tight:return "TIGHT";
     case Phase::inlet:return here("COAST");
     case Phase::bay:return here("BAY");

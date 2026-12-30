@@ -115,8 +115,7 @@ class RoutePilot {
                 next.press.lock=h.cue==Cue::pair;
                 previous=h.cue;
             }
-            if((h.cue==Cue::turn||h.cue==Cue::align||h.cue==Cue::close)&&std::abs(h.angle)>2)
-                next.axis.roll=h.angle>0?1.f:-1.f;
+            if(h.cue==Cue::turn)next.axis.roll=h.angle>0?1.f:-1.f;
         } else if(f.mission==route::submarine) {
             attack(next.press,h.cue==Cue::launch,game::flareWindow(r.jet,f));
             next.press.guns=h.cue==Cue::gun;

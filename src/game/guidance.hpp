@@ -122,9 +122,9 @@ inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
         guide.current=std::min(guide.total,f.popped+1);
     }
 
-    // Small bearing errors at long range can miss the whole service
-    // window. Show the same fine steering cue as on the outer course.
-    const bool correction=sub&&std::abs(guide.angle)>swan_data::turn_hold_deg;
+    // The general arrow threshold is wider than the lock cone. Give
+    // missile and refill approaches the outer course's finer turn cue.
+    const bool correction=(sub||f.mission==route::swans)&&std::abs(guide.angle)>swan_data::turn_hold_deg;
     if(guide.supply) {
         if(f.stock.rearm>0) {
             guide.cue=C::stay;
@@ -146,7 +146,7 @@ inline Guidance guidance(const sim::State& jet,const sim::Encounter& f) {
             }))guide.cue=C::pair;
         }
     }
-    else if(guide.offCourse||(correction&&!guns&&f.stock.lock<1))guide.cue=C::turn;
+    else if(guide.offCourse||(correction&&!h.obstructed&&!guns&&f.stock.lock<1))guide.cue=C::turn;
     else if(transit)guide.cue=!sub&&std::abs(glm::degrees(jet.bank))>guidance_data::bank_level_deg?
                                       C::level:sub?C::escort:C::gate;
     else if(delivery) {

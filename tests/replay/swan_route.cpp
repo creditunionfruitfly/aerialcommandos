@@ -9,6 +9,37 @@ constexpr auto pairLine=route::plan(route::swans).beats[std::size_t(Beat::range)
 static_assert(pairLine.find("{lock}")==std::string_view::npos&&
               pairLine.find("{missile}")!=std::string_view::npos);
 
+// The old 23-degree turn cue left a blind band outside the 20-degree
+// lock cone. Check both directions at every lake checkpoint, before and
+// during acquisition. Once locked, the launch has priority.
+bool turnSignals() {
+    using Cue=game::Guidance::Cue;
+    for(auto mode:{Mode::easy,Mode::sim})for(auto beat:{Beat::departure,Beat::range,Beat::parade}) {
+        Sortie r(route::swans,mode,Jet::tangent,beat);
+        r.advance({},{});
+        if(r.f.hud.target<0)return false;
+        const auto d=r.f.hud.waypoint-r.jet.position;
+        const float bearing=std::atan2(d.x,-d.z);
+        for(float side:{-1.f,1.f}) {
+            for(float error=swan_data::turn_hold_deg+.25f;error<=guidance_data::turn_cue_deg+1;error+=.25f) {
+                r.jet.heading=bearing-glm::radians(side*error);
+                r.f.stock.lock=error<missile_data::cone_deg?.5f:0.f;
+                const auto g=game::guidance(r.jet,r.f);
+                if(g.cue!=Cue::turn||g.angle*side<=0) {
+                    std::fprintf(stderr,"Swan %d missing turn at %.2f degrees\n",int(beat),side*error);
+                    return false;
+                }
+            }
+            if(beat==Beat::parade) {
+                r.jet.heading=bearing-glm::radians(side*missile_data::cone_deg*.5f);
+                r.f.stock.lock=1;
+                if(game::guidance(r.jet,r.f).cue!=Cue::launch)return false;
+            }
+        }
+    }
+    return true;
+}
+
 Profile firstFlight(Mode mode,Jet type) {
     Profile p;
     p.start(mode,int(Difficulty::regular),type);
@@ -169,7 +200,7 @@ int main() {
     const bool mapped=world::test::available();
     if(mapped)stream.load(world::test::directory());
     auto* tiles=mapped?&stream:nullptr;
-    if(!recover()||!saves())return 1;
+    if(!turnSignals()||!recover()||!saves())return 1;
     if(!full(tiles,Mode::easy,Jet::tangent,false,usual,true))return 2;
     if(!full(tiles,Mode::easy,Jet::tangent,true,2*usual,true))return 3;
     if(!full(tiles,Mode::sim,Jet::pulpWagon,true,usual))return 4;

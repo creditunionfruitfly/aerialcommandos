@@ -207,10 +207,11 @@ std::string direction(const ::game::Guidance& guide,const sim::State& jet,const 
     switch(guide.cue) {
         case C::blocked:return "Climb or circle east for a clear line over the lake.";
         case C::turn:
-            if(guide.supply||f.mission==route::submarine) {
+            if(guide.supply||f.mission==route::submarine||f.mission==route::swans) {
                 const bool right=guide.angle>0;
                 const auto turn=bankKey(controls,right)+(right?"    Turn right":"    Turn left");
                 if(guide.supply)return turn+" to Juice Box for a refill.";
+                if(f.mission==route::swans)return turn+" toward the marked swan.";
                 if(route::survey(f))return turn+(jet.position.z<guide.mark.z?
                     ". Circle south and cross heading north.":" toward the green sonar gate.");
                 return turn+(route::boss(f)?" toward Big Peel.":" toward the marked escort.");

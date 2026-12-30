@@ -16,6 +16,19 @@ For Marmalade I enclosed weighted mesh vertices per joint, included facial morph
 
 For B03 I tested every parked triangle on all three jets and padded the seated pilot's joint bounds by 4 cm after sampling idle, nod and scan. I bounded the plane coefficients over the shot and checked the corners against each plane. For shadows I kept planes whose clearance increases along the shadow ray and combined opposing planes into planes parallel to that ray.
 
+## Measured pose ranges
+
+The WebKit, installed Firefox and Chromium captures at `a4dac0b` each recorded these spans for the Tangent in Auto. The unit is the range of the latest contiguous CPU deformation edit. The GPU can combine several edits.
+
+| Scene | Bytes | Tankers shown | Aircraft shown |
+| --- | ---: | ---: | ---: |
+| Step | 9,005,376 | 0 | 1 |
+| Call | 6,001,024 | 0 | 1 |
+| Name | 1,511,616 | 0 | 0 |
+| Runway | 7,493,760 | 1 | 1 |
+
+In [the resize test](../../tools/qa/briefing-cast.mjs), Chromium starts at 1280 × 720. During Call it widens the window to 1280 × 512. Both ends of the moving range return, restoring 9,005,376 bytes for Call and Name. The tanker returns too. It lies between the endpoints, so its visibility is tested independently. Returning to the original aspect during Name restored the officer-only span. The jet, shadow, stores and tanker returned on the runway. These captures are separate from the [frame timing runs](S2-browser.md).
+
 ## Regression checks
 
-Run `ctest --preset cpu -R briefing-cast` for the exact [aspect limits and starting positions](../../data/art/briefing.json), resize transitions, unknown shots, both control modes and all three aircraft. For a live comparison, run `node tools/qa/briefing.mjs` on browser Auto and watch both cuts and the return to the runway. Manual quality, scripted captures, desktop and out-of-range canvases keep the full cast. Repeat the survey after changing the cameras, blocking, models, gestures or light.
+Run `ctest --preset cpu -R briefing-cast` for the exact [aspect limits and starting positions](../../data/art/briefing.json), resize transitions, unknown shots, both control modes and all three aircraft. After a pinned web package run `node tools/qa/briefing-cast.mjs` for the cuts and resize, then `node tools/qa/briefing.mjs` for uninterrupted timing. Manual quality, scripted captures, desktop and out-of-range canvases keep the full cast. Repeat the survey after changing the cameras, blocking, models, gestures or light.

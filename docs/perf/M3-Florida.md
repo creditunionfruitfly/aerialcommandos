@@ -27,7 +27,7 @@ These runs used Auto on an Apple M5 with 16 GB of memory. Each row covers 360 di
 | Patrick | 60.00 | 17.4 | 60.00 | 16.8 |
 | Mayport | 60.00 | 17.4 | 60.00 | 16.7 |
 | Naples Pier | 60.00 | 17.5 | 60.00 | 16.7 |
-| Key West | 60.00 | 17.4 | 60.00 | 16.7 |
+| Key West | 60.00 | 17.4 | 60.00 | 16.8 |
 
 The [long flight](../../tests/flights/skyway.json) separately measures GPU time, tile arrivals and the committed WebAssembly heap. The owner selects [reference machines](machines.md) for qualification.
 

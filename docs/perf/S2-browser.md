@@ -57,6 +57,29 @@ Local test build `2e7e571` used the C++ and shaders from `66a957b`, RaySynapse `
 
 Firefox started three more scene programs after frame 11. All were complete within 36 ms of submission. In WebKit all pipeline creation calls had started by frame 11. WebKit still ran the steps shot slower than flight while the GPU was shared. The shot-by-shot numbers keep that gap visible.
 
+## M3 playtest with the finished opening
+
+The [startup changes](M3-web-startup.md) keep optional upscaling programs out of the initial load. Browser Auto uses compact focus with the same camera moves, lens and aperture. The [visibility test](M3-briefing.md) covers the actors outside the frame. Manual settings and the desktop players keep their focus options.
+
+At `a4dac0b`, all four full screenings displayed 2,160 frames and all 17 caption cues with zero drops. Each decoder reported a wait at startup, then played through. The [stream review](M3-screening.md) covers the player and transfer checks. The table measures the live scene after the pre-rendered film. Handoff is the time from the last movie event to the first observed moving shot. The state probe samples every 150 ms, so treat handoff as an upper bound.
+
+| Player | Film | First shot FPS | Whole briefing FPS | Runway FPS | Briefing p95 ms | Worst ms | Handoff ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Firefox 162.0.2 | Watched | 60.00 | 60.00 | 60.00 | 17.14 | 17.60 | 207 |
+| WebKit 27.2 | Watched | 60.00 | 60.00 | 60.00 | 17.00 | 18.00 | 151 |
+| Chromium | Watched | 60.00 | 60.00 | 60.00 | 16.80 | 16.80 | 143 |
+| Electron 45.8.2 | Watched | 60.00 | 60.00 | 60.00 | 17.50 | 17.70 | 123 |
+| Firefox 162.0.2 | Skipped, first run | 59.98 | 56.73 | 60.00 | 17.50 | 66.66 | 99 |
+| Firefox 162.0.2 | Skipped, second run | 59.99 | 60.00 | 60.00 | 17.22 | 17.64 | 103 |
+| Firefox 162.0.2 | Skipped, third run | 60.00 | 60.00 | 60.00 | 17.24 | 17.66 | 106 |
+| WebKit 27.2 | Skipped, first run | 60.01 | 60.00 | 60.00 | 18.00 | 18.00 | 120 |
+| WebKit 27.2 | Skipped, second run | 60.00 | 60.00 | 59.99 | 17.00 | 18.00 | 119 |
+| Chromium | Skipped | 60.00 | 60.00 | 60.00 | 16.70 | 16.80 | 164 |
+
+The first Firefox skip averaged 51.87 FPS during Call. The slow frames clustered five to seven seconds after New Campaign. Both repeats kept 60 FPS in that shot. No input or setting changed between them. This leaves a first-run risk on other machines.
+
+The tests used a 16 GB Apple M5, the local pinned package, a separate profile per launch and 2× display density. The renderer and operating system could reuse compiled programs across trials. Installed Firefox used a visible 1440 × 779 viewport with a 1305 × 706 moving scene. The Playwright Firefox binary on this machine could not decode the H.264 track. Playwright WebKit and Chromium used 1440 × 900 with 1214 × 759 scenes. Electron used 1440 × 832 with a 1263 × 730 scene. The WebKit timings are a proxy for Safari. The installed Safari has remote automation off. The [local probe](../../tools/qa/briefing-local.mjs) works without a settings change.
+
 ## Motion and frame timing
 
 Auto used to read the system clock near the end of the draw. A longer draw followed by a short one could trip its late-frame test even when both reached the next refresh. In a 90-frame stretch after the first reduction on Firefox at `2e7e571`, 14 of the intervals between graphics submissions passed 25 ms. Only two intervals between display callbacks passed 25 ms. In the next stretch, the display missed that mark once. Auto still cut the picture from 1093 × 683 to 911 × 569.

@@ -1,14 +1,17 @@
+import {stream} from './segments.js'
+
 // The only startup request for the movie is a new campaign or an Extras selection.
 // A decoder error returns control to the live briefing or Extras.
 export class FilmScreen {
-  constructor(dom, labels) {
+  constructor(dom, labels, plan) {
+    this.plan = plan
     this.dom = dom
     this.labels = labels
     this.failures = 0
     this.retry = ''
     this.state = 'idle'
   }
-  play(gain, captions) {
+  play(gain, captions, plan = this.plan) {
     this.stop()
     const movie = this.dom.createElement('video')
     const track = this.dom.createElement('track')
@@ -49,7 +52,16 @@ export class FilmScreen {
     if (captions) track.addEventListener('error', fail)
     on('playing', 'playing')
     on('ended', 'ended')
-    movie.src = './bath-times-over.mp4' + this.retry
+    this.disconnect = stream(movie, this.dom.defaultView, plan, error => {
+      if (this.movie !== movie) return
+      console.warn('Movie stream:', error.message)
+      // A static host without byte ranges can still play an ordinary MP4.
+      // Never restart a scene the player has already watched.
+      if ((this.state === 'loading' || this.state === 'blocked') && !movie.currentTime)
+        this.play(gain, captions, null)
+      else fail()
+    })
+    if (!this.disconnect) movie.src = './bath-times-over.mp4' + this.retry
     this.retry = ''
     this.dom.body.appendChild(movie)
     if (track.track) track.track.mode = captions ? 'showing' : 'disabled'
@@ -136,6 +148,8 @@ export class FilmScreen {
     this.notch = null
     this.state = 'idle'
     if (!previous) return
+    this.disconnect?.()
+    this.disconnect = null
     previous.pause()
     previous.removeAttribute('src')
     previous.load()

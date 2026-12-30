@@ -29,6 +29,12 @@ try {
             })
   const page=mac?await testWindow(client):await client.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2})
   const errors=events(page)
+  const ranges=[]
+  page.on('response',response=>{
+    if(!response.url().endsWith('/bath-times-over.mp4'))return
+    const headers=response.headers()
+    ranges.push([response.status(),headers['content-range']])
+  })
   const {ready,select,state,shot,key}=controls(page,folder)
   const wait=async (name,match)=>{
     const until=Date.now()+60000
@@ -80,6 +86,7 @@ try {
     read()
     text.addEventListener('cuechange',read)
     const stats={captionMode:text.mode,language:text.language,volume:movie.volume,muted:movie.muted,
+      indexed:movie.currentSrc.startsWith('blob:'),
       ua:navigator.userAgent}
     const finish=new Promise((resolve,reject)=>{
       const timeout=setTimeout(()=>reject(Error('Movie did not finish')), (seconds+60)*1000)
@@ -93,9 +100,11 @@ try {
     })
     return await finish
   },film.end/film.fps)
-  await wait('boarding after the final title',s=>s.mode==='briefing'&&s.sceneSeconds>0)
+  const handoff=await wait('boarding after the final title',s=>s.mode==='briefing'&&s.sceneSeconds>0)
   assert.equal(await page.locator('#opening-film, #film-skip, #film-leader').count(),0)
-  await shot('handoff')
+  // Encoding a Retina screenshot here cost 550 ms of the first spoken line.
+  // Record the state now. A separate campaign run captures the moving shots.
+  writeFileSync(join(folder,'handoff.json'),JSON.stringify(handoff,null,2))
   const samples=await trace
   const summary=report(samples)
   observed.startup=startup
@@ -103,6 +112,7 @@ try {
   observed.stalls=samples.media.filter(e=>e.kind==='waiting').map(e=>e.seconds)
   observed.film=summary.film
   observed.viewport=samples.viewport
+  observed.ranges=ranges
   writeFileSync(join(folder,'briefing.json'),JSON.stringify({summary,...samples}))
   writeFileSync(join(folder,'screening.json'),JSON.stringify(observed,null,2))
   console.log(start.commit,observed.size,observed.duration,'seconds',observed.presented.length,'captions',
@@ -117,6 +127,16 @@ try {
   assert.deepEqual(observed.size,film.delivery)
   assert.ok(Math.abs(observed.position-film.end/film.fps)<1/film.fps)
   assert.deepEqual(observed.presented,words)
+  const supportsIndex=await page.evaluate(()=>Boolean(window.ManagedMediaSource&&window.MediaSource))
+  if(!mac&&supportsIndex){
+    assert.ok(observed.indexed,'Unexpected fallback from indexed playback')
+    const {size,segments}=JSON.parse(readFileSync('film/out/bath-times-over.mse.json'))
+    const expected=segments.map(({offset},i)=>{
+      const end=(segments[i+1]?.offset??size)-1
+      return [206,'bytes '+offset+'-'+end+'/'+size]
+    })
+    assert.deepEqual(ranges,expected,'The streaming player must read the payload in order, once')
+  }
   const flight=await wait('Wet Feet',s=>s.mode==='easy'&&s.viewReady)
   assert.ok(flight.campaign&&flight.grounded)
   assert.equal(flight.guesses,0)

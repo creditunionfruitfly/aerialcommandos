@@ -1,5 +1,5 @@
 {
-  "_source": "docs/opening-film.md, docs/canon.md and the 24 fps timeline in data/art/opening.json. The live scene uses the Blender markers in film/briefing.blend. Times align the measured performances in data/strings.json and are editorial design values. The name cover bounds come from the Cream vertices of the Tangent and 7 mm of spine motion. Follow the bus convoy along the causeway using data/art/previs.json. Insert cuts on 940 and 988 follow tools/art/cinema/spring.py. Decoder timeout, title reserve, fill level and direction toward the camera in the gray sets are design values. The briefing frame limit is the clamp in host/web/host.js. The steady interval count, draw limit and notice delay are design values checked on 27 browser briefing captures.",
+  "_source": "The streaming buffer uses design values. Keep six seconds for playback and preload eight seconds plus one keyframe group to avoid overlapping requests. docs/opening-film.md, docs/canon.md and the 24 fps timeline in data/art/opening.json. The live scene uses the Blender markers in film/briefing.blend. Times align the measured performances in data/strings.json and are editorial design values. The name cover bounds come from the Cream vertices of the Tangent and 7 mm of spine motion. Follow the bus convoy along the causeway using data/art/previs.json. Insert cuts on 940 and 988 follow tools/art/cinema/spring.py. Decoder timeout, title reserve, fill level and direction toward the camera in the gray sets are design values. The briefing frame limit is the clamp in host/web/host.js. The steady interval count, draw limit and notice delay are design values checked on 27 browser briefing captures.",
   "follow": {"F06_Causeway": "causeway-convoy"},
   "inserts": {"F04_Two": [940,988]},
   "briefing": {
@@ -10,6 +10,7 @@
     "rattle_caption_s": 1.5, "lid_sec": 0.094, "blink_s": 2.14, "blink_again_s": 9.86,
     "answer_release_s": 0.16, "fill_fraction": 0.61
   },
+  "stream": {"ahead_s": 8, "keep_s": 6},
   "screen": {
     "width": 1920, "height": 1080, "seconds": 90, "title_s": 87, "title_width": 768, "title_y": 48,
     "title_fade_s": 0.32, "title_tail_s": 0.35, "timeout_s": 8,

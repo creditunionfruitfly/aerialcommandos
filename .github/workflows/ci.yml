@@ -23,6 +23,7 @@ jobs:
       - run: cmake --build --preset cpu
       - run: ctest --preset cpu
       - run: python tests/test_measurement.py
+      - run: python tests/test_fragments.py
       - run: pnpm check
 
   web:

@@ -169,6 +169,50 @@ class Document extends EventTarget {
   }
 }
 
+test('Unsupported streaming falls back before playback and never replays a line on a late error',async t=>{
+  const dom=new Document()
+  let source
+  const revoked=[]
+  dom.defaultView={
+    location:{protocol:'https:'},ManagedMediaSource:class {},
+    MediaSource:class extends EventTarget{constructor(){super();source=this}},
+    URL:{createObjectURL:()=> 'blob:local',revokeObjectURL:s=>revoked.push(s)}
+  }
+  t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}))
+  t.mock.method(console,'warn',()=>{})
+  const film=new FilmScreen(dom,labels,{sha256:'reviewed'})
+  film.play(.6,true)
+  assert.equal(film.movie.src,'blob:local')
+  source.dispatchEvent(new Event('sourceopen'))
+  await new Promise(done=>setImmediate(done))
+  assert.equal(film.movie.src,'./bath-times-over.mp4')
+  assert.equal(film.movie.volume,.6)
+  assert.equal(film.movie.children[0].track.mode,'showing')
+  assert.deepEqual(revoked,['blob:local'])
+  dom.play=async()=>{throw new DOMException('Click to play','NotAllowedError')}
+  film.play(.6,true)
+  await new Promise(done=>setImmediate(done))
+  assert.equal(film.state,'blocked')
+  const prompt=dom.leader
+  source.dispatchEvent(new Event('sourceopen'))
+  await new Promise(done=>setImmediate(done))
+  assert.ok(prompt.removed)
+  assert.equal(film.movie.src,'./bath-times-over.mp4')
+  assert.equal(film.state,'blocked')
+  assert.ok(dom.leader)
+  delete dom.play
+  film.play(.6,true)
+  const shown=film.movie
+  shown.emit('playing')
+  shown.currentTime=1
+  source.dispatchEvent(new Event('sourceopen'))
+  await new Promise(done=>setImmediate(done))
+  assert.equal(film.state,'error')
+  assert.equal(film.movie,shown)
+  film.stop()
+  assert.deepEqual(revoked,['blob:local','blob:local','blob:local'])
+})
+
 test('A failed decoder releases the screen and cannot stop a fresh showing',async()=>{
   const dom=new Document(),body=dom.body
   const film=new FilmScreen(dom,labels)

@@ -36,14 +36,16 @@ Follow the captions and flight markers. Hold **Space** for carrots. In **Practic
 
 ## Fly Act 1
 
-At the debrief choose **Next mission**. Leave flight tips on for the first run. The lower line tells you what to do now. The bar above the jet counts targets or gates.
+At the debrief choose **Next mission**. Leave flight tips on for the first run. Follow the lower line for the next control. The bar above the jet counts targets or gates.
+
+The last four missions each offer two routes. Fly toward either marker, or tap **T** at the fork to switch the compass. In Easy, release the turn key when the card calls for level wings. Keep going between checkpoints. After returning to the title, **Continue** restarts from the last safe approach.
 
 | Mission | What to watch |
 | --- | --- |
-| Swan Song | Keep the selected swan ahead until the lock closes. Tap **V** once. Tap **T** to change targets when the two swans split. |
-| High Tide | Watch the time above the drop guide. Tap **G** when it reads **DROP**. An orange takes time to reach a moving barge. |
-| Thread the Needle | Follow the leader and read the height window on the left. Use short taps of **W** and **S**. Fly the gates with weapons safe. |
-| Going Bananas | Clear both escorts, rearm by Juice Box and cross the sonar gate. Watch what Commando does when he sees Big Peel. |
+| Swan Song | Trail the caller and listen until the signal fills. Take the high marsh or low lake route into Orlando. Let the lock close, tap **V** once, then tap **T** when the swans split. |
+| High Tide | Sweep the wakes offshore. Take a wide turn for a longer run at the decks or try the tight line. Lead each moving barge and tap **G** at **DROP**. |
+| Thread the Needle | Keep Satsuma in sight on the high sweep or low weave. Use short taps of **W** and **S** on the descent. Fly the gates with weapons safe. |
+| Going Bananas | Level the wings over each sonar pulse. Pick the high northern or low southern contact, intercept the scouts and rearm beside Juice Box. Follow the wake out to Big Peel. |
 
 Choose **Campaign → Mission logbook** to replay an unlocked sortie without replacing a later checkpoint. **Hangar** lets you mix a finish medal’s camouflage, a clean flight’s nose art and a hidden duck’s call-sign badge. The decorations work on every jet. When you’ve finished the act the logbook is the first campaign choice.
 

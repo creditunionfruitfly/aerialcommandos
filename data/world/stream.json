@@ -14,6 +14,12 @@
         },
         "reuse": [[20, 13], [21, 13]],
         "tiles": [[20, 14], [20, 15], [20, 16], [21, 14], [21, 15], [21, 16]]
+      },
+      {
+        "_source": "World Artist design coverage in EPSG 3086 for the Gulf approaches west of Clearwater and Tampa Bay. West and south indices are in 32 km cells. Clip the shared 96 km WCS window to the western two columns before sampling 3DEP and the NOAA soundings with verified NAVD88 references. The ship channel and the bridge keep their higher resolution theater.",
+        "id": "clearwater-west", "date": "2026-12-30",
+        "reuse": [],
+        "tiles": [[15, 12], [15, 13], [15, 14], [16, 14]]
       }
     ],
     "coasts": {

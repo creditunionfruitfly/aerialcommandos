@@ -751,6 +751,94 @@
       }
     },
     {
+      "id": "region-15-12",
+      "ring": "region",
+      "grid": "clearwater-west",
+      "west": 480000,
+      "north": 416000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 84145,
+      "sha256": "aa44d101488156e84f0f1f4f149a5990d3daf227baaf4d39883ddebb5f86c141",
+      "crc32": 3343881593,
+      "aerial": false,
+      "waterSamples": 641601,
+      "soundingSamples": 231259,
+      "edges": {
+        "west": "7f26c2c764a12d03dff24cc3be130496daa4765320069ec7d0f4349713bd3f77",
+        "east": "c6818fc5afff58eb0aea95be6cc2b690723e9358676e58161018c1c018c420df",
+        "north": "38c64efac4239bdb3e0afde76b84a3009856243f550cc90eba2c1af43cdf0cac",
+        "south": "7f26c2c764a12d03dff24cc3be130496daa4765320069ec7d0f4349713bd3f77"
+      }
+    },
+    {
+      "id": "region-15-13",
+      "ring": "region",
+      "grid": "clearwater-west",
+      "west": 480000,
+      "north": 448000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 108285,
+      "sha256": "136a4b7dd9b91fff3a59c66b2b77324524929abe8047fee11dcd45e4c3a260ed",
+      "crc32": 560609746,
+      "aerial": false,
+      "waterSamples": 641601,
+      "soundingSamples": 276107,
+      "edges": {
+        "west": "7f26c2c764a12d03dff24cc3be130496daa4765320069ec7d0f4349713bd3f77",
+        "east": "f297c75dff7a2bfe0eee3f740d26db349b4adb1edfb043dd9c83bb49d5b99586",
+        "north": "aa63aa9107dfa9fc8e88510289ed12ab2b9a9181c23d5fd63a630b73d8e40da9",
+        "south": "38c64efac4239bdb3e0afde76b84a3009856243f550cc90eba2c1af43cdf0cac"
+      }
+    },
+    {
+      "id": "region-15-14",
+      "ring": "region",
+      "grid": "clearwater-west",
+      "west": 480000,
+      "north": 480000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 106098,
+      "sha256": "9337b647daf0d331b19808b10668688c5160256af12a994694ca36f6b1f32022",
+      "crc32": 2018982028,
+      "aerial": false,
+      "waterSamples": 641601,
+      "soundingSamples": 281280,
+      "edges": {
+        "west": "7f26c2c764a12d03dff24cc3be130496daa4765320069ec7d0f4349713bd3f77",
+        "east": "de44f8fcc304fd816c1d65f3bcf6a5169457ac620e9cf5c846a4bb185c2563a3",
+        "north": "f2406a7d52cca9cba3aac462310ef309ff93594758a56cb3922b4303d6fa7514",
+        "south": "aa63aa9107dfa9fc8e88510289ed12ab2b9a9181c23d5fd63a630b73d8e40da9"
+      }
+    },
+    {
+      "id": "region-16-14",
+      "ring": "region",
+      "grid": "clearwater-west",
+      "west": 512000,
+      "north": 480000,
+      "cols": 801,
+      "rows": 801,
+      "step_m": 40,
+      "bytes": 581162,
+      "sha256": "3112f0501394fd1be9f2c1bf59a6fb1a5d4b5c6604530a13f6a493ebde7d42cd",
+      "crc32": 2975291175,
+      "aerial": false,
+      "waterSamples": 190209,
+      "soundingSamples": 160996,
+      "edges": {
+        "west": "de44f8fcc304fd816c1d65f3bcf6a5169457ac620e9cf5c846a4bb185c2563a3",
+        "east": "58428ad92b65438717fc3062b1d7040eb71c25aea5cb596b445aa78b793f22d3",
+        "north": "bf9002b2c59357b9d089eb50d02ce7f45ba8f10807c935680d20c70d3f555f33",
+        "south": "16c3da8a7ccd34c6068f80fa4488171acd90b21e43e2b076320b97f088931ad2"
+      }
+    },
+    {
       "id": "skyway",
       "ring": "theater",
       "grid": "skyway",
@@ -1348,6 +1436,26 @@
         "ncei19_n28X75_w081X00_2018v1.tif",
         "ncei19_n29X00_w081X00_2018v1.tif"
       ]
+    },
+    "clearwater-west": {
+      "inputs": [
+        "nlcd/clearwater-west.tif",
+        "3dep/1/1x/USGS_1_n28w083.tif",
+        "3dep/1/USGS_1_n28w083.xml",
+        "3dep/1/1x/USGS_1_n29w083.tif",
+        "3dep/1/USGS_1_n29w083.xml",
+        "cudem/index.xml",
+        "cudem/8x/ncei19_n27X50_w082X75_2020v1.tif",
+        "cudem/8x/ncei19_n27X75_w082X75_2020v1.tif",
+        "cudem/8x/ncei19_n27X75_w083X00_2020v1.tif",
+        "cudem/8x/ncei19_n28X00_w082X75_2020v1.tif",
+        "cudem/8x/ncei19_n28X00_w083X00_2020v1.tif",
+        "cudem/8x/ncei19_n28X25_w082X75_2020v1.tif",
+        "cudem/8x/ncei19_n28X25_w083X00_2020v1.tif",
+        "cudem/8x/ncei19_n28X50_w082X75_2020v1.tif",
+        "cudem/8x/ncei19_n28X50_w083X00_2020v1.tif"
+      ],
+      "excludedNoDatum": []
     },
     "skyway": {
       "inputs": [
@@ -2774,6 +2882,18 @@
       "sha256": "1d3bfc76b5a81ea6c371d0689447709bc6015561483051176271bc4f333600ff"
     },
     {
+      "file": "cudem/8x/ncei19_n28X50_w082X75_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X50_w082X75_2020v1.tif",
+      "prefix_bytes": 3916057,
+      "sha256": "d8dbac2d0e7fb8e6df1967f9fdbb16c3cba3cb0466fa0c96ce7760228390c72a"
+    },
+    {
+      "file": "cudem/8x/ncei19_n28X50_w083X00_2020v1.tif",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/FL/ncei19_n28X50_w083X00_2020v1.tif",
+      "prefix_bytes": 3280571,
+      "sha256": "42e6c71902e0d60e4e2855b47c447d88e0c9167e300de4ab4e4c589bb0bff461"
+    },
+    {
       "file": "cudem/index.xml",
       "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/?list-type=2&prefix=dem/NCEI_ninth_Topobathy_2014_8483/FL/",
       "prefix_bytes": null,
@@ -2874,6 +2994,12 @@
       "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=540295.0,410295.0,556505.0,426505.0&width=1621&height=1621&format=GeoTIFF",
       "prefix_bytes": null,
       "sha256": "f3e0701f8e730c6a5ca5147cf783c6e5c6c79cbf1239daa4b91f61de71177cfd"
+    },
+    {
+      "file": "nlcd/clearwater-west.tif",
+      "url": "https://www.mrlc.gov/geoserver/mrlc_display/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1-wmstest&crs=EPSG:3086&bbox=479580.0,383580.0,576420.0,480420.0&width=2421&height=2421&format=GeoTIFF",
+      "prefix_bytes": null,
+      "sha256": "fc7d203a8bea50f65c002c24b9ba396cff6aaf7262d59d57dd99646958038f6a"
     },
     {
       "file": "nlcd/gulfport.tif",

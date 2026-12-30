@@ -1,5 +1,5 @@
 {
-  "_source": "World Artist design view for the standalone CPU review in tools/map. A fixed vertical lens, 16:9 viewport and oblique approach let the pinned Stage select a level for each draw. Heights in metres are a test flight, independent of the player's lens or route. Clip range encloses the largest district. Target sweeps use 200 equal patrol intervals, padded by half a step, and 32 points on the hull. Test stations along the Kissimmee lakes and wetlands are original approach views relative to the Lake Eola pin in east, altitude and south metres.",
+  "_source": "World Artist design view for the standalone CPU review in tools/map. A fixed vertical lens, 16:9 viewport and oblique approach let the pinned Stage select a level for each draw. Heights in metres are a test flight, independent of the player's lens or route. Clip range encloses the largest district. Target sweeps use 200 equal patrol intervals, padded by half a step, and 32 points on the hull. Test stations along the Kissimmee lakes and wetlands are original approach views relative to the Lake Eola pin in east, altitude and south metres. Gulf stations use the same axes around the Tampa pin for two offshore sweeps.",
   "width": 1280, "height": 720, "vertical_fov_deg": 60,
   "near_m": 0.3, "far_m": 50000, "south_ratio": 0.6,
   "cruise_m": 6800, "high_m": 3000, "approach_m": 780, "pass_m": 55,
@@ -9,5 +9,10 @@
   "lake_pools_m": [-460,395,34300], "lake_turn_m": [10800,455,26890],
   "marsh_banks_m": [26900,1160,38500], "marsh_bend_m": [33110,1230,15980],
   "city_bank_m": [14430,455,-11600],
+  "gulf_start_m": [-45000,490,-24600], "gulf_shore_m": [-39000,790,-18300],
+  "gulf_sound_m": [-41900,840,-11800], "gulf_wake_m": [-39700,585,-5550],
+  "gulf_outer_m": [-40450,440,6850], "gulf_tanker_m": [-45400,420,17000],
+  "gulf_wide_m": [-51900,800,30400], "gulf_tight_m": [-39900,310,21700],
+  "gulf_line_m": [-44100,255,30400], "gulf_inlet_m": [-37000,440,30400],
   "lake_run_m": [3400,362,-3400], "tampa_run_m": [1650,362,1950]
 }

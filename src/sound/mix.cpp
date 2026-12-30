@@ -30,7 +30,7 @@ Deck::Deck(const std::filesystem::path& root):sounds(root/"sounds",{.volume=host
 
 void Deck::gains(const ui::Options& options) {
     const auto& sliders=options.gains;
-    sounds.volume(g::all,host::quiet?0.f:sliders[0]);
+    sounds.volume(g::all,host::quiet?0.f:sliders[0]*m::reference_gain);
     sounds.volume(g::music,sliders[1]); sounds.volume(g::effects,sliders[2]);
     sounds.volume(g::speech,sliders[3]); sounds.volume(g::menus,sliders[4]);
 }
@@ -51,7 +51,8 @@ void Deck::silence() {
         sounds.resume(g::speech);
         if(inReveal){sounds.resume(vitamins);sounds.resume(g::music);}
     }
-    secondCall=inReveal=false;
+    calledLock=inReveal=false;
+    currentCall=followUp={};
     shore={};
     sounds.stop(g::effects,m::fade_s); sounds.stop(g::speech,m::fade_s);
     sounds.stopMusic({.when=s::When::now,.fade=title_mix::fade_s});
@@ -64,7 +65,7 @@ void Deck::playTitle() {
     if(host::quiet)return;
     silence();
     prepare(0);
-    title=sounds.play("title",{.volume=title_mix::gain,.loop=title_mix::loop,.group=g::music});
+    title=sounds.play("title",{.volume=title_mix::gain/m::reference_gain,.loop=title_mix::loop,.group=g::music});
     // Give the theme first place in the queue. Decode short cues before the
     // first spoken line and the burst of engine voices at the runway.
     if(!primed) {
@@ -126,9 +127,17 @@ void Deck::launch(const sim::Encounter& f) {
 }
 void Deck::say(std::string_view cue,bool order) {
     if(important&&captionLeft>0&&!order)return;
+    // A burst through the first duck can trigger the twins in the same
+    // breath. Let the pilot finish the joke before Satsuma gives the order.
+    if(cue=="m01.parade"&&currentCall=="m01.first_hit.01"&&captionLeft>0) {
+        followUp="m01.parade";
+        important=true;
+        return;
+    }
     for(const auto& line:radio::lines)if(line.id==cue) {
         if(voice)(void)sounds.stop(voice,m::attack_s);
-        secondCall=cue=="m04.bridge.01";
+        currentCall=line.id;
+        followUp=cue=="m04.bridge.01"?"m04.bridge.02":"";
         if(!host::quiet&&bank.ready(sounds,line.file))voice=sounds.play(line.file,{.group=g::speech});
         captionLeft=line.length+m::voice_margin_s;
         spoken=line.caption; important=order;
@@ -137,7 +146,11 @@ void Deck::say(std::string_view cue,bool order) {
 }
 void Deck::time(float dt) {
     captionLeft=std::max(0.f,captionLeft-dt);
-    if(!captionLeft&&secondCall)say("m04.bridge.02",true);
+    if(!captionLeft&&!followUp.empty()) {
+        const auto cue=followUp;
+        followUp={};
+        say(cue,true);
+    }
 }
 void Deck::reveal() {
     inReveal=true;
@@ -230,7 +243,11 @@ void Deck::step(const sim::State& jet,const sim::State& previous,const sim::Inpu
         } else if(event.cue==C::victory)say(f.mission>=act::swans?act::plan(f.mission).finishCue:"m01.finish",true);
         else if(event.cue==C::firedMissile&&captionLeft==0)say("call.missile");
         else if(event.cue==C::juiced)say("call.juiced",true);
-        else if(event.cue==C::lock&&captionLeft==0)say("call.lock");
+        else if(event.cue==C::lock&&captionLeft==0&&!calledLock) {
+            // Later locks have their own continuous tone.
+            calledLock=true;
+            say("call.lock");
+        }
         else if(event.cue==C::puncture&&f.mission==1&&f.hits==1&&captionLeft==0)say("m01.first_hit.01");
         if(host::quiet)continue;
         const auto at=[&](std::string file) {

@@ -112,6 +112,7 @@ async function flyChapter({mission,rate,ticks}) {
   let first,firstBoss,stop,skips=0
   let release=0,command='',pressed=false
   const cues=[]
+  let limited=0,mixPeak=0
   const has=name=>photos.some(p=>p.name===name)
   for(;;) {
     if(game.state==='failed')throw Error(game.error)
@@ -128,6 +129,8 @@ async function flyChapter({mission,rate,ticks}) {
     if(audio.failed||s.guesses||s.misses||s.fleetFailed||s.regionalSoundFailures)
       throw Error('Runtime fault at '+s.ticks+' '+JSON.stringify([audio.problems,s.lastMiss,s.guesses,s.fleetFailed,s.regionalSoundFailures]))
     skips=Math.max(skips,audio.skipped)
+    limited=Math.min(limited,audio.limitedDb)
+    mixPeak=Math.max(mixPeak,audio.peak)
     if(s.page==='debrief'&&s.mode==='paused'&&s.selected){stop=s;break}
     if(s.mode==='briefing') {
       if(s.sceneSeconds>5.5&&!has('briefing'))capture('briefing',s)
@@ -166,7 +169,7 @@ async function flyChapter({mission,rate,ticks}) {
   }
   set([])
 
-  return {first,firstBoss,stop,log,cues,skips,heard:[...heard],music:[...music],words:[...words],
+  return {first,firstBoss,stop,log,cues,skips,limited,mixPeak,heard:[...heard],music:[...music],words:[...words],
     elapsed:Math.round((performance.now()-start)/1000),
     photos:photos.map(({image,...meta})=>({...meta,png:image.toDataURL('image/png').split(',')[1]}))}
 }
@@ -199,6 +202,22 @@ async function play(page,url) {
     assert.deepEqual(requests,[],'A regional asset was in the title download')
     console.log('New profile',front.commit)
     if(process.env.EXPECT_COMMIT)assert.equal(front.commit,process.env.EXPECT_COMMIT)
+    if(process.env.ACT_REFERENCE==='1') {
+      // The engine's reference loudness test uses full in-game levels.
+      // These belong to an isolated profile and never change system audio.
+      const levels=json('data/play.json').options
+      await select('Options')
+      await select('Sound')
+      for(const name of ['Master','Music','Effects','Speech','Menus']) {
+        assert.equal((await state()).selected,name)
+        const start=levels[name==='Master'?'volume':name.toLowerCase()]
+        for(let i=0;i<Math.ceil((1-start)/levels.volume_step);i++)await key('ArrowRight')
+        await key('ArrowDown')
+      }
+      await shot('reference')
+      await key('Escape')
+      await key('Escape')
+    }
     await select('Campaign')
     assert.equal((await state()).selected,'New Campaign')
     await select('New Campaign')
@@ -241,6 +260,7 @@ async function play(page,url) {
       await shot(id+'-debrief')
       const lines=heard.filter(v=>v.includes(id+'_brief_'))
       console.log(id,stop.ticks,elapsed,stop.result,stop.reason,stop.medals,stop.savedMission,lines.length,'lines',skips,'skipped')
+      console.log('Mix',stop.sound.loudness,'LUFS',report.limited,'dB limiting,',report.mixPeak,'peak')
       assert.equal(stop.result,1,id+' lost')
       assert.equal(stop.medals&3,3,id+' clean medal')
       assert.equal(stop['medals0'+mission]&3,3)
@@ -249,6 +269,13 @@ async function play(page,url) {
       assert.equal(stop.replayMission,false)
       assert.ok(stop.hasPass&&photos.some(p=>p.name==='pass'))
       assert.ok(first.campaign)
+      if(mission===1) {
+        const lines=json('data/strings.json')
+        const timeOf=id=>report.log.find(event=>event.mark.includes(lines[id].caption))?.tick
+        const hit=timeOf('m01.first_hit.01'),twins=timeOf('m01.parade')
+        assert.ok(twins-hit>=Math.floor(lines['m01.first_hit.01'].duration_s*rate),
+          'The first-hit line and caption must finish before the twins are announced')
+      }
       if(mission!==1&&mission!==3)assert.ok(stop.fleetLoaded>0)
       assert.ok(!heard.some(v=>mission!==1&&v.includes('m01_first_hit')))
       if(mission===5)assert.ok(report.firstBoss&&photos.some(p=>p.name==='cheeks'))

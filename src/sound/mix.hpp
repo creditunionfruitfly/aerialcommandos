@@ -17,7 +17,8 @@ class Deck {
     std::string spoken;
     float captionLeft{},gunTail{},lastPower{};
     int musicCue=-1,chapter{};
-    bool secondCall{},inReveal{};
+    bool calledLock{},inReveal{};
+    std::string_view currentCall{},followUp{};
     std::string_view coast{"shore"};
     bool primed{},airborne{},inSeat{},paused{},underwater{},important{};
     unsigned variant{};
